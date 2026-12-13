@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { partes, saldos, pagosMinimos, clavePago, propuesta, comparaEdicion } from '../src/domain/saldos.js';
+import { alternaTodos } from '../src/domain/reparto.js';
 import { formato, conSigno, aCentimos, aTeclado, conMiles } from '../src/domain/dinero.js';
 import { grupoDemo } from '../src/lib/demo.js';
 
@@ -127,4 +128,15 @@ test('edición en revisión: solo sale lo que cambia, con quién entra y quién 
   assert.deepEqual(fijos.reparto, [null, { a: 3000 }]);
   assert.deepEqual(fijos.parte, [2000, 1500]);
   assert.deepEqual(comparaEdicion(antes, { ...antes, categoria: 'otros' }).categoria, ['rest', 'otros']);
+});
+
+test('chip "Todos": con todos marcados los desmarca; si falta alguno, los marca a todos en su orden', () => {
+  const M = ['tu', 'ana', 'marcos'];
+  assert.deepEqual(alternaTodos(M, ['tu', 'ana', 'marcos']), []);
+  assert.deepEqual(alternaTodos(M, ['marcos', 'tu', 'ana']), []);
+  assert.deepEqual(alternaTodos(M, ['ana']), M);
+  assert.deepEqual(alternaTodos(M, []), M);
+  const r = alternaTodos(M, []);
+  r.push('x');
+  assert.deepEqual(M, ['tu', 'ana', 'marcos'], 'no toca la lista de miembros');
 });

@@ -1,29 +1,30 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.24';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.24';
-import { esc } from './ui/html.js?v=0.7.24';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.24';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.24';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.24';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.24';
-import { buscaOAnade } from './domain/propias.js?v=0.7.24';
-import { CATS } from './lib/categorias.js?v=0.7.24';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.24';
-import * as T from './lib/tickets.js?v=0.7.24';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.24';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.24';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.24';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.24';
-import { pintaAjustes, hojaBorrarDatos, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.24';
-import * as Av from './lib/avisos.js?v=0.7.24';
-import { intro } from './features/intro/intro.js?v=0.7.24';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.24';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.24';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.24';
-import * as N from './lib/nube.js?v=0.7.24';
-import * as U from './lib/uso.js?v=0.7.24';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.24';
+import * as A from './lib/almacen.js?v=0.7.25';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.25';
+import { esc } from './ui/html.js?v=0.7.25';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.25';
+import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.25';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.25';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.25';
+import { buscaOAnade } from './domain/propias.js?v=0.7.25';
+import { CATS } from './lib/categorias.js?v=0.7.25';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.25';
+import * as T from './lib/tickets.js?v=0.7.25';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.25';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.25';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.25';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.25';
+import { pintaAjustes, hojaBorrarDatos, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.25';
+import * as Av from './lib/avisos.js?v=0.7.25';
+import { intro } from './features/intro/intro.js?v=0.7.25';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.25';
+import { alternaTodos } from './domain/reparto.js?v=0.7.25';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.25';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.25';
+import * as N from './lib/nube.js?v=0.7.25';
+import * as U from './lib/uso.js?v=0.7.25';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.25';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -1212,12 +1213,12 @@ const acciones = {
     F.pagador = v;
     repintaHoja(hojaGasto(grupoActual(), F));
   },
-  // Cada persona se quita o se pone; "Todos" vuelve a marcar a todo el mundo (SPEC 3.3).
+  // Cada persona se quita o se pone; "Todos" desmarca a todos si lo estaban y, si no, los marca (SPEC 3.3).
   fparte: (v) => {
     leeGasto();
     const g = grupoActual();
     const ids = g.miembros.map((m) => m.id);
-    if (v === 'todos') F.participantes = ids;
+    if (v === 'todos') F.participantes = alternaTodos(ids, F.participantes);
     else {
       const dentro = F.participantes.includes(v);
       F.participantes = ids.filter((id) => (id === v ? !dentro : F.participantes.includes(id)));

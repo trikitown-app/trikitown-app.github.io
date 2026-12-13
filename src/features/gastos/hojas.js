@@ -1,11 +1,11 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.7.24';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.7.24';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.7.24';
-import { diaLargo } from '../../lib/fechas.js?v=0.7.24';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.7.24';
-import { formato, aCentimos, conMiles } from '../../domain/dinero.js?v=0.7.24';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.24';
+import * as A from '../../lib/almacen.js?v=0.7.25';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.7.25';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.7.25';
+import { diaLargo } from '../../lib/fechas.js?v=0.7.25';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.7.25';
+import { formato, aCentimos, conMiles } from '../../domain/dinero.js?v=0.7.25';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.25';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -121,8 +121,8 @@ export function botonFoto(F) {
     <input type="file" accept="image/*" id="f-ticket-in" class="oculto"></label>`;
 }
 
-/** Título del reparto: "entre todos" o "entre 5 de 6". */
-export const tituloReparto = (g, F) => `Se reparte entre ${entreTodos(g, F) ? 'todos' : `${F.participantes.length} de ${g.miembros.length}`}`;
+/** Título del reparto: "entre todos", "entre 5 de 6" o, sin nadie marcado, que se elija (SPEC 3.3). */
+export const tituloReparto = (g, F) => (F.participantes.length ? `Se reparte entre ${entreTodos(g, F) ? 'todos' : `${F.participantes.length} de ${g.miembros.length}`}` : 'Elige entre quién se reparte');
 
 /** El importe como un campo: "0,00 €" en gris mientras está vacío; al teclear, el número lo sustituye. El cursor solo se ve escribiendo. */
 export function importeHtml(s) {
