@@ -5,6 +5,7 @@
 // Como en Revolut, alrededor del saldo queda un hueco ovalado sin estrellas: se apagan poco a poco al entrar, para que el número se lea limpio.
 // En tema claro y en Navidad (fechas abajo, DECISIONS.md), en vez de estrellas caen copos de nieve con el mismo hueco,
 // un bosque nevado al fondo, un abeto decorado a la derecha y de vez en cuando cruza el trineo de Papá Noel por encima de «Tu saldo».
+// Al tocar ese cielo nevado, una bola de nieve viene desde el bosque y revienta contra la pantalla.
 // La posición de cada estrella sale solo de la hora, así que al repintar la pantalla el cielo sigue donde estaba.
 
 const CUANTAS = 220;
@@ -26,6 +27,12 @@ const TRINEO = { cada: 25, dura: 7, empieza: 2 }; // segundos: cada cuánto pasa
 const ESCALA_TRINEO = 0.8; // el dibujo del trineo (120 × 44) se pinta a este tamaño
 const ALTO_ARBOL = 140;  // px de alto del abeto decorado
 const BORDE = [0.85, 1.15]; // las estrellas empiezan a apagarse al 115 % del óvalo y desaparecen al 85 %
+// Bola de nieve (SPEC 3.2, opción 2 de docs/propuestas/bola-de-nieve-modo-claro.html): al tocar el cielo nevado, una bola
+// viene desde el bosque y revienta contra la pantalla. Se pinta en un segundo lienzo, «cristal», por delante de la pantalla.
+const PERSPECTIVA = 9;  // la bola sale del bosque con su tamaño dividido entre 1 + PERSPECTIVA
+const BOLA = { dura: 0.6, radio: 44, arco: 40 };     // segundos de vuelo, radio al chocar y altura de la parábola (px)
+const MANCHA = { dura: 2.6, derrite: 0.7, abre: 0.22, resbala: 26 }; // segundos que dura, cuándo empieza a derretirse, lo que tarda en aplastarse y px que resbala
+const SACUDIDA = { radio: 130, fuerza: 46, dura: 2 }; // los copos a menos de `radio` px del golpe saltan hasta `fuerza` px y vuelven en `dura` s
 
 // Números al azar repetibles: el mismo cielo en cada visita.
 function azar(semilla) {
@@ -135,7 +142,9 @@ function nieva(d, s, ancho, alto, h, c) {
     d.drawImage(arbol, ancho - 90 * k + 10, suelo - 141 * k, 90 * k, 150 * k);
   }
   if (h && !sinMovimiento.matches) trineo(d, s, ancho, h);
+  while (golpes.length && s - golpes[0].t0 >= SACUDIDA.dura) golpes.shift();
   copos(d, s, ancho, alto, h, getComputedStyle(c).getPropertyValue('--copo-sombra'));
+  nieveAlCristal(s);
 }
 
 // El trineo cruza de derecha a izquierda entre la cabecera y «Tu saldo», con los renos al galope y una estela de destellos.
@@ -246,6 +255,146 @@ function galaxia(d, s, h) {
   d.globalAlpha = 1;
 }
 
+/**
+ * Dónde va una bola que viene hacia la pantalla cuando lleva la fracción `p` (0 … 1) de su vuelo.
+ * La profundidad baja al mismo ritmo, así que en pantalla apenas se mueve al salir y al final se echa encima.
+ * @returns {{ cerca: number, avance: number }} tamaño respecto al final (1 al chocar) y camino recorrido en pantalla (0 … 1)
+ */
+export function vuelo(p) {
+  const q = Math.min(1, Math.max(0, p));
+  const lejos = 1 / (1 + PERSPECTIVA);
+  const cerca = 1 / (1 + PERSPECTIVA * (1 - q));
+  return { cerca, avance: (cerca - lejos) / (1 - lejos) };
+}
+
+const bolas = [];    // en vuelo: { t0, x0, y0, x1, y1 } en px de la pantalla
+const manchas = [];  // nieve pegada al cristal
+const golpes = [];   // dónde y cuándo chocó cada bola, en px del cielo, para sacudir los copos
+let cristal = null;
+
+function manchaNueva(x, y, t) {
+  const R = BOLA.radio;
+  const al = Math.random;
+  manchas.push({
+    t0: t, x, y,
+    // el pegote central: varios círculos solapados
+    pegote: Array.from({ length: 10 }, () => { const a = al() * 6.28, q = al() * R * 0.55; return { x: Math.cos(a) * q, y: Math.sin(a) * q, r: R * (0.35 + al() * 0.35) }; }),
+    // salpicaduras en todas direcciones: un reguero de tres pegotes cada vez más pequeños hacia el centro
+    salpica: Array.from({ length: 12 }, () => ({ a: al() * 6.28, lejos: R * (1 + al() * 1.3), r: 3 + al() * 5 })),
+    // goterones que resbalan hacia abajo
+    gotas: Array.from({ length: 4 }, () => ({ x: (al() - 0.5) * R * 1.3, baja: 50 + al() * 90, r: 4 + al() * 4, espera: al() * 0.3 })),
+  });
+}
+
+// Pinta las bolas en vuelo y las manchas. Devuelve si queda algo vivo.
+function nieveAlCristal(s) {
+  if (!bolas.length && !manchas.length) {
+    cristal?.remove();
+    cristal = null;
+    return;
+  }
+  const vista = lienzo.closest('.view');
+  if (!vista) return;
+  if (!cristal?.isConnected || cristal.parentElement !== vista) {
+    cristal?.remove();
+    cristal = document.createElement('canvas');
+    cristal.className = 'cristal';
+    cristal.setAttribute('aria-hidden', 'true');
+    vista.append(cristal);
+  }
+  const ancho = cristal.clientWidth, alto = cristal.clientHeight;
+  const escala = Math.min(3, globalThis.devicePixelRatio || 1);
+  if (cristal.width !== Math.round(ancho * escala) || cristal.height !== Math.round(alto * escala)) {
+    cristal.width = Math.round(ancho * escala);
+    cristal.height = Math.round(alto * escala);
+  }
+  const e = cristal.getContext('2d');
+  e.setTransform(escala, 0, 0, escala, 0, 0);
+  e.clearRect(0, 0, ancho, alto);
+  const estilo = getComputedStyle(cristal);
+  const blanco = estilo.color, luz = estilo.getPropertyValue('--bola-luz'), sombra = estilo.getPropertyValue('--bola-sombra'), suelo = estilo.getPropertyValue('--bola-suelo');
+  const redondo = (x, y, r) => { e.beginPath(); e.arc(x, y, Math.max(0, r), 0, Math.PI * 2); e.fill(); };
+
+  for (let i = bolas.length - 1; i >= 0; i--) {
+    const b = bolas[i];
+    const p = (s - b.t0) / BOLA.dura;
+    if (p >= 1) {
+      bolas.splice(i, 1);
+      manchaNueva(b.x1, b.y1, s);
+      const c = lienzo.getBoundingClientRect(), v = vista.getBoundingClientRect();
+      golpes.push({ t0: s, x: b.x1 - (c.left - v.left), y: b.y1 - (c.top - v.top) });
+      // la pantalla cede un pelo y vuelve
+      const lista = lienzo.parentElement;
+      lista.classList.remove('golpe');
+      void lista.offsetWidth;
+      lista.classList.add('golpe');
+      continue;
+    }
+    const { cerca, avance } = vuelo(p);
+    const x = b.x0 + (b.x1 - b.x0) * avance;
+    const y = b.y0 + (b.y1 - b.y0) * avance - Math.sin(Math.PI * p) * BOLA.arco * cerca;
+    const r = BOLA.radio * cerca;
+    e.globalAlpha = Math.min(1, p * 8);
+    e.fillStyle = suelo;
+    redondo(x, y + r * 0.12, r * 1.04);
+    const g = e.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, blanco); g.addColorStop(0.65, luz); g.addColorStop(1, sombra);
+    e.fillStyle = g;
+    redondo(x, y, r);
+  }
+
+  for (let i = manchas.length - 1; i >= 0; i--) {
+    const m = manchas[i];
+    const edad = s - m.t0;
+    if (edad >= MANCHA.dura) { manchas.splice(i, 1); continue; }
+    const abre = 1 - Math.pow(1 - Math.min(1, edad / MANCHA.abre), 3); // se aplasta rápido y frena
+    const derrite = Math.max(0, (edad - MANCHA.derrite) / (MANCHA.dura - MANCHA.derrite));
+    const alfa = (1 - derrite * derrite) * 0.94;
+    const cae = derrite * MANCHA.resbala; // todo resbala un poco al derretirse
+    const talla = (0.5 + 0.5 * abre) * (1 - derrite * 0.35);
+    e.globalAlpha = alfa;
+    e.fillStyle = suelo;
+    for (const z of m.pegote) redondo(m.x + z.x * abre, m.y + z.y * abre + cae + 2, z.r * talla + 1);
+    e.fillStyle = blanco;
+    for (const z of m.pegote) redondo(m.x + z.x * abre, m.y + z.y * abre + cae, z.r * talla);
+    e.globalAlpha = alfa * 0.9;
+    for (const z of m.salpica) {
+      const lejos = z.lejos * abre;
+      for (const [cuanto, parte] of [[1, 1], [0.78, 0.7], [0.58, 0.45]]) {
+        redondo(m.x + Math.cos(z.a) * lejos * cuanto, m.y + Math.sin(z.a) * lejos * cuanto + cae * 1.6, z.r * parte * (1 - derrite * 0.5));
+      }
+    }
+    e.globalAlpha = alfa * 0.85;
+    e.strokeStyle = blanco;
+    e.lineCap = 'round';
+    for (const z of m.gotas) {
+      const q = Math.max(0, Math.min(1, (edad - 0.25 - z.espera) / 1.6));
+      if (!q) continue;
+      const baja = (1 - Math.pow(1 - q, 2)) * z.baja;
+      e.lineWidth = z.r * 1.1;
+      e.beginPath(); e.moveTo(m.x + z.x, m.y + 10 + cae); e.lineTo(m.x + z.x, m.y + 10 + baja + cae); e.stroke();
+      redondo(m.x + z.x, m.y + 10 + baja + cae, z.r);
+    }
+  }
+  e.globalAlpha = 1;
+}
+
+// ¿El dedo está sobre el cielo nevado, con la lista arriba y fuera de botones y del borde izquierdo (volver)?
+function sobreNieve(ev) {
+  const raiz = document.documentElement.dataset;
+  if (!lienzo?.isConnected || sinMovimiento.matches || raiz.tema !== 'claro' || !('nieve' in raiz)) return null;
+  const lista = lienzo.parentElement;
+  if (!lista.contains(ev.target) || ev.target.closest('button, a, input, .row, .card') || ev.clientX < 30 || lista.scrollTop > BAJADA) return null;
+  const c = lienzo.getBoundingClientRect();
+  if (ev.clientY < c.top || ev.clientY > c.top + c.height * 0.8) return null;
+  const v = lienzo.closest('.view')?.getBoundingClientRect();
+  if (!v) return null;
+  // sale del bosque (bajo los botones), entre el punto tocado y el centro: el punto de fuga
+  const acciones = lista.querySelector('.heroe .acciones')?.getBoundingClientRect();
+  const x = ev.clientX - v.left, y = ev.clientY - v.top;
+  return { x0: x + (v.width / 2 - x) * 0.6, y0: (acciones ? acciones.bottom : c.top + c.height * 0.7) - 14 - v.top, x1: x, y1: y };
+}
+
 // ¿El dedo está sobre el cielo oscuro, fuera de botones y del borde izquierdo (volver)?
 function sobreCielo(ev) {
   if (!lienzo?.isConnected || sinMovimiento.matches || document.documentElement.dataset.tema === 'claro') return null;
@@ -261,8 +410,16 @@ function copos(d, s, ancho, alto, h, sombra) {
   for (let i = 0; i < COPOS; i++) {
     const e = ESTRELLAS[i];
     const y = (((e.y + s * CAIDA * (0.45 + e.fondo * 0.55)) % 1) + 1) % 1;
-    const px = e.x * ancho + Math.sin(s * (0.5 + e.ritmo * 0.3) + e.fase) * VAIVEN * (0.5 + e.fondo);
-    const py = y * alto;
+    let px = e.x * ancho + Math.sin(s * (0.5 + e.ritmo * 0.3) + e.fase) * VAIVEN * (0.5 + e.fondo);
+    let py = y * alto;
+    for (const g of golpes) {
+      // el golpe de una bola empuja a los copos cercanos, que vuelven poco a poco a su sitio
+      const dx = px - g.x, dy = py - g.y, lejos = Math.hypot(dx, dy);
+      if (lejos > SACUDIDA.radio || lejos < 1) continue;
+      const empujon = (1 - lejos / SACUDIDA.radio) * SACUDIDA.fuerza * Math.pow(1 - (s - g.t0) / SACUDIDA.dura, 3);
+      px += dx / lejos * empujon;
+      py += dy / lejos * empujon;
+    }
     const libre = h ? suave(BORDE[0], BORDE[1], Math.hypot((px - h.cx) / h.rx, (py - h.cy) / h.ry)) : 1;
     if (!libre) continue;
     if (e.fondo > 0.93) {
@@ -291,7 +448,12 @@ function copos(d, s, ancho, alto, h, sombra) {
 
 function paso(t) {
   bucle = 0;
-  if (!lienzo?.isConnected) return (lienzo = null);
+  if (!lienzo?.isConnected) {
+    bolas.length = manchas.length = golpes.length = 0;
+    cristal?.remove();
+    cristal = null;
+    return (lienzo = null);
+  }
   pinta(t);
   if (!sinMovimiento.matches && !document.hidden) bucle = requestAnimationFrame(paso);
 }
@@ -313,6 +475,13 @@ function marcaBajada(lista) {
 if (typeof document !== 'undefined') {
   let arrastre = null;
   document.addEventListener('pointerdown', (ev) => {
+    const bola = sobreNieve(ev);
+    if (bola) {
+      if (ev.pointerType === 'mouse') ev.preventDefault();
+      bolas.push({ t0: performance.now() / 1000, ...bola });
+      if (bolas.length > 6) bolas.shift();
+      return;
+    }
     const p = sobreCielo(ev);
     if (!p) return;
     if (ev.pointerType === 'mouse') ev.preventDefault(); // con ratón, arrastrar no selecciona el texto del saldo
