@@ -1,8 +1,8 @@
 // Inicio: lista de grupos, burbuja con el saldo total y sus paneles (deudas, nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.7.40';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.40';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.7.40';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.7.40';
+import * as A from '../../lib/almacen.js?v=0.7.41';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.41';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.7.41';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.7.41';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -22,8 +22,13 @@ function tarjeta(g, i) {
   const archivado = A.archivado(g);
   // El ejemplo se quita desde aquí con la X de la esquina (SPEC 3.1); un botón no puede ir dentro de otro, por eso la caja.
   const quita = A.esEjemplo(g) ? `<button class="quita-ej" data-a="quitar-ejemplo-inicio" data-v="${g.id}" aria-label="Quitar el grupo de ejemplo"><span>${icono(I.quitar)}</span></button>` : '';
-  // Deslizar a la izquierda archiva o desarchiva (SPEC 3.1); el texto de debajo se ve al apartar la tarjeta.
-  return `<div class="tarjeta desliza"><span class="hint hr" aria-hidden="true">${archivado ? 'Desarchivar' : 'Archivar'}</span><button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
+  // Deslizar a la izquierda archiva (SPEC 3.1); el texto de debajo se ve al apartar la tarjeta.
+  // Una archivada se queda apartada y enseña botones: desarchivar y, con confirmación, salir o eliminar (SPEC 3.19).
+  const fuera = A.esEjemplo(g) ? '' : `<button class="acc peligro" data-a="fuera-inicio" data-v="${g.id}">${A.soyCreador(g) ? 'Eliminar' : 'Salir'}</button>`;
+  const detras = archivado
+    ? `<span class="hint hr botones-tarjeta"><button class="acc" data-a="archivar-inicio" data-v="${g.id}">Desarchivar</button>${fuera}</span>`
+    : '<span class="hint hr" aria-hidden="true">Archivar</span>';
+  return `<div class="tarjeta desliza">${detras}<button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
       ${letraGrupo(g, i)}
       <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}</span></span>
       <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s)}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? 'tu saldo' : 'en paz') : 'sin entrar'}</span></span>

@@ -1,33 +1,33 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.40';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.40';
-import { esc, partido } from './ui/html.js?v=0.7.40';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.40';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.40';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.40';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.40';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.40';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.40';
-import { buscaOAnade } from './domain/propias.js?v=0.7.40';
-import { CATS } from './lib/categorias.js?v=0.7.40';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.40';
-import * as T from './lib/tickets.js?v=0.7.40';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.40';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.40';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.40';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.40';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.40';
-import * as Av from './lib/avisos.js?v=0.7.40';
-import { intro } from './features/intro/intro.js?v=0.7.40';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.40';
-import { alternaTodos } from './domain/reparto.js?v=0.7.40';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.40';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.40';
-import * as N from './lib/nube.js?v=0.7.40';
-import * as U from './lib/uso.js?v=0.7.40';
-import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.40';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.40';
+import * as A from './lib/almacen.js?v=0.7.41';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.41';
+import { esc, partido } from './ui/html.js?v=0.7.41';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.41';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.41';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.41';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.41';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.41';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.41';
+import { buscaOAnade } from './domain/propias.js?v=0.7.41';
+import { CATS } from './lib/categorias.js?v=0.7.41';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.41';
+import * as T from './lib/tickets.js?v=0.7.41';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.41';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.41';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.41';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.41';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.41';
+import * as Av from './lib/avisos.js?v=0.7.41';
+import { intro } from './features/intro/intro.js?v=0.7.41';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.41';
+import { alternaTodos } from './domain/reparto.js?v=0.7.41';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.41';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.41';
+import * as N from './lib/nube.js?v=0.7.41';
+import * as U from './lib/uso.js?v=0.7.41';
+import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.41';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.41';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -54,6 +54,7 @@ let profundidad = 0; // pasos hacia delante en el historial del navegador, para 
 let F = null; // formulario de gasto abierto
 let G = null; // formulario de grupo nuevo
 let ED = null; // nombre e icono de un grupo que se están cambiando
+let FG = null; // grupo que se elimina o se abandona desde su tarjeta de Inicio (si no, el abierto)
 let AV = null; // avatar que se está eligiendo: al crear un grupo, al unirse, desde la ficha o en ajustes
 /** Pantalla de acceso. `primera`: la de bienvenida, la primera vez (SPEC 7); `despues`: enlace de invitación al que seguir. */
 let C = { modo: 'entrar', correo: '', primera: false, despues: null };
@@ -854,10 +855,11 @@ async function fueraGrupo(hacer, esperando, hecho) {
   const texto = boton?.textContent;
   if (boton) [boton.disabled, boton.textContent] = [true, esperando];
   try {
-    const r = await hacer(V.gid);
+    const r = await hacer(FG ?? V.gid);
     if (r.error) return aviso(r.error);
     cierraHoja();
-    atras();
+    if (FG) refresca(false);
+    else atras();
     aviso(hecho);
   } catch {
     if (boton?.isConnected) [boton.disabled, boton.textContent] = [false, texto];
@@ -1215,8 +1217,15 @@ const acciones = {
     refresca(false);
     aviso('Grupo cambiado', foto);
   },
-  'eliminar-grupo': () => abreHoja(hojaEliminarGrupo(grupoActual())),
-  'salir-grupo': () => abreHoja(hojaSalirGrupo(grupoActual())),
+  'eliminar-grupo': () => ((FG = null), abreHoja(hojaEliminarGrupo(grupoActual()))),
+  'salir-grupo': () => ((FG = null), abreHoja(hojaSalirGrupo(grupoActual()))),
+  /** Desde Inicio, con el botón rojo de una tarjeta archivada: la misma confirmación (SPEC 3.1 y 3.19). */
+  'fuera-inicio': (gid) => {
+    const g = A.grupo(gid);
+    if (!g || !A.archivado(g) || A.esEjemplo(g)) return;
+    FG = gid;
+    abreHoja((A.soyCreador(g) ? hojaEliminarGrupo : hojaSalirGrupo)(g));
+  },
   'eliminar-grupo-si': () => fueraGrupo(A.eliminaGrupo, 'Eliminando…', 'Grupo eliminado'),
   'salir-grupo-si': () => fueraGrupo(A.saleGrupo, 'Saliendo…', 'Has salido del grupo'),
   'quitar-ejemplo': () => cambia('Ejemplo quitado', () => A.quitaEjemplo(V.gid)),
@@ -1507,6 +1516,7 @@ let reciénDeslizado = false;
 
 document.addEventListener('click', (ev) => {
   if (reciénDeslizado || performance.now() - reciénArrastrado < 400) return;
+  if (cierraSinAbrir) return void (cierraSinAbrir = false);
   const b = ev.target.closest?.('[data-a]');
   if (!b || !acciones[b.dataset.a]) return;
   haptico();
@@ -1569,6 +1579,13 @@ document.addEventListener('keydown', (ev) => {
 // Deslizar una fila de gasto: a la izquierda elimina, a la derecha edita.
 // Deslizar una tarjeta de grupo en Inicio: solo a la izquierda, archiva o desarchiva (SPEC 3.1).
 document.addEventListener('pointerdown', (ev) => {
+  // Una tarjeta archivada que estaba apartada se cierra al tocar en cualquier sitio que no sean sus botones.
+  const abierta = document.querySelector('.tarjeta.abierta');
+  cierraSinAbrir = false;
+  if (abierta && !ev.target.closest('.botones-tarjeta')) {
+    cierraTarjeta(abierta);
+    if (abierta.contains(ev.target)) return void (cierraSinAbrir = true); // tocarla la cierra, no abre el grupo
+  }
   const fila = ev.target.closest('.sw .row, .tarjeta.desliza > .grupo');
   if (fila) gesto = { fila, grupo: fila.classList.contains('grupo'), x: ev.clientX, y: ev.clientY, dx: 0, activo: false };
 });
@@ -1600,6 +1617,15 @@ document.addEventListener('pointermove', (ev) => {
   }
 });
 const esTarjetaGrupo = (fila) => fila.classList.contains('grupo');
+let cierraSinAbrir = false;
+/** Devuelve a su sitio una tarjeta archivada que se había quedado apartada enseñando sus botones. */
+function cierraTarjeta(tarjeta) {
+  const fila = tarjeta.querySelector('.grupo');
+  tarjeta.classList.remove('abierta');
+  fila.style.transition = 'transform var(--t-swipe) var(--ease-out)';
+  fila.style.transform = '';
+  fila.addEventListener('transitionend', () => tarjeta.classList.remove('mueve'), { once: true });
+}
 function sueltaGesto() {
   if (!gesto) return;
   const { fila, dx, activo } = gesto;
@@ -1614,7 +1640,12 @@ function sueltaGesto() {
   if (Math.abs(dx) <= UMBRAL_GESTO) return;
   if (esTarjetaGrupo(fila)) {
     if (!A.ajuste('archivarHecho')) A.ponAjuste('archivarHecho', true);
-    return acciones['archivar-inicio'](fila.dataset.v);
+    if (!fila.classList.contains('archivado')) return acciones['archivar-inicio'](fila.dataset.v);
+    // Archivada: se queda apartada lo justo para enseñar sus botones (SPEC 3.1).
+    const tarjeta = fila.parentElement;
+    tarjeta.classList.add('abierta', 'mueve');
+    fila.style.transform = `translateX(-${asoma(tarjeta.querySelector('.hint'))})`;
+    return;
   }
   if (!A.ajuste('gestoVisto')) A.ponAjuste('gestoVisto', true);
   U.anota('desliza', '', dx < 0 ? 'eliminar' : 'editar');

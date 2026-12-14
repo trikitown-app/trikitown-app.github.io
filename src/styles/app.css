@@ -108,6 +108,13 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .tarjeta .hint { position: absolute; top: 0; bottom: 0; right: 16px; display: flex; align-items: center; font-size: var(--fs-small); font-weight: 700; color: var(--acc); opacity: 0; transition: opacity var(--t-press) var(--ease-out), transform var(--t-press) var(--ease-out); }
 .tarjeta.mueve .hint { opacity: 1; }
 .tarjeta.listo .hint { transform: scale(1.12); }
+/* Archivada (SPEC 3.1): detrás hay botones de verdad; solo existen para el teclado y el dedo mientras se ven. */
+.tarjeta .botones-tarjeta { right: 4px; gap: 2px; visibility: hidden; }
+.tarjeta.mueve .botones-tarjeta, .tarjeta.abierta .botones-tarjeta { visibility: visible; opacity: 1; }
+.tarjeta.listo .botones-tarjeta { transform: none; }
+.tarjeta .acc { min-width: 44px; min-height: 44px; align-self: stretch; padding: 0 10px; font: inherit; color: var(--acc); }
+.tarjeta .acc.peligro { color: var(--neg); }
+.tarjeta .acc:active { opacity: 0.6; }
 .tarjeta.mueve .quita-ej { opacity: 0; pointer-events: none; }
 /* X de la esquina para quitar el ejemplo: se ve pequeña, pero la zona táctil es de 44 px. */
 .quita-ej { position: absolute; z-index: 2; top: -12px; right: -12px; width: var(--touch); height: var(--touch); display: grid; place-items: center; }

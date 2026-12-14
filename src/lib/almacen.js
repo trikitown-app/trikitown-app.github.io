@@ -1,16 +1,16 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.40';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.40';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.41';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.41';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.7.40';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.40';
-import * as N from './nube.js?v=0.7.40';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.40';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.40';
-import { grupoDemo } from './demo.js?v=0.7.40';
-import { hoy } from './fechas.js?v=0.7.40';
+import { fusiona } from '../domain/fusion.js?v=0.7.41';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.41';
+import * as N from './nube.js?v=0.7.41';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.41';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.41';
+import { grupoDemo } from './demo.js?v=0.7.41';
+import { hoy } from './fechas.js?v=0.7.41';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
