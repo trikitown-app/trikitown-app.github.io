@@ -2,7 +2,7 @@
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
 
 /** Dirección pública de la web. */
-export const WEB = 'https://luiszaorzoso98-max.github.io/trikitown/';
+export const WEB = 'https://trikitown-app.github.io/';
 
 /** @param {string} protocolo el de `location`, para poder probarlo */
 export const esProtocoloApp = (protocolo) => protocolo === 'trikitown:';
