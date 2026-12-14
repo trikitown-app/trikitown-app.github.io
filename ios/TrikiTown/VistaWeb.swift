@@ -15,6 +15,7 @@ struct VistaWeb: UIViewRepresentable {
         config.websiteDataStore = .default() // localStorage y sesión de Supabase se conservan entre aperturas
         config.allowsInlineMediaPlayback = true
         config.userContentController.addScriptMessageHandler(Acceso(), contentWorld: .page, name: "acceso") // Apple y Google
+        config.userContentController.add(context.coordinator, name: "vibra") // golpes hápticos que pide la web (app.js)
         #if DEBUG
         // Solo al probar: los errores de la página salen en el registro del simulador.
         let consola = """
@@ -47,6 +48,12 @@ struct VistaWeb: UIViewRepresentable {
 
     final class Coordinador: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         func userContentController(_ c: WKUserContentController, didReceive mensaje: WKScriptMessage) {
+            if mensaje.name == "vibra" {
+                // «fuerte»: la bola de nieve contra la pantalla. «suave»: el toque de guardar o deslizar.
+                let golpe = UIImpactFeedbackGenerator(style: (mensaje.body as? String) == "fuerte" ? .heavy : .light)
+                golpe.impactOccurred()
+                return
+            }
             NSLog("TrikiTown web: %@", String(describing: mensaje.body))
         }
 

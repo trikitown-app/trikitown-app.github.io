@@ -1,10 +1,10 @@
 // Pestaña Gráficas: tres cifras, quién ha pagado, rosco de categorías y la línea de gasto por día.
-import * as A from '../../lib/almacen.js?v=0.7.38';
-import { catInfo } from '../../lib/categorias.js?v=0.7.38';
-import { diaLargo, diaMini, diaCorto } from '../../lib/fechas.js?v=0.7.38';
-import { formato } from '../../domain/dinero.js?v=0.7.38';
-import { serieDias } from '../../domain/dias.js?v=0.7.38';
-import { esc, icono, cuantos } from '../../ui/html.js?v=0.7.38';
+import * as A from '../../lib/almacen.js?v=0.7.39';
+import { catInfo } from '../../lib/categorias.js?v=0.7.39';
+import { diaLargo, diaMini, diaCorto } from '../../lib/fechas.js?v=0.7.39';
+import { formato } from '../../domain/dinero.js?v=0.7.39';
+import { serieDias } from '../../domain/dias.js?v=0.7.39';
+import { esc, icono, cuantos } from '../../ui/html.js?v=0.7.39';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde

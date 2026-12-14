@@ -1,10 +1,10 @@
 // Pestaña Gastos: buscador con Invitar y Mi ficha, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.7.38';
-import { catInfo } from '../../lib/categorias.js?v=0.7.38';
-import { diaLargo } from '../../lib/fechas.js?v=0.7.38';
-import { partesDe } from '../../domain/saldos.js?v=0.7.38';
-import { formato } from '../../domain/dinero.js?v=0.7.38';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.7.38';
+import * as A from '../../lib/almacen.js?v=0.7.39';
+import { catInfo } from '../../lib/categorias.js?v=0.7.39';
+import { diaLargo } from '../../lib/fechas.js?v=0.7.39';
+import { partesDe } from '../../domain/saldos.js?v=0.7.39';
+import { formato } from '../../domain/dinero.js?v=0.7.39';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.7.39';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? 'a medida' : `entre ${x.participantes.length}`);

@@ -323,6 +323,7 @@ function nieveAlCristal(s) {
       manchaNueva(b.x1, b.y1, s);
       const c = lienzo.getBoundingClientRect(), v = vista.getBoundingClientRect();
       golpes.push({ t0: s, x: b.x1 - (c.left - v.left), y: b.y1 - (c.top - v.top) });
+      document.dispatchEvent(new CustomEvent('bola-golpe')); // app.js hace vibrar el móvil
       // la pantalla cede un pelo y vuelve
       const lista = lienzo.parentElement;
       lista.classList.remove('golpe');

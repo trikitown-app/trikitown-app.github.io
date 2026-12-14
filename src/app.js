@@ -1,33 +1,33 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.38';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.38';
-import { esc, partido } from './ui/html.js?v=0.7.38';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.38';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.38';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.38';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.38';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.38';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.38';
-import { buscaOAnade } from './domain/propias.js?v=0.7.38';
-import { CATS } from './lib/categorias.js?v=0.7.38';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.38';
-import * as T from './lib/tickets.js?v=0.7.38';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.38';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.38';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.38';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.38';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.38';
-import * as Av from './lib/avisos.js?v=0.7.38';
-import { intro } from './features/intro/intro.js?v=0.7.38';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.38';
-import { alternaTodos } from './domain/reparto.js?v=0.7.38';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.38';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.38';
-import * as N from './lib/nube.js?v=0.7.38';
-import * as U from './lib/uso.js?v=0.7.38';
-import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.38';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.38';
+import * as A from './lib/almacen.js?v=0.7.39';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.39';
+import { esc, partido } from './ui/html.js?v=0.7.39';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.39';
+import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.39';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.39';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.39';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.39';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.39';
+import { buscaOAnade } from './domain/propias.js?v=0.7.39';
+import { CATS } from './lib/categorias.js?v=0.7.39';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.39';
+import * as T from './lib/tickets.js?v=0.7.39';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.39';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.39';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.39';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.39';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.39';
+import * as Av from './lib/avisos.js?v=0.7.39';
+import { intro } from './features/intro/intro.js?v=0.7.39';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.39';
+import { alternaTodos } from './domain/reparto.js?v=0.7.39';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.39';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.39';
+import * as N from './lib/nube.js?v=0.7.39';
+import * as U from './lib/uso.js?v=0.7.39';
+import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.39';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.39';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -72,10 +72,13 @@ const enEjemplo = () => (V.vista === 'grupo' || V.vista === 'persona') && A.esEj
 
 // Android vibra con la API estándar. Safari en iPhone no la tiene, pero da un toque háptico al
 // cambiar un interruptor (<input type="checkbox" switch>): se pulsa uno invisible.
-function haptico() {
+// La app de iPhone tiene su propio motor (VistaWeb.swift): ahí el golpe se nota de verdad.
+function haptico(fuerte = false) {
   if (A.ajuste('vibra') === false) return;
   if (navigator.userActivation && !navigator.userActivation.isActive) return; // solo tras un toque real
-  if (navigator.vibrate) return void navigator.vibrate(8);
+  const nativo = globalThis.webkit?.messageHandlers?.vibra;
+  if (nativo) return void nativo.postMessage(fuerte ? 'fuerte' : 'suave');
+  if (navigator.vibrate) return void navigator.vibrate(fuerte ? 30 : 8);
   const etiqueta = document.createElement('label');
   etiqueta.hidden = true;
   const interruptor = document.createElement('input');
@@ -86,6 +89,9 @@ function haptico() {
   etiqueta.click();
   etiqueta.remove();
 }
+
+// La bola de nieve del cielo claro (cielo.js) avisa al reventar contra la pantalla: el móvil da un golpe (SPEC 3.2).
+document.addEventListener('bola-golpe', () => haptico(true));
 
 // ---------- Alto visible ----------
 
