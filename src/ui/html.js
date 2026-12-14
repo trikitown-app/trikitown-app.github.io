@@ -16,6 +16,7 @@ export const I = {
   actividad: 'M12 4a8 8 0 100 16 8 8 0 000-16M12 8v4l3 2',
   invitar: 'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6',
   persona: 'M12 12a4 4 0 100-8 4 4 0 000 8M5 20c1-4 13-4 14 0',
+  buscar: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-3.8-3.8',
   borrar: 'M21 6H9l-6 6 6 6h12zM12 9.5l5 5M17 9.5l-5 5',
   quitar: 'M7 7l10 10M17 7L7 17',
   editar: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
@@ -42,3 +43,9 @@ export const cls = (c) => (c > 0 ? 'pos' : c < 0 ? 'neg' : '');
 
 /** "1 gasto", "3 gastos" */
 export const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+/** Un importe ya formateado ("+1.234,56 €") con los céntimos y el € más pequeños. */
+export const partido = (texto) => {
+  const i = texto.indexOf(',');
+  return i < 0 ? esc(texto) : `${esc(texto.slice(0, i))}<small>${esc(texto.slice(i))}</small>`;
+};

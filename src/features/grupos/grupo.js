@@ -1,13 +1,13 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.7.28';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.28';
-import { esc, icono, I, cls, cuantos } from '../../ui/html.js?v=0.7.28';
-import { tabGastos } from '../gastos/lista.js?v=0.7.28';
-import { tabSaldos } from '../saldos/saldos.js?v=0.7.28';
-import { tabGraficas } from '../graficas/graficas.js?v=0.7.28';
-import { tabActividad } from '../actividad/actividad.js?v=0.7.28';
-import * as A from '../../lib/almacen.js?v=0.7.28';
-import { etiquetas } from './inicio.js?v=0.7.28';
+import { rango } from '../../lib/fechas.js?v=0.7.29';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.29';
+import { esc, icono, I, cls, cuantos, partido } from '../../ui/html.js?v=0.7.29';
+import { tabGastos } from '../gastos/lista.js?v=0.7.29';
+import { tabSaldos } from '../saldos/saldos.js?v=0.7.29';
+import { tabGraficas } from '../graficas/graficas.js?v=0.7.29';
+import { tabActividad } from '../actividad/actividad.js?v=0.7.29';
+import * as A from '../../lib/almacen.js?v=0.7.29';
+import { etiquetas } from './inicio.js?v=0.7.29';
 
 const PESTANAS = [
   ['gastos', 'Gastos', I.gastos, tabGastos],
@@ -23,11 +23,17 @@ export function pintaGrupo(g, k, V) {
   const sub = [fechas.length ? rango(fechas[0], fechas.at(-1)) : null, cuantos(g.miembros.length, 'persona', 'personas')].filter(Boolean).join(' · ');
   const pendientes = k.vivos.some((x) => x.revision);
   const cabecera = V.pestana === 'gastos'
-    ? `<div class="centro"><div class="peq t mut">${mio ? 'Tu saldo' : 'Estás en paz'}</div>
-        <div class="big saldo halo ${cls(mio)}" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}">${conSigno(mio)}</div>
-        <div class="mut peq">Total del grupo ${formato(k.total)} · Tu parte ${formato(k.parte[g.yo] ?? 0)}</div></div>`
+    ? `<div class="centro heroe"><div class="peq t mut">${mio ? 'Tu saldo' : 'Estás en paz'}</div>
+        <div class="big saldo halo ${cls(mio)}" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
+        <div class="mut peq">Total del grupo ${formato(k.total)} · Tu parte ${formato(k.parte[g.yo] ?? 0)}</div>
+        <div class="acciones">
+          <button data-a="buscar" aria-expanded="${V.buscando || V.q ? 'true' : 'false'}"><span>${icono(I.buscar)}</span>Buscar</button>
+          <button data-a="invitar"><span>${icono(I.invitar)}</span>Invitar</button>
+          <button data-a="persona" data-v="${g.yo}" aria-label="Yo: mi ficha"><span>${icono(I.persona)}</span>Yo</button>
+        </div></div>`
     : `<h1 class="titulo">${titulo}</h1>`;
-  return `<div class="scroll con-nav">
+  return `<div class="scroll con-nav${V.pestana === 'gastos' ? ' con-cielo' : ''}">
+      ${V.pestana === 'gastos' ? '<canvas class="cielo" aria-hidden="true"></canvas>' : ''}
       <div class="fila"><button class="round" data-a="atras" aria-label="Volver a inicio">${icono(I.atras)}</button><div class="g"><h1>${esc(g.nombre)}</h1><div class="mut">${etiquetas(g)}${sub}</div></div><button class="round" data-a="opciones" aria-label="Opciones del grupo">${icono(I.opciones)}</button><button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div>
       ${V.pestana === 'gastos' ? aviso(g) : ''}
       ${cabecera}

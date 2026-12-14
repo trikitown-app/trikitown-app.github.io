@@ -28,12 +28,15 @@
   --font-body: "Inter", system-ui, sans-serif;
   --fs-balance: 52px; --fs-big: 44px; --fs-h1: 20px; --fs-body: 15px;
   --fs-small: 13px; --fs-caption: 12px; --fs-nav: 11px;
+  --fs-saldo-fino: 40px; --fs-centimos: 22px; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
   --fs-title: 26px; --fs-bubble: 17px; --fs-key: 22px;
   --fs-input: 16px;       /* los campos no bajan de 16 px: por debajo, el iPhone amplía la pantalla al escribir */
   --fs-logo: 19px; --ls-logo: -0.0316em; /* -0,6 px a 19 px, proporcional a otros tamaños */
 
   /* Forma */
   --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px;
+  /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
+  --estrella: #E9EEFF; --cielo-a: #141B3F; --cielo-b: #0D1230; --h-cielo: 420px; --accion: 48px;
   --touch: 44px; --hueco-hoja: 60px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
   --w-app: 430px;         /* ancho máximo de la app en escritorio */
   --h-nav: 66px;          /* barra inferior */

@@ -1,10 +1,10 @@
 // Pestaña Gastos: buscador con Invitar y Mi ficha, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.7.28';
-import { catInfo } from '../../lib/categorias.js?v=0.7.28';
-import { diaLargo } from '../../lib/fechas.js?v=0.7.28';
-import { partesDe } from '../../domain/saldos.js?v=0.7.28';
-import { formato } from '../../domain/dinero.js?v=0.7.28';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.7.28';
+import * as A from '../../lib/almacen.js?v=0.7.29';
+import { catInfo } from '../../lib/categorias.js?v=0.7.29';
+import { diaLargo } from '../../lib/fechas.js?v=0.7.29';
+import { partesDe } from '../../domain/saldos.js?v=0.7.29';
+import { formato } from '../../domain/dinero.js?v=0.7.29';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.7.29';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? 'a medida' : `entre ${x.participantes.length}`);
@@ -54,9 +54,7 @@ export function tabGastos(g, k, V) {
   const enRevision = k.vivos.filter((x) => x.revision).length;
   const ofrecerAcceso = A.ajuste('primerGasto') && !A.ajuste('accesoVisto');
   return `${ofrecerAcceso ? `<div class="card aire"><div><div class="t">Guarda tu acceso</div><p class="mut peq">Entra con correo o Google para tener este grupo en cualquier dispositivo.</p></div><div class="botones"><button class="btn pri" data-a="acceso">Guardar acceso</button><button class="btn" data-a="no-acceso">Ahora no</button></div></div>` : ''}
-    <div class="fila"><input class="inp" id="q" type="search" enterkeyhint="search" placeholder="Buscar gasto" aria-label="Buscar gastos por concepto, categoría o persona" value="${esc(V.q)}">
-      <button class="round" data-a="invitar" aria-label="Invitar al grupo">${icono(I.invitar)}</button>
-      <button class="round yo" data-a="persona" data-v="${g.yo}" aria-label="Yo: mi ficha">${icono(I.persona)}<span>Yo</span></button></div>
+    ${V.buscando || V.q ? `<div class="fila"><input class="inp" id="q" type="search" enterkeyhint="search" placeholder="Buscar gasto" aria-label="Buscar gastos por concepto, categoría o persona" value="${esc(V.q)}"></div>` : ''}
     ${enRevision ? `<button class="row banner" data-a="pestana" data-v="actividad"><span class="g">${cuantos(enRevision, 'gasto en revisión', 'gastos en revisión')}</span><span class="neg">Ver</span></button>` : ''}
     <div id="lista" class="col" style="gap:var(--gap)">${listaGastos(g, k, V)}</div>
     ${k.vivos.length && !A.ajuste('gestoVisto') ? '<p class="mut centro">Desliza un gasto: a la izquierda para eliminarlo, a la derecha para editarlo.</p>' : ''}`;

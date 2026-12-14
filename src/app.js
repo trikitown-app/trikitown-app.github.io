@@ -1,31 +1,32 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.28';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.28';
-import { esc } from './ui/html.js?v=0.7.28';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.28';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.28';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.28';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.28';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.28';
-import { buscaOAnade } from './domain/propias.js?v=0.7.28';
-import { CATS } from './lib/categorias.js?v=0.7.28';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.28';
-import * as T from './lib/tickets.js?v=0.7.28';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.28';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.28';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.28';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.28';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.28';
-import * as Av from './lib/avisos.js?v=0.7.28';
-import { intro } from './features/intro/intro.js?v=0.7.28';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.28';
-import { alternaTodos } from './domain/reparto.js?v=0.7.28';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.28';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.28';
-import * as N from './lib/nube.js?v=0.7.28';
-import * as U from './lib/uso.js?v=0.7.28';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.28';
+import * as A from './lib/almacen.js?v=0.7.29';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.29';
+import { esc, partido } from './ui/html.js?v=0.7.29';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.29';
+import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.29';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.29';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.29';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.29';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.29';
+import { buscaOAnade } from './domain/propias.js?v=0.7.29';
+import { CATS } from './lib/categorias.js?v=0.7.29';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.29';
+import * as T from './lib/tickets.js?v=0.7.29';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.29';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.29';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.29';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.29';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.29';
+import * as Av from './lib/avisos.js?v=0.7.29';
+import { intro } from './features/intro/intro.js?v=0.7.29';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.29';
+import { alternaTodos } from './domain/reparto.js?v=0.7.29';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.29';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.29';
+import * as N from './lib/nube.js?v=0.7.29';
+import * as U from './lib/uso.js?v=0.7.29';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.29';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -107,6 +108,14 @@ if (vista) {
   vista.addEventListener('scroll', ajustaAlto);
   // Al cerrar el teclado o volver a la app, se recoloca cuando iOS ha terminado de mover la vista.
   addEventListener('focusout', () => setTimeout(ajustaAlto, 80));
+  // Escribiendo en el buscador, la barra de pestañas y el «+» se apartan: con el teclado abierto
+  // tapaban el campo, que desde el 14/12/2026 está bajo los botones del saldo (SPEC 3.2).
+  addEventListener('focusin', (ev) => {
+    if (ev.target.id !== 'q') return;
+    app.classList.add('escribe');
+    setTimeout(() => ev.target.scrollIntoView({ block: 'center', behavior: sinMovimiento.matches ? 'auto' : 'smooth' }), 300);
+  });
+  addEventListener('focusout', (ev) => { if (ev.target.id === 'q') app.classList.remove('escribe'); });
   addEventListener('pageshow', ajustaAlto);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ajustaAlto(); });
   ajustaAlto();
@@ -163,6 +172,7 @@ function refresca(anim = false) {
   }
   if (anim) cuenta($(`#v-${V.vista}`));
   revelaAlDeslizar($(`#v-${V.vista}`), anim);
+  enciendeCielo($(`#v-${V.vista}`));
   // Una pantalla del grupo de ejemplo no se cuenta: queda como pantalla sin nombre.
   U.pantalla(enEjemplo() ? '' : V.vista === 'grupo' ? V.pestana : V.vista === 'persona' ? 'ficha' : V.vista);
   ensenaPistas();
@@ -178,7 +188,9 @@ function cuenta(raiz) {
     const t0 = performance.now();
     const paso = (t) => {
       const q = Math.min(1, Math.max(0, (t - t0) / T_CUENTA));
-      el.textContent = (el.dataset.signo ?? '') + formato(Math.round(fin * (1 - (1 - q) ** 3)));
+      const texto = (el.dataset.signo ?? '') + formato(Math.round(fin * (1 - (1 - q) ** 3)));
+      if ('partido' in el.dataset) el.innerHTML = partido(texto);
+      else el.textContent = texto;
       if (q < 1) requestAnimationFrame(paso);
     };
     requestAnimationFrame(paso);
@@ -1162,6 +1174,13 @@ const acciones = {
     if (!informeArchivo) return;
     guardaImagen(informeArchivo);
     aviso('Imagen guardada');
+  },
+  // SPEC 3.2: «Buscar» enseña u oculta el campo; al ocultarlo se borra la búsqueda.
+  buscar: () => {
+    V.buscando = !(V.buscando || V.q);
+    V.q = '';
+    refresca(false);
+    if (V.buscando) $('#q')?.focus();
   },
   invitar: () => abreHoja(hojaInvitar(grupoActual())),
   wa: async () => {
