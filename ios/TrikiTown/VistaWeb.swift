@@ -15,6 +15,7 @@ struct VistaWeb: UIViewRepresentable {
         config.websiteDataStore = .default() // localStorage y sesión de Supabase se conservan entre aperturas
         config.allowsInlineMediaPlayback = true
         config.userContentController.addScriptMessageHandler(Acceso(), contentWorld: .page, name: "acceso") // Apple y Google
+        config.userContentController.addScriptMessageHandler(Avisos.comun, contentWorld: .page, name: "avisos") // avisos del sistema
         config.userContentController.add(context.coordinator, name: "vibra") // golpes hápticos que pide la web (app.js)
         #if DEBUG
         // Solo al probar: los errores de la página salen en el registro del simulador.
@@ -40,6 +41,7 @@ struct VistaWeb: UIViewRepresentable {
         #if DEBUG
         web.isInspectable = true // Safari > Desarrollo, para depurar en el simulador
         #endif
+        Avisos.comun.web = web
         web.load(URLRequest(url: Self.inicio))
         return web
     }

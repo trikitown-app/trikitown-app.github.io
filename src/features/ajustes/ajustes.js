@@ -1,13 +1,13 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.7.41';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.41';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.7.41';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.7.41';
-import * as Av from '../../lib/avisos.js?v=0.7.41';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.41';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.41';
+import * as A from '../../lib/almacen.js?v=0.7.42';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.42';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.7.42';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.7.42';
+import * as Av from '../../lib/avisos.js?v=0.7.42';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.42';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.42';
 
-export const VERSION = '0.7.41';
+export const VERSION = '0.7.42';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']];
 
@@ -47,7 +47,7 @@ function avisos() {
   if (!Av.hay) {
     return esIOS && !instalada()
       ? '<div class="card aire"><p class="mut peq">En iPhone los avisos llegan con la app en la pantalla de inicio.</p><button class="btn fijo" data-a="guia">Instalar la app</button></div>'
-      : `<div class="card aire"><p class="mut peq">${esApp ? 'Los avisos en la app de iPhone llegarán en una próxima versión.' : 'Este navegador no permite avisos.'}</p></div>`;
+      : `<div class="card aire"><p class="mut peq">${esApp ? 'Actualiza la app para recibir avisos.' : 'Este navegador no permite avisos.'}</p></div>`;
   }
   if (Av.permiso() === 'denied') {
     return '<div class="card aire"><p class="mut peq">Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.</p></div>';

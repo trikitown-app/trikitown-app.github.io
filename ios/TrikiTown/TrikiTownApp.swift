@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct TrikiTownApp: App {
+    @UIApplicationDelegateAdaptor(DelegadoApp.self) private var delegado // avisos del sistema (Avisos.swift)
+
     var body: some Scene {
         WindowGroup {
             VistaWeb()

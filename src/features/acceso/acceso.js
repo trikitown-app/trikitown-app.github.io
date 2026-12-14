@@ -1,8 +1,8 @@
 // Acceso: entrar o crear cuenta con correo y contraseña, con Google o, en la app de iPhone, también con Apple.
 // La contraseña viaja directa al servidor de cuentas, que la guarda cifrada: la app no la conserva.
-import * as A from '../../lib/almacen.js?v=0.7.41';
-import { esc, icono, I } from '../../ui/html.js?v=0.7.41';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.41';
+import * as A from '../../lib/almacen.js?v=0.7.42';
+import { esc, icono, I } from '../../ui/html.js?v=0.7.42';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.42';
 
 // Dentro de la app de iPhone el acceso con Apple y con Google lo hace la propia app (ios/TrikiTown/Acceso.swift): el botón
 // de Google de la web no funciona en una vista web. La política se abre en Safari (SPEC 3.18).
