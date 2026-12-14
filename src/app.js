@@ -1,32 +1,33 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.34';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.34';
-import { esc, partido } from './ui/html.js?v=0.7.34';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.34';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.34';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.34';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.34';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.34';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.34';
-import { buscaOAnade } from './domain/propias.js?v=0.7.34';
-import { CATS } from './lib/categorias.js?v=0.7.34';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.34';
-import * as T from './lib/tickets.js?v=0.7.34';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.34';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.34';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.34';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.34';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.34';
-import * as Av from './lib/avisos.js?v=0.7.34';
-import { intro } from './features/intro/intro.js?v=0.7.34';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.34';
-import { alternaTodos } from './domain/reparto.js?v=0.7.34';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.34';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.34';
-import * as N from './lib/nube.js?v=0.7.34';
-import * as U from './lib/uso.js?v=0.7.34';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.34';
+import * as A from './lib/almacen.js?v=0.7.35';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.35';
+import { esc, partido } from './ui/html.js?v=0.7.35';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.35';
+import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.35';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.35';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.35';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.35';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.35';
+import { buscaOAnade } from './domain/propias.js?v=0.7.35';
+import { CATS } from './lib/categorias.js?v=0.7.35';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.35';
+import * as T from './lib/tickets.js?v=0.7.35';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.35';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.35';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.35';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.35';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.35';
+import * as Av from './lib/avisos.js?v=0.7.35';
+import { intro } from './features/intro/intro.js?v=0.7.35';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.35';
+import { alternaTodos } from './domain/reparto.js?v=0.7.35';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.35';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.35';
+import * as N from './lib/nube.js?v=0.7.35';
+import * as U from './lib/uso.js?v=0.7.35';
+import { pideAccesoNativo } from './lib/plataforma.js?v=0.7.35';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.35';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -802,6 +803,15 @@ async function conCuenta(hacer, despues = () => {}) {
   }
 }
 
+/** En la app de iPhone: la app consigue el comprobante de Apple o Google y aquí se entrega al servidor. Cancelar no avisa. */
+function entraNativo(proveedor) {
+  return conCuenta(async () => {
+    const c = await pideAccesoNativo(proveedor);
+    if ('cancelado' in c) return { cancelado: true };
+    return 'error' in c ? c : N.entraNativo(proveedor, c);
+  }, (r) => r.cancelado || U.anota('cuenta', '', proveedor));
+}
+
 /** Tras la bienvenida (con cuenta o como invitado): a Inicio y, si se llegó por un enlace, a ese grupo. */
 function sigueTrasAcceso() {
   const codigo = C.despues;
@@ -952,6 +962,8 @@ const acciones = {
   },
   'entrar-google': () =>
     conCuenta(async () => ((await N.hayGoogle()) ? N.entraGoogle() : { error: 'El acceso con Google aún no está activado' })),
+  'entrar-apple': () => entraNativo('apple'),
+  'entrar-google-app': () => entraNativo('google'),
   olvido: () => {
     const correo = $('#ac-correo').value.trim();
     if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso('Escribe tu correo y vuelve a tocar');

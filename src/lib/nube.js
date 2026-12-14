@@ -3,7 +3,7 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.7.34';
+import { esApp, WEB } from './plataforma.js?v=0.7.35';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -238,6 +238,19 @@ export async function entraGoogle() {
 export async function entraGoogleToken(token, nonce) {
   const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token, nonce });
   return error ? { error: dice(error) } : {};
+}
+
+/**
+ * Entra con el comprobante que consigue la app de iPhone, de Apple o de Google (SPEC 3.18).
+ * @param {'apple'|'google'} proveedor
+ * @param {{ token: string, nonce: string, acceso?: string, nombre?: string }} c lo que devuelve `pideAccesoNativo`
+ */
+export async function entraNativo(proveedor, c) {
+  const { error } = await sb.auth.signInWithIdToken({ provider: proveedor, token: c.token, nonce: c.nonce, ...(c.acceso ? { access_token: c.acceso } : {}) });
+  if (error) return { error: dice(error) };
+  // Apple solo da el nombre la primera vez: se guarda en la cuenta, sin frenar la entrada si falla.
+  if (c.nombre) await sb.auth.updateUser({ data: { full_name: c.nombre } }).catch(() => null);
+  return {};
 }
 
 export async function cambiaClave(clave) {

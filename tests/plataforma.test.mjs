@@ -14,3 +14,19 @@ test('en el navegador los enlaces son los de la propia página, sin index.html',
   assert.equal(baseWeb({ protocol: 'https:', origin: 'https://trikitown-app.github.io', pathname: '/' }), 'https://trikitown-app.github.io/');
   assert.equal(WEB, 'https://trikitown-app.github.io/');
 });
+
+test('acceso nativo: devuelve el comprobante que da la app', async () => {
+  const { pideAccesoNativo } = await import('../src/lib/plataforma.js');
+  const pedido = [];
+  const puente = { postMessage: async (m) => (pedido.push(m), { token: 'abc', nonce: 'n1', nombre: 'Ana' }) };
+  assert.deepEqual(await pideAccesoNativo('apple', puente), { token: 'abc', nonce: 'n1', nombre: 'Ana' });
+  assert.deepEqual(pedido, [{ proveedor: 'apple' }]);
+});
+
+test('acceso nativo: cancelar no es un error, y sin puente o sin comprobante sí', async () => {
+  const { pideAccesoNativo } = await import('../src/lib/plataforma.js');
+  assert.deepEqual(await pideAccesoNativo('google', { postMessage: async () => ({ cancelado: true }) }), { cancelado: true });
+  assert.ok('error' in (await pideAccesoNativo('google', { postMessage: async () => ({}) })));
+  assert.ok('error' in (await pideAccesoNativo('google', { postMessage: async () => Promise.reject(new Error('x')) })));
+  assert.ok('error' in (await pideAccesoNativo('apple', undefined)));
+});

@@ -14,6 +14,7 @@ struct VistaWeb: UIViewRepresentable {
         config.setURLSchemeHandler(ArchivosWeb(), forURLScheme: Self.esquema)
         config.websiteDataStore = .default() // localStorage y sesión de Supabase se conservan entre aperturas
         config.allowsInlineMediaPlayback = true
+        config.userContentController.addScriptMessageHandler(Acceso(), contentWorld: .page, name: "acceso") // Apple y Google
         #if DEBUG
         // Solo al probar: los errores de la página salen en el registro del simulador.
         let consola = """

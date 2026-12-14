@@ -157,6 +157,9 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 /* Hueco del botón de Google: misma altura antes y después de que llegue, sin salto. */
 .g-boton { display: flex; justify-content: center; align-items: center; min-height: 52px; }
 .g-boton > .btn { flex: 1; }
+/* Marcas de Apple y Google en sus botones (app de iPhone). Los colores de la G son los de su marca, no del sistema. */
+.btn .marca { width: 18px; height: 18px; flex: none; fill: currentColor; margin-right: 8px; }
+.g-rojo { fill: #ea4335; } .g-azul { fill: #4285f4; } .g-amarillo { fill: #fbbc05; } .g-verde { fill: #34a853; }
 .bienvenida { padding-top: calc(36px + env(safe-area-inset-top)); }
 .bienvenida .wm.grande { font-size: var(--fs-title); font-weight: var(--fw-intro); align-self: center; }
 .bienvenida .o { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); }

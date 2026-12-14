@@ -11,6 +11,24 @@ export const esProtocoloApp = (protocolo) => protocolo === 'trikitown:';
 export const esApp = typeof location !== 'undefined' && esProtocoloApp(location.protocol);
 
 /**
+ * Pide a la app de iPhone el acceso con Apple o Google (ios/TrikiTown/Acceso.swift). La app abre la hoja de Apple
+ * o la ventana de Google y devuelve el comprobante firmado, con el número de un solo uso que ella misma generó.
+ * @param {'apple'|'google'} proveedor
+ * @param {{ postMessage: (m: object) => Promise<any> }} [puente] el de la app, para poder probarlo
+ * @returns {Promise<{ cancelado: true } | { error: string } | { token: string, nonce: string, acceso?: string, nombre?: string }>}
+ */
+export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.messageHandlers?.acceso) {
+  if (!puente) return { error: 'Actualiza la app para entrar así' };
+  try {
+    const r = await puente.postMessage({ proveedor });
+    if (r?.cancelado) return { cancelado: true };
+    return typeof r?.token === 'string' && r.token && typeof r.nonce === 'string' ? r : { error: 'No se ha podido. Prueba otra vez' };
+  } catch {
+    return { error: 'No se ha podido. Prueba otra vez' };
+  }
+}
+
+/**
  * Dirección de la web para enlaces que se comparten o a los que se vuelve: dentro de la app, la publicada;
  * en el navegador, la de la página actual, sin `index.html`.
  * @param {{ protocol: string, origin: string, pathname: string }} [l]
