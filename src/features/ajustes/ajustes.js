@@ -1,33 +1,59 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.7.42';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.42';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.7.42';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.7.42';
-import * as Av from '../../lib/avisos.js?v=0.7.42';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.42';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.42';
+import * as A from '../../lib/almacen.js?v=0.7.43';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.43';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.7.43';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.7.43';
+import * as Av from '../../lib/avisos.js?v=0.7.43';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.43';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.43';
 
-export const VERSION = '0.7.42';
+export const VERSION = '0.7.43';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
-export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']];
+export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Auto']];
 
-const opciones = (accion, lista, elegido) =>
-  `<div class="wrap">${lista.map(([v, n]) => `<button class="chip ${v === elegido ? 'on' : ''}" data-a="${accion}" data-v="${v}" aria-pressed="${v === elegido}">${n}</button>`).join('')}</div>`;
+/** Selector fino (SPEC 3.20): opciones pegadas; el relleno morado se coloca con data-i y se desliza por CSS. */
+const selector = (accion, lista, elegido, nombre) => {
+  const i = Math.max(0, lista.findIndex(([v]) => v === elegido));
+  return `<div class="seg" role="group" aria-label="${nombre}" data-n="${lista.length}" data-i="${i}"><i></i>${lista.map(([v, n], k) => `<button class="${k === i ? 'on' : ''}" data-a="${accion}" data-v="${v}" aria-pressed="${k === i}">${n}</button>`).join('')}</div>`;
+};
+const SI_NO = [['si', 'Sí'], ['no', 'No']];
+/** Fila de un ajuste: nombre a la izquierda y selector a la derecha. */
+const ajuste = (nombre, accion, lista, elegido) => `<div class="row aj"><span class="g">${nombre}</span>${selector(accion, lista, elegido, nombre)}</div>`;
+/** Fila que lleva a otro sitio: texto, valor en gris y flecha. */
+const enlace = (nombre, accion, valor = '', clase = '') =>
+  `<button class="row aj ${clase}" data-a="${accion}"><span class="g">${nombre}</span>${valor ? `<span class="mut peq corta">${valor}</span>` : ''}${icono(I.sig)}</button>`;
 
-function cuenta() {
+/** Lo que dice la fila «Cuenta». */
+function estadoCuenta() {
   const n = A.nube();
-  if (!n.activa) return '<div class="card aire"><p class="mut peq">No hay conexión con el servidor de cuentas.</p></div>';
+  if (!n.activa) return 'Sin conexión';
+  return !n.usuario || n.usuario.anonimo ? 'Invitado' : esc(n.usuario.correo ?? 'Con cuenta');
+}
+
+/** Panel de la cuenta (SPEC 7 y 3.20). */
+export function hojaCuenta() {
+  const n = A.nube();
+  if (!n.activa) return '<div class="grab"></div><h1>Tu cuenta</h1><p class="mut peq">No hay conexión con el servidor de cuentas.</p>';
   const estado = n.fallo ? 'Sin conexión: los cambios se subirán al volver.' : n.pendiente ? 'Subiendo cambios…' : 'Todo guardado.';
   if (!n.usuario || n.usuario.anonimo) {
-    return `<div class="card aire"><div><div class="t">Estás como invitado</div>
-      <p class="mut peq">Tus grupos se guardan, pero solo puedes abrirlos desde este dispositivo. Con una cuenta los tienes en cualquiera y no los pierdes si cambias de móvil.</p></div>
-      <button class="btn pri fijo" data-a="acceso">Entrar o crear cuenta</button><p class="mut">${estado}</p></div>`;
+    return `<div class="grab"></div><h1>Estás como invitado</h1>
+      <p class="mut peq">Tus grupos se guardan, pero solo puedes abrirlos desde este dispositivo. Con una cuenta los tienes en cualquiera y no los pierdes si cambias de móvil.</p>
+      <button class="btn pri fijo" data-a="acceso">Entrar o crear cuenta</button><p class="mut centro">${estado}</p>`;
   }
-  return `<div class="card aire"><div><div class="t">${esc(n.usuario.correo ?? 'Cuenta')}</div><p class="mut peq">${estado}</p></div>
+  return `<div class="grab"></div><h1>Tu cuenta</h1><p class="mut peq">${esc(n.usuario.correo ?? '')} · ${estado}</p>
     <div class="botones"><input class="inp" id="aj-clave" type="password" autocomplete="new-password" aria-label="Contraseña nueva" placeholder="Contraseña nueva" minlength="8" maxlength="72"><button class="btn fijo" data-a="cambiar-clave">Cambiar</button></div>
     <p class="mut">Mínimo 8 caracteres. Nadie puede ver tu contraseña, tampoco quien lleva la app.</p>
     <button class="btn fijo" data-a="salir">Cerrar sesión</button>
-    <button class="btn fijo aviso" data-a="borrar-cuenta">Borrar mi cuenta</button></div>`;
+    <button class="btn fijo aviso" data-a="borrar-cuenta">Borrar mi cuenta</button>`;
+}
+
+/** Panel del perfil: nombre y avatar que se proponen al crear un grupo o al entrar en uno. */
+export function hojaPerfil(AV) {
+  return `<div class="grab"></div><h1>Tu perfil</h1>
+    <div class="yo"><span class="elige">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar }, 44)}</span>
+      <input class="inp" id="aj-nombre" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn pri fijo" data-a="aj-nombre">Guardar</button></div>
+    <p class="mut">Es el nombre y el avatar que se proponen al crear un grupo o al entrar en uno.</p>
+    ${selectorAvatar(AV)}`;
 }
 
 /** Ejemplo de aviso para cada formato (importes en céntimos), con el mismo texto que manda el servidor. */
@@ -44,19 +70,21 @@ function vistaAviso(f) {
 
 /** Avisos al móvil (SPEC 3.12): activar, apagar y formato. */
 function avisos() {
+  const nota = (texto, extra = '') => `<div class="card"><p class="mut peq nota-aj">${texto}</p>${extra}</div>`;
   if (!Av.hay) {
     return esIOS && !instalada()
-      ? '<div class="card aire"><p class="mut peq">En iPhone los avisos llegan con la app en la pantalla de inicio.</p><button class="btn fijo" data-a="guia">Instalar la app</button></div>'
-      : `<div class="card aire"><p class="mut peq">${esApp ? 'Actualiza la app para recibir avisos.' : 'Este navegador no permite avisos.'}</p></div>`;
+      ? nota('En iPhone los avisos llegan con la app en la pantalla de inicio.', enlace('Instalar la app', 'guia'))
+      : nota(esApp ? 'Actualiza la app para recibir avisos.' : 'Este navegador no permite avisos.');
   }
-  if (Av.permiso() === 'denied') {
-    return '<div class="card aire"><p class="mut peq">Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.</p></div>';
-  }
+  if (Av.permiso() === 'denied') return nota('Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.');
   const on = A.ajuste('avisos') === true && Av.permiso() === 'granted';
   const f = A.ajuste('formatoAvisos') ?? 'completa';
-  return `<div class="card aire"><div class="t">Avisarme de gastos y pagos</div>${opciones('aj-avisos', [['si', 'Sí'], ['no', 'No']], on ? 'si' : 'no')}
-    ${on ? `<div class="t">Qué dice el aviso</div>${opciones('aj-formato', Av.FORMATOS.map(([v, n]) => [v, n]), f)}<p class="mut">${Av.FORMATOS.find(([v]) => v === f)?.[2] ?? ''}</p>${vistaAviso(f)}` : '<p class="mut">Solo de los gastos en los que participas y de tus pagos.</p>'}</div>`;
+  return `<div class="card">${ajuste('Gastos y pagos', 'aj-avisos', SI_NO, on ? 'si' : 'no')}
+    ${on ? `${ajuste('Formato', 'aj-formato', Av.FORMATOS.map(([v, n]) => [v, n]), f)}<div id="aj-vista">${vistaAviso(f)}</div>` : ''}</div>`;
 }
+
+/** Vista previa del aviso, para cambiarla sin repintar la pantalla. */
+export const vistaFormato = vistaAviso;
 
 /** @param {{ avatar: string|null, cat: string, abierto: boolean, nombre: string }} AV el perfil que se está editando */
 export function pintaAjustes(AV) {
@@ -65,24 +93,19 @@ export function pintaAjustes(AV) {
   const uso = A.ajuste('uso') === false ? 'no' : 'si';
   return `<div class="scroll">
     <div class="fila"><button class="round" data-a="atras" aria-label="Volver">${icono(I.atras)}</button><h1 class="titulo">Ajustes</h1></div>
-    <div class="col"><div class="sec">Tu perfil</div>
-      <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar }, 44)}</button>
-        <input class="inp" id="aj-nombre" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn fijo" data-a="aj-nombre">Guardar</button></div>
-      ${AV.abierto ? selectorAvatar(AV) : '<p class="mut">Es el nombre y el avatar que se proponen al crear un grupo o al entrar en uno.</p>'}</div>
-    <div class="col"><div class="sec">Tu cuenta</div>${cuenta()}</div>
+    <div class="col"><div class="sec">Tú</div>
+      <div class="card"><button class="row aj" data-a="aj-perfil">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar }, 30)}<span class="g corta">${esc(AV.nombre) || 'Tu nombre'}</span><span class="mut peq">Editar</span>${icono(I.sig)}</button>
+        ${enlace('Cuenta', 'aj-cuenta', estadoCuenta())}</div></div>
     <div class="col"><div class="sec">Apariencia</div>
-      <div class="card aire"><div class="t">Tema</div>${opciones('aj-tema', TEMAS, tema)}
-        ${tema === 'auto' ? '<p class="mut">Claro u oscuro según lo tenga el móvil.</p>' : ''}
-        <div class="t">Vibración al tocar</div>${opciones('aj-vibra', [['si', 'Sí'], ['no', 'No']], vibra)}
-        <p class="mut">La vibración depende del móvil: en algunos no se nota.</p></div></div>
+      <div class="card">${ajuste('Tema', 'aj-tema', TEMAS, tema)}${ajuste('Vibración', 'aj-vibra', SI_NO, vibra)}</div></div>
     <div class="col"><div class="sec">Avisos</div>${avisos()}</div>
-    ${instalada() || (esIOS && !Av.hay) ? '' : '<div class="col"><div class="sec">App</div><button class="btn fijo" data-a="guia">Instalar la app en el móvil</button></div>'}
     <div class="col"><div class="sec">Datos</div>
-      <div class="card aire"><div class="t">Ayudar a mejorar la app (anónimo)</div>${opciones('aj-uso', [['si', 'Sí'], ['no', 'No']], uso)}
-        <p class="mut">Cuenta qué pantallas y funciones se usan y cuánto se tarda en apuntar un gasto. Nunca quién, ni grupos, nombres o importes.</p></div>
-      <button class="btn fijo" data-a="demo">Ver el grupo de ejemplo</button>
-      <button class="btn fijo aviso" data-a="borrar-datos">Borrar los datos de este dispositivo</button></div>
-    <a class="enlace centro" href="${esApp ? WEB : ''}privacidad.html">Política de privacidad</a>
+      <div class="card">${ajuste('Ayudar a mejorar la app', 'aj-uso', SI_NO, uso)}
+        <p class="mut nota-aj">Anónimo: cuenta qué pantallas y funciones se usan. Nunca quién, ni grupos, nombres o importes.</p>
+        ${instalada() || (esIOS && !Av.hay) ? '' : enlace('Instalar la app en el móvil', 'guia')}
+        ${enlace('Ver el grupo de ejemplo', 'demo')}
+        <a class="row aj" href="${esApp ? WEB : ''}privacidad.html"><span class="g">Política de privacidad</span>${icono(I.sig)}</a>
+        ${enlace('Borrar los datos de este dispositivo', 'borrar-datos', '', 'rojo')}</div></div>
     <p class="mut centro">TrikiTown ${VERSION}</p></div>`;
 }
 
@@ -102,7 +125,7 @@ export function hojaBorrarDatos() {
     <div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="borrar-si">Borrar</button></div>`;
 }
 
-/** Panel propio antes de la ventana del sistema: se ofrece una vez, al crear o unirse a un grupo. */
+/** Panel propio antes de la ventana del sistema: se ofrece una vez, al llegar a Inicio en la app o al crear o unirse a un grupo (SPEC 3.20). */
 export function hojaAvisos() {
   return `<div class="grab"></div><div class="campana" aria-hidden="true">${icono(I.campana)}</div>
     <h1>¿Te avisamos?</h1>

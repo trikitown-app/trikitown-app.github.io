@@ -666,3 +666,22 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 }
 .acciones button:active { transform: scale(.94); }
 .acciones button[aria-expanded="true"] span { background: var(--tx); color: var(--tx-on-light); }
+
+/* Ajustes en filas (SPEC 3.20): una fila por ajuste y selector fino con el relleno morado que se desliza. */
+.row.aj { min-height: var(--fila-aj); padding: 0; gap: 10px; text-align: left; color: inherit; text-decoration: none; }
+.row.aj:not(:first-child) { border-top: 1px solid var(--line); }
+.row.aj > .ico { width: 16px; height: 16px; color: var(--mut); }
+.row.aj.rojo .g { color: var(--neg); }
+.corta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.aj > .mut.corta { max-width: 55%; }
+.card > .nota-aj { margin: -4px 0 12px; }
+.card > .nota-aj:first-child { margin: 14px 0; }
+#aj-vista { padding-bottom: 14px; }
+.seg { --n: 2; --i: 0; position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--seg-pad); border-radius: var(--r-seg); background: var(--chip); }
+.seg[data-n="3"] { --n: 3; }
+.seg[data-i="1"] { --i: 1; }
+.seg[data-i="2"] { --i: 2; }
+.seg > i { position: absolute; top: var(--seg-pad); bottom: var(--seg-pad); left: var(--seg-pad); width: calc((100% - 2 * var(--seg-pad)) / var(--n)); border-radius: calc(var(--r-seg) - var(--seg-pad)); background: var(--acc-fill); transform: translateX(calc(100% * var(--i))); transition: transform var(--t-tab) var(--ease-drawer); }
+.seg button { position: relative; height: calc(var(--seg) - 2 * var(--seg-pad)); padding: 0 var(--seg-lado); font-size: var(--fs-caption); font-weight: 600; color: var(--mut); text-align: center; white-space: nowrap; transition: color var(--t-press) var(--ease-out); }
+.seg button::after { content: ""; position: absolute; inset: calc((var(--seg) - var(--touch)) / 2 - var(--seg-pad)) 0; } /* zona táctil de 44 px */
+.seg button.on { color: var(--tx-on-fill); }

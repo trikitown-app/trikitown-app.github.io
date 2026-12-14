@@ -8,6 +8,7 @@ export const icono = (d) => `<svg class="ico" aria-hidden="true" viewBox="0 0 24
 
 export const I = {
   atras: 'M15 5l-7 7 7 7',
+  sig: 'M9 5l7 7-7 7',
   mas: 'M12 5v14M5 12h14',
   abajo: 'M6 9l6 6 6-6',
   gastos: 'M4 6h16M4 12h16M4 18h16',

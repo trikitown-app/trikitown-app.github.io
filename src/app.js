@@ -1,33 +1,33 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.42';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.42';
-import { esc, partido } from './ui/html.js?v=0.7.42';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.42';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.42';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.42';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.42';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.42';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.42';
-import { buscaOAnade } from './domain/propias.js?v=0.7.42';
-import { CATS } from './lib/categorias.js?v=0.7.42';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.42';
-import * as T from './lib/tickets.js?v=0.7.42';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.42';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.42';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.42';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.42';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.42';
-import * as Av from './lib/avisos.js?v=0.7.42';
-import { intro } from './features/intro/intro.js?v=0.7.42';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.42';
-import { alternaTodos } from './domain/reparto.js?v=0.7.42';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.42';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.42';
-import * as N from './lib/nube.js?v=0.7.42';
-import * as U from './lib/uso.js?v=0.7.42';
-import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.42';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.42';
+import * as A from './lib/almacen.js?v=0.7.43';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.43';
+import { esc, partido } from './ui/html.js?v=0.7.43';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.43';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.43';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.43';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.43';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.43';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.43';
+import { buscaOAnade } from './domain/propias.js?v=0.7.43';
+import { CATS } from './lib/categorias.js?v=0.7.43';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.43';
+import * as T from './lib/tickets.js?v=0.7.43';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.43';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.43';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.43';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.43';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.7.43';
+import * as Av from './lib/avisos.js?v=0.7.43';
+import { intro } from './features/intro/intro.js?v=0.7.43';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.43';
+import { alternaTodos } from './domain/reparto.js?v=0.7.43';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.43';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.43';
+import * as N from './lib/nube.js?v=0.7.43';
+import * as U from './lib/uso.js?v=0.7.43';
+import { pideAccesoNativo, altoInstalada, esApp } from './lib/plataforma.js?v=0.7.43';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.43';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -623,8 +623,12 @@ function pintaAvatar() {
   if (AV.donde === 'grupo') {
     leeGrupoNuevo();
     repintaHoja(hojaNuevoGrupo(G, AV));
-  } else if (AV.donde === 'quien' || AV.donde === 'ajustes') {
-    AV.nombre = $(AV.donde === 'quien' ? '#q-nombre' : '#aj-nombre')?.value ?? AV.nombre;
+  } else if (AV.donde === 'ajustes') {
+    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
+    repintaHoja(hojaPerfil(AV));
+    refresca(false);
+  } else if (AV.donde === 'quien') {
+    AV.nombre = $('#q-nombre')?.value ?? AV.nombre;
     refresca(false);
   } else repintaHoja(hojaAvatar());
 }
@@ -663,6 +667,30 @@ function ofreceAvisos() {
     abreHoja(hojaAvisos());
   }, ESPERA_OFRECER_AVISOS);
 }
+
+// Primera vez que se llega a Inicio en la app de iPhone o en la web instalada (SPEC 3.20): el mismo panel, sin esperar a un grupo.
+const ESPERA_PRIMER_AVISO = 600;
+function ofreceAvisosAlAbrir() {
+  if (!(esApp || instalada()) || !Av.hay || Av.permiso() !== 'default' || A.ajuste('avisosPreguntado') || A.ajuste('avisos')) return;
+  setTimeout(() => {
+    if (V.vista !== 'inicio' || app.classList.contains('hoja') || GU || A.ajuste('avisosPreguntado')) return;
+    abreHoja(hojaAvisos());
+  }, ESPERA_PRIMER_AVISO);
+}
+
+/** Mueve el relleno de un selector de Ajustes a la opción tocada, sin repintar: así se ve deslizarse. */
+function mueveSelector(accion, v) {
+  const b = $(`.seg [data-a="${accion}"][data-v="${v}"]`);
+  if (!b) return;
+  const botones = [...b.parentNode.querySelectorAll('button')];
+  for (const x of botones) {
+    x.classList.toggle('on', x === b);
+    x.setAttribute('aria-pressed', String(x === b));
+  }
+  b.parentNode.dataset.i = String(botones.indexOf(b));
+}
+// Lo que tarda el relleno en llegar (--t-tab): la pantalla se repinta después.
+const T_SELECTOR = 320;
 
 async function activaAvisos() {
   const r = await Av.activa(A.ajuste('formatoAvisos') ?? 'completa');
@@ -842,6 +870,7 @@ function sigueTrasAcceso() {
   C = { modo: 'entrar', correo: '', primera: false, despues: null };
   ir({ vista: 'inicio', desdeAcceso: null }, { reemplaza: true });
   if (codigo) abreCodigo(codigo);
+  else ofreceAvisosAlAbrir();
 }
 
 /**
@@ -987,6 +1016,7 @@ const acciones = {
     ofreceAvisos();
   },
   acceso: () => {
+    if (app.classList.contains('hoja')) cierraHoja();
     A.ponAjuste('accesoVisto', true);
     C = { modo: 'entrar', correo: '' };
     ir({ vista: 'acceso', desdeAcceso: V.vista });
@@ -1035,10 +1065,13 @@ const acciones = {
     AV = null;
     ir({ vista: 'ajustes', desde: V.vista === 'grupo' ? 'grupo' : 'inicio' });
   },
+  'aj-perfil': () => abreHoja(hojaPerfil(AV)),
+  'aj-cuenta': () => abreHoja(hojaCuenta()),
   'aj-nombre': () => {
     AV.nombre = $('#aj-nombre').value.trim();
     A.ponAjuste('miNombre', AV.nombre);
-    $('#aj-nombre').blur();
+    cierraHoja();
+    refresca(false);
     aviso(AV.nombre ? 'Nombre guardado' : 'Nombre quitado');
   },
   // Tema (SPEC 3.15): se aplica al momento; tema.js lo vuelve a poner al abrir la app.
@@ -1057,25 +1090,26 @@ const acciones = {
     A.ponAjuste('tema', v);
     U.anota('tema', '', v);
     window.ponTema?.(v);
-    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
-    refresca(false);
+    mueveSelector('aj-tema', v);
   },
   'aj-avisos': async (v) => {
-    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
+    mueveSelector('aj-avisos', v);
+    const repinta = () => V.vista === 'ajustes' && refresca(false);
     if (v === 'no') {
       A.ponAjuste('avisos', false);
-      refresca(false);
+      setTimeout(repinta, T_SELECTOR);
       await Av.desactiva();
       return aviso('Avisos apagados');
     }
     await activaAvisos();
-    refresca(false);
+    repinta();
   },
   'aj-formato': (v) => {
     A.ponAjuste('formatoAvisos', v);
-    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
-    refresca(false);
-    $('.noti')?.classList.add('cambia');
+    mueveSelector('aj-formato', v);
+    const vista = $('#aj-vista');
+    if (vista) vista.innerHTML = vistaFormato(v);
+    $('#aj-vista .noti')?.classList.add('cambia');
     Av.actualiza(v);
   },
   'avisos-si': async () => {
@@ -1090,13 +1124,11 @@ const acciones = {
   'aj-uso': (v) => {
     if (v === 'no') U.vacia(); // lo ya sumado se envía; desde ahora no se cuenta nada
     A.ponAjuste('uso', v === 'si');
-    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
-    refresca(false);
+    mueveSelector('aj-uso', v);
   },
   'aj-vibra': (v) => {
     A.ponAjuste('vibra', v === 'si');
-    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
-    refresca(false);
+    mueveSelector('aj-vibra', v);
   },
   'cambiar-clave': () => {
     const clave = $('#aj-clave').value;
@@ -1109,6 +1141,7 @@ const acciones = {
   },
   salir: () =>
     conCuenta(async () => (await A.cierraSesion(), {}), () => {
+      if (app.classList.contains('hoja')) cierraHoja();
       refresca(false);
       aviso('Sesión cerrada');
     }),
@@ -1706,6 +1739,7 @@ revisaArchivados();
 if (parametros.has('guia') || (enMovil && !instalada() && !A.ajuste('guiaVista'))) entrada.then(() => abreGuia(codigo));
 // Al acabar la animación de entrada, la ayuda del gesto de archivar (si la guía no la tapa).
 entrada.then(() => { if (!GU) ensenaPistas(); });
+entrada.then(ofreceAvisosAlAbrir);
 
 // La nube: recupera la sesión, trae los grupos y avisa de los cambios de cuenta.
 A.conecta((evento) => {
