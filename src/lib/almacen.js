@@ -1,15 +1,16 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.26';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.27';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.27';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.7.26';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.26';
-import * as N from './nube.js?v=0.7.26';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.26';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.26';
-import { grupoDemo } from './demo.js?v=0.7.26';
-import { hoy } from './fechas.js?v=0.7.26';
+import { fusiona } from '../domain/fusion.js?v=0.7.27';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.27';
+import * as N from './nube.js?v=0.7.27';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.27';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.27';
+import { grupoDemo } from './demo.js?v=0.7.27';
+import { hoy } from './fechas.js?v=0.7.27';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -73,6 +74,21 @@ function paraNube(g) {
 // Texto de cada grupo tal como está en el servidor, para saber cuáles tienen cambios sin subir.
 const subido = new Map();
 for (const g of E.grupos) if (!g.sucio) subido.set(g.id, JSON.stringify(paraNube(g)));
+// Lo que ya está en este dispositivo se convierte al arrancar (sin red también); lo compartido queda pendiente de subir.
+// Grupos cuya subida pendiente es solo esa conversión: se suben sin avisar a nadie (pedido por Luis, 14/12/2026).
+const callados = new Map(); // grupo → entradas de historial al convertir
+{
+  let algo = false;
+  for (const g of E.grupos) {
+    const limpio = !g.sucio;
+    if (!convierte(g)) continue;
+    algo = true;
+    if (!enNube(g)) continue;
+    g.sucio = true;
+    if (limpio) callados.set(g.id, g.historial.length);
+  }
+  if (algo) guardaLocal();
+}
 let falloNube = false;
 let reloj = null;
 
@@ -140,6 +156,14 @@ async function pasada() {
     }
   }
 
+  // Los pagos marcados con versiones anteriores pasan a deudas saldadas y suben con lo demás.
+  for (const l of E.grupos) {
+    const limpio = !l.sucio;
+    if (!convierte(l) || !enNube(l)) continue;
+    l.sucio = true;
+    if (limpio) callados.set(l.id, l.historial.length); // solo sube la conversión: no hay nada que avisar
+  }
+
   // 3. Lo cambiado aquí sube al servidor.
   for (const l of E.grupos.filter((g) => enNube(g) && g.v != null)) {
     if (l.yo && l.yo !== l.yoNube) {
@@ -152,7 +176,9 @@ async function pasada() {
       if (version > 0) {
         l.v = version;
         subido.set(l.id, texto);
-        N.avisa(l.id); // los demás miembros reciben un aviso en el móvil (SPEC 3.12)
+        const callado = callados.get(l.id) === JSON.parse(texto).historial.length; // si además hay algo nuevo, sí se avisa
+        callados.delete(l.id);
+        if (!callado) N.avisa(l.id); // los demás miembros reciben un aviso en el móvil (SPEC 3.12)
         l.sucio = JSON.stringify(paraNube(l)) !== texto; // por si se ha tocado mientras subía
       } else {
         const r = desdeNube(await N.uno(l.id)); // alguien escribió antes: se mezcla y se reintenta
@@ -226,13 +252,13 @@ export async function traePorCodigo(codigo) {
   return grupo(r.id);
 }
 
-/** Cierra la sesión: sube lo pendiente y quita de este dispositivo los grupos compartidos. */
 /** Sube lo pendiente (para que los demás no pierdan nada) y borra la cuenta en el servidor. */
 export async function borraCuenta() {
   await sincroniza();
   return N.borraCuenta();
 }
 
+/** Cierra la sesión: sube lo pendiente y quita de este dispositivo los grupos compartidos. */
 export async function cierraSesion() {
   await sincroniza();
   await N.sal();
@@ -268,8 +294,14 @@ export const catDe = (gasto) => (gasto.categoria === 'ia' ? gasto.catIA || 'otro
 /** Saldos y pagos mínimos del grupo, con la marca de cuáles están hechos. */
 export function cuentas(g) {
   const s = saldos(g.miembros.map((m) => m.id), g.gastos);
-  const pagos = pagosMinimos(s.saldo, s.orden).map((p) => ({ ...p, clave: clavePago(p), hecho: g.pagados.includes(clavePago(p)) }));
-  return { ...s, pagos, vivos: g.gastos.filter((x) => !x.eliminado) };
+  const vivos = g.gastos.filter((x) => !x.eliminado && !esSaldada(x));
+  // Deudas saldadas (SPEC 3.5): los pagos ya hechos. No cuentan como gastos.
+  const saldadas = g.gastos.filter((x) => !x.eliminado && esSaldada(x)).sort((a, b) => (a.creado < b.creado ? -1 : 1));
+  const pagos = [
+    ...pagosMinimos(s.saldo, s.orden).map((p) => ({ ...p, clave: clavePago(p), hecho: false })),
+    ...saldadas.map((x) => ({ ...pagoDe(x), clave: `ds:${x.id}`, hecho: true, gasto: x.id })),
+  ];
+  return { ...s, pagos, vivos, saldadas };
 }
 
 /** El grupo de ejemplo (el viaje a la India): vive solo en este dispositivo y nunca se sube. */
@@ -348,6 +380,17 @@ function anota(g, tipo, gasto, antes = null, despues = null, nota = null, extra 
   const hora = new Date().toISOString();
   if (gasto) gasto.modificado = hora; // para saber qué cambio es el más reciente al fusionar dos copias
   g.historial.push({ id: nuevoId(), autor: g.yo, tipo, gasto: gasto?.id ?? null, concepto: gasto?.concepto ?? null, antes, despues, nota, hora, ...extra });
+}
+
+/**
+ * Pasa a deudas saldadas los pagos marcados con versiones anteriores (SPEC 3.5). No anota nada en el historial,
+ * así que no avisa a nadie. Devuelve si ha cambiado algo.
+ */
+function convierte(g) {
+  if (!g.pagados?.length) return false;
+  g.gastos.push(...convierteMarcas(g, (h) => hoy(new Date(h)), new Date().toISOString()));
+  g.pagados = [];
+  return true;
 }
 
 /** Al cambiar un gasto los pagos se recalculan: solo siguen marcados los que siguen existiendo tal cual. */
@@ -554,15 +597,17 @@ export function cierraRevision(gid, id) {
 
 /**
  * Marca o desmarca un pago como hecho y lo anota en el historial (tipos `pago` y `pago-quitado`).
+ * Marcarlo añade una deuda saldada (SPEC 3.5); desmarcarlo la quita (borrado lógico, para que llegue a los demás).
  * Marcarlo avisa a la otra persona del pago (SPEC 3.12). Devuelve cómo queda.
  */
 export function alternaPago(gid, clave) {
   const g = grupo(gid);
   const p = cuentas(g).pagos.find((x) => x.clave === clave);
   if (!p) return false;
-  const estaba = g.pagados.includes(clave);
-  g.pagados = estaba ? g.pagados.filter((c) => c !== clave) : [...g.pagados, clave];
-  anota(g, estaba ? 'pago-quitado' : 'pago', null, null, p.importe, null, { pago: { de: p.de, a: p.a } });
+  const hora = new Date().toISOString();
+  if (p.hecho) Object.assign(g.gastos.find((x) => x.id === p.gasto), { eliminado: true, modificado: hora });
+  else g.gastos.push(nuevaSaldada({ id: nuevoId(), de: p.de, a: p.a, importe: p.importe, fecha: hoy(), hora }));
+  anota(g, p.hecho ? 'pago-quitado' : 'pago', null, null, p.importe, null, { pago: { de: p.de, a: p.a } });
   guarda();
-  return !estaba;
+  return !p.hecho;
 }

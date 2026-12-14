@@ -55,7 +55,7 @@ test('los gastos eliminados no cuentan', () => {
 test('grupo de ejemplo: 6 personas y 36 gastos, la suma de saldos es cero al céntimo', () => {
   const g = grupoDemo();
   const ids = g.miembros.map((m) => m.id);
-  const vivos = g.gastos.filter((x) => !x.eliminado);
+  const vivos = g.gastos.filter((x) => !x.eliminado && !x.saldada); // el ejemplo trae una deuda saldada, que no es un gasto
   assert.equal(ids.length, 6);
   assert.equal(vivos.length, 36);
   const r = saldos(ids, g.gastos);

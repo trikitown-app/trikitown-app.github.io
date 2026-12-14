@@ -88,8 +88,10 @@ export const partesDe = (gasto, orden) => partes(gasto.importe, gasto.participan
 /**
  * Lo que ha pagado cada uno, lo que le toca y su saldo (pagado − parte).
  * La suma de saldos es siempre cero.
+ * Una deuda saldada (gasto con `saldada`, SPEC 3.5) mueve el saldo de quien paga a quien cobra,
+ * pero no cuenta como pagado, como parte ni en el total.
  * @param {string[]} miembros ids en su orden fijo
- * @param {GastoFijos[]} gastos
+ * @param {(GastoFijos & { saldada?: boolean })[]} gastos
  */
 export function saldos(miembros, gastos) {
   const orden = [...miembros];
@@ -98,13 +100,20 @@ export function saldos(miembros, gastos) {
 
   const pagado = Object.fromEntries(orden.map((id) => [id, 0]));
   const parte = Object.fromEntries(orden.map((id) => [id, 0]));
+  const saldado = Object.fromEntries(orden.map((id) => [id, 0]));
   let total = 0;
   for (const g of vivos) {
+    const reparto = Object.entries(partesDe(g, orden));
+    if (g.saldada) {
+      saldado[g.pagador] += g.importe;
+      for (const [id, c] of reparto) saldado[id] -= c;
+      continue;
+    }
     total += g.importe;
     pagado[g.pagador] += g.importe;
-    for (const [id, c] of Object.entries(partesDe(g, orden))) parte[id] += c;
+    for (const [id, c] of reparto) parte[id] += c;
   }
-  const saldo = Object.fromEntries(orden.map((id) => [id, pagado[id] - parte[id]]));
+  const saldo = Object.fromEntries(orden.map((id) => [id, pagado[id] - parte[id] + saldado[id]]));
   return { orden, pagado, parte, saldo, total };
 }
 

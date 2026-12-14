@@ -4,8 +4,8 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.7.26';
-import { propiasValidas } from './propias.js?v=0.7.26';
+import { ticketValido } from './tickets.js?v=0.7.27';
+import { propiasValidas } from './propias.js?v=0.7.27';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -101,6 +101,8 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
       for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
       for (const k of ['fijos', 'revision', 'editado', 'eliminado']) if (!(k in x)) delete limpio[k]; // no se añaden campos que no estaban
+      // Deuda saldada (SPEC 3.5): solo vale `true` y con una sola persona que cobra; si no, es un gasto normal.
+      if ('saldada' in x && !(x.saldada === true && participantes.length === 1)) delete limpio.saldada;
       return limpio;
     })
     .filter((x) => x.participantes.length > 0); // sin nadie entre quien repartir no se puede usar

@@ -8,7 +8,7 @@ import { diaLargo } from '../src/lib/fechas.js';
 
 const india = () => {
   const g = grupoDemo();
-  const gastos = g.gastos.filter((x) => !x.eliminado).map((x) => ({ ...x, cat: categoriaPorReglas(x.concepto) }));
+  const gastos = g.gastos.filter((x) => !x.eliminado && !x.saldada).map((x) => ({ ...x, cat: categoriaPorReglas(x.concepto) }));
   return { g, inf: informe({ miembros: g.miembros, gastos }) };
 };
 

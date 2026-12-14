@@ -3,7 +3,8 @@
 // se vea todo: reparto entre algunos, un gasto de una sola persona, importes a mano, dos ediciones en
 // revisión (una cambia el importe, otra el importe y quién entra), un gasto editado y revisado, uno eliminado, un pago ya marcado,
 // las siete categorías y un día sin gastos en mitad del viaje.
-import { saldos, pagosMinimos, clavePago } from '../domain/saldos.js?v=0.7.26';
+import { saldos, pagosMinimos } from '../domain/saldos.js?v=0.7.27';
+import { nuevaSaldada } from '../domain/saldadas.js?v=0.7.27';
 
 const TODOS = ['tu', 'ana', 'marcos', 'lucia', 'dani', 'paula'];
 const menos = (...fuera) => TODOS.filter((id) => !fuera.includes(id));
@@ -102,6 +103,7 @@ export function grupoDemo() {
   // Un pago ya marcado entre dos personas que no son quien mira, para que se vea el avance.
   const s = saldos(TODOS, gastos);
   const hecho = pagosMinimos(s.saldo, s.orden).find((p) => p.de !== 'tu' && p.a !== 'tu');
+  if (hecho) gastos.push(nuevaSaldada({ id: 'demo-ds1', ...hecho, fecha: dia(14), hora: `${dia(14)}T20:31:00` }));
   if (hecho) historial.unshift({ autor: hecho.a, tipo: 'pago', gasto: null, concepto: null, antes: null, despues: hecho.importe, pago: { de: hecho.de, a: hecho.a }, hora: `${dia(14)}T20:31:00` });
   return {
     id: 'demo-india',
@@ -120,7 +122,7 @@ export function grupoDemo() {
       { id: 'paula', nombre: 'Paula', color: 6, avatar: '🐒' },
     ],
     gastos,
-    pagados: hecho ? [clavePago(hecho)] : [],
+    pagados: [],
     historial: historial.map((h, i) => ({ id: `demo-h${i + 1}`, ...h })),
   };
 }

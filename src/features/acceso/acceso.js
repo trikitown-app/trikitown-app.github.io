@@ -1,8 +1,8 @@
 // Acceso: entrar o crear cuenta con correo y contraseña, o con Google.
 // La contraseña viaja directa al servidor de cuentas, que la guarda cifrada: la app no la conserva.
-import * as A from '../../lib/almacen.js?v=0.7.26';
-import { esc, icono, I } from '../../ui/html.js?v=0.7.26';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.26';
+import * as A from '../../lib/almacen.js?v=0.7.27';
+import { esc, icono, I } from '../../ui/html.js?v=0.7.27';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.27';
 
 // Dentro de la app de iPhone, Google aún no funciona (fase C de la App Store) y la política se abre en Safari (SPEC 3.18).
 const BOTON_GOOGLE = esApp ? '' : '<div class="g-boton" id="g-boton"><button class="btn alto" data-a="entrar-google">Continuar con Google</button></div>';

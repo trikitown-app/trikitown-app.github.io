@@ -1,10 +1,10 @@
 // Pestaña Gastos: buscador con Invitar y Mi ficha, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.7.26';
-import { catInfo } from '../../lib/categorias.js?v=0.7.26';
-import { diaLargo } from '../../lib/fechas.js?v=0.7.26';
-import { partesDe } from '../../domain/saldos.js?v=0.7.26';
-import { formato } from '../../domain/dinero.js?v=0.7.26';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.7.26';
+import * as A from '../../lib/almacen.js?v=0.7.27';
+import { catInfo } from '../../lib/categorias.js?v=0.7.27';
+import { diaLargo } from '../../lib/fechas.js?v=0.7.27';
+import { partesDe } from '../../domain/saldos.js?v=0.7.27';
+import { formato } from '../../domain/dinero.js?v=0.7.27';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.7.27';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? 'a medida' : `entre ${x.participantes.length}`);
@@ -21,21 +21,31 @@ export function filaGasto(g, x, derecha) {
       <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${derecha}</span></span></button></div>`;
 }
 
+/** Fila de una deuda saldada (SPEC 3.5): no se edita ni se desliza; al tocarla se va a Saldos, donde se desmarca. */
+export function filaSaldada(g, x) {
+  return `<button class="row" data-a="pestana" data-v="saldos"><span class="ic" style="--c:var(--pos)">${icono(I.hecho)}</span>
+    <span class="g"><span class="t">Deuda saldada</span><span class="mut">${esc(A.quien(g, x.pagador))} → ${esc(A.quien(g, x.participantes[0]))}</span></span>
+    <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">pagado</span></span></button>`;
+}
+
 /** La lista sola, para refrescarla mientras se escribe en el buscador. */
 export function listaGastos(g, k, V) {
   const q = V.q.trim().toLowerCase();
-  let lista = k.vivos;
-  if (q) lista = lista.filter((x) => `${x.concepto} ${catInfo(g, A.catDe(x)).n} ${A.quien(g, x.pagador)} ${A.miembro(g, x.pagador).nombre}`.toLowerCase().includes(q));
+  let lista = [...k.vivos, ...k.saldadas];
+  const cat = (x) => (x.saldada ? `${A.quien(g, x.participantes[0])} ${A.miembro(g, x.participantes[0]).nombre}` : catInfo(g, A.catDe(x)).n);
+  if (q) lista = lista.filter((x) => `${x.concepto} ${cat(x)} ${A.quien(g, x.pagador)} ${A.miembro(g, x.pagador).nombre}`.toLowerCase().includes(q));
   if (!lista.length) return `<p class="mut peq">${q ? 'Ningún gasto coincide.' : 'Sin gastos todavía. Toca + para añadir el primero.'}</p>`;
   const dias = [...new Set(lista.map((x) => x.fecha))].sort().reverse();
   return dias
     .map((d) => {
       const delDia = lista.filter((x) => x.fecha === d).sort((a, b) => (a.creado < b.creado ? 1 : -1));
+      const gastos = delDia.filter((x) => !x.saldada); // las deudas saldadas no suman en el total del día
       const filas = delDia.map((x) => {
+        if (x.saldada) return filaSaldada(g, x);
         const mia = g.yo && x.participantes.includes(g.yo) ? `tu parte ${formato(partesDe(x, k.orden)[g.yo])}` : 'no participas';
         return filaGasto(g, x, mia);
       });
-      return `<div><div class="mut fila entre dia"><span>${diaLargo(d)}</span><span>${formato(delDia.reduce((a, x) => a + x.importe, 0))}</span></div><div class="card">${filas.join('')}</div></div>`;
+      return `<div><div class="mut fila entre dia"><span>${diaLargo(d)}</span><span>${gastos.length ? formato(gastos.reduce((a, x) => a + x.importe, 0)) : ''}</span></div><div class="card">${filas.join('')}</div></div>`;
     })
     .join('');
 }

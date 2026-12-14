@@ -56,21 +56,33 @@ test('gasto: alta, edición con valor anterior y nuevo, borrado lógico y restau
   assert.ok(g.historial.every((h) => h.autor === g.yo && h.hora));
 });
 
-test('pagos: se marcan, y al cambiar un gasto solo siguen marcados los que no han cambiado', () => {
+test('pagos: marcar añade una deuda saldada que cambia el saldo, y un gasto nuevo no la borra', () => {
   A.borraTodo();
   const gid = A.cargaDemo();
   const g = A.grupo(gid);
-  g.pagados.length = 0; // el ejemplo trae un pago ya marcado
-  const pagos = A.cuentas(g).pagos;
-  assert.ok(pagos.length > 1);
-  assert.equal(A.alternaPago(gid, pagos[0].clave), true);
-  assert.equal(A.cuentas(g).pagos[0].hecho, true);
-  assert.equal(A.alternaPago(gid, pagos[0].clave), false);
-  for (const p of pagos) A.alternaPago(gid, p.clave);
-  A.guardaGasto(gid, { concepto: 'Peaje', importe: 700, pagador: 'tu', participantes: ['tu', 'ana'], categoria: 'ia' });
+  const antes = A.cuentas(g);
+  assert.equal(antes.pagos.filter((p) => p.hecho).length, 1, 'el ejemplo trae un pago ya hecho');
+  assert.equal(antes.saldadas.length, 1);
+  assert.equal(antes.vivos.length, 36);
+  const p = antes.pagos.find((x) => !x.hecho);
+  assert.equal(A.alternaPago(gid, p.clave), true);
   const tras = A.cuentas(g);
-  assert.ok(tras.pagos.some((p) => !p.hecho), 'los pagos que cambian vuelven a estar pendientes');
-  assert.ok(g.pagados.every((c) => tras.pagos.some((p) => p.clave === c)));
+  assert.equal(tras.saldo[p.de], antes.saldo[p.de] + p.importe);
+  assert.equal(tras.saldo[p.a], antes.saldo[p.a] - p.importe);
+  assert.deepEqual([tras.total, tras.vivos.length, tras.saldadas.length], [antes.total, 36, 2]);
+  assert.ok(!tras.pagos.some((x) => !x.hecho && x.clave === p.clave), 'ya no está pendiente');
+  // Un gasto nuevo recalcula los pendientes pero los pagos hechos siguen hechos.
+  A.guardaGasto(gid, { concepto: 'Peaje', importe: 700, pagador: 'tu', participantes: ['tu', 'ana'], categoria: 'ia' });
+  assert.equal(A.cuentas(g).pagos.filter((x) => x.hecho).length, 2);
+  // Desmarcar quita la deuda (borrado lógico) y el saldo vuelve.
+  const hecho = A.cuentas(g).pagos.find((x) => x.hecho && x.de === p.de && x.a === p.a && x.importe === p.importe);
+  assert.equal(A.alternaPago(gid, hecho.clave), false);
+  assert.equal(A.cuentas(g).saldadas.length, 1);
+  assert.equal(g.gastos.find((x) => x.id === hecho.gasto).eliminado, true);
+  // Saldadas todas, todos a cero.
+  for (let n = 0; n < 20 && A.cuentas(g).pagos.some((x) => !x.hecho); n++) A.alternaPago(gid, A.cuentas(g).pagos.find((x) => !x.hecho).clave);
+  assert.ok(Object.values(A.cuentas(g).saldo).every((v) => v === 0));
+  assert.equal(g.pagados.length, 0);
 });
 
 test('editar deja el gasto en revisión con el gasto de antes; aprobar lo deja así y no lo aprueba quien editó', () => {
@@ -137,11 +149,10 @@ test('pagos: marcar y desmarcar quedan en el historial con quién paga a quién'
   A.borraTodo();
   const gid = A.cargaDemo();
   const g = A.grupo(gid);
-  g.pagados.length = 0; // el ejemplo trae un pago ya marcado
-  const p = A.cuentas(g).pagos[0];
+  const p = A.cuentas(g).pagos.find((x) => !x.hecho);
   assert.equal(A.alternaPago(gid, p.clave), true);
   assert.deepEqual([g.historial.at(-1).tipo, g.historial.at(-1).despues, g.historial.at(-1).pago], ['pago', p.importe, { de: p.de, a: p.a }]);
-  assert.equal(A.alternaPago(gid, p.clave), false);
+  assert.equal(A.alternaPago(gid, A.cuentas(g).pagos.findLast((x) => x.hecho).clave), false);
   assert.equal(g.historial.at(-1).tipo, 'pago-quitado');
   assert.equal(A.alternaPago(gid, 'no>existe:1'), false);
 });
