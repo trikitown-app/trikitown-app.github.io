@@ -1,0 +1,36 @@
+# Mantiene despierto el proyecto de Supabase (plan gratuito: se duerme tras 7 días sin uso).
+# Hace una consulta mínima con la clave pública que ya lleva la app. No lee datos ni cambia nada:
+# la respuesta esperada es «permiso denegado» (42501), que demuestra que la base de datos responde.
+# Si responde otra cosa, la tarea falla y GitHub avisa por correo. Ver docs/DECISIONS.md «Supabase despierto».
+name: Mantener Supabase despierto
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: src/lib/nube.js
+          sparse-checkout-cone-mode: false
+
+      - name: Consulta mínima a Supabase
+        run: |
+          direccion=$(grep -o 'https://[a-z]*\.supabase\.co' src/lib/nube.js | head -1)
+          clave=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' src/lib/nube.js | head -1)
+          codigo=$(curl -s -m 60 -o respuesta.json -w '%{http_code}' \
+            "$direccion/rest/v1/grupos?select=id&limit=1" -H "apikey: $clave")
+          echo "Supabase respondió $codigo"
+          if ! grep -q '42501' respuesta.json; then
+            echo "Respuesta inesperada: puede que el proyecto esté dormido. Revísalo en el panel de Supabase."
+            cat respuesta.json
+            exit 1
+          fi
