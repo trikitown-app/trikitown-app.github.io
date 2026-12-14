@@ -37,6 +37,8 @@
   --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px;
   /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
   --estrella: #E9EEFF; --cielo-a: #141B3F; --cielo-b: #0D1230; --h-cielo: 420px; --accion: 48px;
+  /* Nieve de Navidad en tema claro (14/12/2026, SPEC 3.2) */
+  --copo: #FFFFFF; --copo-sombra: rgb(70 95 140 / .45); --nieve-a: #D6E4F5; --nieve-b: #EAF0F8;
   --touch: 44px; --hueco-hoja: 60px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
   --w-app: 430px;         /* ancho máximo de la app en escritorio */
   --h-nav: 66px;          /* barra inferior */

@@ -625,7 +625,12 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   background: radial-gradient(120% 70% at 50% 0%, var(--cielo-a), var(--cielo-b) 55%, transparent);
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
 }
-[data-tema="claro"] .cielo { display: none; }
+[data-tema="claro"]:not([data-nieve]) .cielo { display: none; }
+/* Navidad en tema claro: cielo de invierno con copos, un árbol y el trineo de Papá Noel (SPEC 3.2). */
+[data-tema="claro"][data-nieve] .cielo {
+  color: var(--copo); background: linear-gradient(var(--nieve-a), var(--nieve-b) 60%, transparent);
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent);
+}
 #app.escribe .nav, #app.escribe .fab { opacity: 0; pointer-events: none; transition: opacity var(--t-press) var(--ease-out); }
 .heroe { padding: 4px 0 0; }
 .heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 500; letter-spacing: -1px; margin: 2px 0 4px; }
