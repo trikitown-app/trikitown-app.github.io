@@ -1,8 +1,8 @@
 // Inicio: lista de grupos, burbuja con el saldo total y sus paneles (deudas, nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.7.39';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.39';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.7.39';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.7.39';
+import * as A from '../../lib/almacen.js?v=0.7.40';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.40';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.7.40';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.7.40';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -24,7 +24,7 @@ function tarjeta(g, i) {
   const quita = A.esEjemplo(g) ? `<button class="quita-ej" data-a="quitar-ejemplo-inicio" data-v="${g.id}" aria-label="Quitar el grupo de ejemplo"><span>${icono(I.quitar)}</span></button>` : '';
   // Deslizar a la izquierda archiva o desarchiva (SPEC 3.1); el texto de debajo se ve al apartar la tarjeta.
   return `<div class="tarjeta desliza"><span class="hint hr" aria-hidden="true">${archivado ? 'Desarchivar' : 'Archivar'}</span><button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
-      <span class="letra" style="--c:var(--av-${(i % 7) + 1})" aria-hidden="true">${esc((g.nombre[0] ?? '?').toUpperCase())}</span>
+      ${letraGrupo(g, i)}
       <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}</span></span>
       <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s)}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? 'tu saldo' : 'en paz') : 'sin entrar'}</span></span>
     </button>${quita}</div>`;
@@ -74,12 +74,14 @@ export function hojaDeudas() {
 }
 
 /**
- * @param {{ nombre: string, yo: string, otros: string[] }} N lo que lleva escrito
+ * @param {{ nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean }} N lo que lleva escrito y el icono del grupo
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
   return `<div class="grab"></div><h1>Nuevo grupo</h1>
-    <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo. Por ejemplo, Lisboa" maxlength="60" autocomplete="off" value="${esc(N.nombre)}">
+    <div class="yo"><button class="elige cuadro" data-a="ng-icono-abrir" aria-label="Elegir el icono del grupo" aria-expanded="${N.iconoAbierto}">${letraGrupo({ nombre: N.nombre || '?', icono: N.icono })}</button>
+      <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo. Por ejemplo, Lisboa" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
+    ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono') : ''}
     <div class="col"><div class="sec">Tú</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar }, 44)}</button>
         <input class="inp" id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"></div>

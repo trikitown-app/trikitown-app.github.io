@@ -38,6 +38,10 @@ export const I = {
 export const avatar = (m, tam = 36) =>
   `<span class="av av-${tam}${m.avatar ? ' em' : ''}" style="--c:var(--av-${m.color})" aria-hidden="true">${esc(m.avatar || (m.nombre[0] ?? '?').toUpperCase())}</span>`;
 
+/** Recuadro de un grupo: su icono (un emoji, SPEC 3.19) o la inicial de su nombre. `i`: su puesto en la lista, que da el color. */
+export const letraGrupo = (g, i = 0) =>
+  `<span class="letra${g.icono ? ' em' : ''}" style="--c:var(--av-${(i % 7) + 1})" aria-hidden="true">${esc(g.icono || (g.nombre.trim()[0] ?? '?').toUpperCase())}</span>`;
+
 /** Clase de color según el signo. El signo (+ o −) va siempre escrito además del color. */
 export const cls = (c) => (c > 0 ? 'pos' : c < 0 ? 'neg' : '');
 

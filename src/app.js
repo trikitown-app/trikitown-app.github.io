@@ -1,33 +1,33 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.39';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.39';
-import { esc, partido } from './ui/html.js?v=0.7.39';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.39';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.39';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.39';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.39';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.39';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.39';
-import { buscaOAnade } from './domain/propias.js?v=0.7.39';
-import { CATS } from './lib/categorias.js?v=0.7.39';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.39';
-import * as T from './lib/tickets.js?v=0.7.39';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.39';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.39';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.39';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.39';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.39';
-import * as Av from './lib/avisos.js?v=0.7.39';
-import { intro } from './features/intro/intro.js?v=0.7.39';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.39';
-import { alternaTodos } from './domain/reparto.js?v=0.7.39';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.39';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.39';
-import * as N from './lib/nube.js?v=0.7.39';
-import * as U from './lib/uso.js?v=0.7.39';
-import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.39';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.39';
+import * as A from './lib/almacen.js?v=0.7.40';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.40';
+import { esc, partido } from './ui/html.js?v=0.7.40';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.40';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.40';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.40';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.40';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.40';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.40';
+import { buscaOAnade } from './domain/propias.js?v=0.7.40';
+import { CATS } from './lib/categorias.js?v=0.7.40';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.40';
+import * as T from './lib/tickets.js?v=0.7.40';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.40';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.40';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.40';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.40';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.40';
+import * as Av from './lib/avisos.js?v=0.7.40';
+import { intro } from './features/intro/intro.js?v=0.7.40';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.40';
+import { alternaTodos } from './domain/reparto.js?v=0.7.40';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.40';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.40';
+import * as N from './lib/nube.js?v=0.7.40';
+import * as U from './lib/uso.js?v=0.7.40';
+import { pideAccesoNativo, altoInstalada } from './lib/plataforma.js?v=0.7.40';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.40';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -53,6 +53,7 @@ let profundidad = 0; // pasos hacia delante en el historial del navegador, para 
 
 let F = null; // formulario de gasto abierto
 let G = null; // formulario de grupo nuevo
+let ED = null; // nombre e icono de un grupo que se están cambiando
 let AV = null; // avatar que se está eligiendo: al crear un grupo, al unirse, desde la ficha o en ajustes
 /** Pantalla de acceso. `primera`: la de bienvenida, la primera vez (SPEC 7); `despues`: enlace de invitación al que seguir. */
 let C = { modo: 'entrar', correo: '', primera: false, despues: null };
@@ -432,6 +433,14 @@ function revisaArchivados() {
   return vuelven.length > 0;
 }
 
+/** Un grupo que otra persona ha eliminado desaparece de aquí al sincronizar (SPEC 3.19): se avisa y, si estaba abierto, se vuelve a Inicio. */
+function revisaEliminados() {
+  const idos = A.recienEliminados();
+  if (!idos.length) return;
+  if ((V.vista === 'grupo' || V.vista === 'persona') && !grupoActual() && app.classList.contains('hoja')) cierraHoja();
+  aviso(`«${idos[0]}» se ha eliminado`);
+}
+
 // ---------- Navegación ----------
 
 function ir(cambios, { anim = true, reemplaza = false } = {}) {
@@ -514,7 +523,7 @@ function cierraHoja() {
   $(`#v-${V.vista}`).inert = false;
   if (hoja.contains(document.activeElement)) document.activeElement.blur(); // baja el teclado
   if (F && !F.id && !F.guardado) U.anota('gasto-abandona', '', U.tramoTiempo(Date.now() - F.t0));
-  F = G = null;
+  F = G = ED = null;
   setTimeout(ensenaPistas, 0); // si el panel tapó la ayuda del gesto, sale al cerrarlo
   if (AV?.donde !== 'quien' && AV?.donde !== 'ajustes') AV = null;
 }
@@ -834,6 +843,30 @@ function sigueTrasAcceso() {
   if (codigo) abreCodigo(codigo);
 }
 
+/**
+ * Elimina el grupo abierto o sale de él (SPEC 3.19) y vuelve a Inicio. Va al servidor, así que el botón espera
+ * y no se puede repetir. No ofrece Deshacer.
+ */
+async function fueraGrupo(hacer, esperando, hecho) {
+  if (ocupado) return;
+  ocupado = true;
+  const boton = hoja.querySelector('.btn.peligro');
+  const texto = boton?.textContent;
+  if (boton) [boton.disabled, boton.textContent] = [true, esperando];
+  try {
+    const r = await hacer(V.gid);
+    if (r.error) return aviso(r.error);
+    cierraHoja();
+    atras();
+    aviso(hecho);
+  } catch {
+    if (boton?.isConnected) [boton.disabled, boton.textContent] = [false, texto];
+    aviso(navigator.onLine === false ? 'Sin conexión. Prueba cuando vuelva' : 'No se ha podido. Prueba otra vez');
+  } finally {
+    ocupado = false;
+  }
+}
+
 /** Hace un cambio en los datos, repinta y ofrece deshacerlo. */
 function cambia(texto, hacer, { cerrar = true, anim = false } = {}) {
   const foto = A.instantanea();
@@ -858,7 +891,7 @@ const acciones = {
     abreGrupo(v, 'saldos');
   },
   'nuevo-grupo': () => {
-    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [] };
+    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
     abreHoja(hojaNuevoGrupo(G, AV));
   },
@@ -866,6 +899,17 @@ const acciones = {
     if (!anadePersona()) return;
     repintaHoja(hojaNuevoGrupo(G, AV));
     $('#ng-persona').focus();
+  },
+  'ng-icono-abrir': () => {
+    leeGrupoNuevo();
+    G.iconoAbierto = !G.iconoAbierto;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  'ng-icono': (v) => {
+    leeGrupoNuevo();
+    G.icono = v || null;
+    G.iconoAbierto = false;
+    repintaHoja(hojaNuevoGrupo(G, AV));
   },
   'quitar-persona': (v) => {
     leeGrupoNuevo();
@@ -901,7 +945,7 @@ const acciones = {
   },
   'crear-grupo': () => {
     anadePersona();
-    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar };
+    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono };
     if (!datos.nombre) return aviso('Pon un nombre al grupo');
     if (!datos.yo) return aviso('Pon tu nombre');
     const gid = A.creaGrupo(datos);
@@ -1149,6 +1193,32 @@ const acciones = {
     const ya = A.archivado(g);
     cambia(ya ? 'Vuelve a contar en tu saldo' : 'Ya no cuenta en tu saldo', () => A.archiva(gid, !ya), { cerrar: false });
   },
+  // Nombre, icono y eliminar (SPEC 3.19)
+  'editar-grupo': () => {
+    const g = grupoActual();
+    ED = { nombre: g.nombre, icono: g.icono ?? null };
+    abreHoja(hojaEditarGrupo(ED, A.grupos().indexOf(g)));
+  },
+  'eg-icono': (v) => {
+    ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
+    ED.icono = v || null;
+    repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
+  },
+  'guardar-grupo': () => {
+    const nombre = ($('#eg-nombre')?.value ?? ED.nombre).trim();
+    if (!nombre) return aviso('Pon un nombre al grupo');
+    const { icono } = ED;
+    const foto = A.instantanea();
+    const hay = A.renombra(V.gid, { nombre, icono });
+    cierraHoja();
+    if (!hay) return;
+    refresca(false);
+    aviso('Grupo cambiado', foto);
+  },
+  'eliminar-grupo': () => abreHoja(hojaEliminarGrupo(grupoActual())),
+  'salir-grupo': () => abreHoja(hojaSalirGrupo(grupoActual())),
+  'eliminar-grupo-si': () => fueraGrupo(A.eliminaGrupo, 'Eliminando…', 'Grupo eliminado'),
+  'salir-grupo-si': () => fueraGrupo(A.saleGrupo, 'Saliendo…', 'Has salido del grupo'),
   'quitar-ejemplo': () => cambia('Ejemplo quitado', () => A.quitaEjemplo(V.gid)),
   'quitar-ejemplo-inicio': (v) => cambia('Ejemplo quitado', () => A.quitaEjemplo(v)),
   pestana: (v) => {
@@ -1482,7 +1552,7 @@ document.addEventListener('input', (ev) => {
   }
 });
 
-const AL_PULSAR_INTRO = { 'f-cat-nueva': 'fcat-anade', 'f-importe-in': 'a-concepto', 'f-concepto': 'guardar', 'ng-persona': 'anadir-persona', 'un-enlace': 'entrar-enlace', 'q-nombre': 'soy-nuevo', 'ac-correo': 'entrar-correo', 'ac-clave': 'entrar-correo', 'aj-nombre': 'aj-nombre', 'aj-clave': 'cambiar-clave' };
+const AL_PULSAR_INTRO = { 'f-cat-nueva': 'fcat-anade', 'f-importe-in': 'a-concepto', 'f-concepto': 'guardar', 'ng-persona': 'anadir-persona', 'eg-nombre': 'guardar-grupo', 'un-enlace': 'entrar-enlace', 'q-nombre': 'soy-nuevo', 'ac-correo': 'entrar-correo', 'ac-clave': 'entrar-correo', 'aj-nombre': 'aj-nombre', 'aj-clave': 'cambiar-clave' };
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && visorAbierto()) return cierraVisor();
   if (ev.key === 'Escape' && GU) return cierraGuia();
@@ -1638,5 +1708,6 @@ document.querySelector('.fallo-carga')?.remove();
 // Otra pestaña ha cambiado los datos: se repinta sin animación.
 A.suscribe(() => {
   revisaArchivados();
+  revisaEliminados();
   if (!app.classList.contains('hoja')) refresca(false);
 });

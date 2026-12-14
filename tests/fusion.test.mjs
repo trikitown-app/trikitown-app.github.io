@@ -56,3 +56,35 @@ test('fusión: los pagos marcados de los dos lados se suman sin repetirse', () =
   const remoto = { ...base(), pagados: ['a>b:500', 'c>a:200'] };
   assert.deepEqual(fusiona(local, remoto).pagados.sort(), ['a>b:500', 'b>a:100', 'c>a:200']);
 });
+
+test('fusión: el nombre y el icono cambiados aquí y sin subir ganan a los del servidor', () => {
+  const local = { ...base(), yo: 'b', nombre: 'Lisboa 2027', icono: '✈️' };
+  local.historial.push({ id: 'h2', tipo: 'nombre', hora: '2026-12-02T10:00:00Z' }, { id: 'h3', tipo: 'icono', hora: '2026-12-02T10:00:01Z' });
+  const remoto = base();
+  remoto.gastos.push(gasto('x3', 3000, '2026-12-02T09:00:00Z'));
+
+  const r = fusiona(local, remoto);
+  assert.equal(r.nombre, 'Lisboa 2027');
+  assert.equal(r.icono, '✈️');
+  assert.equal(r.gastos.length, 2);
+});
+
+test('fusión: si el último cambio de nombre o icono ya está en el servidor, vale el del servidor', () => {
+  const local = { ...base(), yo: 'b', nombre: 'Lisboa', icono: '🏠' };
+  const remoto = { ...base(), nombre: 'Oporto' };
+  remoto.historial.push({ id: 'h2', tipo: 'nombre', hora: '2026-12-02T10:00:00Z' }, { id: 'h3', tipo: 'icono', hora: '2026-12-02T10:00:01Z' });
+
+  const r = fusiona(local, remoto);
+  assert.equal(r.nombre, 'Oporto');
+  assert.equal('icono' in r, false, 'en el servidor se quitó el icono');
+});
+
+test('fusión: quitar el icono aquí gana al que sigue puesto en el servidor', () => {
+  const local = { ...base(), yo: 'b' };
+  local.historial.push({ id: 'h2', tipo: 'icono', hora: '2026-12-02T10:00:00Z' });
+  const remoto = { ...base(), icono: '🏠' };
+
+  const r = fusiona(local, remoto);
+  assert.equal('icono' in r, false);
+  assert.equal(r.nombre, 'Lisboa');
+});

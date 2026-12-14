@@ -1,6 +1,6 @@
 // Catálogo de avatares por categorías. Son emojis del sistema: no pesan, no tienen licencia
 // y cada móvil los dibuja con su propio estilo.
-import { esc } from '../ui/html.js?v=0.7.39';
+import { esc } from '../ui/html.js?v=0.7.40';
 
 /** id → nombre de la categoría y sus avatares. */
 export const AVATARES = {
@@ -13,6 +13,19 @@ export const AVATARES = {
   caras: { n: 'Caras', l: ['😎', '🤠', '🥳', '🤓', '😇', '🤩', '😴', '🤖', '👻', '👽', '🤡', '🥸', '😺', '🙃', '🫠', '😏', '🤗', '🧐'] },
   fantasia: { n: 'Fantasía', l: ['🐉', '🧙', '🧛', '🧜', '🧚', '🦸', '🥷', '👑', '💎', '🔮', '🗝️', '⚔️', '🛸', '🪄', '🧞', '🦖', '🏰', '🎩'] },
 };
+
+/** Iconos para un grupo (SPEC 3.19): una rejilla corta con lo que más se reparte entre amigos. */
+export const ICONOS_GRUPO = ['✈️', '🏝️', '🏔️', '🏕️', '🚗', '🧳', '🏠', '🛒', '🍕', '🍻', '🥘', '☕', '🎉', '🎂', '🎁', '💍', '⚽', '🎿', '🎸', '🎬', '🐶', '👶', '💼', '❤️'];
+
+/**
+ * Rejilla de iconos de grupo. Elegir el que ya está puesto no hace nada; el enlace de abajo vuelve a la inicial.
+ * @param {string|null} icono el elegido
+ * @param {string} accion acción que recibe el emoji tocado (vacío: quitarlo)
+ */
+export function selectorIcono(icono, accion) {
+  return `<div class="col"><div class="avs" role="listbox" aria-label="Iconos de grupo">${ICONOS_GRUPO.map((e) => `<button class="${e === icono ? 'on' : ''}" data-a="${accion}" data-v="${e}" role="option" aria-selected="${e === icono}">${e}</button>`).join('')}</div>
+    ${icono ? `<button class="enlace" data-a="${accion}" data-v="">Quitar el icono y usar la inicial</button>` : ''}</div>`;
+}
 
 /** Categoría en la que está un avatar, o la primera. */
 export const categoriaDe = (avatar) => Object.keys(AVATARES).find((id) => AVATARES[id].l.includes(avatar)) ?? 'animales';

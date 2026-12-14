@@ -3,7 +3,7 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.7.39';
+import { esApp, WEB } from './plataforma.js?v=0.7.40';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -101,6 +101,13 @@ export const guarda = (datos, version) => rpc('guarda_grupo', { p_id: datos.id, 
 export const entra = (codigo, miembro = null) => rpc('entra_grupo', { p_codigo: codigo, p_miembro: miembro });
 /** Apunta qué persona del grupo soy. */
 export const soy = (id, miembro) => rpc('soy', { p_id: id, p_miembro: miembro });
+
+/** Borra un grupo para todo el mundo. Solo lo consigue quien lo creó (SPEC 3.19). */
+export const elimina = (id) => rpc('elimina_grupo', { p_id: id });
+/** Quita mi acceso a un grupo: sigue para los demás. */
+export const sale = (id) => rpc('sal_grupo', { p_id: id });
+/** Por qué ya no veo un grupo: 'eliminado' (alguien lo borró), 'salido' (salí desde otro dispositivo) o null. */
+export const estado = (id) => rpc('estado_grupo', { p_id: id }).catch(() => null);
 
 /** Avisa cada vez que cambia alguno de mis grupos en el servidor. */
 export function escucha(alCambiar) {

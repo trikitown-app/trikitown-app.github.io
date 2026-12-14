@@ -1,16 +1,16 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.39';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.39';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.40';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.40';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.7.39';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.39';
-import * as N from './nube.js?v=0.7.39';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.39';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.39';
-import { grupoDemo } from './demo.js?v=0.7.39';
-import { hoy } from './fechas.js?v=0.7.39';
+import { fusiona } from '../domain/fusion.js?v=0.7.40';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.40';
+import * as N from './nube.js?v=0.7.40';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.40';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.40';
+import { grupoDemo } from './demo.js?v=0.7.40';
+import { hoy } from './fechas.js?v=0.7.40';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -91,6 +91,16 @@ const callados = new Map(); // grupo → entradas de historial al convertir
 }
 let falloNube = false;
 let reloj = null;
+/** Nombres de los grupos que han desaparecido porque alguien los eliminó, hasta que la pantalla lo avisa. */
+let idos = [];
+
+/** Quita un grupo de este dispositivo, con todo lo que se guarda aparte sobre él. */
+function olvida(gid) {
+  E.grupos = E.grupos.filter((g) => g.id !== gid);
+  if (E.ajustes.archivados?.[gid]) delete E.ajustes.archivados[gid];
+  subido.delete(gid);
+  callados.delete(gid);
+}
 
 /** Guarda en el dispositivo y deja programada la subida de lo que haya cambiado. */
 function guarda() {
@@ -139,8 +149,14 @@ async function pasada() {
   }
 
   // 2. Grupos de este dispositivo que esta sesión no tiene en el servidor.
+  const fuera = [];
   for (const l of E.grupos.filter((g) => enNube(g) && !vistos.has(g.id))) {
-    if (l.v == null) {
+    const estado = l.v == null ? null : await N.estado(l.id);
+    if (estado) {
+      // Alguien lo ha eliminado para todos, o salí de él en otro dispositivo (SPEC 3.19): aquí también desaparece.
+      fuera.push(l.id);
+      if (estado === 'eliminado') idos.push(l.nombre);
+    } else if (l.v == null) {
       // Nunca se subió (creado sin conexión o con una versión anterior de la app).
       const texto = JSON.stringify(paraNube(l));
       l.v = await N.crea(JSON.parse(texto), l.yo);
@@ -155,6 +171,7 @@ async function pasada() {
       else ponRemoto(l, r, r.miembro);
     }
   }
+  fuera.forEach(olvida);
 
   // Los pagos marcados con versiones anteriores pasan a deudas saldadas y suben con lo demás.
   for (const l of E.grupos) {
@@ -311,6 +328,16 @@ export function cuentas(g) {
   return { ...s, pagos, vivos, saldadas };
 }
 
+/** ¿Soy quien creó el grupo? Solo esa persona le cambia el nombre o el icono y lo elimina para todos (SPEC 3.19). */
+export const soyCreador = (g) => !!g?.yo && g.yo === g.creador;
+
+/** Grupos que han desaparecido de aquí porque alguien los eliminó: devuelve sus nombres, una sola vez. */
+export function recienEliminados() {
+  const nombres = idos;
+  idos = [];
+  return nombres;
+}
+
 /** El grupo de ejemplo (el viaje a la India): vive solo en este dispositivo y nunca se sube. */
 export const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
 
@@ -426,8 +453,8 @@ export function ponAvatar(gid, avatar) {
   guarda();
 }
 
-/** @param {{ nombre: string, yo: string, otros: string[], avatar?: string|null }} datos `avatar`: el de quien crea el grupo */
-export function creaGrupo({ nombre, yo, otros, avatar = null }) {
+/** @param {{ nombre: string, yo: string, otros: string[], avatar?: string|null, icono?: string|null }} datos `avatar`: el de quien crea el grupo; `icono`: el del grupo */
+export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null }) {
   const miembros = [yo, ...otros].map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: i === 0 ? avatar : null }));
   const g = {
     id: nuevoId(),
@@ -442,6 +469,7 @@ export function creaGrupo({ nombre, yo, otros, avatar = null }) {
     pagados: [],
     historial: [],
   };
+  if (icono) g.icono = icono;
   anota(g, 'grupo', null, null, otros.length);
   E.grupos.unshift(g);
   guarda();
@@ -463,6 +491,66 @@ export function unirse(gid, { id, nombre, avatar = null }) {
   guarda();
   return { id };
 }
+
+/**
+ * Quien creó el grupo le cambia el nombre o el icono (SPEC 3.19). Cada cambio queda en el historial, con el valor
+ * nuevo en la nota. Devuelve si ha cambiado algo.
+ * @param {{ nombre: string, icono?: string|null }} datos `icono`: un emoji; vacío vuelve a la inicial
+ */
+export function renombra(gid, { nombre, icono = null }) {
+  const g = grupo(gid);
+  const limpio = String(nombre ?? '').trim().slice(0, 60);
+  if (!soyCreador(g) || !limpio) return false;
+  const nuevo = icono || null;
+  const cambiaNombre = limpio !== g.nombre;
+  const cambiaIcono = nuevo !== (g.icono ?? null);
+  if (cambiaNombre) {
+    g.nombre = limpio;
+    anota(g, 'nombre', null, null, null, limpio);
+  }
+  if (cambiaIcono) {
+    if (nuevo) g.icono = nuevo;
+    else delete g.icono;
+    anota(g, 'icono', null, null, null, nuevo);
+  }
+  if (cambiaNombre || cambiaIcono) guarda();
+  return cambiaNombre || cambiaIcono;
+}
+
+/** Quita de este dispositivo un grupo archivado, tras eliminarlo o salir de él en el servidor si está compartido. */
+async function fuera(gid, enServidor) {
+  const g = grupo(gid);
+  if (!g || esEjemplo(g) || !archivado(g)) return { error: 'Archiva el grupo antes' };
+  if (enNube(g) && g.v != null) {
+    if (enMarcha) await enMarcha; // que no suba cambios a un grupo que está desapareciendo
+    await lista;
+    await N.asegura();
+    await enServidor(g);
+  }
+  olvida(gid);
+  guardaLocal();
+  return {};
+}
+
+/**
+ * Elimina un grupo archivado para todas las personas (SPEC 3.19). Solo quien lo creó. No se puede deshacer.
+ * Falla (lanza) sin conexión, salvo que el grupo solo esté en este dispositivo.
+ */
+export async function eliminaGrupo(gid) {
+  if (!soyCreador(grupo(gid))) return { error: 'Solo quien creó el grupo puede eliminarlo' };
+  return fuera(gid, async (g) => {
+    try {
+      // Las fotos de tickets no se pueden borrar desde la base de datos: se quitan antes, con mi permiso de miembro.
+      await N.borraTickets((await N.listaTickets(g.id)).map((f) => `${g.id}/${f.name}`));
+    } catch {
+      /* si falla, el grupo se elimina igual: las fotos quedan sin nadie que pueda verlas */
+    }
+    await N.elimina(g.id);
+  });
+}
+
+/** Salgo de un grupo archivado: desaparece de mis dispositivos y sigue para los demás (SPEC 3.19). */
+export const saleGrupo = (gid) => fuera(gid, (g) => N.sale(g.id));
 
 export function regeneraEnlace(gid) {
   const g = grupo(gid);

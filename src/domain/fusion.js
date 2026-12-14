@@ -1,7 +1,7 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { fusionaPropias } from './propias.js?v=0.7.39';
+import { fusionaPropias } from './propias.js?v=0.7.40';
 
 const fecha = (x) => x.modificado ?? x.creado ?? '';
 
@@ -10,7 +10,8 @@ const fecha = (x) => x.modificado ?? x.creado ?? '';
  * @param {object} remoto la copia que hay guardada en la base de datos
  * @returns {object} el grupo fusionado, sin campos propios del dispositivo
  *
- * - Nombre y código: los de la base de datos.
+ * - Código: el de la base de datos.
+ * - Nombre e icono (SPEC 3.19): gana el último cambio. Si es de este dispositivo y aún no ha subido, los míos; si no, los de la base de datos.
  * - Personas: las de los dos lados; la mía, como la tengo yo (por si cambié el avatar).
  * - Gastos: los de los dos lados; si un gasto está en ambos, gana el cambio más reciente.
  * - Historial: solo crece, así que se suman las entradas de los dos lados, por hora.
@@ -32,11 +33,23 @@ export function fusiona(local, remoto) {
   const historial = new Map(remoto.historial.map((h) => [h.id, h]));
   for (const h of mio.historial) historial.set(h.id, h);
 
+  const todo = [...historial.values()].sort((a, b) => Date.parse(a.hora) - Date.parse(b.hora));
+  const subidas = new Set(remoto.historial.map((h) => h.id));
+  /** ¿El último cambio de ese tipo se hizo aquí y todavía no está en la base de datos? */
+  const mia = (tipo) => {
+    const ultima = todo.findLast((h) => h.tipo === tipo);
+    return !!ultima && !subidas.has(ultima.id);
+  };
+  const { icono, ...sinIcono } = remoto;
+  const elIcono = mia('icono') ? mio.icono : icono;
+
   return {
-    ...remoto,
+    ...sinIcono,
+    ...(mia('nombre') ? { nombre: mio.nombre } : {}),
+    ...(elIcono ? { icono: elIcono } : {}),
     miembros,
     gastos: [...gastos.values()].sort((a, b) => (a.creado < b.creado ? -1 : a.creado > b.creado ? 1 : 0)),
-    historial: [...historial.values()].sort((a, b) => Date.parse(a.hora) - Date.parse(b.hora)),
+    historial: todo,
     pagados: [...new Set([...(remoto.pagados ?? []), ...(mio.pagados ?? [])])],
     ...(remoto.categorias || mio.categorias ? { categorias: fusionaPropias(remoto.categorias, mio.categorias) } : {}),
   };

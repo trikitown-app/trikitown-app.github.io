@@ -255,3 +255,56 @@ test('foto del ticket: añadirla pone el gasto en revisión y quitarla lo devuel
   assert.ok(!('ticket' in x));
   assert.equal(x.revision, null, 'vuelve a ser como era');
 });
+
+test('nombre e icono del grupo: solo quien lo creó; cada cambio queda en el historial con el valor nuevo', () => {
+  A.borraTodo();
+  const gid = A.creaGrupo({ nombre: 'Piso', yo: 'Luis', otros: ['Carla'], icono: '🏠' });
+  const g = A.grupo(gid);
+  assert.equal(g.icono, '🏠');
+  assert.ok(A.soyCreador(g));
+
+  assert.equal(A.renombra(gid, { nombre: '  Piso de Lavapiés ', icono: '🏠' }), true);
+  assert.equal(g.nombre, 'Piso de Lavapiés');
+  assert.deepEqual(g.historial.map((h) => h.tipo), ['grupo', 'nombre']);
+  assert.equal(g.historial.at(-1).nota, 'Piso de Lavapiés');
+
+  assert.equal(A.renombra(gid, { nombre: 'Piso de Lavapiés', icono: '' }), true, 'quitar el icono vuelve a la inicial');
+  assert.equal('icono' in g, false);
+  assert.equal(g.historial.at(-1).tipo, 'icono');
+  assert.equal(g.historial.at(-1).nota, null);
+
+  assert.equal(A.renombra(gid, { nombre: 'Piso de Lavapiés' }), false, 'sin cambios no anota nada');
+  assert.equal(A.renombra(gid, { nombre: '   ', icono: '🍕' }), false, 'el nombre no puede quedar vacío');
+  assert.equal(g.historial.length, 3);
+
+  g.yo = g.miembros[1].id; // otra persona del grupo
+  assert.equal(A.soyCreador(g), false);
+  assert.equal(A.renombra(gid, { nombre: 'Otro' }), false);
+  assert.equal(g.nombre, 'Piso de Lavapiés');
+});
+
+test('eliminar o salir de un grupo: solo archivado; eliminar, solo quien lo creó', async () => {
+  A.borraTodo();
+  const gid = A.creaGrupo({ nombre: 'Piso', yo: 'Luis', otros: ['Carla'] });
+  const g = A.grupo(gid);
+  assert.ok((await A.eliminaGrupo(gid)).error, 'sin archivar no se elimina');
+  assert.ok(A.grupo(gid));
+
+  A.archiva(gid, true);
+  g.yo = g.miembros[1].id;
+  assert.ok((await A.eliminaGrupo(gid)).error, 'quien no lo creó no lo elimina');
+  assert.ok(A.grupo(gid));
+  assert.deepEqual(await A.saleGrupo(gid), {}, 'pero sí puede salir');
+  assert.equal(A.grupo(gid), null);
+  assert.equal(A.ajuste('archivados')[gid], undefined, 'no queda la marca de archivado');
+
+  const otro = A.creaGrupo({ nombre: 'Viaje', yo: 'Luis', otros: [] });
+  A.archiva(otro, true);
+  assert.deepEqual(await A.eliminaGrupo(otro), {});
+  assert.equal(A.grupos().length, 0);
+  assert.equal(JSON.parse(caja.get('trikitown-v1')).grupos.length, 0, 'tampoco queda guardado en el dispositivo');
+
+  const demo = A.cargaDemo();
+  A.archiva(demo, true);
+  assert.ok((await A.eliminaGrupo(demo)).error, 'el ejemplo se quita con su propio botón');
+});

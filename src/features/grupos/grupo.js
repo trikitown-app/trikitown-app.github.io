@@ -1,13 +1,14 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.7.39';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.39';
-import { esc, icono, I, cls, cuantos, partido } from '../../ui/html.js?v=0.7.39';
-import { tabGastos } from '../gastos/lista.js?v=0.7.39';
-import { tabSaldos } from '../saldos/saldos.js?v=0.7.39';
-import { tabGraficas } from '../graficas/graficas.js?v=0.7.39';
-import { tabActividad } from '../actividad/actividad.js?v=0.7.39';
-import * as A from '../../lib/almacen.js?v=0.7.39';
-import { etiquetas } from './inicio.js?v=0.7.39';
+import { rango } from '../../lib/fechas.js?v=0.7.40';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.40';
+import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.7.40';
+import { selectorIcono } from '../../lib/avatares.js?v=0.7.40';
+import { tabGastos } from '../gastos/lista.js?v=0.7.40';
+import { tabSaldos } from '../saldos/saldos.js?v=0.7.40';
+import { tabGraficas } from '../graficas/graficas.js?v=0.7.40';
+import { tabActividad } from '../actividad/actividad.js?v=0.7.40';
+import * as A from '../../lib/almacen.js?v=0.7.40';
+import { etiquetas } from './inicio.js?v=0.7.40';
 
 const PESTANAS = [
   ['gastos', 'Gastos', I.gastos, tabGastos],
@@ -53,10 +54,46 @@ function aviso(g) {
 /** Panel de opciones del grupo (botón ⋯). */
 export function hojaOpciones(g) {
   const archivado = A.archivado(g);
+  const ejemplo = A.esEjemplo(g);
+  const mio = A.soyCreador(g);
+  // Eliminar o salir, solo con el grupo archivado (SPEC 3.19): quien lo creó lo borra para todos; el resto sale.
+  const fuera = !archivado || ejemplo ? '' : mio
+    ? '<button class="btn alto aviso" data-a="eliminar-grupo">Eliminar para todos</button>'
+    : '<button class="btn alto aviso" data-a="salir-grupo">Salir del grupo</button>';
   return `<div class="grab"></div><h1>${esc(g.nombre)}</h1>
+    ${mio && !ejemplo ? '<button class="btn alto" data-a="editar-grupo">Cambiar nombre e icono</button>' : ''}
     ${archivado
       ? '<p class="mut peq">Está archivado: no cuenta en tu saldo total ni en tus deudas. Desarchívalo para que vuelva a contar.</p><button class="btn alto" data-a="desarchivar">Desarchivar</button>'
       : '<p class="mut peq">Archivar lo da por saldado para ti: sigue en Inicio, abajo, pero deja de contar en tu saldo total y en tus deudas. No cambia nada para el resto del grupo. Si alguien apunta un gasto nuevo, vuelve solo.</p><button class="btn alto" data-a="archivar">Archivar</button>'}
-    ${A.esEjemplo(g) ? '<button class="btn alto aviso" data-a="quitar-ejemplo">Quitar el ejemplo</button>' : ''}
+    ${ejemplo ? '<button class="btn alto aviso" data-a="quitar-ejemplo">Quitar el ejemplo</button>' : ''}
+    ${fuera}
     <button class="btn alto" data-a="cerrar">Cancelar</button>`;
+}
+
+/**
+ * Panel para cambiar el nombre y el icono del grupo (SPEC 3.19).
+ * @param {{ nombre: string, icono: string|null }} ED lo que lleva escrito y elegido
+ * @param {number} i puesto del grupo en Inicio, para que el recuadro tenga su mismo color
+ */
+export function hojaEditarGrupo(ED, i) {
+  return `<div class="grab"></div><h1>Nombre e icono</h1>
+    <div class="yo">${letraGrupo({ nombre: ED.nombre || '?', icono: ED.icono }, i)}
+      <input class="inp" id="eg-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo" maxlength="60" autocomplete="off" value="${esc(ED.nombre)}"></div>
+    <div class="col"><div class="sec">Icono</div>${selectorIcono(ED.icono, 'eg-icono')}</div>
+    <p class="mut">Lo verán así todas las personas del grupo.</p>
+    <button class="btn pri alto" data-a="guardar-grupo">Guardar</button>`;
+}
+
+/** Confirmación de eliminar el grupo para todos. No tiene Deshacer. */
+export function hojaEliminarGrupo(g) {
+  return `<div class="grab"></div><h1>¿Eliminar «${esc(g.nombre)}» para todos?</h1>
+    <p class="mut peq">Se borran el grupo, sus gastos, sus saldos y sus fotos para ${g.miembros.length > 1 ? `las ${g.miembros.length} personas` : 'todo el mundo'}. No se puede deshacer.</p>
+    <div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="eliminar-grupo-si">Eliminar grupo</button></div>`;
+}
+
+/** Confirmación de salir del grupo. */
+export function hojaSalirGrupo(g) {
+  return `<div class="grab"></div><h1>¿Salir de «${esc(g.nombre)}»?</h1>
+    <p class="mut peq">Desaparece de tus dispositivos. El grupo, sus gastos y tu nombre siguen para los demás. Para volver necesitas el enlace del grupo.</p>
+    <div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="salir-grupo-si">Salir del grupo</button></div>`;
 }
