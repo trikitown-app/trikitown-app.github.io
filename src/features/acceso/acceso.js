@@ -1,7 +1,12 @@
 // Acceso: entrar o crear cuenta con correo y contraseña, o con Google.
 // La contraseña viaja directa al servidor de cuentas, que la guarda cifrada: la app no la conserva.
-import * as A from '../../lib/almacen.js?v=0.7.25';
-import { esc, icono, I } from '../../ui/html.js?v=0.7.25';
+import * as A from '../../lib/almacen.js?v=0.7.26';
+import { esc, icono, I } from '../../ui/html.js?v=0.7.26';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.26';
+
+// Dentro de la app de iPhone, Google aún no funciona (fase C de la App Store) y la política se abre en Safari (SPEC 3.18).
+const BOTON_GOOGLE = esApp ? '' : '<div class="g-boton" id="g-boton"><button class="btn alto" data-a="entrar-google">Continuar con Google</button></div>';
+const POLITICA = `<a class="acc" href="${esApp ? WEB : ''}privacidad.html">Política de privacidad</a>`;
 
 // Botón de Google: así Google enseña la web de TrikiTown y no la dirección del servidor de cuentas.
 // Su script solo se carga cuando se abre esta pantalla. El identificador del cliente es público.
@@ -61,15 +66,14 @@ function bienvenida(C) {
   const crear = C.modo === 'crear';
   return `<div class="scroll bienvenida"><div class="wm grande" aria-label="TrikiTown">Triki<span>Town</span></div>
     <div><h1 class="titulo">Entra para empezar</h1><p class="mut peq">Con una cuenta tienes tus grupos en cualquier móvil y no los pierdes si lo cambias.</p></div>
-    <div class="g-boton" id="g-boton"><button class="btn alto" data-a="entrar-google">Continuar con Google</button></div>
-    <div class="o mut">o con tu correo</div>
+    ${BOTON_GOOGLE}${esApp ? '' : '<div class="o mut">o con tu correo</div>'}
     <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Correo" placeholder="tu@correo.com" value="${esc(C.correo)}">
       <input class="inp" id="ac-clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" aria-label="Contraseña" placeholder="${crear ? 'Contraseña (mínimo 8 caracteres)' : 'Contraseña'}" maxlength="72">
       <button class="btn pri alto" data-a="entrar-correo">${crear ? 'Crear cuenta' : 'Entrar'}</button></div>
     <div class="fila entre"><button class="enlace" data-a="ac-modo">${crear ? 'Ya tengo cuenta' : 'Crear una cuenta'}</button>${crear ? '' : '<button class="enlace" data-a="olvido">He olvidado la contraseña</button>'}</div>
     <div class="col invitado"><button class="btn alto" data-a="invitado">Seguir como invitado</button>
       <p class="mut centro">Puedes entrar con tu cuenta cuando quieras desde Ajustes.</p></div>
-    <p class="mut">Nadie puede ver tu contraseña, tampoco quien lleva la app. <a class="acc" href="privacidad.html">Política de privacidad</a>.</p></div>`;
+    <p class="mut">Nadie puede ver tu contraseña, tampoco quien lleva la app. ${POLITICA}.</p></div>`;
 }
 
 /** @param {{ modo: 'entrar'|'crear', correo: string, primera?: boolean }} C lo que lleva puesto la pantalla */
@@ -88,8 +92,8 @@ export function pintaAcceso(C) {
     <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Correo" placeholder="tu@correo.com" value="${esc(C.correo)}">
       <input class="inp" id="ac-clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" aria-label="Contraseña" placeholder="${crear ? 'Contraseña (mínimo 8 caracteres)' : 'Contraseña'}" maxlength="72">
       <button class="btn pri alto" data-a="entrar-correo">${crear ? 'Crear cuenta' : 'Entrar'}</button></div>
-    <div class="g-boton" id="g-boton"><button class="btn alto" data-a="entrar-google">Continuar con Google</button></div>
+    ${BOTON_GOOGLE}
     <button class="enlace" data-a="ac-modo">${crear ? 'Ya tengo cuenta' : 'No tengo cuenta: crear una'}</button>
     ${crear ? '' : '<button class="enlace" data-a="olvido">He olvidado mi contraseña</button>'}
-    <p class="mut">${crear ? 'Te enviaremos un correo para confirmar que es tuyo. ' : ''}Nadie puede ver tu contraseña, tampoco quien lleva la app. Los grupos que ya tienes en este dispositivo pasan a tu cuenta. <a class="acc" href="privacidad.html">Política de privacidad</a>.</p></div>`;
+    <p class="mut">${crear ? 'Te enviaremos un correo para confirmar que es tuyo. ' : ''}Nadie puede ver tu contraseña, tampoco quien lleva la app. Los grupos que ya tienes en este dispositivo pasan a tu cuenta. ${POLITICA}.</p></div>`;
 }

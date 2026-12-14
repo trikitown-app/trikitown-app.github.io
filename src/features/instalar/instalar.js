@@ -1,15 +1,16 @@
 // Guía de instalación: la primera vez que se abre la app en el navegador de un móvil enseña a
 // ponerla en la pantalla de inicio (SPEC 3.10). En Android usa la ventana de instalar del sistema
 // si el navegador la ofrece; en iPhone solo se puede desde el menú Compartir de Safari.
-import { esc, icono, I } from '../../ui/html.js?v=0.7.25';
+import { esc, icono, I } from '../../ui/html.js?v=0.7.26';
+import { esApp } from '../../lib/plataforma.js?v=0.7.26';
 
 const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 export const esAndroid = /Android/.test(ua);
 // El iPad se presenta como un Mac con pantalla táctil.
 export const esIOS = !esAndroid && (/iPhone|iPad|iPod/.test(ua) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 export const enMovil = esIOS || esAndroid;
-/** ¿Se está usando la app instalada (abierta desde el icono)? */
-export const instalada = () => typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+/** ¿Se está usando la app instalada (abierta desde el icono, o la app de iPhone)? */
+export const instalada = () => esApp || typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
 
 // Chrome en Android avisa de que la app se puede instalar: se guarda el aviso para lanzarlo con nuestro botón.
 /** @type {any} */

@@ -1,30 +1,30 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.25';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.25';
-import { esc } from './ui/html.js?v=0.7.25';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.25';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.25';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.25';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.25';
-import { buscaOAnade } from './domain/propias.js?v=0.7.25';
-import { CATS } from './lib/categorias.js?v=0.7.25';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.25';
-import * as T from './lib/tickets.js?v=0.7.25';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.25';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.25';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.25';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.25';
-import { pintaAjustes, hojaBorrarDatos, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.25';
-import * as Av from './lib/avisos.js?v=0.7.25';
-import { intro } from './features/intro/intro.js?v=0.7.25';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.25';
-import { alternaTodos } from './domain/reparto.js?v=0.7.25';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.25';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.25';
-import * as N from './lib/nube.js?v=0.7.25';
-import * as U from './lib/uso.js?v=0.7.25';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.25';
+import * as A from './lib/almacen.js?v=0.7.26';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.26';
+import { esc } from './ui/html.js?v=0.7.26';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.26';
+import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.26';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.26';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.26';
+import { buscaOAnade } from './domain/propias.js?v=0.7.26';
+import { CATS } from './lib/categorias.js?v=0.7.26';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.26';
+import * as T from './lib/tickets.js?v=0.7.26';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.26';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.26';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.26';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.26';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.26';
+import * as Av from './lib/avisos.js?v=0.7.26';
+import { intro } from './features/intro/intro.js?v=0.7.26';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.26';
+import { alternaTodos } from './domain/reparto.js?v=0.7.26';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.26';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.26';
+import * as N from './lib/nube.js?v=0.7.26';
+import * as U from './lib/uso.js?v=0.7.26';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.26';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -1018,6 +1018,16 @@ const acciones = {
     conCuenta(async () => (await A.cierraSesion(), {}), () => {
       refresca(false);
       aviso('Sesión cerrada');
+    }),
+  'borrar-cuenta': () => abreHoja(hojaBorrarCuenta()),
+  'borrar-cuenta-si': () =>
+    conCuenta(() => A.borraCuenta(), () => {
+      cierraHoja();
+      A.borraTodo();
+      AV = null;
+      window.ponTema?.();
+      ir({ vista: 'inicio', gid: null, desde: null, desdeAcceso: null }, { anim: false, reemplaza: true });
+      aviso('Cuenta borrada');
     }),
   'borrar-datos': () => abreHoja(hojaBorrarDatos()),
   'borrar-si': async () => {

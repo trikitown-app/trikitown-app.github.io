@@ -3,6 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
+import { esApp, WEB } from './plataforma.js?v=0.7.26';
+
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
 
@@ -180,7 +182,8 @@ if (typeof document !== 'undefined') {
 
 // ---------- Cuentas ----------
 
-const aqui = () => location.origin + location.pathname;
+// Dentro de la app de iPhone los correos de confirmación vuelven a la web publicada (SPEC 3.18).
+const aqui = () => (esApp ? WEB : location.origin + location.pathname);
 
 const MENSAJES = {
   invalid_credentials: 'Correo o contraseña incorrectos',
@@ -246,6 +249,15 @@ export async function cambiaClave(clave) {
 export async function olvido(correo) {
   const { error } = await sb.auth.resetPasswordForEmail(correo, { redirectTo: aqui() });
   return error ? { error: dice(error) } : {};
+}
+
+/** Borra la cuenta en el servidor (SPEC 7) y cierra la sesión aquí. */
+export async function borraCuenta() {
+  const { error } = await sb.rpc('borrar_mi_cuenta');
+  if (error) return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
+  await sb.auth.signOut({ scope: 'local' }).catch(() => null);
+  actual = null;
+  return {};
 }
 
 /** Cierra la sesión en este dispositivo. */

@@ -1,15 +1,15 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.25';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.26';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.7.25';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.25';
-import * as N from './nube.js?v=0.7.25';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.25';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.25';
-import { grupoDemo } from './demo.js?v=0.7.25';
-import { hoy } from './fechas.js?v=0.7.25';
+import { fusiona } from '../domain/fusion.js?v=0.7.26';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.26';
+import * as N from './nube.js?v=0.7.26';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.26';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.26';
+import { grupoDemo } from './demo.js?v=0.7.26';
+import { hoy } from './fechas.js?v=0.7.26';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -227,6 +227,12 @@ export async function traePorCodigo(codigo) {
 }
 
 /** Cierra la sesión: sube lo pendiente y quita de este dispositivo los grupos compartidos. */
+/** Sube lo pendiente (para que los demás no pierdan nada) y borra la cuenta en el servidor. */
+export async function borraCuenta() {
+  await sincroniza();
+  return N.borraCuenta();
+}
+
 export async function cierraSesion() {
   await sincroniza();
   await N.sal();

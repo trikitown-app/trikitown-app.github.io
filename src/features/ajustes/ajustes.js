@@ -1,12 +1,13 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.7.25';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.25';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.7.25';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.7.25';
-import * as Av from '../../lib/avisos.js?v=0.7.25';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.25';
+import * as A from '../../lib/almacen.js?v=0.7.26';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.26';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.7.26';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.7.26';
+import * as Av from '../../lib/avisos.js?v=0.7.26';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.7.26';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.7.26';
 
-export const VERSION = '0.7.25';
+export const VERSION = '0.7.26';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']];
 
@@ -25,7 +26,8 @@ function cuenta() {
   return `<div class="card aire"><div><div class="t">${esc(n.usuario.correo ?? 'Cuenta')}</div><p class="mut peq">${estado}</p></div>
     <div class="botones"><input class="inp" id="aj-clave" type="password" autocomplete="new-password" aria-label="Contraseña nueva" placeholder="Contraseña nueva" minlength="8" maxlength="72"><button class="btn fijo" data-a="cambiar-clave">Cambiar</button></div>
     <p class="mut">Mínimo 8 caracteres. Nadie puede ver tu contraseña, tampoco quien lleva la app.</p>
-    <button class="btn fijo" data-a="salir">Cerrar sesión</button></div>`;
+    <button class="btn fijo" data-a="salir">Cerrar sesión</button>
+    <button class="btn fijo aviso" data-a="borrar-cuenta">Borrar mi cuenta</button></div>`;
 }
 
 /** Ejemplo de aviso para cada formato (importes en céntimos), con el mismo texto que manda el servidor. */
@@ -45,7 +47,7 @@ function avisos() {
   if (!Av.hay) {
     return esIOS && !instalada()
       ? '<div class="card aire"><p class="mut peq">En iPhone los avisos llegan con la app en la pantalla de inicio.</p><button class="btn fijo" data-a="guia">Instalar la app</button></div>'
-      : '<div class="card aire"><p class="mut peq">Este navegador no permite avisos.</p></div>';
+      : `<div class="card aire"><p class="mut peq">${esApp ? 'Los avisos en la app de iPhone llegarán en una próxima versión.' : 'Este navegador no permite avisos.'}</p></div>`;
   }
   if (Av.permiso() === 'denied') {
     return '<div class="card aire"><p class="mut peq">Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.</p></div>';
@@ -80,8 +82,15 @@ export function pintaAjustes(AV) {
         <p class="mut">Cuenta qué pantallas y funciones se usan y cuánto se tarda en apuntar un gasto. Nunca quién, ni grupos, nombres o importes.</p></div>
       <button class="btn fijo" data-a="demo">Ver el grupo de ejemplo</button>
       <button class="btn fijo aviso" data-a="borrar-datos">Borrar los datos de este dispositivo</button></div>
-    <a class="enlace centro" href="privacidad.html">Política de privacidad</a>
+    <a class="enlace centro" href="${esApp ? WEB : ''}privacidad.html">Política de privacidad</a>
     <p class="mut centro">TrikiTown ${VERSION}</p></div>`;
+}
+
+/** Confirmación de borrar la cuenta (SPEC 7). */
+export function hojaBorrarCuenta() {
+  return `<div class="grab"></div><h1>¿Borrar tu cuenta?</h1>
+    <p class="mut peq">Se borran tu cuenta, tu acceso a los grupos, tus avisos y los grupos en los que solo estás tú. En los grupos compartidos tus gastos y tu nombre siguen para los demás. No se puede deshacer.</p>
+    <div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="borrar-cuenta-si">Borrar cuenta</button></div>`;
 }
 
 export function hojaBorrarDatos() {
