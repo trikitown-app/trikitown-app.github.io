@@ -1,13 +1,20 @@
 // Diseño estilo Revolut (14/12/2026, SPEC 3.2): cielo de estrellas detrás del saldo, en la pantalla del grupo.
-// Las estrellas derivan hacia la izquierda (velocidad medida en el vídeo de Revolut) y algunas parpadean. Solo en tema oscuro. Con movimiento reducido, quietas.
+// Las estrellas giran despacio alrededor del saldo, como una galaxia vista un poco de lado, y las cercanas se unen con líneas
+// finas (constelaciones) solo donde pasa el dedo o la onda que sale al tocar; en reposo no hay líneas. Arrastrar de lado hace girar la galaxia, que frena sola.
+// Elegido por Luis el 14/12/2026 (mezcla 3 «Constelaciones ocultas» de docs/propuestas/estrellas-modo-oscuro.html). Solo en tema oscuro. Con movimiento reducido, quietas.
 // Como en Revolut, alrededor del saldo queda un hueco ovalado sin estrellas: se apagan poco a poco al entrar, para que el número se lea limpio.
 // En tema claro y en Navidad (fechas abajo, DECISIONS.md), en vez de estrellas caen copos de nieve con el mismo hueco,
 // un bosque nevado al fondo, un abeto decorado a la derecha y de vez en cuando cruza el trineo de Papá Noel por encima de «Tu saldo».
 // La posición de cada estrella sale solo de la hora, así que al repintar la pantalla el cielo sigue donde estaba.
 
 const CUANTAS = 220;
-const DERIVA = 0.04;    // fracción del ancho por segundo que recorre la estrella más cercana (medido en el vídeo de Revolut)
-const SUBIDA = 0.08;    // cuánto sube respecto a lo que avanza (casi en horizontal)
+const GIRO = 0.05;      // rad/s de una estrella a 100 px del centro; las de más lejos, más despacio
+const APLANADO = 0.5;   // la órbita es una elipse: alto = ancho × APLANADO
+const ORBITA = [70, 300]; // px: radio mínimo y lo que se le suma como máximo
+const LINEA = { hasta: 58, alfa: 0.45, ancho: 0.6 }; // constelaciones: distancia máxima entre estrellas, opacidad cuando se encienden y grosor
+const RASTRO = { radio: 110, dura: 2.5 }; // px alrededor del dedo donde se encienden y segundos que tardan en apagarse
+const ONDA = { vel: 240, hasta: 420, grosor: 28 }; // px/s, radio final y ancho de la franja que ilumina
+const EMPUJE = { porPx: 0.012, max: 4, frena: 0.25 }; // giro extra (rad/s) por px arrastrado, tope, y lo que queda tras 1 s
 const PARPADEO = 0.7;   // cuánto baja el brillo de una estrella que parpadea
 const MARGEN_X = 26;    // px que el hueco sobresale a los lados del texto del saldo
 const MARGEN_Y = 18;    // y por arriba y por abajo
@@ -39,6 +46,7 @@ const ESTRELLAS = Array.from({ length: CUANTAS }, () => {
     radio: grande ? 1 + (fondo - 0.82) * 4 : 0.45 + fondo * 0.35,
     brillo: grande ? 1 : 0.32 + fondo * 0.4,
     fase: r() * Math.PI * 2, ritmo: 1 + r() * 2, parpadea: r() < 0.3,
+    angulo: r() * Math.PI * 2, giro: 0.6 + r() * 0.8, orbita: ORBITA[0] + Math.pow(r(), 0.8) * ORBITA[1],
   };
 });
 
@@ -94,19 +102,7 @@ function pinta(t) {
   const s = t / 1000;
   const h = hueco(c);
   if (document.documentElement.dataset.tema === 'claro') return nieva(d, s, ancho, alto, h, c);
-  for (const e of ESTRELLAS) {
-    const avance = -s * DERIVA * (0.55 + e.fondo * 0.45); // hacia la izquierda
-    const x = (((e.x + avance) % 1) + 1) % 1;
-    const y = (((e.y - avance * SUBIDA) % 1) + 1) % 1;
-    const px = x * ancho;
-    const py = y * alto;
-    const libre = h ? suave(BORDE[0], BORDE[1], Math.hypot((px - h.cx) / h.rx, (py - h.cy) / h.ry)) : 1;
-    if (!libre) continue;
-    d.globalAlpha = libre * e.brillo * (e.parpadea ? 1 - PARPADEO * (0.5 + 0.5 * Math.sin(s * e.ritmo + e.fase)) : 1);
-    d.beginPath();
-    d.arc(px, py, e.radio, 0, Math.PI * 2);
-    d.fill();
-  }
+  galaxia(d, s, h);
 }
 
 // Dibujos de la escena (SVG propios en iconos/navidad/). Se cargan la primera vez que nieva.
@@ -174,6 +170,91 @@ function trineo(d, s, ancho, h) {
   d.drawImage(img, p.x, p.y, 120 * k, 44 * k);
 }
 
+// Estado de los gestos sobre el cielo oscuro.
+const ondas = [];
+const rastro = []; // por dónde ha pasado el dedo: { x, y, t }
+let empuje = 0;   // giro extra que da el dedo, en rad/s; frena solo
+let girado = 0;   // ángulo acumulado por ese giro extra
+let antes = 0;    // hora del fotograma anterior, en s
+
+// Órbita y constelaciones. Sin hueco (no hay saldo en pantalla) gira alrededor del centro de arriba.
+function galaxia(d, s, h) {
+  const c = lienzo;
+  const dt = antes ? Math.min(0.05, s - antes) : 0;
+  antes = s;
+  girado += empuje * dt;
+  empuje *= Math.pow(EMPUJE.frena, dt);
+  while (rastro.length && (s - rastro[0].t > RASTRO.dura || rastro.length > 120)) rastro.shift();
+  const cx = h ? h.cx : c.clientWidth / 2;
+  const cy = h ? h.cy : c.clientHeight / 3;
+  const quieto = sinMovimiento.matches;
+  const puntos = [];
+  for (const e of ESTRELLAS) {
+    const w = quieto ? 0 : (GIRO * e.giro) / Math.sqrt(e.orbita / 100);
+    const a = e.angulo + s * w + girado * (120 / e.orbita);
+    const px = cx + Math.cos(a) * e.orbita;
+    const py = cy + Math.sin(a) * e.orbita * APLANADO;
+    const libre = h ? suave(BORDE[0], BORDE[1], Math.hypot((px - h.cx) / h.rx, (py - h.cy) / h.ry)) : 1;
+    if (!libre) continue;
+    let luz = 0; // lo que la ilumina una onda al pasar
+    for (const o of ondas) luz += Math.max(0, 1 - Math.abs(Math.hypot(px - o.x, py - o.y) - o.r) / ONDA.grosor) * (1 - o.r / ONDA.hasta);
+    let cerca = 0; // lo que la enciende el rastro del dedo
+    for (const q of rastro) cerca = Math.max(cerca, (1 - Math.hypot(px - q.x, py - q.y) / RASTRO.radio) * (1 - (s - q.t) / RASTRO.dura));
+    const lado = 0.75 + 0.25 * Math.sin(a); // las de la parte de atrás, algo más tenues: parece un disco
+    const brillo = e.brillo * (e.parpadea && !quieto ? 1 - PARPADEO * (0.5 + 0.5 * Math.sin(s * e.ritmo + e.fase)) : 1);
+    puntos.push({ px, py, libre, luz, cerca, e, alfa: libre * (brillo * lado + luz + cerca * 0.3) });
+  }
+  // Líneas entre estrellas medianas y grandes que quedan cerca, solo donde las enciende el dedo o una onda.
+  d.strokeStyle = d.fillStyle;
+  d.lineWidth = LINEA.ancho;
+  for (const p of puntos) p.cerca = Math.max(0, p.cerca);
+  const unibles = puntos.filter((p) => p.e.fondo > 0.55 && p.libre > 0.05);
+  for (let i = 0; i < unibles.length; i++) {
+    const p = unibles[i];
+    for (let j = i + 1; j < unibles.length; j++) {
+      const q = unibles[j];
+      const dx = p.px - q.px, dy = p.py - q.py;
+      if (Math.abs(dx) > LINEA.hasta || Math.abs(dy) > LINEA.hasta) continue;
+      const dist = Math.hypot(dx, dy);
+      if (dist > LINEA.hasta) continue;
+      const enciende = (p.luz + q.luz) * 1.5 + Math.min(p.cerca, q.cerca) * 2.2;
+      if (enciende < 0.02) continue;
+      d.globalAlpha = Math.min(1, (1 - dist / LINEA.hasta) * LINEA.alfa * Math.min(p.libre, q.libre) * enciende);
+      d.beginPath();
+      d.moveTo(p.px, p.py);
+      d.lineTo(q.px, q.py);
+      d.stroke();
+    }
+  }
+  for (const p of puntos) {
+    d.globalAlpha = Math.min(1, p.alfa);
+    d.beginPath();
+    d.arc(p.px, p.py, p.e.radio * (1 + p.luz * 0.8 + Math.max(0, p.cerca) * 0.3), 0, Math.PI * 2);
+    d.fill();
+  }
+  // Las ondas: un anillo muy tenue que se abre.
+  for (let i = ondas.length - 1; i >= 0; i--) {
+    const o = ondas[i];
+    o.r += ONDA.vel * dt;
+    if (o.r > ONDA.hasta) { ondas.splice(i, 1); continue; }
+    d.globalAlpha = 0.18 * (1 - o.r / ONDA.hasta);
+    d.lineWidth = 1;
+    d.beginPath();
+    d.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    d.stroke();
+  }
+  d.globalAlpha = 1;
+}
+
+// ¿El dedo está sobre el cielo oscuro, fuera de botones y del borde izquierdo (volver)?
+function sobreCielo(ev) {
+  if (!lienzo?.isConnected || sinMovimiento.matches || document.documentElement.dataset.tema === 'claro') return null;
+  if (!lienzo.parentElement.contains(ev.target) || ev.target.closest('button, a, input, .row, .card') || ev.clientX < 30) return null;
+  const b = lienzo.getBoundingClientRect();
+  const x = ev.clientX - b.left, y = ev.clientY - b.top;
+  return y >= 0 && y < b.height * 0.8 ? { x, y } : null;
+}
+
 // Copos: caen despacio meciéndose; los cercanos, más grandes y rápidos, y unos pocos muy cerca, grandes y desenfocados.
 function copos(d, s, ancho, alto, h, sombra) {
   d.fillStyle = '#FFFFFF';
@@ -222,6 +303,26 @@ export function enciendeCielo(raiz) {
 }
 
 if (typeof document !== 'undefined') {
+  let arrastre = null;
+  document.addEventListener('pointerdown', (ev) => {
+    const p = sobreCielo(ev);
+    if (!p) return;
+    if (ev.pointerType === 'mouse') ev.preventDefault(); // con ratón, arrastrar no selecciona el texto del saldo
+    ondas.push({ x: p.x, y: p.y, r: 0 });
+    if (ondas.length > 4) ondas.shift();
+    arrastre = { x: ev.clientX };
+    rastro.push({ ...p, t: antes });
+  });
+  document.addEventListener('pointermove', (ev) => {
+    if (!arrastre) return;
+    empuje = Math.max(-EMPUJE.max, Math.min(EMPUJE.max, empuje + (ev.clientX - arrastre.x) * EMPUJE.porPx));
+    arrastre.x = ev.clientX;
+    const b = lienzo?.getBoundingClientRect();
+    if (b) rastro.push({ x: ev.clientX - b.left, y: ev.clientY - b.top, t: antes });
+  });
+  const suelta = () => { arrastre = null; };
+  document.addEventListener('pointerup', suelta);
+  document.addEventListener('pointercancel', suelta);
   if (esNavidad(new Date())) document.documentElement.dataset.nieve = '';
   // Al volver a la app, o si cambia la opción de movimiento, se retoma (o se deja quieto).
   const retoma = () => lienzo && !bucle && (bucle = requestAnimationFrame(paso));
