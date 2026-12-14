@@ -1,30 +1,31 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.27';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.27';
-import { esc } from './ui/html.js?v=0.7.27';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.27';
-import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.27';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.27';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.27';
-import { buscaOAnade } from './domain/propias.js?v=0.7.27';
-import { CATS } from './lib/categorias.js?v=0.7.27';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.27';
-import * as T from './lib/tickets.js?v=0.7.27';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.27';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.27';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.27';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.27';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.27';
-import * as Av from './lib/avisos.js?v=0.7.27';
-import { intro } from './features/intro/intro.js?v=0.7.27';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.27';
-import { alternaTodos } from './domain/reparto.js?v=0.7.27';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.27';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.27';
-import * as N from './lib/nube.js?v=0.7.27';
-import * as U from './lib/uso.js?v=0.7.27';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.27';
+import * as A from './lib/almacen.js?v=0.7.28';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.28';
+import { esc } from './ui/html.js?v=0.7.28';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.28';
+import { pintaGrupo, hojaOpciones } from './features/grupos/grupo.js?v=0.7.28';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.28';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.28';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.28';
+import { buscaOAnade } from './domain/propias.js?v=0.7.28';
+import { CATS } from './lib/categorias.js?v=0.7.28';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.28';
+import * as T from './lib/tickets.js?v=0.7.28';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.28';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.28';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.28';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.28';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, VERSION } from './features/ajustes/ajustes.js?v=0.7.28';
+import * as Av from './lib/avisos.js?v=0.7.28';
+import { intro } from './features/intro/intro.js?v=0.7.28';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.28';
+import { alternaTodos } from './domain/reparto.js?v=0.7.28';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.28';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.28';
+import * as N from './lib/nube.js?v=0.7.28';
+import * as U from './lib/uso.js?v=0.7.28';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.28';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -1316,6 +1317,11 @@ const acciones = {
       A.guardaGasto(V.gid, datos, id);
       if (!id && !A.ajuste('primerGasto')) A.ponAjuste('primerGasto', true);
     }, { anim: otraPestana });
+  },
+  // Gráficas: el desglose de una categoría (SPEC 3.8).
+  categoria: (v) => {
+    const g = grupoActual();
+    abreHoja(hojaCategoria(g, A.cuentas(g), v));
   },
   detalle: (v) => {
     const g = grupoActual();

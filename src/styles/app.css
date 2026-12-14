@@ -414,6 +414,8 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .leyenda { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; font-size: var(--fs-small); }
 .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 8px; }
 .leyenda .mut { display: block; margin-left: 18px; }
+.leyenda button { min-height: var(--touch); transition: transform var(--t-press) var(--ease-out); }
+.leyenda button:active { transform: scale(.97); }
 /* Desplegable con las cuentas del resto del grupo: cerrado ocupa una fila. */
 .mas > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: var(--touch); padding: 0 16px; border-radius: var(--r-field); background: var(--card); box-shadow: var(--shadow-card); font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
 .mas > summary::-webkit-details-marker { display: none; }

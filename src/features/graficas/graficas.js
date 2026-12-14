@@ -1,10 +1,10 @@
 // Pestaña Gráficas: tres cifras, quién ha pagado, rosco de categorías y la línea de gasto por día.
-import * as A from '../../lib/almacen.js?v=0.7.27';
-import { catInfo } from '../../lib/categorias.js?v=0.7.27';
-import { diaLargo, diaMini } from '../../lib/fechas.js?v=0.7.27';
-import { formato } from '../../domain/dinero.js?v=0.7.27';
-import { serieDias } from '../../domain/dias.js?v=0.7.27';
-import { esc } from '../../ui/html.js?v=0.7.27';
+import * as A from '../../lib/almacen.js?v=0.7.28';
+import { catInfo } from '../../lib/categorias.js?v=0.7.28';
+import { diaLargo, diaMini, diaCorto } from '../../lib/fechas.js?v=0.7.28';
+import { formato } from '../../domain/dinero.js?v=0.7.28';
+import { serieDias } from '../../domain/dias.js?v=0.7.28';
+import { esc, icono, cuantos } from '../../ui/html.js?v=0.7.28';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde
@@ -40,10 +40,25 @@ export function tabGraficas(g, k) {
         <div class="track"><i style="--w:${(k.pagado[id] / mayorPago) * 100}%;--c:var(--av-${A.miembro(g, id).color})"></i></div></div>`).join('')}</div>
     <div class="card aire"><div class="t">Gastos por categoría</div>
       ${cats.length ? `${rosco(g, cats, porCat, k.total)}
-      <div class="leyenda">${cats.map((c) => `<div><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${pct(porCat[c], k.total)} %</span></div>`).join('')}</div>` : '<p class="mut">Aún no hay gastos que repartir en categorías.</p>'}
+      <div class="leyenda">${cats.map((c) => `<button data-a="categoria" data-v="${esc(c)}" aria-label="Ver los gastos de ${esc(catInfo(g, c).n)}"><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${pct(porCat[c], k.total)} %</span></button>`).join('')}</div>
+      <p class="mut peq">Toca una categoría para ver sus gastos.</p>` : '<p class="mut">Aún no hay gastos que repartir en categorías.</p>'}
       <p class="mut">La IA asigna la categoría a partir de la descripción. Puedes corregirla al editar un gasto.</p></div>
     <div class="card aire"><div class="t">Gasto por día</div>
       ${linea(serieDias(k.vivos)) || '<p class="mut">Sin gastos todavía.</p>'}</div>`;
+}
+
+/** Desglose de una categoría (SPEC 3.8): su total, su porcentaje y sus gastos de mayor a menor. Tocar uno abre su detalle. */
+export function hojaCategoria(g, k, cat) {
+  const c = catInfo(g, cat);
+  const suyos = k.vivos.filter((x) => A.catDe(x) === cat).sort((a, b) => b.importe - a.importe || (a.creado < b.creado ? 1 : -1));
+  const total = suyos.reduce((a, x) => a + x.importe, 0);
+  return `<div class="grab"></div>
+    <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(c.n)}</h1><div class="mut">${cuantos(suyos.length, 'gasto', 'gastos')} · ${pct(total, k.total)} % del grupo</div></div><b class="t">${formato(total)}</b></div>
+    <div class="card">${suyos.map((x) => `<button class="row" data-a="detalle" data-v="${x.id}">
+      <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? 'Pagaste tú' : `Pagó ${esc(A.miembro(g, x.pagador).nombre)}`} · ${diaCorto(x.fecha)}${x.categoria === 'ia' ? '' : ' · a mano'}</span></span>
+      <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${pct(x.importe, total)} %</span></span></button>`).join('')}</div>
+    <p class="mut peq">Toca un gasto para verlo y, si hace falta, corregir su categoría.</p>
+    <div class="botones"><button class="btn" data-a="cerrar">Cerrar</button></div>`;
 }
 
 // ---------- Gasto por día: una línea que se recorre con el dedo (SPEC 3.8) ----------

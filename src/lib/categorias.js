@@ -28,13 +28,44 @@ export function catInfo(g, id, extra = null) {
   return p ? { n: p.n, c: `--av-${p.c}`, d: ETIQUETA } : CATS.otros;
 }
 
+// Reglas por orden: gana la primera que encaja. Cada una tiene trozos que valen en cualquier parte de una palabra
+// ("super" encaja en "supermercado") y palabras que solo valen al empezar ("carne" encaja en "carnes", no en "encarne").
+// Todo sin tildes y en minúsculas. Ampliadas el 14/12/2026 con los conceptos del primer grupo real (SPEC 4, regla 6).
+const regla = (id, trozos, palabras) => [id, new RegExp(`${trozos}|\\b(?:${palabras.trim().split(/\s*,\s*/).join('|')})`)];
 const REGLAS = [
-  ['aloj', /apart|hotel|airbnb|hostal|casa rural|alojamiento|alquiler|albergue|camping/],
-  ['rest', /cena|comida|restaurante|pizza|almuerzo|tapas|burger|hamburg|sushi|kebab|menu|marisq|bocadillo/],
-  ['sup', /super|mercado|desayuno|compra|cafe|panader|fruter|mercadona|carrefour|lidl|dia\b/],
-  ['taxi', /taxi|uber|cabify|bolt|metro|tren|tranv|bus|vuelo|avion|parking|gasolina|peaje|ferry|billete|traslado/],
-  ['visit', /entrada|museo|tour|visita|excursi|guia|palacio|catedral|monumento/],
-  ['noche', /copa|fiesta|bar\b|discoteca|concierto|cerveza|cana|vino|coctel|pub\b/],
+  // Alquilar un vehículo es transporte, no alojamiento; pedir comida por una app es restaurante, no taxi.
+  ['taxi', /alquiler (de )?(coche|furgo|moto|bici|patin)|rent ?a ?car/],
+  ['rest', /uber ?eats|just ?eat|glovo|deliveroo|a domicilio/],
+  regla('aloj', 'apart|hotel|airbnb|hostal|casa rural|alojamiento|alquiler|albergue|camping',
+    'hostel, booking, habitacion, piso\\b, resort, cabana, bungalow, villa\\b, fianza, estancia, tasa turistica, pension\\b, parador'),
+  regla('rest', 'cena|comida|restaurante|pizza|almuerzo|tapas|burger|hamburg|sushi|kebab|menu|marisq|bocadillo',
+    `chino, japones, italiano, mexicano, indio\\b, hindu, tailandes, thai, coreano, vietnamita, peruano, argentino, turco, griego, libanes,
+    ramen, poke\\b, wok, taco, burrito, nachos, paella, arroceria, asador, brasa, bodegon, meson, taberna, tasca, sidreria, parrilla,
+    brunch, merienda, churro, mcdonald, kfc\\b, telepizza, domino, comer\\b, comimos, racion, pincho, pintxo, montadito, chiringuito,
+    cafeteria, helad, postre, buffet, bufe\\b, cocido, chuleton, tortilla, croqueta, bravas, bocata, sandwich, perrito, hot ?dog,
+    vips\\b, foster, goiko, tgb\\b, five guys, taco bell, popeyes`),
+  regla('sup', 'super|mercado|desayuno|compra|cafe|panader|fruter|mercadona|carrefour|lidl|dia\\b',
+    `merca, hiper, alcampo, aldi\\b, eroski, consum\\b, ahorramas, bonpreu, caprabo, gadis, froiz, condis, coviran, spar\\b, makro, costco,
+    charcuter, carnicer, pescader, verduler, pasteler, bazar, ultramarinos, colmado, tienda,
+    carnes?\\b, pollo, pavo\\b, pescado, pulpo, calamar, gamba, langostino, mejillon, cordero, ternera, cerdo, costilla, chuleta, solomillo, lomo\\b,
+    bacon, embutido, jamon, chorizo, salchich, fuet, queso, pate\\b, fruta, verdura, limas?\\b, limon, naranja, tomate, patata, cebolla,
+    ajos?\\b, pimiento, lechuga, ensalada, aguacate, pina\\b, melon, sandia, fresa, uvas?\\b, platano, manzana,
+    pan\\b, panes\\b, bolleria, croissant, tarta, pastel, bizcocho, dulces, chuches, gominola, chocolate, turron, polvoron, roscon,
+    snack, picoteo, aperitivo, aceituna, frutos secos, pipas\\b,
+    hielo, aguas?\\b, refresco, coca ?cola, fanta, tonica, zumo, leche, huevo, arroz, pasta\\b, aceite, azucar, harina, galleta, cereal, yogur,
+    bebida, barbacoa, bbq, carbon\\b, ingrediente, comestible, viveres, provisiones,
+    servilleta, vasos\\b, platos\\b, cubiertos, papel higienico, bolsas de basura, limpieza, detergente, lavavajillas, fregona`),
+  regla('taxi', 'taxi|uber|cabify|bolt|metro|tren|tranv|bus|vuelo|avion|parking|gasolina|peaje|ferry|billete|traslado',
+    `voltio, zity, free2move, share ?now, wible, getaround, blablacar, free ?now, didi\\b, renfe, ave\\b, cercanias, ouigo, iryo, alsa\\b,
+    ryanair, vueling, iberia, easyjet, air europa, aeropuerto, coche, furgo, moto\\b, patinete, lime\\b, bici, diesel, gasoil, combustible,
+    repost, autopista, aparcamiento, garaje, zona azul, barco, transfer, lanzadera, transporte, trayecto, vtc\\b`),
+  regla('visit', 'entrada|museo|tour|visita|excursi|guia|palacio|catedral|monumento',
+    `cine\\b, teatro, espectaculo, musical\\b, parque, zoo\\b, acuario, escape, bolera, bolos, karting, paintball, laser ?tag, padel, forfait,
+    esqui, ski\\b, spa\\b, balneario, termas, kayak, surf, buceo, snorkel, ruta\\b, senderismo, mirador, castillo, iglesia, alcazar,
+    teleferico, crucero, actividad, estadio, exposicion, planetario, masaje`),
+  regla('noche', 'copa|fiesta|bar\\b|discoteca|concierto|cerveza|\\bcanas?\\b|vino|coctel|pub\\b',
+    `cubata, chupito, gin\\b, gin ?tonic, ginebra, ron\\b, whisky, vodka, tequila, licor, alcohol, botellon, botella, cava\\b, champan, sidra,
+    vermu, mojito, birra, tercio, disco\\b, club\\b, reservado, karaoke, after\\b, garito, festival, cotillon, nochevieja, tardeo, afterwork`),
 ];
 
 const sinTildes = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

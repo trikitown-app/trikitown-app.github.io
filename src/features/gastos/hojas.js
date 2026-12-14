@@ -1,11 +1,11 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.7.27';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.7.27';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.7.27';
-import { diaLargo } from '../../lib/fechas.js?v=0.7.27';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.7.27';
-import { formato, aCentimos, conMiles } from '../../domain/dinero.js?v=0.7.27';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.27';
+import * as A from '../../lib/almacen.js?v=0.7.28';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.7.28';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.7.28';
+import { diaLargo } from '../../lib/fechas.js?v=0.7.28';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.7.28';
+import { formato, aCentimos, conMiles } from '../../domain/dinero.js?v=0.7.28';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.7.28';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario

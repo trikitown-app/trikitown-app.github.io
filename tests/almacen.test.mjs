@@ -56,6 +56,30 @@ test('gasto: alta, edición con valor anterior y nuevo, borrado lógico y restau
   assert.ok(g.historial.every((h) => h.autor === g.yo && h.hora));
 });
 
+test('categoría automática: los conceptos del primer grupo real ya no caen en Otros', () => {
+  const casos = {
+    sup: ['Pollos', 'Compra Merca', 'Tarta', 'Pulpo', 'Super', 'Carne', 'Limas', 'Embutidos', 'Compras extra', 'Hielos', 'Pan', 'Aguacates'],
+    rest: ['Chino', 'Cena', 'Uber Eats', 'Cafetería', 'Paella'],
+    taxi: ['Voltio', 'Uber', 'Uber ida disco 1', 'Taxi Dani', 'Alquiler coche', 'Gasolina'],
+    noche: ['Copa', 'Cañas', 'Botellón'],
+    aloj: ['Alquiler apartamento', 'Hotel'],
+    visit: ['Entradas museo', 'Parque acuático'],
+    otros: ['Otro', 'Cuenta pendiente', 'Canarias', 'Carnet', 'Pantalones', 'Clímax', 'Regalo Ana', 'Farmacia'],
+  };
+  for (const [cat, conceptos] of Object.entries(casos)) for (const c of conceptos) assert.equal(categoriaPorReglas(c), cat, c);
+});
+
+test('categoría automática: se calcula del concepto al mostrar, así que un gasto antiguo mejora solo', () => {
+  A.borraTodo();
+  const gid = A.creaGrupo({ nombre: 'Cena', yo: 'Luis', otros: ['Ana'] });
+  const ids = A.grupo(gid).miembros.map((m) => m.id);
+  const x = A.guardaGasto(gid, { concepto: 'Embutidos', importe: 1200, pagador: ids[0], participantes: ids, categoria: 'ia' });
+  x.catIA = 'otros'; // como lo guardó una versión anterior
+  assert.equal(A.catDe(x), 'sup');
+  const mano = A.guardaGasto(gid, { concepto: 'Carne', importe: 900, pagador: ids[0], participantes: ids, categoria: 'noche' });
+  assert.equal(A.catDe(mano), 'noche', 'la elegida a mano no se toca');
+});
+
 test('pagos: marcar añade una deuda saldada que cambia el saldo, y un gasto nuevo no la borra', () => {
   A.borraTodo();
   const gid = A.cargaDemo();

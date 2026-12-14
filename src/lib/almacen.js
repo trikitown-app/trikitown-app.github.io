@@ -1,16 +1,16 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.27';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.27';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.28';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.28';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.7.27';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.27';
-import * as N from './nube.js?v=0.7.27';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.27';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.27';
-import { grupoDemo } from './demo.js?v=0.7.27';
-import { hoy } from './fechas.js?v=0.7.27';
+import { fusiona } from '../domain/fusion.js?v=0.7.28';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.28';
+import * as N from './nube.js?v=0.7.28';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.28';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.28';
+import { grupoDemo } from './demo.js?v=0.7.28';
+import { hoy } from './fechas.js?v=0.7.28';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -289,7 +289,14 @@ export const miembro = (g, id) => g.miembros.find((m) => m.id === id) ?? { id, n
 /** Nombre para mostrar: "Tú" si soy yo. */
 export const quien = (g, id) => (id === g.yo ? 'Tú' : miembro(g, id).nombre);
 /** Categoría efectiva de un gasto: la elegida a mano o la asignada automáticamente. */
-export const catDe = (gasto) => (gasto.categoria === 'ia' ? gasto.catIA || 'otros' : gasto.categoria);
+// La categoría automática se calcula del concepto al mostrar (SPEC 4, regla 6): si mejoran las reglas, mejoran los gastos
+// ya apuntados. `catIA` se sigue guardando para las versiones anteriores de la app.
+const automaticas = new Map();
+function automatica(concepto) {
+  if (!automaticas.has(concepto)) automaticas.set(concepto, categoriaPorReglas(concepto));
+  return automaticas.get(concepto);
+}
+export const catDe = (gasto) => (gasto.categoria === 'ia' ? automatica(gasto.concepto) : gasto.categoria);
 
 /** Saldos y pagos mínimos del grupo, con la marca de cuáles están hechos. */
 export function cuentas(g) {
