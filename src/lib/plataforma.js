@@ -34,3 +34,13 @@ export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.me
  * @param {{ protocol: string, origin: string, pathname: string }} [l]
  */
 export const baseWeb = (l = location) => (esProtocoloApp(l.protocol) ? WEB : `${l.origin}${l.pathname.replace(/index\.html$/, '')}`);
+
+/**
+ * Alto que hay que forzar a la app cuando la web está puesta en la pantalla de inicio del iPhone, o `null` si no hace falta.
+ * Abierta desde su icono, iOS a veces mide la página sin la zona de la hora: la app se queda corta por abajo, con una
+ * franja vacía bajo la barra de pestañas (lo vio Luis el 14/12/2026). Allí la app ocupa la pantalla entera.
+ * @param {{ instalada: boolean, vertical: boolean, altoPagina: number, altoPantalla: number }} m medidas en px de CSS
+ * @returns {number | null}
+ */
+export const altoInstalada = ({ instalada, vertical, altoPagina, altoPantalla }) =>
+  (instalada && vertical && altoPantalla > 0 && altoPagina < altoPantalla - 1 ? altoPantalla : null);

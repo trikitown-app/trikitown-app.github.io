@@ -1,6 +1,6 @@
 // Mensaje para recordar una deuda por WhatsApp (SPEC 3.5). Cálculo puro: sin red ni interfaz.
 // Cada vez sale una frase distinta, con gracia, y siempre con quién cobra, el importe y el grupo.
-import { formato } from './dinero.js?v=0.7.37';
+import { formato } from './dinero.js?v=0.7.38';
 
 /** Huecos: {deudor} quien debe, {cobra} quien envía el recordatorio, {importe} y {grupo}. */
 export const FRASES = [

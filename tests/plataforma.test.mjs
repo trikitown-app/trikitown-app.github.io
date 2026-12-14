@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { baseWeb, esProtocoloApp, WEB } from '../src/lib/plataforma.js';
+import { altoInstalada, baseWeb, esProtocoloApp, WEB } from '../src/lib/plataforma.js';
 
 test('dentro de la app los enlaces apuntan a la web publicada', () => {
   assert.equal(esProtocoloApp('trikitown:'), true);
@@ -29,4 +29,14 @@ test('acceso nativo: cancelar no es un error, y sin puente o sin comprobante sí
   assert.ok('error' in (await pideAccesoNativo('google', { postMessage: async () => ({}) })));
   assert.ok('error' in (await pideAccesoNativo('google', { postMessage: async () => Promise.reject(new Error('x')) })));
   assert.ok('error' in (await pideAccesoNativo('apple', undefined)));
+});
+
+// La web puesta en la pantalla de inicio del iPhone a veces mide la página sin la zona de la hora (14/12/2026).
+test('la web instalada ocupa la pantalla entera cuando iOS la mide corta', () => {
+  const m = { instalada: true, vertical: true, altoPagina: 813, altoPantalla: 874 };
+  assert.equal(altoInstalada(m), 874);
+  assert.equal(altoInstalada({ ...m, altoPagina: 874 }), null); // bien medida: no se toca
+  assert.equal(altoInstalada({ ...m, instalada: false }), null); // Safari y la app de iPhone
+  assert.equal(altoInstalada({ ...m, vertical: false }), null); // tumbado, screen.height no vale
+  assert.equal(altoInstalada({ ...m, altoPantalla: 0 }), null);
 });
