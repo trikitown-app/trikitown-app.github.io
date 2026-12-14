@@ -28,7 +28,11 @@
   content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none;
   height: calc(env(safe-area-inset-top) + var(--borde-arriba));
   background: linear-gradient(var(--bg) calc(100% - var(--borde-arriba)), transparent);
+  transition: opacity var(--t-press) var(--ease-out);
 }
+/* Con cielo, arriba del todo no hay nada que fundir y el cielo llega hasta el borde de la pantalla.
+   Al bajar (cielo.js pone .bajada) vuelve el fundido, para que nada quede a medias tras la hora. */
+.view:has(.con-cielo):not(.bajada)::after { opacity: 0; }
 
 .scroll {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;

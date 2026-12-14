@@ -299,7 +299,15 @@ function paso(t) {
 /** Enciende el cielo que haya en `raiz` (un `canvas.cielo`). Se llama tras cada repintado de la pantalla. */
 export function enciendeCielo(raiz) {
   lienzo = raiz?.querySelector('canvas.cielo') ?? null;
+  if (lienzo) marcaBajada(lienzo.parentElement);
   if (lienzo && !bucle) bucle = requestAnimationFrame(paso);
+}
+
+// Arriba del todo el cielo llega al borde de la pantalla; al bajar, la pantalla lleva .bajada y vuelve
+// el fundido bajo la hora (app.css).
+const BAJADA = 8; // px desplazados a partir de los que hay algo que fundir
+function marcaBajada(lista) {
+  lista?.closest?.('.view')?.classList.toggle('bajada', lista.scrollTop > BAJADA);
 }
 
 if (typeof document !== 'undefined') {
@@ -320,6 +328,9 @@ if (typeof document !== 'undefined') {
     const b = lienzo?.getBoundingClientRect();
     if (b) rastro.push({ x: ev.clientX - b.left, y: ev.clientY - b.top, t: antes });
   });
+  document.addEventListener('scroll', (ev) => {
+    if (ev.target?.classList?.contains('con-cielo')) marcaBajada(ev.target);
+  }, { capture: true, passive: true });
   const suelta = () => { arrastre = null; };
   document.addEventListener('pointerup', suelta);
   document.addEventListener('pointercancel', suelta);

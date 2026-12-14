@@ -40,7 +40,7 @@
   /* Nieve de Navidad en tema claro (14/12/2026, SPEC 3.2) */
   --copo: #FFFFFF; --copo-sombra: rgb(70 95 140 / .45); --nieve-a: #D6E4F5; --nieve-b: #EAF0F8;
   --touch: 44px; --hueco-hoja: 60px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
-  --w-app: 430px;         /* ancho máximo de la app en escritorio */
+  --w-app: 440px;         /* ancho máximo de la app en escritorio; 440 es el iPhone más ancho (Pro Max), para que llegue a los bordes */
   --h-nav: 66px;          /* barra inferior */
   --shadow-fab: 0 10px 28px rgb(0 0 0 / .6);
   --shade: .6;            /* oscurecido detrás de un panel inferior */
