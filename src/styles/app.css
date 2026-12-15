@@ -23,10 +23,11 @@
 #app.hoja .view.back { opacity: 0; } /* si no, asoma por los lados de la pantalla retirada */
 /* Volver con el gesto del navegador: él ya anima el cambio (ver popstate en app.js). */
 #app.quieto .view { transition: none; }
-/* Lo que sube bajo la barra de estado se funde con el fondo en vez de quedar a medias detrás de la hora. */
+/* Lo que sube bajo la barra de estado se funde con el fondo en vez de quedar a medias detrás de la hora.
+   Solo tras la hora: si bajara de ella, borraría la parte de arriba de los títulos al desplazar un poco. */
 .view::after {
   content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none;
-  height: calc(env(safe-area-inset-top) + var(--borde-arriba));
+  height: env(safe-area-inset-top);
   background: linear-gradient(var(--bg) calc(100% - var(--borde-arriba)), transparent);
   transition: opacity var(--t-press) var(--ease-out);
 }
