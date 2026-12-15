@@ -1,12 +1,13 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.2';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.2';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.2';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.2';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.2';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.2';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.2';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.2';
+import * as A from '../../lib/almacen.js?v=0.9.3';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.3';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.3';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.3';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.3';
+import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.3';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.3';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.3';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.3';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -185,18 +186,17 @@ export function lineaCambio(F) {
   return `<button class="enlace peq cambio-linea" id="f-cambio" data-a="fcambio">= ${formato(importeDe(F))} · 1 ${de} = ${esc(textoCambio(F.cambio))} ${a} · ${fuente}</button>`;
 }
 
-/** La lista de monedas para elegir: la del grupo y las ya usadas en el grupo primero, luego el resto (SPEC 3.26). */
-export function listaMonedas(g, F) {
-  if (!F.monedas) return '';
+/** Las monedas de la lista completa: la del grupo y las ya usadas en el grupo primero, luego el resto; filtradas por lo buscado (SPEC 3.26). */
+export function filasMonedas(g, F) {
   const delGrupo = monedaActiva();
   const usadas = [...new Set((g.gastos ?? []).map((x) => x.original?.moneda).filter(Boolean))];
-  const encontradas = buscaMonedas(F.qMon);
+  const encontradas = buscaMonedas(F.buscaMon ? F.qMon : '');
   const orden = [...new Set([delGrupo, ...usadas, ...encontradas])].filter((m) => encontradas.includes(m));
-  const actual = monedaPanel(F);
-  const chips = orden.map((m) => `<button class="chip t44${m === actual ? ' on' : ''}" data-a="fmoneda-es" data-v="${m}" aria-pressed="${m === actual}"><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span><b>${m}</b>&nbsp;${esc(nombreMoneda(m))}</button>`).join('');
-  return `<div class="col monedas" id="f-monedas"><input class="inp" id="f-qmon" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda" value="${esc(F.qMon ?? '')}">
-    <div class="chips-mon">${chips || '<p class="mut peq">No está entre las monedas del BCE.</p>'}</div></div>`;
+  return filasMoneda(orden, monedaPanel(F), 'fmoneda-es');
 }
+
+/** La lista completa, abierta desde «Todas las monedas…». */
+export const listaMonedas = (g, F) => (F.monedas ? selectorMonedas({ id: 'f-monedas', prefijo: 'f', filas: filasMonedas(g, F), busca: !!F.buscaMon, q: F.qMon ?? '' }) : '');
 
 /** ¿Se reparte entre todos? Entonces el chip "Todos" va marcado y ninguna persona (SPEC 3.3). */
 export const entreTodos = (g, F) => F.participantes.length === g.miembros.length;

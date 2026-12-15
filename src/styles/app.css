@@ -828,7 +828,6 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .mm-marca .ico { width: 16px; height: 16px; }
 .mm-todas { margin-top: 4px; border-top: 1px solid var(--glass-line); border-radius: 0 0 10px 10px; color: var(--acc); }
 .mm-todas .mm-marca .ico { width: 15px; height: 15px; }
-.chips-mon .bandera { margin-right: 6px; }
 @media (prefers-reduced-motion: reduce) { .menu-mon { animation-name: menu-mon-suave; } @keyframes menu-mon-suave { from { opacity: 0; } } }
 .chip-mon.on { color: var(--acc); }
 .chip-mon:active { transform: scale(.96); }
@@ -836,9 +835,19 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .cambio-in { width: 9em; text-align: center; }
 .monedas { gap: 8px; }
-.monedas { scroll-margin-top: 12px; }
-/* Sin teclado, la lista se ve larga; escribiendo en el buscador, cabe entre él y el teclado. */
-.chips-mon { display: flex; flex-wrap: wrap; gap: 8px; max-height: min(46dvh, 360px); overflow-y: auto; overscroll-behavior: contain; }
-.monedas:focus-within .chips-mon { max-height: 196px; }
+.monedas { gap: 6px; scroll-margin-top: 12px; }
+/* Lista completa de monedas (SPEC 3.26): rótulo y lupa encima; una caja fija de cuatro filas y media que se desliza
+   por dentro. La media fila y el fundido de abajo dicen que hay más. */
+.mon-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--touch); }
+.mon-cab .sec { margin: 0; }
+.mon-cab .inp { flex: 1; min-width: 0; }
+.mon-cab .round .ico { width: 18px; height: 18px; }
+.mon-lista { display: flex; flex-direction: column; max-height: calc(var(--touch) * 4.5 + 8px); overflow-y: auto; overscroll-behavior: contain;
+  scroll-snap-type: y proximity; padding: 4px 4px 24px; border-radius: var(--r-field); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
+.mon-lista .mm-fila { flex: none; scroll-snap-align: start; }
+.mon-nada { padding: 12px 10px; }
+/* Moneda del grupo al crearlo o editarlo (SPEC 3.25). */
+.chips-mon { display: flex; flex-wrap: wrap; gap: 8px; max-height: 196px; overflow-y: auto; }
 .chips-mon .chip { font-weight: 500; }
 .r .orig { font-size: var(--fs-caption); }

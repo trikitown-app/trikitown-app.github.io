@@ -1,14 +1,15 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.2';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.2';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.2';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.2';
-import * as Av from '../../lib/avisos.js?v=0.9.2';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.2';
-import { MONEDAS, buscaMonedas, nombreMoneda, banderaMoneda, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.2';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.2';
+import * as A from '../../lib/almacen.js?v=0.9.3';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.3';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.3';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.3';
+import * as Av from '../../lib/avisos.js?v=0.9.3';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.3';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.3';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.3';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.3';
 
-export const VERSION = '0.9.2';
+export const VERSION = '0.9.3';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Auto']];
 
@@ -27,21 +28,21 @@ const enlace = (nombre, accion, valor = '', clase = '') =>
 /** «Tu moneda» (SPEC 3.25): con la que nacen tus grupos y en la que suma el mapa. Por defecto, el euro. */
 export const miMoneda = () => (MONEDAS[A.ajuste('miMoneda')] ? A.ajuste('miMoneda') : 'EUR');
 
-/** Las monedas para elegir la tuya, filtradas por lo buscado; la elegida, marcada. */
+/** Las monedas para elegir la tuya, filtradas por lo buscado; la elegida, primero y marcada. */
 export function listaTuMoneda(q = '') {
   const actual = miMoneda();
   const l = buscaMonedas(q);
-  return l.length
-    ? l.map((m) => `<button class="chip t44${m === actual ? ' on' : ''}" data-a="aj-moneda-es" data-v="${m}" aria-pressed="${m === actual}"><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span><b>${m}</b>&nbsp;${esc(nombreMoneda(m))}</button>`).join('')
-    : '<p class="mut peq">No está entre las monedas del BCE.</p>';
+  return filasMoneda(l.includes(actual) ? [actual, ...l.filter((m) => m !== actual)] : l, actual, 'aj-moneda-es');
 }
+
+/** La caja de monedas de «Tu moneda»: sin buscar o con el buscador abierto. */
+export const cajaTuMoneda = (busca = false) => selectorMonedas({ id: 'aj-monedas', prefijo: 'aj', filas: listaTuMoneda(), busca });
 
 /** Panel para elegir «Tu moneda». */
 export function hojaTuMoneda() {
   return `<div class="grab"></div><h1>Tu moneda</h1>
     <p class="mut peq">Tus grupos nuevos nacen en esta moneda y el mapa suma en ella. Los gastos se pueden apuntar en cualquier otra: se pasan al cambio del día.</p>
-    <div class="col monedas"><input class="inp" id="aj-qmon" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda">
-    <div class="chips-mon" id="aj-monedas">${listaTuMoneda()}</div></div>`;
+    ${cajaTuMoneda()}`;
 }
 
 /** Lo que dice la fila «Cuenta». */
