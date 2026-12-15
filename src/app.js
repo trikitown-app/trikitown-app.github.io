@@ -1,33 +1,36 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.47';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.47';
-import { esc, partido } from './ui/html.js?v=0.7.47';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.47';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.47';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.47';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.47';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.47';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.47';
-import { buscaOAnade } from './domain/propias.js?v=0.7.47';
-import { CATS } from './lib/categorias.js?v=0.7.47';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.47';
-import * as T from './lib/tickets.js?v=0.7.47';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.47';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.47';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.47';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.47';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.7.47';
-import * as Av from './lib/avisos.js?v=0.7.47';
-import { intro } from './features/intro/intro.js?v=0.7.47';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.47';
-import { alternaTodos } from './domain/reparto.js?v=0.7.47';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.47';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.47';
-import * as N from './lib/nube.js?v=0.7.47';
-import * as U from './lib/uso.js?v=0.7.47';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.7.47';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.47';
+import * as A from './lib/almacen.js?v=0.8.0';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.8.0';
+import { esc, partido } from './ui/html.js?v=0.8.0';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.8.0';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.8.0';
+import { restoLugar, chipsCiudades } from './features/grupos/lugar.js?v=0.8.0';
+import { cargaCiudades } from './lib/lugares.js?v=0.8.0';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.8.0';
+import { listaGastos } from './features/gastos/lista.js?v=0.8.0';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.8.0';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.8.0';
+import { enciendeCielo } from './ui/cielo.js?v=0.8.0';
+import { buscaOAnade } from './domain/propias.js?v=0.8.0';
+import { CATS } from './lib/categorias.js?v=0.8.0';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.8.0';
+import * as T from './lib/tickets.js?v=0.8.0';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.8.0';
+import { pintaPersona } from './features/personas/ficha.js?v=0.8.0';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.8.0';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.8.0';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.8.0';
+import * as Av from './lib/avisos.js?v=0.8.0';
+import { intro } from './features/intro/intro.js?v=0.8.0';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.8.0';
+import { alternaTodos } from './domain/reparto.js?v=0.8.0';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.8.0';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.8.0';
+import * as N from './lib/nube.js?v=0.8.0';
+import * as U from './lib/uso.js?v=0.8.0';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.8.0';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.8.0';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -46,6 +49,8 @@ const PESTANAS = ['gastos', 'saldos', 'graficas', 'actividad'];
 
 // Dónde está la persona. Niveles: Inicio (0) → Grupo, Acceso o ¿Quién eres? (1) → Ficha de persona (2).
 const V = { vista: 'inicio', gid: null, pestana: 'gastos', q: '', persona: null, codigo: null };
+/** Cómo se ve Inicio: 'lista' o 'mapa' (SPEC 3.21). Va aparte de V para que volver atrás no lo cambie. */
+let vistaInicio = 'lista';
 const NIVEL = { inicio: 0, grupo: 1, acceso: 1, quien: 1, persona: 2, ajustes: 3 };
 /** Qué pantalla queda detrás de la actual. A Ajustes se llega desde Inicio o desde un grupo; a Acceso, desde Inicio, un grupo o Ajustes. */
 const padre = () => ({ grupo: 'inicio', quien: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio', acceso: V.desdeAcceso ?? 'inicio' }[V.vista] ?? null);
@@ -53,7 +58,7 @@ let profundidad = 0; // pasos hacia delante en el historial del navegador, para 
 
 let F = null; // formulario de gasto abierto
 let G = null; // formulario de grupo nuevo
-let ED = null; // nombre e icono de un grupo que se están cambiando
+let ED = null; // nombre, icono y lugar de un grupo que se están cambiando
 let FG = null; // grupo que se elimina o se abandona desde su tarjeta de Inicio (si no, el abierto)
 let AV = null; // avatar que se está eligiendo: al crear un grupo, al unirse, desde la ficha o en ajustes
 /** Pantalla de acceso. `primera`: la de bienvenida, la primera vez (SPEC 7); `despues`: enlace de invitación al que seguir. */
@@ -142,7 +147,7 @@ if (vista) {
 
 function pinta(nombre) {
   const g = grupoActual();
-  if (nombre === 'inicio') return pintaInicio();
+  if (nombre === 'inicio') return pintaInicio(vistaInicio);
   if (nombre === 'acceso') return pintaAcceso(C);
   if (nombre === 'ajustes') {
     if (AV?.donde !== 'ajustes') AV = { ...avatarNuevo('ajustes', A.ajuste('miAvatar') ?? null), nombre: A.ajuste('miNombre') ?? '' };
@@ -178,6 +183,7 @@ function refresca(anim = false) {
       el.innerHTML = pinta(nombre);
       const sc = el.querySelector('.scroll');
       if (sc && !(anim && actual)) sc.scrollTop = arriba;
+      if (nombre === 'inicio') enciendeMapa(el, { abrePais: (iso) => abreHoja(hojaPais(iso)), avisa: aviso });
     }
     // `anim` puede ser 'der' o 'izq': cambio de pestaña, el contenido entra desde ese lado.
     el.className = `view${actual ? ' on' : detras ? ' back' : ''}${anim && actual ? ` enter${typeof anim === 'string' ? ` cambio ${anim}` : ''}` : ''}`;
@@ -786,6 +792,19 @@ function leeGrupoNuevo() {
   G.yo = $('#ng-yo')?.value ?? G.yo;
 }
 
+// «¿Dónde?» (SPEC 3.21): el mismo selector al crear un grupo (G) y al cambiarlo (ED).
+const dondeNuevo = (lugar = null) => ({ pais: lugar?.pais ?? '', ciudad: lugar?.ciudad ?? '', donde: false, qPais: '' });
+const lugarDe = (L) => (L.pais ? { pais: L.pais, ciudad: L.ciudad } : null);
+function repintaLugar() {
+  if (G) {
+    leeGrupoNuevo();
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  } else if (ED) {
+    ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
+    repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
+  }
+}
+
 function anadePersona() {
   leeGrupoNuevo();
   const campo = $('#ng-persona');
@@ -925,7 +944,7 @@ const acciones = {
     abreGrupo(v, 'saldos');
   },
   'nuevo-grupo': () => {
-    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false };
+    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo() };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
     abreHoja(hojaNuevoGrupo(G, AV), true);
   },
@@ -944,6 +963,42 @@ const acciones = {
     G.icono = v || null;
     G.iconoAbierto = false;
     repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  // Lugar del grupo (SPEC 3.21)
+  'lugar-abrir': () => {
+    const L = G ?? ED;
+    if (!L) return;
+    L.donde = true;
+    repintaLugar();
+    if (!L.pais) $('#lg-pais')?.focus();
+    cargaCiudades().then(() => (G ?? ED) === L && L.pais && $('#lg-ciudades') && ($('#lg-ciudades').innerHTML = chipsCiudades(L)), () => {});
+  },
+  'lugar-pais': (v) => {
+    const L = G ?? ED;
+    if (!L) return;
+    Object.assign(L, { pais: v, ciudad: '', qPais: '' });
+    repintaLugar();
+  },
+  'lugar-ciudad': (v) => {
+    const L = G ?? ED;
+    if (!L) return;
+    L.ciudad = v;
+    repintaLugar();
+  },
+  'lugar-quitar': () => {
+    const L = G ?? ED;
+    if (!L) return;
+    Object.assign(L, dondeNuevo());
+    repintaLugar();
+  },
+  'vista-inicio': (v) => {
+    if (vistaInicio === v) return;
+    vistaInicio = v === 'mapa' ? 'mapa' : 'lista';
+    refresca(vistaInicio === 'mapa' ? 'der' : 'izq');
+  },
+  'abrir-del-mapa': (v) => {
+    cierraHoja();
+    abreGrupo(v);
   },
   'quitar-persona': (v) => {
     leeGrupoNuevo();
@@ -979,10 +1034,11 @@ const acciones = {
   },
   'crear-grupo': () => {
     anadePersona();
-    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono };
+    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono, lugar: lugarDe(G) };
     if (!datos.nombre) return aviso('Pon un nombre al grupo');
     if (!datos.yo) return aviso('Pon tu nombre');
     const gid = A.creaGrupo(datos);
+    if (datos.lugar) reencuadraMapa();
     U.anota('grupo-crea');
     A.ponAjuste('miNombre', datos.yo);
     cierraHoja();
@@ -1234,7 +1290,8 @@ const acciones = {
   // Nombre, icono y eliminar (SPEC 3.19)
   'editar-grupo': () => {
     const g = grupoActual();
-    ED = { nombre: g.nombre, icono: g.icono ?? null };
+    ED = { nombre: g.nombre, icono: g.icono ?? null, ...dondeNuevo(g.lugar), donde: !g.lugar };
+    if (ED.donde) cargaCiudades().catch(() => {});
     abreHoja(hojaEditarGrupo(ED, A.grupos().indexOf(g)));
   },
   'eg-icono': (v) => {
@@ -1247,7 +1304,8 @@ const acciones = {
     if (!nombre) return aviso('Pon un nombre al grupo');
     const { icono } = ED;
     const foto = A.instantanea();
-    const hay = A.renombra(V.gid, { nombre, icono });
+    const hay = A.renombra(V.gid, { nombre, icono, lugar: lugarDe(ED) });
+    if (hay) reencuadraMapa();
     cierraHoja();
     if (!hay) return;
     refresca(false);
@@ -1587,6 +1645,13 @@ document.addEventListener('input', (ev) => {
     V.q = ev.target.value;
     const g = grupoActual();
     $('#lista').innerHTML = listaGastos(g, A.cuentas(g), V);
+  } else if (ev.target.id === 'lg-pais' && (G ?? ED)) {
+    // Al escribir se busca otro país: el elegido y su ciudad dejan de valer hasta tocar uno de la lista.
+    Object.assign(G ?? ED, { pais: '', ciudad: '', qPais: ev.target.value });
+    $('#lg-resto').innerHTML = restoLugar(G ?? ED, misPaises());
+  } else if (ev.target.id === 'lg-ciudad' && (G ?? ED)) {
+    (G ?? ED).ciudad = ev.target.value;
+    $('#lg-ciudades').innerHTML = chipsCiudades(G ?? ED);
   } else if (ev.target.id === 'f-concepto') {
     F.concepto = ev.target.value;
     if (F.categoria === 'ia') $('#f-cat').outerHTML = botonCategoria(grupoActual(), F);

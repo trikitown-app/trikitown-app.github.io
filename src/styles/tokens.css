@@ -35,6 +35,13 @@
 
   /* Forma */
   --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px;
+  /* Mapa de Trikis (15/12/2026, SPEC 3.21): mar, tierra apagada, países con Trikis y su halo */
+  --mar: var(--cielo-a);
+  --tierra: color-mix(in srgb, var(--tx) 9%, var(--bg)); --costa: color-mix(in srgb, var(--tx) 16%, var(--bg));
+  --mio: var(--acc-fill); --mio-costa: color-mix(in srgb, var(--acc-fill) 70%, var(--tx)); --mio-halo: color-mix(in srgb, var(--acc-fill) 26%, transparent);
+  --mio-toca: color-mix(in srgb, var(--acc-fill) 78%, var(--tx));
+  --h-por-pais: 66px;     /* lo que asoma de «Por país» bajo el mapa */
+  --funde-arriba: 96px; --funde-abajo: 56px; /* el mapa se funde con el fondo por arriba y por abajo */
   /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
   --estrella: #E9EEFF; --cielo-a: #141B3F; --cielo-b: #0D1230; --h-cielo: 420px; --accion: 48px;
   /* Nieve de Navidad en tema claro (14/12/2026, SPEC 3.2) */
@@ -118,6 +125,8 @@ body { font-variant-numeric: tabular-nums; }
 /* Modo claro (SPEC 3.15): el crema de la marca es el fondo y el negro de marca, el texto y el botón principal.
    El morado se queda en los rellenos; como texto fino sobre crema va un punto más profundo para leerse (4,5:1). */
 :root[data-tema="claro"] {
+  --mar: var(--nieve-a);
+  --tierra: color-mix(in srgb, var(--tx) 8%, var(--card)); --costa: color-mix(in srgb, var(--tx) 18%, var(--card));
   color-scheme: light;
   --bg: #F2F1EC; --bg-nav: #F8F7F3; --bg-sheet: #F7F6F2;
   --card: #FDFCF9; --line: #E3E1D8; --chip: #E8E6DE;

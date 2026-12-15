@@ -1,16 +1,17 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.7.47';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.7.47';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.8.0';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.8.0';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.7.47';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.7.47';
-import * as N from './nube.js?v=0.7.47';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.7.47';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.7.47';
-import { grupoDemo } from './demo.js?v=0.7.47';
-import { hoy } from './fechas.js?v=0.7.47';
+import { fusiona } from '../domain/fusion.js?v=0.8.0';
+import { lugarLimpio, mismoLugar } from '../domain/mapa.js?v=0.8.0';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.8.0';
+import * as N from './nube.js?v=0.8.0';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.8.0';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.8.0';
+import { grupoDemo } from './demo.js?v=0.8.0';
+import { hoy } from './fechas.js?v=0.8.0';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -340,6 +341,8 @@ export function recienEliminados() {
 
 /** El grupo de ejemplo (el viaje a la India): vive solo en este dispositivo y nunca se sube. */
 export const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
+/** Dónde es un grupo, para el mapa (SPEC 3.21): { pais, ciudad? } o null. Un ejemplo cargado antes de que hubiera mapa sale en la India. */
+export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: 'Delhi' } : null);
 
 // ---------- Archivados ----------
 // Archivar es una marca personal de este dispositivo (SPEC 3.11): no toca los datos del grupo.
@@ -453,8 +456,8 @@ export function ponAvatar(gid, avatar) {
   guarda();
 }
 
-/** @param {{ nombre: string, yo: string, otros: string[], avatar?: string|null, icono?: string|null }} datos `avatar`: el de quien crea el grupo; `icono`: el del grupo */
-export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null }) {
+/** @param {{ nombre: string, yo: string, otros: string[], avatar?: string|null, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `avatar`: el de quien crea el grupo; `icono`: el del grupo; `lugar`: dónde es, para el mapa (SPEC 3.21) */
+export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null }) {
   const miembros = [yo, ...otros].map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: i === 0 ? avatar : null }));
   const g = {
     id: nuevoId(),
@@ -470,6 +473,7 @@ export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null }) {
     historial: [],
   };
   if (icono) g.icono = icono;
+  if (lugarLimpio(lugar)) g.lugar = lugarLimpio(lugar);
   anota(g, 'grupo', null, null, otros.length);
   E.grupos.unshift(g);
   guarda();
@@ -493,11 +497,12 @@ export function unirse(gid, { id, nombre, avatar = null }) {
 }
 
 /**
- * Quien creó el grupo le cambia el nombre o el icono (SPEC 3.19). Cada cambio queda en el historial, con el valor
- * nuevo en la nota. Devuelve si ha cambiado algo.
- * @param {{ nombre: string, icono?: string|null }} datos `icono`: un emoji; vacío vuelve a la inicial
+ * Quien creó el grupo le cambia el nombre, el icono o el lugar (SPEC 3.19 y 3.21). Cada cambio queda en el historial,
+ * con el valor nuevo en la nota. Devuelve si ha cambiado algo.
+ * @param {{ nombre: string, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `icono`: un emoji; vacío vuelve a la inicial.
+ *   `lugar`: sin pasarlo no se toca; null lo quita
  */
-export function renombra(gid, { nombre, icono = null }) {
+export function renombra(gid, { nombre, icono = null, lugar }) {
   const g = grupo(gid);
   const limpio = String(nombre ?? '').trim().slice(0, 60);
   if (!soyCreador(g) || !limpio) return false;
@@ -513,8 +518,15 @@ export function renombra(gid, { nombre, icono = null }) {
     else delete g.icono;
     anota(g, 'icono', null, null, null, nuevo);
   }
-  if (cambiaNombre || cambiaIcono) guarda();
-  return cambiaNombre || cambiaIcono;
+  const sitio = lugarLimpio(lugar);
+  const cambiaLugar = lugar !== undefined && !mismoLugar(sitio, g.lugar);
+  if (cambiaLugar) {
+    if (sitio) g.lugar = sitio;
+    else delete g.lugar;
+    anota(g, 'lugar', null, null, null, sitio ? [sitio.ciudad, sitio.pais].filter(Boolean).join(', ') : null);
+  }
+  if (cambiaNombre || cambiaIcono || cambiaLugar) guarda();
+  return cambiaNombre || cambiaIcono || cambiaLugar;
 }
 
 /** Quita de este dispositivo un grupo archivado, tras eliminarlo o salir de él en el servidor si está compartido. */

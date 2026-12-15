@@ -1,0 +1,64 @@
+// «¿Dónde?» (SPEC 3.21): país con buscador y ciudad del país elegido, al crear un grupo o al cambiarlo.
+import { esc, icono, I } from '../../ui/html.js?v=0.8.0';
+import { paises, nombrePais, bandera, llano, ciudadesDe, hayCiudades, textoLugar } from '../../lib/lugares.js?v=0.8.0';
+
+/** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
+const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];
+/** En España la lista es larga: primero las más habituales. */
+const PRIMERAS = { ES: ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao', 'Zaragoza', 'Granada', 'Palma', 'San Sebastián', 'Ibiza', 'Santiago de Compostela'] };
+const MAX_PAISES = 14;
+const MAX_CIUDADES = 40;
+
+/**
+ * @typedef {{ pais: string, ciudad: string, donde: boolean, qPais: string }} Donde
+ *   `pais`: código elegido o ''; `ciudad`: elegida o escrita; `donde`: el selector está desplegado; `qPais`: lo escrito en el buscador
+ */
+
+function chipsPaises(L, mios) {
+  const q = llano(L.qPais);
+  const lista = q
+    ? paises().filter((p) => p.llano.includes(q)).sort((a, b) => b.llano.startsWith(q) - a.llano.startsWith(q)).slice(0, MAX_PAISES)
+    : [...new Set([L.pais, ...mios, ...FRECUENTES].filter(Boolean))].slice(0, MAX_PAISES).map((iso) => ({ iso, nombre: nombrePais(iso) }));
+  return lista.length
+    ? lista.map((p) => `<button class="chip acento${p.iso === L.pais ? ' on' : ''}" data-a="lugar-pais" data-v="${p.iso}" aria-pressed="${p.iso === L.pais}">${bandera(p.iso)} ${esc(p.nombre)}</button>`).join('')
+    : '<span class="mut">Ningún país con ese nombre</span>';
+}
+
+/** Las ciudades del país elegido que encajan con lo escrito. Se repinta sola al escribir. */
+export function chipsCiudades(L) {
+  const q = llano(L.ciudad);
+  const todas = ciudadesDe(L.pais).map((c) => c[0]);
+  const primeras = PRIMERAS[L.pais] ?? [];
+  const exacta = todas.find((c) => llano(c) === q);
+  // Con una ciudad ya elegida se enseña la lista entera, con ella marcada; si no, lo que encaja con lo escrito.
+  // La elegida va la primera, para que se vea marcada sin tener que deslizar.
+  const lista = (q && !exacta ? todas.filter((c) => llano(c).includes(q)) : [...new Set([exacta, ...primeras.filter((c) => todas.includes(c)), ...todas].filter(Boolean))]).slice(0, MAX_CIUDADES);
+  if (lista.length) return lista.map((c) => `<button class="chip acento${c === exacta ? ' on' : ''}" data-a="lugar-ciudad" data-v="${esc(c)}" aria-pressed="${c === exacta}">${esc(c)}</button>`).join('');
+  if (!hayCiudades()) return '<span class="mut">Cargando ciudades…</span>';
+  return `<span class="mut">${q ? 'No está en la lista: se guarda tal como la escribes' : 'Escribe la ciudad'}</span>`;
+}
+
+/** Lo que va debajo del buscador de países: los países y, con uno elegido, la ciudad. Se repinta al escribir un país. */
+export function restoLugar(L, mios = []) {
+  return `<div class="carril" id="lg-paises">${chipsPaises(L, mios)}</div>
+    ${L.pais ? `<input class="inp" id="lg-ciudad" aria-label="Ciudad" placeholder="Ciudad (opcional)" maxlength="40" autocomplete="off" value="${esc(L.ciudad)}">
+    <div class="carril" id="lg-ciudades">${chipsCiudades(L)}</div>` : ''}`;
+}
+
+/**
+ * El bloque «¿Dónde?». Recogido es una sola fila; desplegado, el buscador de países y la ciudad.
+ * @param {Donde} L
+ * @param {string[]} mios países en los que ya tengo Trikis, para ofrecerlos primero
+ */
+export function selectorLugar(L, mios = []) {
+  const titulo = '<div class="sec">¿Dónde? <span class="opc">Opcional</span></div>';
+  if (!L.donde) {
+    const texto = textoLugar(L);
+    return `<div class="col">${titulo}
+      <div class="fila junta"><button class="inp donde${texto ? '' : ' vacio'}" data-a="lugar-abrir">${texto ? `${bandera(L.pais)} ${esc(texto)}` : 'País y ciudad, para verlo en el mapa'}</button>
+      ${texto ? `<button class="round" data-a="lugar-quitar" aria-label="Quitar el lugar">${icono(I.quitar)}</button>` : ''}</div></div>`;
+  }
+  return `<div class="col">${titulo}
+    <input class="inp" id="lg-pais" aria-label="País" placeholder="Busca un país" maxlength="40" autocomplete="off" value="${esc(L.pais ? nombrePais(L.pais) : L.qPais)}">
+    <div class="col" id="lg-resto">${restoLugar(L, mios)}</div></div>`;
+}

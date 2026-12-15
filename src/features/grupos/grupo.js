@@ -1,14 +1,16 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.7.47';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.47';
-import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.7.47';
-import { selectorIcono } from '../../lib/avatares.js?v=0.7.47';
-import { tabGastos } from '../gastos/lista.js?v=0.7.47';
-import { tabSaldos } from '../saldos/saldos.js?v=0.7.47';
-import { tabGraficas } from '../graficas/graficas.js?v=0.7.47';
-import { tabActividad } from '../actividad/actividad.js?v=0.7.47';
-import * as A from '../../lib/almacen.js?v=0.7.47';
-import { etiquetas } from './inicio.js?v=0.7.47';
+import { rango } from '../../lib/fechas.js?v=0.8.0';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.8.0';
+import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.8.0';
+import { selectorIcono } from '../../lib/avatares.js?v=0.8.0';
+import { tabGastos } from '../gastos/lista.js?v=0.8.0';
+import { tabSaldos } from '../saldos/saldos.js?v=0.8.0';
+import { tabGraficas } from '../graficas/graficas.js?v=0.8.0';
+import { tabActividad } from '../actividad/actividad.js?v=0.8.0';
+import * as A from '../../lib/almacen.js?v=0.8.0';
+import { selectorLugar } from './lugar.js?v=0.8.0';
+import { misPaises } from './mapa.js?v=0.8.0';
+import { etiquetas } from './inicio.js?v=0.8.0';
 
 const PESTANAS = [
   ['gastos', 'Gastos', I.gastos, tabGastos],
@@ -61,7 +63,7 @@ export function hojaOpciones(g) {
     ? '<button class="btn alto aviso" data-a="eliminar-grupo">Eliminar para todos</button>'
     : '<button class="btn alto aviso" data-a="salir-grupo">Salir del grupo</button>';
   return `<div class="grab"></div><h1>${esc(g.nombre)}</h1>
-    ${mio && !ejemplo ? '<button class="btn alto" data-a="editar-grupo">Cambiar nombre e icono</button>' : ''}
+    ${mio && !ejemplo ? '<button class="btn alto" data-a="editar-grupo">Cambiar nombre, icono y lugar</button>' : ''}
     ${archivado
       ? '<p class="mut peq">Está archivado: no cuenta en tu saldo total ni en tus deudas. Desarchívalo para que vuelva a contar.</p><button class="btn alto" data-a="desarchivar">Desarchivar</button>'
       : '<p class="mut peq">Archivar lo da por saldado para ti: sigue en Inicio, abajo, pero deja de contar en tu saldo total y en tus deudas. No cambia nada para el resto del grupo. Si alguien apunta un gasto nuevo, vuelve solo.</p><button class="btn alto" data-a="archivar">Archivar</button>'}
@@ -71,15 +73,16 @@ export function hojaOpciones(g) {
 }
 
 /**
- * Panel para cambiar el nombre y el icono del grupo (SPEC 3.19).
- * @param {{ nombre: string, icono: string|null }} ED lo que lleva escrito y elegido
+ * Panel para cambiar el nombre, el icono y el lugar del grupo (SPEC 3.19 y 3.21).
+ * @param {{ nombre: string, icono: string|null, pais: string, ciudad: string, donde: boolean, qPais: string }} ED lo que lleva escrito y elegido
  * @param {number} i puesto del grupo en Inicio, para que el recuadro tenga su mismo color
  */
 export function hojaEditarGrupo(ED, i) {
-  return `<div class="grab"></div><h1>Nombre e icono</h1>
+  return `<div class="grab"></div><h1>Nombre, icono y lugar</h1>
     <div class="yo">${letraGrupo({ nombre: ED.nombre || '?', icono: ED.icono }, i)}
       <input class="inp" id="eg-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo" maxlength="60" autocomplete="off" value="${esc(ED.nombre)}"></div>
     <div class="col"><div class="sec">Icono</div>${selectorIcono(ED.icono, 'eg-icono')}</div>
+    ${selectorLugar(ED, misPaises())}
     <p class="mut">Lo verán así todas las personas del grupo.</p>
     <button class="btn pri alto" data-a="guardar-grupo">Guardar</button>`;
 }

@@ -1,7 +1,7 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { fusionaPropias } from './propias.js?v=0.7.47';
+import { fusionaPropias } from './propias.js?v=0.8.0';
 
 const fecha = (x) => x.modificado ?? x.creado ?? '';
 
@@ -11,7 +11,7 @@ const fecha = (x) => x.modificado ?? x.creado ?? '';
  * @returns {object} el grupo fusionado, sin campos propios del dispositivo
  *
  * - Código: el de la base de datos.
- * - Nombre e icono (SPEC 3.19): gana el último cambio. Si es de este dispositivo y aún no ha subido, los míos; si no, los de la base de datos.
+ * - Nombre, icono y lugar (SPEC 3.19 y 3.21): gana el último cambio. Si es de este dispositivo y aún no ha subido, los míos; si no, los de la base de datos.
  * - Personas: las de los dos lados; la mía, como la tengo yo (por si cambié el avatar).
  * - Gastos: los de los dos lados; si un gasto está en ambos, gana el cambio más reciente.
  * - Historial: solo crece, así que se suman las entradas de los dos lados, por hora.
@@ -40,13 +40,15 @@ export function fusiona(local, remoto) {
     const ultima = todo.findLast((h) => h.tipo === tipo);
     return !!ultima && !subidas.has(ultima.id);
   };
-  const { icono, ...sinIcono } = remoto;
+  const { icono, lugar, ...sinIcono } = remoto;
   const elIcono = mia('icono') ? mio.icono : icono;
+  const elLugar = mia('lugar') ? mio.lugar : lugar;
 
   return {
     ...sinIcono,
     ...(mia('nombre') ? { nombre: mio.nombre } : {}),
     ...(elIcono ? { icono: elIcono } : {}),
+    ...(elLugar ? { lugar: elLugar } : {}),
     miembros,
     gastos: [...gastos.values()].sort((a, b) => (a.creado < b.creado ? -1 : a.creado > b.creado ? 1 : 0)),
     historial: todo,

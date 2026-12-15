@@ -1,8 +1,10 @@
 // Inicio: lista de grupos, burbuja con el saldo total y sus paneles (deudas, nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.7.47';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.7.47';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.7.47';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.7.47';
+import * as A from '../../lib/almacen.js?v=0.8.0';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.8.0';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.0';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.8.0';
+import { selectorLugar } from './lugar.js?v=0.8.0';
+import { pintaMapa, misPaises } from './mapa.js?v=0.8.0';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -35,20 +37,30 @@ function tarjeta(g, i) {
     </button>${quita}</div>`;
 }
 
-export function pintaInicio() {
+/** «Lista | Mapa» (SPEC 3.21): la lista de siempre o el mapa del mundo con los países donde hay Trikis. */
+const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="Cómo ver tus Trikis"><i></i>
+  <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}">Lista</button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}">Mapa</button></div>`;
+
+/** @param {'lista'|'mapa'} [vista] */
+export function pintaInicio(vista = 'lista') {
   const gs = A.grupos();
   const neto = mios().reduce((a, { g, k }) => a + (k.saldo[g.yo] ?? 0), 0);
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
   const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
-  return `<div class="scroll junto">
-    <div class="fila entre"><div class="wm" aria-label="TrikiTown">Triki<span>Town</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div></div>
+  const mapa = vista === 'mapa' && gs.some((g) => g.yo);
+  const cabeza = `<div class="fila entre"><div class="wm" aria-label="TrikiTown">Triki<span>Town</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div></div>
     <div class="fila entre">
       <h1 class="titulo">Tus Tri<span class="acc">kis</span></h1>
       <button class="bubble ${cls(neto)}" data-a="deudas" aria-label="Ver deudas pendientes">
         <span class="mut">${neto ? 'Tu saldo' : 'En paz'}</span><b class="${cls(neto)}" data-count="${Math.abs(neto)}" data-signo="${neto > 0 ? '+' : neto < 0 ? '−' : ''}">${conSigno(neto)}</b>
       </button>
     </div>
+    ${gs.some((g) => g.yo) ? selectorVista(mapa) : ''}`;
+  // El mapa ocupa la pantalla: la cabecera se queda arriba y lo que se desplaza es el mapa con su lista.
+  if (mapa) return `<div class="inicio-mapa"><div class="cabeza-mapa">${cabeza}</div>${pintaMapa()}</div>`;
+  return `<div class="scroll junto">
+    ${cabeza}
     ${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Crea el primero o únete con el enlace que te enviaron.'}</p>`}
     <div class="botones"><button class="btn pri" data-a="nuevo-grupo">Nuevo grupo</button><button class="btn" data-a="unirme">Unirme con enlace</button></div>
     ${gs.length ? '' : '<button class="btn fijo" data-a="demo">Ver un grupo de ejemplo</button>'}
@@ -79,7 +91,7 @@ export function hojaDeudas() {
 }
 
 /**
- * @param {{ nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean }} N lo que lleva escrito y el icono del grupo
+ * @param {{ nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, pais: string, ciudad: string, donde: boolean, qPais: string }} N lo que lleva escrito, el icono del grupo y dónde es
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
@@ -87,6 +99,7 @@ export function hojaNuevoGrupo(N, AV) {
     <div class="yo"><button class="elige cuadro" data-a="ng-icono-abrir" aria-label="Elegir el icono del grupo" aria-expanded="${N.iconoAbierto}">${letraGrupo({ nombre: N.nombre || '?', icono: N.icono })}</button>
       <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo. Por ejemplo, Lisboa" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
     ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono') : ''}
+    ${selectorLugar(N, misPaises())}
     <div class="col"><div class="sec">Tú</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar }, 44)}</button>
         <input class="inp" id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"></div>

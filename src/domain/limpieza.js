@@ -4,8 +4,9 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.7.47';
-import { propiasValidas } from './propias.js?v=0.7.47';
+import { ticketValido } from './tickets.js?v=0.8.0';
+import { propiasValidas } from './propias.js?v=0.8.0';
+import { lugarLimpio } from './mapa.js?v=0.8.0';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -140,6 +141,9 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
   // Icono del grupo (SPEC 3.19): un emoji; se escapa al pintarlo.
   if (typeof g.icono === 'string' && g.icono && g.icono.length <= 16) limpio.icono = g.icono;
   else delete limpio.icono;
+  // Lugar del grupo (SPEC 3.21): el país, dos letras; la ciudad se escapa al pintarla.
+  if (lugarLimpio(g.lugar)) limpio.lugar = lugarLimpio(g.lugar);
+  else delete limpio.lugar;
   if ('yo' in g) limpio.yo = esMiembro(g.yo);
   if ('categorias' in g) limpio.categorias = propias;
   for (const k of ['codigo', 'creador']) if (!(k in g)) delete limpio[k];
