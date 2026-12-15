@@ -1,18 +1,18 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.4';
-import { monedaValida } from '../domain/monedas.js?v=0.9.4';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.4';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.5';
+import { monedaValida } from '../domain/monedas.js?v=0.9.5';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.5';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.9.4';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.4';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.4';
-import * as N from './nube.js?v=0.9.4';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.4';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.4';
-import { grupoDemo } from './demo.js?v=0.9.4';
-import { hoy } from './fechas.js?v=0.9.4';
+import { fusiona } from '../domain/fusion.js?v=0.9.5';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.5';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.5';
+import * as N from './nube.js?v=0.9.5';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.5';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.5';
+import { grupoDemo } from './demo.js?v=0.9.5';
+import { hoy } from './fechas.js?v=0.9.5';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });

@@ -16,7 +16,8 @@ body {
   background: var(--bg);
   color: var(--tx);
   font-family: var(--font-body);
-  font-size: var(--fs-body);
+  font-size: var(--fs-body); letter-spacing: var(--ls-body);
+  line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -61,7 +62,7 @@ button { -webkit-user-select: none; user-select: none; }
   padding: var(--pad-screen);
 }
 .arranque .wm {
-  font-size: var(--fs-big);
+  font-size: var(--fs-big); letter-spacing: var(--ls-big);
   animation: arranque-entra var(--t-enter) var(--ease) both;
 }
 @keyframes arranque-entra {
@@ -72,7 +73,7 @@ button { -webkit-user-select: none; user-select: none; }
 /* Aviso si la app no llega a arrancar (vigia.js). */
 .fallo-carga {
   position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  padding: 24px; text-align: center; background: var(--bg); color: var(--tx); font: 400 var(--fs-body)/1.4 var(--font-body);
+  padding: 24px; text-align: center; background: var(--bg); color: var(--tx); font: 400 var(--fs-body)/1.4 var(--font-body); letter-spacing: var(--ls-body);
 }
 .fallo-carga p { margin: 0; }
 .fallo-carga p + p { color: var(--mut); }
