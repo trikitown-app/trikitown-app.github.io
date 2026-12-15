@@ -810,8 +810,26 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 }
 
 /* Moneda del gasto y del grupo (SPEC 3.25 y 3.26). El chip va encima del campo invisible del importe. */
-.chip-mon { position: absolute; top: 2px; right: 2px; z-index: 1; min-width: var(--touch); height: var(--touch); padding: 0 10px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-caption); font-weight: 700; color: var(--mut); transition: color var(--t-press), transform var(--t-press) var(--ease-out); }
-.chip-mon .ico { width: 12px; height: 12px; }
+.importe-caja { position: relative; width: 100%; }
+.chip-mon { position: absolute; top: 4px; right: 4px; z-index: 2; min-width: var(--touch); height: var(--touch); padding: 0 10px 0 8px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-caption); font-weight: 700; color: var(--mut); transition: color var(--t-press), transform var(--t-press) var(--ease-out); }
+.chip-mon .ico { width: 12px; height: 12px; opacity: .7; }
+.chip-mon .bandera { font-size: 15px; margin-right: 4px; line-height: 1; }
+.chip-mon[aria-expanded="true"] { color: var(--tx); }
+/* Menú corto de monedas: tarjeta flotante que crece desde su botón (opaca: dentro del panel el desenfoque no funciona), arriba a la derecha (SPEC 3.26). */
+.menu-mon { position: absolute; top: calc(var(--touch) + 6px); right: 4px; z-index: 3; min-width: 232px; padding: 6px;
+  display: flex; flex-direction: column; border-radius: var(--r-field); background: var(--card);
+  border: 1px solid var(--glass-line); box-shadow: var(--shadow-float);
+  transform-origin: top right; animation: menu-mon var(--t-menu) var(--ease-out); }
+@keyframes menu-mon { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
+.mm-fila { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 10px 0 6px; border-radius: 10px; text-align: left; font-size: var(--fs-body); color: var(--tx); transition: background-color var(--t-press) ease; }
+.mm-fila:active { background: var(--glass-pill); }
+.mm-fila .bandera { font-size: 19px; line-height: 1; }
+.mm-marca { width: 18px; display: inline-flex; justify-content: center; color: var(--acc); }
+.mm-marca .ico { width: 16px; height: 16px; }
+.mm-todas { margin-top: 4px; border-top: 1px solid var(--glass-line); border-radius: 0 0 10px 10px; color: var(--acc); }
+.mm-todas .mm-marca .ico { width: 15px; height: 15px; }
+.chips-mon .bandera { margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) { .menu-mon { animation-name: menu-mon-suave; } @keyframes menu-mon-suave { from { opacity: 0; } } }
 .chip-mon.on { color: var(--acc); }
 .chip-mon:active { transform: scale(.96); }
 .cambio-linea { align-self: center; text-align: center; margin-top: -4px; }

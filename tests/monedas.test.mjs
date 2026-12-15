@@ -59,3 +59,25 @@ test('buscar monedas sin tildes', () => {
   assert.equal(buscaMonedas('').length, 31);
   assert.equal(etiquetaMoneda('EUR'), 'euro (€)');
 });
+
+test('importes a mano pasados a la moneda del grupo', async () => {
+  const { convierteFijos, convierte, banderaMoneda } = await import('../src/domain/monedas.js');
+  // 10 US$ entre tres a mano, 3,33 + 3,33 + 3,34, a 0,9317: deben sumar lo mismo que el total convertido.
+  const total = convierte(1000, 0.9317);
+  const r = convierteFijos({ a: 333, b: 333, c: 334 }, 0.9317, total, true);
+  assert.equal(Object.values(r).reduce((x, y) => x + y, 0), total);
+  // Solo algunos a mano: cada uno redondeado, sin tocar el total.
+  assert.deepEqual(convierteFijos({ a: 1000 }, 0.5, 2500, false), { a: 500 });
+  // Si se pasan del total por redondeo, se quita el céntimo.
+  const p = convierteFijos({ a: 5, b: 5 }, 1.1, 10, false);
+  assert.ok(p.a + p.b <= 10);
+  assert.equal(banderaMoneda('USD'), '🇺🇸');
+  assert.equal(banderaMoneda('EUR'), '🇪🇺');
+});
+
+test('el original guarda los importes a mano en su moneda', async () => {
+  const { originalLimpio } = await import('../src/domain/limpieza.js');
+  const o = originalLimpio({ moneda: 'USD', importe: 5000, cambio: 0.9317, fecha: '2026-12-15', fijos: { a: 1000, b: 'x', c: -5 } });
+  assert.deepEqual(o.fijos, { a: 1000 });
+  assert.equal('fijos' in originalLimpio({ moneda: 'USD', importe: 5000, cambio: 0.9317 }), false);
+});

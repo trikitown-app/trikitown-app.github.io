@@ -90,6 +90,7 @@
   --ease-out: cubic-bezier(.23, 1, .32, 1);     /* entradas y salidas */
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);  /* paneles y pantallas, curva de iOS */
   --t-tab: 320ms; --tab-shift: 22px;            /* cambio de pestaña */
+  --t-menu: 180ms;                              /* menú corto que se despliega desde su botón */
   --t-press: 150ms; --t-toast: 300ms; --t-screen: 380ms; --t-pill: 400ms;
   --t-sheet: 420ms; --t-enter: 450ms; --t-count: 650ms; --t-bars: 800ms;
   --t-row: 400ms; --t-bubble: 500ms; --t-swipe: 250ms;

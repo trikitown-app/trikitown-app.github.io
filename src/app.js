@@ -1,42 +1,42 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.0';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.0';
-import { cambioEntre, leeCambio, monedaDePais } from './domain/monedas.js?v=0.9.0';
-import { cambios } from './lib/cambio.js?v=0.9.0';
-import { esc, partido } from './ui/html.js?v=0.9.0';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.0';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.0';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.0';
-import { cargaCiudades } from './lib/lugares.js?v=0.9.0';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.0';
-import { listaGastos } from './features/gastos/lista.js?v=0.9.0';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas } from './features/gastos/hojas.js?v=0.9.0';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.0';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.0';
-import { buscaOAnade } from './domain/propias.js?v=0.9.0';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.0';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.0';
-import * as T from './lib/tickets.js?v=0.9.0';
-import * as P from './lib/perfil.js?v=0.9.0';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.0';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.0';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.9.0';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.0';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.0';
-import * as Av from './lib/avisos.js?v=0.9.0';
-import { intro } from './features/intro/intro.js?v=0.9.0';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.9.0';
-import { alternaTodos } from './domain/reparto.js?v=0.9.0';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.0';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.0';
-import * as N from './lib/nube.js?v=0.9.0';
-import * as U from './lib/uso.js?v=0.9.0';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.0';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.0';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.0';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.0';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.0';
+import * as A from './lib/almacen.js?v=0.9.1';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.1';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.1';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.1';
+import { esc, partido } from './ui/html.js?v=0.9.1';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.1';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.1';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.1';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.1';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.1';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.1';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.1';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.1';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.1';
+import { buscaOAnade } from './domain/propias.js?v=0.9.1';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.1';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.1';
+import * as T from './lib/tickets.js?v=0.9.1';
+import * as P from './lib/perfil.js?v=0.9.1';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.1';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.1';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.9.1';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.1';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.1';
+import * as Av from './lib/avisos.js?v=0.9.1';
+import { intro } from './features/intro/intro.js?v=0.9.1';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.1';
+import { alternaTodos } from './domain/reparto.js?v=0.9.1';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.1';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.1';
+import * as N from './lib/nube.js?v=0.9.1';
+import * as U from './lib/uso.js?v=0.9.1';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.1';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.1';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.1';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.1';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.1';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -890,6 +890,7 @@ function eligeMoneda(m) {
   const g = grupoActual();
   const delGrupo = A.monedaDe(g);
   F.monedas = false;
+  F.menuMon = false;
   F.qMon = '';
   F.editaCambio = false;
   if (m === delGrupo) {
@@ -908,6 +909,35 @@ function eligeMoneda(m) {
     repintaHoja(hojaGasto(grupoActual(), f));
     if (!(f.cambio > 0)) $('#f-cambio-in')?.focus();
     else $('#f-importe-in')?.focus({ preventScroll: true });
+  });
+}
+
+/** Las monedas usadas hace poco en un grupo, en este dispositivo: la primera es con la que se abre el gasto (SPEC 3.26). */
+const usadasEn = (gid) => (A.ajuste('monedasUsadas') ?? {})[gid] ?? [];
+function anotaUsada(gid, m) {
+  const u = A.ajuste('monedasUsadas') ?? {};
+  A.ponAjuste('monedasUsadas', { ...u, [gid]: [m, ...(u[gid] ?? []).filter((x) => x !== m)].slice(0, 6) });
+}
+
+/** Abre o cierra el menú corto de monedas sin repintar el panel. */
+function pintaMenuMoneda() {
+  $('#f-menu-mon')?.remove();
+  const b = $('#hoja .chip-mon');
+  if (!b || !F) return;
+  b.setAttribute('aria-expanded', String(!!F.menuMon));
+  if (F.menuMon) b.insertAdjacentHTML('afterend', menuMoneda(grupoActual(), F, usadasEn(V.gid)));
+}
+
+/** Con un gasto abierto en otra moneda, trae el cambio de hoy y cambia solo su línea. */
+function refrescaCambio(f) {
+  const m = f.moneda;
+  cambios().then((c) => {
+    if (F !== f || f.moneda !== m || f.fechaCambio === 'mano' || f.editaCambio) return;
+    const x = c ? cambioEntre(m, A.monedaDe(grupoActual()), c.tabla) : 0;
+    f.trayendo = false;
+    if (x > 0) Object.assign(f, { cambio: x, fechaCambio: c.fecha });
+    const l = $('#f-cambio');
+    if (l) l.outerHTML = lineaCambio(f);
   });
 }
 
@@ -1013,7 +1043,7 @@ const acciones = {
     abreGrupo(A.cargaDemo());
   },
   'nuevo-grupo': () => {
-    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo(), moneda: 'EUR' };
+    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo(), moneda: miMoneda() };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
     abreHoja(hojaNuevoGrupo(G, AV), true);
   },
@@ -1051,7 +1081,6 @@ const acciones = {
     const L = G ?? ED;
     if (!L) return;
     Object.assign(L, { pais: v, ciudad: '', qPais: '' });
-    if (!L.monElegida && !L.monFija) L.moneda = monedaDePais(v); // la del país, si no se eligió otra (SPEC 3.25)
     repintaLugar();
   },
   'lugar-ciudad': (v) => {
@@ -1297,6 +1326,13 @@ const acciones = {
     if (v === 'no') U.vacia(); // lo ya sumado se envía; desde ahora no se cuenta nada
     A.ponAjuste('uso', v === 'si');
     mueveSelector('aj-uso', v);
+  },
+  'aj-moneda': () => abreHoja(hojaTuMoneda()),
+  'aj-moneda-es': (v) => {
+    A.ponAjuste('miMoneda', v);
+    cierraHoja();
+    if (V.vista === 'ajustes') refresca(false);
+    aviso(`Tu moneda: ${nombreMoneda(v)}`);
   },
   'aj-vibra': (v) => {
     A.ponAjuste('vibra', v === 'si');
@@ -1564,15 +1600,25 @@ const acciones = {
   nuevo: () => {
     const g = grupoActual();
     F = { id: null, importe: '', concepto: '', pagador: g.yo, participantes: g.miembros.map((m) => m.id), categoria: 'ia', cat: false, aMano: false, fijos: {}, ticket: null, ticketUrl: null, t0: Date.now(), moneda: null, cambio: 0, fechaCambio: null };
+    // Se abre en la última moneda usada en el grupo (SPEC 3.26), con el cambio guardado mientras llega el de hoy.
+    const ultima = usadasEn(g.id)[0];
+    if (ultima && ultima !== A.monedaDe(g) && MONEDAS[ultima]) {
+      const t = guardados();
+      const x = t ? cambioEntre(ultima, A.monedaDe(g), t.tabla) : 0;
+      Object.assign(F, { moneda: ultima, cambio: x > 0 ? x : 0, fechaCambio: x > 0 ? t.fecha : null, trayendo: !(x > 0) });
+    }
     U.anota('gasto-abre');
     abreHoja(hojaGasto(g, F));
     $('#f-importe-in').focus({ preventScroll: true }); // dentro del toque en "+": así el móvil saca el teclado numérico
+    if (F.moneda) refrescaCambio(F);
   },
   editar: (v) => {
     const g = grupoActual();
     const x = g.gastos.find((y) => y.id === v);
-    const fijos = Object.fromEntries(Object.entries(x.fijos ?? {}).map(([id, c]) => [id, aTeclado(c)]));
-    const o = x.original; // pagado en otra moneda (SPEC 3.26): se edita lo escrito y se conserva el cambio
+    const o = x.original; // pagado en otra moneda (SPEC 3.26): se edita lo escrito, en su moneda, y se conserva el cambio
+    // Los importes a mano, como se escribieron; en gastos de antes de guardarlos, se pasan de vuelta al cambio.
+    const enSuMoneda = o ? o.fijos ?? Object.fromEntries(Object.entries(x.fijos ?? {}).map(([id, c]) => [id, Math.round(c / o.cambio)])) : x.fijos ?? {};
+    const fijos = Object.fromEntries(Object.entries(enSuMoneda).map(([id, c]) => [id, aTeclado(c)]));
     F = { id: x.id, importe: aTeclado(o ? o.importe : x.importe), concepto: x.concepto, pagador: x.pagador, participantes: [...x.participantes], categoria: x.categoria, cat: false, aMano: !!x.fijos, fijos, ticket: x.ticket ?? null, ticketUrl: null, moneda: o?.moneda ?? null, cambio: o?.cambio ?? 0, fechaCambio: o ? o.fecha ?? 'mano' : null };
     muestraHoja(hojaGasto(g, F)); // desde el detalle o al deslizar la fila a la derecha (SPEC 3.4)
     if (F.ticket) {
@@ -1590,11 +1636,19 @@ const acciones = {
   'a-concepto': () => $('#f-concepto')?.focus(),
   // Moneda del gasto (SPEC 3.26): el chip abre la lista; elegir una trae el cambio; tocar el cambio deja escribirlo.
   fmoneda: () => {
+    F.menuMon = !F.menuMon;
+    if (F.menuMon && F.monedas) {
+      leeGasto();
+      F.monedas = false;
+      repintaHoja(hojaGasto(grupoActual(), F));
+    }
+    pintaMenuMoneda();
+  },
+  'fmoneda-todas': () => {
     leeGasto();
-    F.monedas = !F.monedas;
-    F.qMon = '';
+    Object.assign(F, { menuMon: false, monedas: true, qMon: '' });
     repintaHoja(hojaGasto(grupoActual(), F));
-    if (F.monedas) $('#f-qmon')?.focus({ preventScroll: true });
+    $('#f-qmon')?.focus({ preventScroll: true });
   },
   'fmoneda-es': (v) => eligeMoneda(v),
   fcambio: () => {
@@ -1685,8 +1739,12 @@ const acciones = {
     const c = cuadreDe(F);
     if (c.error) return aviso(textoCuadre(grupoActual(), F).texto);
     const { id, pagador, participantes, categoria } = F;
-    const original = F.moneda ? { moneda: F.moneda, importe: aCentimos(F.importe), cambio: F.cambio, fecha: F.fechaCambio === 'mano' ? null : F.fechaCambio } : null;
-    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos: c.fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original };
+    // En otra moneda, lo escrito a mano se pasa a la del grupo sin perder céntimos; el original se guarda tal cual (SPEC 3.26).
+    const aMano = Object.keys(c.fijos ?? {}).length > 0;
+    const fijos = F.moneda && aMano ? convierteFijos(c.fijos, F.cambio, importe, !c.libres.length) : c.fijos;
+    const original = F.moneda ? { moneda: F.moneda, importe: aCentimos(F.importe), cambio: F.cambio, fecha: F.fechaCambio === 'mano' ? null : F.fechaCambio, ...(aMano ? { fijos: c.fijos } : {}) } : null;
+    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original };
+    if (!id) anotaUsada(V.gid, monedaPanel(F));
     // Un gasto nuevo lleva a lo alto de la lista y entra solo su fila (revelaAlDeslizar). Repetir la
     // entrada de toda la pantalla mientras se cierra el panel y baja el teclado daba tirones.
     const otraPestana = !id && V.pestana !== 'gastos';
@@ -1856,6 +1914,9 @@ document.addEventListener('input', (ev) => {
     const t = document.createElement('template');
     t.innerHTML = listaMonedas(grupoActual(), F);
     if (l) l.replaceWith(t.content.querySelector('.chips-mon'));
+  } else if (ev.target.id === 'aj-qmon') {
+    const l = $('#aj-monedas');
+    if (l) l.innerHTML = listaTuMoneda(ev.target.value);
   } else if (ev.target.id === 'f-cambio-in' && F) {
     F.cambio = leeCambio(ev.target.value);
     F.fechaCambio = 'mano';
@@ -1870,6 +1931,7 @@ const AL_PULSAR_INTRO = { 'f-cat-nueva': 'fcat-anade', 'f-importe-in': 'a-concep
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && visorAbierto()) return cierraVisor();
   if (ev.key === 'Escape' && GU) return cierraGuia();
+  if (ev.key === 'Escape' && F?.menuMon) return void ((F.menuMon = false), pintaMenuMoneda());
   if (ev.key === 'Escape' && app.classList.contains('hoja')) return cierraHoja();
   if (ev.key !== 'Enter' || ev.isComposing) return;
   if (ev.target.id === 'q') return ev.target.blur();
@@ -1883,6 +1945,11 @@ document.addEventListener('keydown', (ev) => {
 // Deslizar una fila de gasto: a la izquierda elimina, a la derecha edita.
 // Deslizar una tarjeta de grupo en Inicio: solo a la izquierda, archiva o desarchiva (SPEC 3.1).
 document.addEventListener('pointerdown', (ev) => {
+  // El menú de monedas se cierra al tocar fuera de él (SPEC 3.26).
+  if (F?.menuMon && !ev.target.closest('#f-menu-mon, .chip-mon')) {
+    F.menuMon = false;
+    pintaMenuMoneda();
+  }
   // Una tarjeta archivada que estaba apartada se cierra al tocar en cualquier sitio que no sean sus botones.
   const abierta = document.querySelector('.tarjeta.abierta');
   cierraSinAbrir = false;

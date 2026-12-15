@@ -1,8 +1,8 @@
 // Exportar los gastos de un grupo (SPEC 3.27): un CSV que Excel, Numbers y Google abren en español
 // (punto y coma, coma decimal y la marca UTF-8 delante). Cálculo puro; los importes llegan en céntimos.
-import { partesDe } from './saldos.js?v=0.9.0';
-import { esSaldada } from './saldadas.js?v=0.9.0';
-import { textoCambio } from './monedas.js?v=0.9.0';
+import { partesDe } from './saldos.js?v=0.9.1';
+import { esSaldada } from './saldadas.js?v=0.9.1';
+import { textoCambio } from './monedas.js?v=0.9.1';
 
 const BOM = '﻿';
 

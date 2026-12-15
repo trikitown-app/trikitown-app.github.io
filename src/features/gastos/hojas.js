@@ -1,12 +1,12 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.0';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.0';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.0';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.0';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.0';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.0';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.0';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.0';
+import * as A from '../../lib/almacen.js?v=0.9.1';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.1';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.1';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.1';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.1';
+import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.1';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.1';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.1';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -16,8 +16,16 @@ import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.0';
  * `aMano`: se ven las casillas de importes a mano (SPEC 3.3); `fijos`: lo escrito en ellas, por persona ("25" o "12,50").
  * `ticket`: la foto del ticket (ruta o foto local); `ticketUrl`: cómo se enseña; `subiendo`: aún se está preparando o subiendo.
  * Otra moneda (SPEC 3.26): `moneda` (null = la del grupo), `cambio` (unidades de la del grupo por una de la otra),
- * `fechaCambio` (la del BCE, o 'mano' si se escribió), `monedas` (la lista abierta), `qMon` (lo buscado), `editaCambio`, `trayendo`.
+ * `fechaCambio` (la del BCE, o 'mano' si se escribió), `menuMon` (el menú corto abierto), `monedas` (la lista completa abierta),
+ * `qMon` (lo buscado), `editaCambio`, `trayendo`. Mientras se apunta, todo el panel va en la moneda del gasto; al guardar se pasa a la del grupo.
  */
+
+/** La moneda en la que se escribe el gasto: la elegida o la del grupo. */
+export const monedaPanel = (F) => F.moneda ?? monedaActiva();
+/** Lo escrito, en céntimos de la moneda del gasto. */
+const totalPanel = (F) => aCentimos(F.importe);
+/** Un importe del panel con el símbolo de la moneda del gasto. */
+const fmt = (F, c) => formato(c, monedaPanel(F));
 
 /** El importe del gasto en la moneda del grupo, en céntimos: lo escrito, o lo escrito pasado al cambio. */
 export function importeDe(F) {
@@ -41,7 +49,7 @@ export function fijosDe(F) {
 const aMedida = (F) => Object.keys(fijosDe(F)).length > 0;
 
 /** Cómo queda el reparto con lo escrito a mano: lo que queda, entre cuántos y si hay error. */
-export const cuadreDe = (F) => cuadre(importeDe(F), F.participantes, fijosDe(F));
+export const cuadreDe = (F) => cuadre(totalPanel(F), F.participantes, fijosDe(F));
 
 /**
  * La línea bajo las casillas: "Quedan 75,00 € entre 3 · 25,00 € cada uno", o el error en rojo.
@@ -49,21 +57,21 @@ export const cuadreDe = (F) => cuadre(importeDe(F), F.participantes, fijosDe(F))
  */
 export function textoCuadre(g, F) {
   const c = cuadreDe(F);
-  if (c.error === 'pasa') return { texto: `Te pasas ${formato(c.diferencia)} del total`, mal: true };
-  if (c.error === 'cuadra') return { texto: `Faltan ${formato(c.diferencia)} por repartir`, mal: true };
+  if (c.error === 'pasa') return { texto: `Te pasas ${fmt(F, c.diferencia)} del total`, mal: true };
+  if (c.error === 'cuadra') return { texto: `Faltan ${fmt(F, c.diferencia)} por repartir`, mal: true };
   if (!Object.keys(c.fijos).length) return { texto: 'Escribe solo lo de quien no paga a partes iguales. El resto se reparte entre los demás.', mal: false };
   if (!c.libres.length) return { texto: 'Cuadra con el total', mal: false };
-  if (c.libres.length === 1) return { texto: `Quedan ${formato(c.resto)} para ${A.quien(g, c.libres[0])}`, mal: false };
+  if (c.libres.length === 1) return { texto: `Quedan ${fmt(F, c.resto)} para ${A.quien(g, c.libres[0])}`, mal: false };
   const exacto = c.resto % c.libres.length === 0; // si no, unos llevan un céntimo más: se redondea y se dice "≈"
-  return { texto: `Quedan ${formato(c.resto)} entre ${c.libres.length} · ${exacto ? '' : '≈ '}${formato(Math.round(c.resto / c.libres.length))} cada uno`, mal: false };
+  return { texto: `Quedan ${fmt(F, c.resto)} entre ${c.libres.length} · ${exacto ? '' : '≈ '}${fmt(F, Math.round(c.resto / c.libres.length))} cada uno`, mal: false };
 }
 
 /** Lo que toca ahora a cada persona, para el gris de las casillas ("auto · 12,50 €"). */
 export function autoDe(g, F) {
-  const importe = importeDe(F);
+  const importe = totalPanel(F);
   const c = cuadreDe(F);
   const p = partes(importe, F.participantes, g.miembros.map((m) => m.id), c.error ? null : c.fijos);
-  return (id) => (c.error || !importe ? 'auto' : `auto · ${formato(p[id] ?? 0)}`);
+  return (id) => (c.error || !importe ? 'auto' : `auto · ${fmt(F, p[id] ?? 0)}`);
 }
 
 /** Línea bajo el importe: cuánto toca a cada uno. */
@@ -72,16 +80,16 @@ export function repartoTexto(F) {
   if (!n) return 'Elige al menos una persona';
   if (aMedida(F)) return 'Reparto a medida';
   // Si no sale exacto, unos llevan un céntimo más: se redondea y se dice "≈", como en el cuadre.
-  const importe = importeDe(F);
-  return `${importe % n ? '≈ ' : ''}${formato(Math.round(importe / n))} por persona`;
+  const importe = totalPanel(F);
+  return `${importe % n ? '≈ ' : ''}${fmt(F, Math.round(importe / n))} por persona`;
 }
 
 /** Lo que toca a cada persona en la lista del reparto: "9,10 €", "—" sin importe o con el cuadre mal, o "no participa". */
 export function partesTexto(g, F) {
-  const importe = importeDe(F);
+  const importe = totalPanel(F);
   const c = cuadreDe(F);
   const p = importe && F.participantes.length && !c.error ? partes(importe, F.participantes, g.miembros.map((m) => m.id), c.fijos) : {};
-  return (id) => (!F.participantes.includes(id) ? 'no participa' : id in p ? formato(p[id]) : '—');
+  return (id) => (!F.participantes.includes(id) ? 'no participa' : id in p ? fmt(F, p[id]) : '—');
 }
 
 /** Las categorías propias del grupo para elegir, con la recién escrita en este panel. */
@@ -139,9 +147,29 @@ export function importeHtml(s, moneda = monedaActiva()) {
   return s ? `${esc(conMiles(s))}<span class="cursor" aria-hidden="true"></span> ${sim}` : `<span class="cursor" aria-hidden="true"></span><span class="vacio">0,00 ${sim}</span>`;
 }
 
-/** El chip de la moneda junto a «Importe» (SPEC 3.26). */
-export const chipMoneda = (F) =>
-  `<button class="chip-mon${F.moneda ? ' on' : ''}" data-a="fmoneda" aria-expanded="${!!F.monedas}" aria-label="Moneda del gasto: ${esc(nombreMoneda(F.moneda ?? monedaActiva()))}">${F.moneda ?? monedaActiva()}${icono(I.abajo ?? I.editar)}</button>`;
+/** El botón de la moneda, arriba a la derecha de la tarjeta del importe: bandera y código (SPEC 3.26). */
+export function chipMoneda(F) {
+  const m = monedaPanel(F);
+  return `<button type="button" class="chip-mon${F.moneda ? ' on' : ''}" data-a="fmoneda" aria-haspopup="menu" aria-expanded="${!!F.menuMon}" aria-label="Moneda del gasto: ${esc(nombreMoneda(m))}"><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span>${m}${icono(I.abajo)}</button>`;
+}
+
+/** Las monedas que se ven en un toque: la del grupo, la de su país y las últimas usadas en él; la elegida, siempre (SPEC 3.26). */
+export function monedasCortas(g, usadas, actual) {
+  const pais = A.lugarDe(g)?.pais;
+  const l = [...new Set([monedaActiva(), pais ? monedaDePais(pais) : null, ...(usadas ?? [])].filter(Boolean))].slice(0, 4);
+  if (actual && !l.includes(actual)) l.splice(Math.min(l.length, 3), 1, actual);
+  return l;
+}
+
+/** El menú corto que se despliega desde el botón de la moneda, con «Todas las monedas…» al final. */
+export function menuMoneda(g, F, usadas) {
+  if (!F.menuMon) return '';
+  const actual = monedaPanel(F);
+  const filas = monedasCortas(g, usadas, actual).map((m) => `<button type="button" class="mm-fila" role="menuitemradio" aria-checked="${m === actual}" data-a="fmoneda-es" data-v="${m}">
+    <span class="mm-marca" aria-hidden="true">${m === actual ? icono(I.hecho) : ''}</span><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span><span class="g">${esc(nombreMoneda(m))}</span><span class="mut peq">${m}</span></button>`).join('');
+  return `<div class="menu-mon" id="f-menu-mon" role="menu" aria-label="Moneda del gasto">${filas}
+    <button type="button" class="mm-fila mm-todas" role="menuitem" data-a="fmoneda-todas"><span class="mm-marca" aria-hidden="true">${icono(I.buscar)}</span><span class="g">Todas las monedas…</span></button></div>`;
+}
 
 /** Bajo el importe, con otra moneda: lo que es en la del grupo y el cambio, o el campo para escribirlo. */
 export function lineaCambio(F) {
@@ -164,8 +192,8 @@ export function listaMonedas(g, F) {
   const usadas = [...new Set((g.gastos ?? []).map((x) => x.original?.moneda).filter(Boolean))];
   const encontradas = buscaMonedas(F.qMon);
   const orden = [...new Set([delGrupo, ...usadas, ...encontradas])].filter((m) => encontradas.includes(m));
-  const actual = F.moneda ?? delGrupo;
-  const chips = orden.map((m) => `<button class="chip t44${m === actual ? ' on' : ''}" data-a="fmoneda-es" data-v="${m}" aria-pressed="${m === actual}"><b>${m}</b>&nbsp;${esc(nombreMoneda(m))}</button>`).join('');
+  const actual = monedaPanel(F);
+  const chips = orden.map((m) => `<button class="chip t44${m === actual ? ' on' : ''}" data-a="fmoneda-es" data-v="${m}" aria-pressed="${m === actual}"><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span><b>${m}</b>&nbsp;${esc(nombreMoneda(m))}</button>`).join('');
   return `<div class="col monedas" id="f-monedas"><input class="inp" id="f-qmon" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda" value="${esc(F.qMon ?? '')}">
     <div class="chips-mon">${chips || '<p class="mut peq">No está entre las monedas del BCE.</p>'}</div></div>`;
 }
@@ -189,15 +217,15 @@ function filaReparto(g, F, m, parte, auto) {
   const marca = `<span class="chk${dentro ? ' on' : ''}" aria-hidden="true">${dentro ? icono(I.hecho) : ''}</span>`;
   if (F.aMano && dentro && F.participantes.length > 1) {
     return `<div class="row">${avatar(m, 28)}<span class="g t">${nombre}</span>
-      <input class="inp" data-fijo="${m.id}" inputmode="decimal" autocomplete="off" maxlength="10" enterkeyhint="done" aria-label="Importe de ${nombre} en ${esc(nombreMoneda(monedaActiva()))}" placeholder="${auto(m.id)}" value="${esc(F.fijos[m.id] ?? '')}">
+      <input class="inp" data-fijo="${m.id}" inputmode="decimal" autocomplete="off" maxlength="10" enterkeyhint="done" aria-label="Importe de ${nombre} en ${esc(nombreMoneda(monedaPanel(F)))}" placeholder="${auto(m.id)}" value="${esc(F.fijos[m.id] ?? '')}">
       <button class="chk-btn" data-a="fparte" data-v="${m.id}" aria-pressed="true" aria-label="${nombre} participa">${marca}</button></div>`;
   }
   return `<button class="row" data-a="fparte" data-v="${m.id}" aria-pressed="${dentro}">${avatar(m, 28)}<span class="g t">${nombre}</span>
     <span class="imp${dentro ? '' : ' fuera'}" data-parte="${m.id}">${parte(m.id)}</span>${marca}</button>`;
 }
 
-/** @param {Formulario} F */
-export function hojaGasto(g, F) {
+/** @param {Formulario} F @param {string[]} [usadas] las monedas usadas hace poco en el grupo, en este dispositivo */
+export function hojaGasto(g, F, usadas = []) {
   const todos = entreTodos(g, F);
   const chip = (accion, v, on, texto, extra = '') => `<button class="chip ${extra} ${on ? 'on' : ''}" data-a="${accion}" data-v="${v}" aria-pressed="${on}">${texto}</button>`;
   const pagan = g.miembros.map((m) => chip('fpaga', m.id, F.pagador === m.id, `${avatar(m, 28)}${esc(A.quien(g, m.id))}`, 't44 con-av')).join('');
@@ -207,9 +235,9 @@ export function hojaGasto(g, F) {
   const categorias = F.cat ? opcionesCategoria(g, F, chip) : '';
   // El importe se escribe en un campo invisible encima de la tarjeta: así sale el teclado numérico del móvil y se ve con el punto de los miles.
   return `<div class="grab"></div><h1>${F.id ? 'Editar gasto' : 'Nuevo gasto'}</h1>
-    <label class="importe"><span class="sec cab-importe">Importe${chipMoneda(F)}</span>
-      <span class="big" id="f-importe" aria-hidden="true">${importeHtml(F.importe, F.moneda ?? monedaActiva())}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
-      <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="Importe en ${esc(nombreMoneda(F.moneda ?? monedaActiva()))}" value="${esc(F.importe)}"></label>
+    <div class="importe-caja"><label class="importe"><span class="sec cab-importe">Importe</span>
+      <span class="big" id="f-importe" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
+      <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="Importe en ${esc(nombreMoneda(monedaPanel(F)))}" value="${esc(F.importe)}"></label>${chipMoneda(F)}${menuMoneda(g, F, usadas)}</div>
     ${lineaCambio(F)}${listaMonedas(g, F)}
     <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="Concepto" placeholder="¿En qué? Ej.: cena" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div>${botonCategoria(g, F)}${categorias}</div>
     <div class="col"><div class="sec">Pagado por</div><div class="carril">${pagan}</div></div>

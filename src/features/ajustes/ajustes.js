@@ -1,13 +1,14 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.0';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.0';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.0';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.0';
-import * as Av from '../../lib/avisos.js?v=0.9.0';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.0';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.0';
+import * as A from '../../lib/almacen.js?v=0.9.1';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.1';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.1';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.1';
+import * as Av from '../../lib/avisos.js?v=0.9.1';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.1';
+import { MONEDAS, buscaMonedas, nombreMoneda, banderaMoneda, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.1';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.1';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.9.1';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Auto']];
 
@@ -22,6 +23,26 @@ const ajuste = (nombre, accion, lista, elegido) => `<div class="row aj"><span cl
 /** Fila que lleva a otro sitio: texto, valor en gris y flecha. */
 const enlace = (nombre, accion, valor = '', clase = '') =>
   `<button class="row aj ${clase}" data-a="${accion}"><span class="g">${nombre}</span>${valor ? `<span class="mut peq corta">${valor}</span>` : ''}${icono(I.sig)}</button>`;
+
+/** «Tu moneda» (SPEC 3.25): con la que nacen tus grupos y en la que suma el mapa. Por defecto, el euro. */
+export const miMoneda = () => (MONEDAS[A.ajuste('miMoneda')] ? A.ajuste('miMoneda') : 'EUR');
+
+/** Las monedas para elegir la tuya, filtradas por lo buscado; la elegida, marcada. */
+export function listaTuMoneda(q = '') {
+  const actual = miMoneda();
+  const l = buscaMonedas(q);
+  return l.length
+    ? l.map((m) => `<button class="chip t44${m === actual ? ' on' : ''}" data-a="aj-moneda-es" data-v="${m}" aria-pressed="${m === actual}"><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span><b>${m}</b>&nbsp;${esc(nombreMoneda(m))}</button>`).join('')
+    : '<p class="mut peq">No está entre las monedas del BCE.</p>';
+}
+
+/** Panel para elegir «Tu moneda». */
+export function hojaTuMoneda() {
+  return `<div class="grab"></div><h1>Tu moneda</h1>
+    <p class="mut peq">Tus grupos nuevos nacen en esta moneda y el mapa suma en ella. Los gastos se pueden apuntar en cualquier otra: se pasan al cambio del día.</p>
+    <div class="col monedas"><input class="inp" id="aj-qmon" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda">
+    <div class="chips-mon" id="aj-monedas">${listaTuMoneda()}</div></div>`;
+}
 
 /** Lo que dice la fila «Cuenta». */
 function estadoCuenta() {
@@ -70,8 +91,8 @@ const EJEMPLO = { grupo: 'Viaje a Lisboa', quien: 'Ana', concepto: 'Cena', impor
 function vistaAviso(f) {
   const e = EJEMPLO;
   const texto = f === 'saldo'
-    ? `${e.concepto}: ${formato(e.importe, 'EUR')} · Tu saldo: ${conSigno(e.saldo, 'EUR')}`
-    : `${e.quien} añadió «${e.concepto}» · ${formato(e.importe, 'EUR')}<br>Tu saldo: ${conSigno(e.saldo, 'EUR')}`;
+    ? `${e.concepto}: ${formato(e.importe, miMoneda())} · Tu saldo: ${conSigno(e.saldo, miMoneda())}`
+    : `${e.quien} añadió «${e.concepto}» · ${formato(e.importe, miMoneda())}<br>Tu saldo: ${conSigno(e.saldo, miMoneda())}`;
   return `<div class="noti"><img src="iconos/icono-192.png" alt="" width="38" height="38">
     <div class="noti-c"><div class="noti-cab"><b>${e.grupo}</b><span>ahora</span></div><p>${texto}</p></div></div>`;
 }
@@ -105,7 +126,7 @@ export function pintaAjustes(AV) {
       <div class="card"><button class="row aj" data-a="aj-perfil">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 30)}<span class="g corta">${esc(AV.nombre) || 'Tu nombre'}</span><span class="mut peq">Editar</span>${icono(I.sig)}</button>
         ${enlace('Cuenta', 'aj-cuenta', estadoCuenta())}</div></div>
     <div class="col"><div class="sec">Apariencia</div>
-      <div class="card">${ajuste('Tema', 'aj-tema', TEMAS, tema)}${ajuste('Vibración', 'aj-vibra', SI_NO, vibra)}</div></div>
+      <div class="card">${ajuste('Tema', 'aj-tema', TEMAS, tema)}${ajuste('Vibración', 'aj-vibra', SI_NO, vibra)}${enlace('Tu moneda', 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}</div></div>
     <div class="col"><div class="sec">Avisos</div>${avisos()}</div>
     <div class="col"><div class="sec">Datos</div>
       <div class="card">${ajuste('Ayudar a mejorar la app', 'aj-uso', SI_NO, uso)}

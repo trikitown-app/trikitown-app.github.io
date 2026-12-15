@@ -100,3 +100,32 @@ export function cambioEntre(de, a, tabla) {
   const y = a === 'EUR' ? 1 : tabla?.[a];
   return x > 0 && y > 0 ? y / x : 0;
 }
+
+/**
+ * Los importes a mano, escritos en la moneda del gasto, pasados a la del grupo (SPEC 3.26). Cada uno se redondea
+ * al céntimo; si entre todos cubren el gasto (`todos`), los céntimos se reparten para que sumen justo `total`
+ * (el importe ya convertido), dando o quitando uno a los que más se acercaron al redondear.
+ * @param {Record<string, number>} fijos céntimos en la moneda del gasto
+ * @param {number} cambio @param {number} total @param {boolean} todos
+ * @returns {Record<string, number>}
+ */
+export function convierteFijos(fijos, cambio, total, todos) {
+  const ids = Object.keys(fijos);
+  const exacto = Object.fromEntries(ids.map((id) => [id, fijos[id] * cambio]));
+  const r = Object.fromEntries(ids.map((id) => [id, Math.round(exacto[id])]));
+  const suma = ids.reduce((a, id) => a + r[id], 0);
+  let falta = todos ? total - suma : Math.min(0, total - suma); // sin cubrirlo todo, solo se corrige si se pasan
+  if (!falta) return r;
+  const paso = Math.sign(falta);
+  // Primero, a quien el redondeo más perjudicó (si falta) o más favoreció (si sobra).
+  const orden = [...ids].sort((a, b) => paso * ((exacto[b] - r[b]) - (exacto[a] - r[a])) || ids.indexOf(a) - ids.indexOf(b));
+  for (let i = 0; falta && orden.length; i = (i + 1) % orden.length) {
+    if (paso < 0 && r[orden[i]] === 0) continue;
+    r[orden[i]] += paso;
+    falta -= paso;
+  }
+  return r;
+}
+
+/** La bandera de una moneda: las dos primeras letras de su código son el país (EUR → la de la UE). */
+export const banderaMoneda = (m) => String(m).slice(0, 2).toUpperCase().replace(/[A-Z]/g, (l) => String.fromCodePoint(0x1f1a5 + l.charCodeAt(0)));

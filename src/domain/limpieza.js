@@ -4,11 +4,11 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.0';
-import { fotoValida } from './perfil.js?v=0.9.0';
-import { propiasValidas } from './propias.js?v=0.9.0';
-import { lugarLimpio } from './mapa.js?v=0.9.0';
-import { MONEDAS } from './monedas.js?v=0.9.0';
+import { ticketValido } from './tickets.js?v=0.9.1';
+import { fotoValida } from './perfil.js?v=0.9.1';
+import { propiasValidas } from './propias.js?v=0.9.1';
+import { lugarLimpio } from './mapa.js?v=0.9.1';
+import { MONEDAS } from './monedas.js?v=0.9.1';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -33,7 +33,13 @@ export function originalLimpio(o) {
   const importe = centimos(o.importe, -1);
   const cambio = typeof o.cambio === 'number' && Number.isFinite(o.cambio) && o.cambio > 0 && o.cambio < 1e7 ? o.cambio : 0;
   if (importe < 0 || !cambio) return null;
-  return { moneda: o.moneda, importe, cambio, fecha: typeof o.fecha === 'string' && FECHA.test(o.fecha) ? o.fecha : null };
+  const limpio = { moneda: o.moneda, importe, cambio, fecha: typeof o.fecha === 'string' && FECHA.test(o.fecha) ? o.fecha : null };
+  // Los importes a mano tal como se escribieron, en la moneda del gasto (SPEC 3.26).
+  if (esObjeto(o.fijos)) {
+    const f = Object.fromEntries(Object.entries(o.fijos).filter(([k, v]) => typeof k === 'string' && k.length <= 64 && centimos(v, -1) >= 0).slice(0, 100));
+    if (Object.keys(f).length) limpio.fijos = f;
+  }
+  return limpio;
 }
 
 /** El gasto de antes de una edición: solo los campos que se comparan, en su forma. Null si no tiene a nadie en el reparto. */
