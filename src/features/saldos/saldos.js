@@ -1,8 +1,8 @@
 // Pestaña Saldos (SPEC 3.5): arriba lo tuyo (lo que te toca pagar o te deben), debajo el resto de pagos
 // del grupo en un desplegable, con su avance, y al final el saldo de cada persona. Marcar un pago pide confirmación.
-import * as A from '../../lib/almacen.js?v=0.8.1';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.8.1';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.8.1';
+import * as A from '../../lib/almacen.js?v=0.8.2';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.8.2';
+import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.8.2';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);

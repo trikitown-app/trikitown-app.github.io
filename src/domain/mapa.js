@@ -41,3 +41,20 @@ export function lugarLimpio(lugar) {
 
 /** ¿Son el mismo lugar? */
 export const mismoLugar = (a, b) => (a?.pais ?? null) === (b?.pais ?? null) && (a?.ciudad ?? null) === (b?.ciudad ?? null);
+
+/**
+ * Recuerdo del mapa (SPEC 3.22): lo que queda de un grupo eliminado «solo de la lista».
+ * Deja uno listo para guardar o enseñar, o null si no vale (sin país, nombre vacío, importe raro).
+ * @param {string} id el id del grupo que fue
+ * @param {any} d { nombre, icono?, pais, ciudad?, mio }
+ * @returns {{ id: string, nombre: string, icono?: string, pais: string, ciudad?: string, mio: number }|null}
+ */
+export function recuerdoLimpio(id, d) {
+  const lugar = lugarLimpio(d);
+  const nombre = String(d?.nombre ?? '').trim().slice(0, 60);
+  if (typeof id !== 'string' || !id || id.length > 64 || !lugar || !nombre) return null;
+  if (!Number.isSafeInteger(d.mio) || d.mio < 0) return null;
+  const r = { id, nombre, ...lugar, mio: d.mio };
+  if (typeof d.icono === 'string' && d.icono && d.icono.length <= 16) r.icono = d.icono;
+  return r;
+}

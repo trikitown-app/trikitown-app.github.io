@@ -174,6 +174,9 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .bienvenida .o::before, .bienvenida .o::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .bienvenida .invitado { padding-top: 12px; border-top: 1px solid var(--line); }
 .btn.peligro { background: var(--neg); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
+.btn.rojo { color: var(--neg); }
+.fuera-opciones { gap: 8px; }
+.fuera-opciones > p { margin: -2px 0 6px; }
 div.btn { transition: none; }
 .chip { height: 40px; padding: 0 15px; border-radius: 20px; background: var(--chip); font-size: var(--fs-small); font-weight: 600; flex: none; display: inline-flex; align-items: center; gap: 6px; transition: background var(--t-press), color var(--t-press), transform var(--t-press) var(--ease-out); }
 .chip.on { background: var(--tx); color: var(--tx-on-light); }
@@ -697,11 +700,12 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .card > .nota-aj { margin: -4px 0 12px; }
 .card > .nota-aj:first-child { margin: 14px 0; }
 #aj-vista { padding-bottom: 14px; }
-.seg { --n: 2; --i: 0; position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--seg-pad); border-radius: var(--r-seg); background: var(--chip); }
+.seg { --n: 2; --sel: 0; position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--seg-pad); border-radius: var(--r-seg); background: var(--chip); }
 .seg[data-n="3"] { --n: 3; }
-.seg[data-i="1"] { --i: 1; }
-.seg[data-i="2"] { --i: 2; }
-.seg > i { position: absolute; top: var(--seg-pad); bottom: var(--seg-pad); left: var(--seg-pad); width: calc((100% - 2 * var(--seg-pad)) / var(--n)); border-radius: calc(var(--r-seg) - var(--seg-pad)); background: var(--acc-fill); transform: translateX(calc(100% * var(--i))); transition: transform var(--t-tab) var(--ease-drawer); }
+/* --sel y no --i: la entrada escalonada de .scroll pone --i a sus bloques, y el selector heredaba su número. */
+.seg[data-i="1"] { --sel: 1; }
+.seg[data-i="2"] { --sel: 2; }
+.seg > i { position: absolute; top: var(--seg-pad); bottom: var(--seg-pad); left: var(--seg-pad); width: calc((100% - 2 * var(--seg-pad)) / var(--n)); border-radius: calc(var(--r-seg) - var(--seg-pad)); background: var(--acc-fill); transform: translateX(calc(100% * var(--sel))); transition: transform var(--t-tab) var(--ease-drawer); }
 .seg button { position: relative; height: calc(var(--seg) - 2 * var(--seg-pad)); padding: 0 var(--seg-lado); font-size: var(--fs-caption); font-weight: 600; color: var(--mut); text-align: center; white-space: nowrap; transition: color var(--t-press) var(--ease-out); }
 .seg button::after { content: ""; position: absolute; inset: calc((var(--seg) - var(--touch)) / 2 - var(--seg-pad)) 0; } /* zona táctil de 44 px */
 .seg button.on { color: var(--tx-on-fill); }
@@ -709,9 +713,18 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* ---------- Mapa de Trikis (SPEC 3.21) ---------- */
 .vista-inicio { align-self: flex-start; }
 .vista-inicio button { padding: 0 16px; }
+/* «Lista | Mapa» a la derecha de «Tus Trikis», más grueso que el de Ajustes (SPEC 3.22). */
+.vista-inicio { --seg: var(--seg-grande); --seg-pad: var(--seg-pad-grande); --r-seg: var(--r-pill); }
+.vista-inicio button { padding: 0 var(--seg-lado-grande); font-size: var(--fs-small); }
+.vista-inicio button:active { transform: scale(.96); }
+.titular { min-height: var(--touch); }
+/* La cabecera de Inicio no se repinta al cambiar de vista: solo su cuerpo. */
+.scroll > .inicio-cuerpo { display: flex; flex-direction: column; gap: 12px; }
+.inicio-cuerpo.cambia { animation: entra-der var(--t-tab) var(--ease-out) both; }
+.inicio-cuerpo.cambia.izq { animation-name: entra-izq; }
 /* Con el mapa, la cabecera se queda arriba y lo que se desplaza es el mapa con su lista. */
-.inicio-mapa { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
-.cabeza-mapa { flex: none; display: flex; flex-direction: column; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) var(--pad-screen) 0; }
+.inicio.en-mapa { overflow: hidden; padding-bottom: 0; }
+.inicio.en-mapa > .inicio-cuerpo { flex: 1 1 auto; min-height: 0; gap: 0; margin: 0 calc(-1 * var(--pad-screen)); position: relative; }
 .enter #mapa { animation: sube var(--t-enter) var(--ease-out) both; }
 /* El mapa no va en una caja: se funde con el fondo, y lo que lo acompaña es texto y filas como las del resto de la app. */
 #mapa { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -738,15 +751,21 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg), 0 1px 1px var(--bg); transition: opacity var(--t-press) var(--ease-out); }
 .mp-rotulo b { display: block; font: 600 var(--fs-small)/1.2 var(--font-display); color: var(--tx); font-variant-numeric: tabular-nums; }
 .mp-rotulo.fuera { opacity: 0; }
-/* Lo gastado, como el saldo de Inicio: texto directamente sobre el mapa. */
-.mp-resumen { position: absolute; top: 10px; left: var(--pad-screen); right: calc(var(--pad-screen) + var(--touch) + 8px); pointer-events: none; }
-.mp-resumen b { display: block; font: 600 var(--fs-title)/1.1 var(--font-display); letter-spacing: -.6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mp-resumen span { display: block; margin-top: 3px; font-size: var(--fs-small); color: var(--mut); }
+/* Resumen (SPEC 3.22): tres cifras con su rótulo, directamente sobre el mapa. El halo del fondo las separa del dibujo. */
+.mp-resumen { position: absolute; top: 6px; left: var(--pad-screen); right: calc(var(--pad-screen) + var(--touch) + 8px); margin: 0; display: flex; gap: 22px; pointer-events: none; }
+.mp-resumen div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+.mp-resumen dd { margin: 0; font: 600 var(--fs-h1)/1.1 var(--font-display); letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 8px var(--bg), 0 0 2px var(--bg); }
+.mp-resumen dt { font-size: var(--fs-caption); color: var(--mut); text-shadow: 0 0 6px var(--bg); }
+.mp-recuerdo { gap: 12px; }
+.mp-recuerdo .letra { opacity: .6; }
+.round.mp-quita { width: var(--touch); height: var(--touch); flex: none; margin-right: -8px; background: none; box-shadow: none; color: var(--mut); }
+.round.mp-quita .ico { width: 16px; height: 16px; }
 .mp-todo { position: absolute; top: 10px; right: var(--pad-screen); }
 .fab.mp-nuevo { bottom: calc(14px + env(safe-area-inset-bottom)); }
 
 /* «Por país» va recogido: el mapa ocupa la pantalla y la lista se despliega al tocar. */
 .mp-paises { padding: 0 var(--pad-screen); }
+.mp-paises > .mp-nota { padding-right: calc(var(--fab) + var(--fab-derecha)); } /* que el botón + no tape el texto */
 .mp-despliega { display: flex; align-items: center; gap: 8px; height: var(--touch); padding: 0 6px 0 4px; font: 600 var(--fs-body)/1 var(--font-display); transition: transform var(--t-press) var(--ease-out); }
 .mp-despliega:active { transform: scale(.97); }
 .mp-despliega small { font: 500 var(--fs-small)/1 var(--font-body); color: var(--mut); }

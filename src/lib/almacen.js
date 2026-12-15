@@ -1,17 +1,17 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.8.1';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.8.1';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.8.2';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.8.2';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.8.1';
-import { lugarLimpio, mismoLugar } from '../domain/mapa.js?v=0.8.1';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.8.1';
-import * as N from './nube.js?v=0.8.1';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.8.1';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.8.1';
-import { grupoDemo } from './demo.js?v=0.8.1';
-import { hoy } from './fechas.js?v=0.8.1';
+import { fusiona } from '../domain/fusion.js?v=0.8.2';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.8.2';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.8.2';
+import * as N from './nube.js?v=0.8.2';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.8.2';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.8.2';
+import { grupoDemo } from './demo.js?v=0.8.2';
+import { hoy } from './fechas.js?v=0.8.2';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -205,6 +205,7 @@ async function pasada() {
       }
     }
   }
+  await pasaRecuerdos();
   falloNube = false;
   guardaLocal();
   for (const f of oyentes) f();
@@ -281,6 +282,8 @@ export async function cierraSesion() {
   await sincroniza();
   await N.sal();
   E.grupos = E.grupos.filter((g) => !(enNube(g) && g.v != null));
+  E.ajustes.recuerdos = recuerdos().filter((r) => !r.nube); // los de la cuenta vuelven al entrar
+  E.ajustes.recuerdosQuitados = [];
   guardaLocal();
 }
 
@@ -403,6 +406,47 @@ export function quitaEjemplo(gid) {
   E.grupos = E.grupos.filter((g) => g.id !== gid);
   if (E.ajustes.archivados?.[gid]) delete E.ajustes.archivados[gid];
   guardaLocal();
+}
+
+// ---------- Recuerdos del mapa (SPEC 3.22) ----------
+// Un grupo eliminado «solo de la lista» se queda en el mapa de quien lo eliminó: nombre, icono, país,
+// ciudad y lo que gastó. Se guarda aquí y, con sesión, en la tabla `recuerdos`, que solo ve su dueño.
+// `nube`: ya está en el servidor. Los borrados esperan en `recuerdosQuitados` hasta poder borrarse allí.
+
+/** @returns {{ id: string, nombre: string, icono?: string, pais: string, ciudad?: string, mio: number, nube?: boolean }[]} */
+export const recuerdos = () => E.ajustes.recuerdos ?? [];
+
+/** Quita un recuerdo del mapa, aquí y en el servidor. */
+export function quitaRecuerdo(id) {
+  const r = recuerdos().find((x) => x.id === id);
+  if (!r) return;
+  E.ajustes.recuerdos = recuerdos().filter((x) => x.id !== id);
+  if (r.nube) E.ajustes.recuerdosQuitados = [...new Set([...(E.ajustes.recuerdosQuitados ?? []), id])];
+  guarda();
+}
+
+/** Sube los recuerdos nuevos, borra los quitados y trae los de otros dispositivos. Si falla, se reintenta en la siguiente pasada. */
+async function pasaRecuerdos() {
+  try {
+    for (const id of [...(E.ajustes.recuerdosQuitados ?? [])]) {
+      await N.borraRecuerdo(id);
+      E.ajustes.recuerdosQuitados = E.ajustes.recuerdosQuitados.filter((x) => x !== id);
+    }
+    for (const r of recuerdos().filter((x) => !x.nube)) {
+      const { nube, id, ...datos } = r;
+      await N.guardaRecuerdo(id, datos);
+      r.nube = true;
+    }
+    const remotos = (await N.traeRecuerdos()).map((x) => recuerdoLimpio(x.id, x.datos)).filter(Boolean);
+    const quitados = new Set(E.ajustes.recuerdosQuitados ?? []);
+    const vistos = new Set(remotos.map((r) => r.id));
+    // Los subidos que ya no están se borraron desde otro dispositivo; los que faltan aquí llegan.
+    const mios = recuerdos().filter((r) => !r.nube || vistos.has(r.id));
+    const tengo = new Set(mios.map((r) => r.id));
+    E.ajustes.recuerdos = [...mios, ...remotos.filter((r) => !tengo.has(r.id) && !quitados.has(r.id)).map((r) => ({ ...r, nube: true }))];
+  } catch {
+    /* sin conexión o la tabla aún no existe: se queda todo pendiente */
+  }
 }
 
 /** Vacía este dispositivo. Los grupos compartidos siguen en el servidor para el resto de personas. */
@@ -529,10 +573,14 @@ export function renombra(gid, { nombre, icono = null, lugar }) {
   return cambiaNombre || cambiaIcono || cambiaLugar;
 }
 
-/** Quita de este dispositivo un grupo archivado, tras eliminarlo o salir de él en el servidor si está compartido. */
-async function fuera(gid, enServidor) {
+/**
+ * Quita de este dispositivo un grupo archivado, tras eliminarlo o salir de él en el servidor si está compartido.
+ * Con `recuerdo`, el viaje se queda en mi mapa (SPEC 3.22).
+ */
+async function fuera(gid, enServidor, recuerdo = false) {
   const g = grupo(gid);
   if (!g || esEjemplo(g) || !archivado(g)) return { error: 'Archiva el grupo antes' };
+  const r = recuerdo ? recuerdoLimpio(g.id, { nombre: g.nombre, icono: g.icono, ...lugarDe(g), mio: cuentas(g).parte[g.yo] ?? 0 }) : null;
   if (enNube(g) && g.v != null) {
     if (enMarcha) await enMarcha; // que no suba cambios a un grupo que está desapareciendo
     await lista;
@@ -540,7 +588,8 @@ async function fuera(gid, enServidor) {
     await enServidor(g);
   }
   olvida(gid);
-  guardaLocal();
+  if (r) E.ajustes.recuerdos = [...recuerdos().filter((x) => x.id !== r.id), r];
+  guarda(); // también sube el recuerdo, si hay sesión
   return {};
 }
 
@@ -548,7 +597,7 @@ async function fuera(gid, enServidor) {
  * Elimina un grupo archivado para todas las personas (SPEC 3.19). Solo quien lo creó. No se puede deshacer.
  * Falla (lanza) sin conexión, salvo que el grupo solo esté en este dispositivo.
  */
-export async function eliminaGrupo(gid) {
+export async function eliminaGrupo(gid, { recuerdo = false } = {}) {
   if (!soyCreador(grupo(gid))) return { error: 'Solo quien creó el grupo puede eliminarlo' };
   return fuera(gid, async (g) => {
     try {
@@ -558,11 +607,11 @@ export async function eliminaGrupo(gid) {
       /* si falla, el grupo se elimina igual: las fotos quedan sin nadie que pueda verlas */
     }
     await N.elimina(g.id);
-  });
+  }, recuerdo);
 }
 
 /** Salgo de un grupo archivado: desaparece de mis dispositivos y sigue para los demás (SPEC 3.19). */
-export const saleGrupo = (gid) => fuera(gid, (g) => N.sale(g.id));
+export const saleGrupo = (gid, { recuerdo = false } = {}) => fuera(gid, (g) => N.sale(g.id), recuerdo);
 
 export function regeneraEnlace(gid) {
   const g = grupo(gid);

@@ -3,7 +3,7 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.8.1';
+import { esApp, WEB } from './plataforma.js?v=0.8.2';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -114,9 +114,27 @@ export function escucha(alCambiar) {
   sb?.channel('grupos').on('postgres_changes', { event: '*', schema: 'public', table: 'grupos' }, () => alCambiar()).subscribe();
 }
 
+// ---------- Recuerdos del mapa (SPEC 3.22) ----------
+
+/** Mis recuerdos: [{ id, datos }]. Solo veo los míos (regla de la tabla). */
+export async function traeRecuerdos() {
+  const { data, error } = await sb.from('recuerdos').select('id,datos');
+  if (error) throw error;
+  return data;
+}
+/** Guarda (o reemplaza) un recuerdo mío. */
+export async function guardaRecuerdo(id, datos) {
+  const { error } = await sb.from('recuerdos').upsert({ id, datos }, { onConflict: 'usuario,id' });
+  if (error) throw error;
+}
+/** Borra un recuerdo mío. */
+export async function borraRecuerdo(id) {
+  const { error } = await sb.from('recuerdos').delete().eq('id', id);
+  if (error) throw error;
+}
+
 // ---------- Fotos de tickets (SPEC 3.3) ----------
 // Almacén privado `tickets`: las reglas de la base de datos solo dejan tocar la carpeta de un grupo a sus miembros.
-
 const tickets = () => sb.storage.from('tickets');
 
 /** Sube una foto ya reducida. Nunca sustituye otra: cada foto lleva un nombre nuevo. */

@@ -68,6 +68,7 @@
   --r-nav: 30px; --r-pill: 23px; --r-back: 28px;
   /* Ajustes en filas (SPEC 3.20): fila y selector fino */
   --fila-aj: 48px; --seg: 28px; --seg-pad: 2px; --r-seg: 14px; --seg-lado: 11px;
+  --seg-grande: 44px; --seg-pad-grande: 3px; --seg-lado-grande: 18px; /* «Lista | Mapa» de Inicio (SPEC 3.22) */
   --nav-abajo: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); /* como Stormy: la barra se apoya en la zona del indicador de inicio */
   --inset-nav: 12px;                      /* separación de la barra flotante */
   --back-scale: .955;                     /* la pantalla se retira detrás de un panel */

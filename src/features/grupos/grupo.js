@@ -1,16 +1,16 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.8.1';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.8.1';
-import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.8.1';
-import { selectorIcono } from '../../lib/avatares.js?v=0.8.1';
-import { tabGastos } from '../gastos/lista.js?v=0.8.1';
-import { tabSaldos } from '../saldos/saldos.js?v=0.8.1';
-import { tabGraficas } from '../graficas/graficas.js?v=0.8.1';
-import { tabActividad } from '../actividad/actividad.js?v=0.8.1';
-import * as A from '../../lib/almacen.js?v=0.8.1';
-import { selectorLugar } from './lugar.js?v=0.8.1';
-import { misPaises } from './mapa.js?v=0.8.1';
-import { etiquetas } from './inicio.js?v=0.8.1';
+import { rango } from '../../lib/fechas.js?v=0.8.2';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.8.2';
+import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.8.2';
+import { selectorIcono } from '../../lib/avatares.js?v=0.8.2';
+import { tabGastos } from '../gastos/lista.js?v=0.8.2';
+import { tabSaldos } from '../saldos/saldos.js?v=0.8.2';
+import { tabGraficas } from '../graficas/graficas.js?v=0.8.2';
+import { tabActividad } from '../actividad/actividad.js?v=0.8.2';
+import * as A from '../../lib/almacen.js?v=0.8.2';
+import { selectorLugar } from './lugar.js?v=0.8.2';
+import { misPaises } from './mapa.js?v=0.8.2';
+import { etiquetas } from './inicio.js?v=0.8.2';
 
 const PESTANAS = [
   ['gastos', 'Gastos', I.gastos, tabGastos],
@@ -81,22 +81,35 @@ export function hojaEditarGrupo(ED, i) {
   return `<div class="grab"></div><h1>Nombre, icono y lugar</h1>
     <div class="yo">${letraGrupo({ nombre: ED.nombre || '?', icono: ED.icono }, i)}
       <input class="inp" id="eg-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo" maxlength="60" autocomplete="off" value="${esc(ED.nombre)}"></div>
-    <div class="col"><div class="sec">Icono</div>${selectorIcono(ED.icono, 'eg-icono')}</div>
+    <div class="col"><div class="sec">Icono</div>${selectorIcono(ED.icono, 'eg-icono', ED.iconoCat)}</div>
     ${selectorLugar(ED, misPaises())}
     <p class="mut">Lo verán así todas las personas del grupo.</p>
     <button class="btn pri alto" data-a="guardar-grupo">Guardar</button>`;
+}
+
+/**
+ * Botones de la confirmación de eliminar o salir. Si el grupo está en el mapa, dos opciones (SPEC 3.22):
+ * quitarlo solo de la lista (el viaje queda en mi mapa) o de la lista y del mapa.
+ */
+function botonesFuera(g, accion, texto) {
+  if (!A.lugarDe(g)) return `<div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="${accion}" data-v="todo">${texto}</button></div>`;
+  return `<div class="col fuera-opciones">
+      <button class="btn peligro alto" data-a="${accion}" data-v="lista">Eliminar de la lista</button>
+      <p class="mut centro">El viaje sigue en tu mapa con lo que gastaste. Solo lo ves tú.</p>
+      <button class="btn alto rojo" data-a="${accion}" data-v="todo">Eliminar de la lista y del mapa</button>
+      <button class="btn alto" data-a="cerrar">Cancelar</button></div>`;
 }
 
 /** Confirmación de eliminar el grupo para todos. No tiene Deshacer. */
 export function hojaEliminarGrupo(g) {
   return `<div class="grab"></div><h1>¿Eliminar «${esc(g.nombre)}» para todos?</h1>
     <p class="mut peq">Se borran el grupo, sus gastos, sus saldos y sus fotos para ${g.miembros.length > 1 ? `las ${g.miembros.length} personas` : 'todo el mundo'}. No se puede deshacer.</p>
-    <div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="eliminar-grupo-si">Eliminar grupo</button></div>`;
+    ${botonesFuera(g, 'eliminar-grupo-si', 'Eliminar grupo')}`;
 }
 
 /** Confirmación de salir del grupo. */
 export function hojaSalirGrupo(g) {
   return `<div class="grab"></div><h1>¿Salir de «${esc(g.nombre)}»?</h1>
     <p class="mut peq">Desaparece de tus dispositivos. El grupo, sus gastos y tu nombre siguen para los demás. Para volver necesitas el enlace del grupo.</p>
-    <div class="botones"><button class="btn" data-a="cerrar">Cancelar</button><button class="btn peligro" data-a="salir-grupo-si">Salir del grupo</button></div>`;
+    ${botonesFuera(g, 'salir-grupo-si', 'Salir del grupo')}`;
 }

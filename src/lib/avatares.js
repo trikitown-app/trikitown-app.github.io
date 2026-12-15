@@ -1,6 +1,6 @@
 // Catálogo de avatares por categorías. Son emojis del sistema: no pesan, no tienen licencia
 // y cada móvil los dibuja con su propio estilo.
-import { esc } from '../ui/html.js?v=0.8.1';
+import { esc } from '../ui/html.js?v=0.8.2';
 
 /** id → nombre de la categoría y sus avatares. */
 export const AVATARES = {
@@ -14,16 +14,34 @@ export const AVATARES = {
   fantasia: { n: 'Fantasía', l: ['🐉', '🧙', '🧛', '🧜', '🧚', '🦸', '🥷', '👑', '💎', '🔮', '🗝️', '⚔️', '🛸', '🪄', '🧞', '🦖', '🏰', '🎩'] },
 };
 
-/** Iconos para un grupo (SPEC 3.19): una rejilla corta con lo que más se reparte entre amigos. */
-export const ICONOS_GRUPO = ['✈️', '🏝️', '🏔️', '🏕️', '🚗', '🧳', '🏠', '🛒', '🍕', '🍻', '🥘', '☕', '🎉', '🎂', '🎁', '💍', '⚽', '🎿', '🎸', '🎬', '🐶', '👶', '💼', '❤️'];
+/** Iconos para un grupo (SPEC 3.22): muchos, por categorías, como los avatares. */
+export const ICONOS_GRUPO = {
+  viajes: { n: 'Viajes', l: ['✈️', '🧳', '🏝️', '🏖️', '🏔️', '🏕️', '⛺', '🗺️', '🧭', '🏨', '🗽', '🗼', '🏰', '🎡', '🌋', '🚢', '⛵', '🛶', '🚂', '🚐', '🚗', '🛵', '📸', '🌍'] },
+  casa: { n: 'Casa', l: ['🏠', '🏡', '🏢', '🛋️', '🛏️', '🔑', '🧺', '🧹', '🧼', '🧽', '🪴', '💡', '🔧', '🛒', '🧾', '📦', '🚿', '📺', '🌐', '🔌', '🗑️', '🍽️', '🪑', '💶'] },
+  comida: { n: 'Comida y bebida', l: ['🍕', '🍔', '🌮', '🍣', '🍝', '🥘', '🍜', '🥗', '🍳', '🥐', '🥩', '🍤', '🧀', '🍰', '🍦', '☕', '🍷', '🍺', '🍻', '🥂', '🍸', '🍹', '🍾', '🧉'] },
+  fiesta: { n: 'Fiesta y ocio', l: ['🎉', '🥳', '🎈', '🎊', '🪩', '💃', '🕺', '🎤', '🎶', '🎸', '🎧', '🎟️', '🎭', '🎬', '🍿', '🎮', '🎲', '🃏', '🎳', '🎯', '🎆', '🎇', '🪅', '🎪'] },
+  celebraciones: { n: 'Celebraciones', l: ['🎂', '🎁', '💍', '💒', '👰', '🤵', '❤️', '💐', '🌹', '🎀', '🎓', '👶', '🍼', '🎄', '🎅', '🎃', '🐣', '🕯️', '🏆', '🥇', '🎖️', '🍾', '🥂', '✨'] },
+  deporte: { n: 'Deporte', l: ['⚽', '🏀', '🎾', '🏐', '🏓', '🏸', '⛳', '🎿', '🏂', '🏄', '🏊', '🚴', '🏃', '🧗', '🥾', '🏋️', '🥊', '⛸️', '🛹', '🤿', '🎣', '🏇', '🛼', '🏆'] },
+  naturaleza: { n: 'Naturaleza', l: ['🌲', '🌴', '🌵', '🌻', '🌸', '🍁', '🌊', '🏞️', '🌅', '🌄', '⛰️', '🏜️', '🌙', '⭐', '☀️', '🌈', '❄️', '🔥', '🍀', '🍄', '🦋', '🐚', '🪵', '🌍'] },
+  transporte: { n: 'Transporte', l: ['🚗', '🚕', '🚙', '🚌', '🚐', '🚚', '🚂', '🚇', '🚊', '✈️', '🚁', '🚢', '⛴️', '🚲', '🛴', '🛵', '🏍️', '⛽', '🅿️', '🚦', '🛣️', '🎫', '🧳', '🚀'] },
+  trabajo: { n: 'Trabajo y estudios', l: ['💼', '💻', '🖥️', '📊', '📈', '🗂️', '📝', '📚', '🎓', '✏️', '🏢', '☎️', '📅', '🧪', '🔬', '🛠️', '⚙️', '💡', '🎯', '🤝', '📦', '🖨️', '💰', '🏫'] },
+  animales: { n: 'Animales', l: ['🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🦁', '🐯', '🐸', '🐵', '🐧', '🦉', '🐙', '🦄', '🐢', '🐬', '🐴', '🐮', '🐷', '🐔', '🦜', '🐠', '🐝', '🦖'] },
+};
+
+/** Categoría en la que está un icono de grupo, o la primera. */
+export const categoriaIcono = (icono) => Object.keys(ICONOS_GRUPO).find((id) => ICONOS_GRUPO[id].l.includes(icono)) ?? 'viajes';
 
 /**
- * Rejilla de iconos de grupo. Elegir el que ya está puesto no hace nada; el enlace de abajo vuelve a la inicial.
+ * Selector de icono de grupo: carril de categorías y rejilla, como el de avatares.
+ * Elegir el que ya está puesto no hace nada; el enlace de abajo vuelve a la inicial.
  * @param {string|null} icono el elegido
- * @param {string} accion acción que recibe el emoji tocado (vacío: quitarlo)
+ * @param {string} accion acción que recibe el emoji tocado (vacío: quitarlo); `${accion}-cat` recibe la categoría
+ * @param {string} [cat] la categoría a la vista
  */
-export function selectorIcono(icono, accion) {
-  return `<div class="col"><div class="avs" role="listbox" aria-label="Iconos de grupo">${ICONOS_GRUPO.map((e) => `<button class="${e === icono ? 'on' : ''}" data-a="${accion}" data-v="${e}" role="option" aria-selected="${e === icono}">${e}</button>`).join('')}</div>
+export function selectorIcono(icono, accion, cat = categoriaIcono(icono)) {
+  const c = ICONOS_GRUPO[cat] ? cat : 'viajes';
+  return `<div class="col"><div class="carril">${Object.entries(ICONOS_GRUPO).map(([id, x]) => `<button class="chip ${id === c ? 'on' : ''}" data-a="${accion}-cat" data-v="${id}" aria-pressed="${id === c}">${x.n}</button>`).join('')}</div>
+    <div class="avs" role="listbox" aria-label="Iconos de ${esc(ICONOS_GRUPO[c].n)}">${ICONOS_GRUPO[c].l.map((e) => `<button class="${e === icono ? 'on' : ''}" data-a="${accion}" data-v="${e}" role="option" aria-selected="${e === icono}">${e}</button>`).join('')}</div>
     ${icono ? `<button class="enlace" data-a="${accion}" data-v="">Quitar el icono y usar la inicial</button>` : ''}</div>`;
 }
 

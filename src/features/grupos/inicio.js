@@ -1,19 +1,16 @@
-// Inicio: lista de grupos, burbuja con el saldo total y sus paneles (deudas, nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.8.1';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.8.1';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.1';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.8.1';
-import { selectorLugar } from './lugar.js?v=0.8.1';
-import { pintaMapa, misPaises } from './mapa.js?v=0.8.1';
+// Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
+import * as A from '../../lib/almacen.js?v=0.8.2';
+import { conSigno } from '../../domain/dinero.js?v=0.8.2';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.2';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.8.2';
+import { selectorLugar } from './lugar.js?v=0.8.2';
+import { pintaMapa, misPaises } from './mapa.js?v=0.8.2';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
   const claro = document.documentElement.dataset.tema === 'claro';
   return `<button class="round tema-btn" data-a="tema" aria-label="Cambiar a modo ${claro ? 'oscuro' : 'claro'}">${icono(claro ? I.luna : I.sol)}</button>`;
 }
-
-/** Mi saldo en cada grupo en el que ya he entrado y que no he archivado. */
-const mios = () => A.grupos().filter((g) => g.yo && !A.archivado(g)).map((g) => ({ g, k: A.cuentas(g) }));
 
 /** Etiqueta pequeña junto al nombre del grupo: "Ejemplo" o "Saldado". */
 export const etiquetas = (g) => `${A.esEjemplo(g) ? '<span class="etiqueta">Ejemplo</span>' : ''}${A.archivado(g) ? '<span class="etiqueta saldado">Saldado</span>' : ''}`;
@@ -41,64 +38,46 @@ function tarjeta(g, i) {
 const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="Cómo ver tus Trikis"><i></i>
   <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}">Lista</button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}">Mapa</button></div>`;
 
-/** @param {'lista'|'mapa'} [vista] */
-export function pintaInicio(vista = 'lista') {
+/**
+ * Lo que va debajo de la cabecera: la lista de grupos o el mapa. Al cambiar de vista solo se repinta esto,
+ * para que el selector se deslice sin volver a nacer (SPEC 3.22).
+ * @param {'lista'|'mapa'} vista
+ */
+export function cuerpoInicio(vista) {
+  if (vista === 'mapa') return pintaMapa();
   const gs = A.grupos();
-  const neto = mios().reduce((a, { g, k }) => a + (k.saldo[g.yo] ?? 0), 0);
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
   const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
-  const mapa = vista === 'mapa' && gs.some((g) => g.yo);
-  const cabeza = `<div class="fila entre"><div class="wm" aria-label="TrikiTown">Triki<span>Town</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div></div>
-    <div class="fila entre">
-      <h1 class="titulo">Tus Tri<span class="acc">kis</span></h1>
-      <button class="bubble ${cls(neto)}" data-a="deudas" aria-label="Ver deudas pendientes">
-        <span class="mut">${neto ? 'Tu saldo' : 'En paz'}</span><b class="${cls(neto)}" data-count="${Math.abs(neto)}" data-signo="${neto > 0 ? '+' : neto < 0 ? '−' : ''}">${conSigno(neto)}</b>
-      </button>
-    </div>
-    ${gs.some((g) => g.yo) ? selectorVista(mapa) : ''}`;
-  // El mapa ocupa la pantalla: la cabecera se queda arriba y lo que se desplaza es el mapa con su lista.
-  if (mapa) return `<div class="inicio-mapa"><div class="cabeza-mapa">${cabeza}</div>${pintaMapa()}</div>`;
-  return `<div class="scroll junto">
-    ${cabeza}
-    ${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Crea el primero o únete con el enlace que te enviaron.'}</p>`}
+  return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Crea el primero o únete con el enlace que te enviaron.'}</p>`}
     <div class="botones"><button class="btn pri" data-a="nuevo-grupo">Nuevo grupo</button><button class="btn" data-a="unirme">Unirme con enlace</button></div>
     ${gs.length ? '' : '<button class="btn fijo" data-a="demo">Ver un grupo de ejemplo</button>'}
-    ${archivados.length ? `<div class="sec">Archivados</div>${archivados.join('')}` : ''}
+    ${archivados.length ? `<div class="sec">Archivados</div>${archivados.join('')}` : ''}`;
+}
+
+/** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo. */
+export const hayMapa = () => A.grupos().some((g) => g.yo);
+
+/** @param {'lista'|'mapa'} [vista] */
+export function pintaInicio(vista = 'lista') {
+  const mapa = vista === 'mapa' && hayMapa();
+  // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
+  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
+    <div class="fila entre"><div class="wm" aria-label="TrikiTown">Triki<span>Town</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div></div>
+    <div class="fila entre titular"><h1 class="titulo">Tus Tri<span class="acc">kis</span></h1>${hayMapa() ? selectorVista(mapa) : ''}</div>
+    <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
   </div>`;
 }
 
-/** Panel de deudas pendientes: mis pagos sin marcar de todos los grupos. */
-export function hojaDeudas() {
-  let meDeben = 0;
-  let debo = 0;
-  const filas = [];
-  for (const { g, k } of mios()) {
-    for (const p of k.pagos) {
-      if (p.hecho || (p.de !== g.yo && p.a !== g.yo)) continue;
-      const pago = p.de === g.yo;
-      if (pago) debo += p.importe;
-      else meDeben += p.importe;
-      const otro = A.miembro(g, pago ? p.a : p.de);
-      filas.push(`<button class="row" data-a="ir-deuda" data-v="${g.id}">${avatar(otro)}
-        <span class="g"><span class="t">${pago ? `Debes a ${esc(otro.nombre)}` : `${esc(otro.nombre)} te debe`}</span><span class="mut">${esc(g.nombre)}</span></span>
-        <span class="t ${pago ? 'neg' : 'pos'}">${conSigno(pago ? -p.importe : p.importe)}</span></button>`);
-    }
-  }
-  return `<div class="grab"></div><h1>Deudas pendientes</h1>
-    <p class="mut peq">A tu favor <span class="pos">${conSigno(meDeben)}</span> · En contra <span class="neg">${conSigno(-debo)}</span></p>
-    ${filas.length ? `<div class="card">${filas.join('')}</div><p class="mut centro">Toca una deuda para ir a liquidarla.</p>` : '<p class="mut peq">No tienes deudas pendientes.</p>'}`;
-}
-
 /**
- * @param {{ nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, pais: string, ciudad: string, donde: boolean, qPais: string }} N lo que lleva escrito, el icono del grupo y dónde es
+ * @param {{ nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, pais: string, ciudad: string, donde: boolean, qPais: string }} N lo que lleva escrito, el icono del grupo y dónde es
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
   return `<div class="grab"></div><h1>Nuevo grupo</h1>
     <div class="yo"><button class="elige cuadro" data-a="ng-icono-abrir" aria-label="Elegir el icono del grupo" aria-expanded="${N.iconoAbierto}">${letraGrupo({ nombre: N.nombre || '?', icono: N.icono })}</button>
       <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo. Por ejemplo, Lisboa" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
-    ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono') : ''}
+    ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}
     ${selectorLugar(N, misPaises())}
     <div class="col"><div class="sec">Tú</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar }, 44)}</button>

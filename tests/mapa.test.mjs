@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { porPais, lugarLimpio, mismoLugar } from '../src/domain/mapa.js';
+import { porPais, lugarLimpio, mismoLugar, recuerdoLimpio } from '../src/domain/mapa.js';
 import { fusiona } from '../src/domain/fusion.js';
 
 test('suma lo gastado por país, de más a menos, y cuenta las ciudades una vez', () => {
@@ -53,4 +53,26 @@ test('al fusionar, quitar el lugar aquí también gana', () => {
   const local = { ...base(), yo: 'yo' };
   local.historial.push({ id: 'h1', tipo: 'lugar', hora: '2026-12-02T10:00:00.000Z' });
   assert.equal('lugar' in fusiona(local, { ...base(), lugar: { pais: 'PT' } }), false);
+});
+
+test('recuerdoLimpio: deja solo lo que hace falta para el mapa', () => {
+  assert.deepEqual(recuerdoLimpio('g1', { nombre: ' Lisboa ', icono: '✈️', pais: 'pt', ciudad: ' Lisboa ', mio: 4510, otra: 'x' }), { id: 'g1', nombre: 'Lisboa', pais: 'PT', ciudad: 'Lisboa', mio: 4510, icono: '✈️' });
+  assert.deepEqual(recuerdoLimpio('g2', { nombre: 'Sin ciudad', pais: 'ES', mio: 0 }), { id: 'g2', nombre: 'Sin ciudad', pais: 'ES', mio: 0 });
+});
+
+test('recuerdoLimpio: rechaza lo que no vale', () => {
+  assert.equal(recuerdoLimpio('g', { nombre: 'X', mio: 1 }), null); // sin país
+  assert.equal(recuerdoLimpio('g', { nombre: '  ', pais: 'ES', mio: 1 }), null); // sin nombre
+  assert.equal(recuerdoLimpio('g', { nombre: 'X', pais: 'ES', mio: 1.5 }), null); // dinero en céntimos enteros
+  assert.equal(recuerdoLimpio('g', { nombre: 'X', pais: 'ES', mio: -3 }), null);
+  assert.equal(recuerdoLimpio('', { nombre: 'X', pais: 'ES', mio: 1 }), null);
+  assert.equal(recuerdoLimpio('g', null), null);
+  assert.equal(recuerdoLimpio('g', { nombre: 'X', pais: 'ES', mio: 1, icono: 'x'.repeat(40) }).icono, undefined);
+});
+
+test('porPais: un recuerdo suma como un grupo más', () => {
+  const r = porPais([{ id: 'a', pais: 'PT', ciudad: 'Lisboa', mio: 1000 }, { id: 'r:b', pais: 'PT', ciudad: 'Oporto', mio: 500 }]);
+  assert.equal(r.total, 1500);
+  assert.equal(r.ciudades, 2);
+  assert.deepEqual(r.paises[0].grupos, ['a', 'r:b']);
 });

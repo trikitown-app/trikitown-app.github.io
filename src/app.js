@@ -1,36 +1,36 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.8.1';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.8.1';
-import { esc, partido } from './ui/html.js?v=0.8.1';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.8.1';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.8.1';
-import { restoLugar, chipsCiudades } from './features/grupos/lugar.js?v=0.8.1';
-import { cargaCiudades } from './lib/lugares.js?v=0.8.1';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.8.1';
-import { listaGastos } from './features/gastos/lista.js?v=0.8.1';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.8.1';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.8.1';
-import { enciendeCielo } from './ui/cielo.js?v=0.8.1';
-import { buscaOAnade } from './domain/propias.js?v=0.8.1';
-import { CATS } from './lib/categorias.js?v=0.8.1';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.8.1';
-import * as T from './lib/tickets.js?v=0.8.1';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.8.1';
-import { pintaPersona } from './features/personas/ficha.js?v=0.8.1';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.8.1';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.8.1';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.8.1';
-import * as Av from './lib/avisos.js?v=0.8.1';
-import { intro } from './features/intro/intro.js?v=0.8.1';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.8.1';
-import { alternaTodos } from './domain/reparto.js?v=0.8.1';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.8.1';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.8.1';
-import * as N from './lib/nube.js?v=0.8.1';
-import * as U from './lib/uso.js?v=0.8.1';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.8.1';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.8.1';
+import * as A from './lib/almacen.js?v=0.8.2';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.8.2';
+import { esc, partido } from './ui/html.js?v=0.8.2';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.8.2';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.8.2';
+import { restoLugar, chipsCiudades } from './features/grupos/lugar.js?v=0.8.2';
+import { cargaCiudades } from './lib/lugares.js?v=0.8.2';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.8.2';
+import { listaGastos } from './features/gastos/lista.js?v=0.8.2';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.8.2';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.8.2';
+import { enciendeCielo } from './ui/cielo.js?v=0.8.2';
+import { buscaOAnade } from './domain/propias.js?v=0.8.2';
+import { CATS } from './lib/categorias.js?v=0.8.2';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.8.2';
+import * as T from './lib/tickets.js?v=0.8.2';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.8.2';
+import { pintaPersona } from './features/personas/ficha.js?v=0.8.2';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.8.2';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.8.2';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.8.2';
+import * as Av from './lib/avisos.js?v=0.8.2';
+import { intro } from './features/intro/intro.js?v=0.8.2';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.8.2';
+import { alternaTodos } from './domain/reparto.js?v=0.8.2';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.8.2';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.8.2';
+import * as N from './lib/nube.js?v=0.8.2';
+import * as U from './lib/uso.js?v=0.8.2';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.8.2';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.8.2';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -59,6 +59,7 @@ let profundidad = 0; // pasos hacia delante en el historial del navegador, para 
 let F = null; // formulario de gasto abierto
 let G = null; // formulario de grupo nuevo
 let ED = null; // nombre, icono y lugar de un grupo que se están cambiando
+let paisAbierto = null; // el país cuyo panel está abierto en el mapa
 let FG = null; // grupo que se elimina o se abandona desde su tarjeta de Inicio (si no, el abierto)
 let AV = null; // avatar que se está eligiendo: al crear un grupo, al unirse, desde la ficha o en ajustes
 /** Pantalla de acceso. `primera`: la de bienvenida, la primera vez (SPEC 7); `despues`: enlace de invitación al que seguir. */
@@ -180,10 +181,11 @@ function refresca(anim = false) {
     const detras = !actual && detrasDe.has(nombre);
     if (actual || detras) {
       const arriba = el.querySelector('.scroll')?.scrollTop ?? 0;
-      el.innerHTML = pinta(nombre);
+      if (nombre === 'inicio') {
+        if (pintaInicioEn(el, anim && actual)) enciendeMapa(el, { abrePais: (iso) => ((paisAbierto = iso), abreHoja(hojaPais(iso))), avisa: aviso });
+      } else el.innerHTML = pinta(nombre);
       const sc = el.querySelector('.scroll');
       if (sc && !(anim && actual)) sc.scrollTop = arriba;
-      if (nombre === 'inicio') enciendeMapa(el, { abrePais: (iso) => abreHoja(hojaPais(iso)), avisa: aviso });
     }
     // `anim` puede ser 'der' o 'izq': cambio de pestaña, el contenido entra desde ese lado.
     el.className = `view${actual ? ' on' : detras ? ' back' : ''}${anim && actual ? ` enter${typeof anim === 'string' ? ` cambio ${anim}` : ''}` : ''}`;
@@ -201,6 +203,31 @@ function refresca(anim = false) {
   ensenaPistas();
   if (V.vista === 'grupo') T.limpia(grupoActual()); // fotos de tickets que ya no usa nadie, una vez al día
   if (V.vista === 'acceso') montaGoogle($('#g-boton'), (token, nonce) => conCuenta(() => N.entraGoogleToken(token, nonce), () => U.anota('cuenta', '', 'google')));
+}
+
+/**
+ * Inicio se repinta tras cada sincronización. Si la cabecera no ha cambiado se deja como está, y el cuerpo
+ * solo se cambia si es distinto: así un toque en el selector o en una tarjeta no se pierde porque el botón
+ * se sustituya entre que se pulsa y se suelta. Devuelve si el cuerpo se ha pintado de nuevo.
+ */
+let cuerpoPintado = '';
+function pintaInicioEn(el, desdeCero) {
+  const html = pinta('inicio');
+  const viejo = el.querySelector('.inicio');
+  if (!desdeCero && viejo) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    const nuevo = t.content.querySelector('.inicio');
+    const cuerpo = nuevo.querySelector('#inicio-cuerpo').innerHTML;
+    if (nuevo.className === viejo.className && [0, 1].every((i) => nuevo.children[i].outerHTML === viejo.children[i]?.outerHTML)) {
+      if (cuerpo === cuerpoPintado) return false;
+      viejo.querySelector('#inicio-cuerpo').innerHTML = cuerpoPintado = cuerpo;
+      return true;
+    }
+  }
+  el.innerHTML = html;
+  cuerpoPintado = el.querySelector('#inicio-cuerpo')?.innerHTML ?? '';
+  return true;
 }
 
 /** La cifra principal cuenta desde cero al entrar en la pantalla. */
@@ -899,14 +926,15 @@ function sigueTrasAcceso() {
  * Elimina el grupo abierto o sale de él (SPEC 3.19) y vuelve a Inicio. Va al servidor, así que el botón espera
  * y no se puede repetir. No ofrece Deshacer.
  */
-async function fueraGrupo(hacer, esperando, hecho) {
+async function fueraGrupo(hacer, esperando, hecho, v) {
   if (ocupado) return;
   ocupado = true;
-  const boton = hoja.querySelector('.btn.peligro');
+  const boton = hoja.querySelector(`.btn[data-v="${v}"]`) ?? hoja.querySelector('.btn.peligro');
   const texto = boton?.textContent;
   if (boton) [boton.disabled, boton.textContent] = [true, esperando];
   try {
-    const r = await hacer(FG ?? V.gid);
+    // «lista»: se quita solo de la lista y el viaje queda en mi mapa (SPEC 3.22).
+    const r = await hacer(FG ?? V.gid, { recuerdo: v === 'lista' });
     if (r.error) return aviso(r.error);
     cierraHoja();
     if (FG) refresca(false);
@@ -938,11 +966,6 @@ const acciones = {
     V.desde = V.desdeAcceso = null;
     abreGrupo(A.cargaDemo());
   },
-  deudas: () => abreHoja(hojaDeudas()),
-  'ir-deuda': (v) => {
-    cierraHoja();
-    abreGrupo(v, 'saldos');
-  },
   'nuevo-grupo': () => {
     G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo() };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
@@ -956,6 +979,11 @@ const acciones = {
   'ng-icono-abrir': () => {
     leeGrupoNuevo();
     G.iconoAbierto = !G.iconoAbierto;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  'ng-icono-cat': (v) => {
+    leeGrupoNuevo();
+    G.iconoCat = v;
     repintaHoja(hojaNuevoGrupo(G, AV));
   },
   'ng-icono': (v) => {
@@ -991,10 +1019,26 @@ const acciones = {
     Object.assign(L, dondeNuevo());
     repintaLugar();
   },
+  // «Lista | Mapa» (SPEC 3.22): el selector no se repinta, su relleno se desliza; solo cambia lo de debajo.
   'vista-inicio': (v) => {
-    if (vistaInicio === v) return;
-    vistaInicio = v === 'mapa' ? 'mapa' : 'lista';
-    refresca(vistaInicio === 'mapa' ? 'der' : 'izq');
+    const nueva = v === 'mapa' ? 'mapa' : 'lista';
+    if (vistaInicio === nueva) return;
+    vistaInicio = nueva;
+    const el = $('#v-inicio');
+    const sc = el.querySelector('.inicio');
+    const cuerpo = el.querySelector('#inicio-cuerpo');
+    if (!sc || !cuerpo) return refresca();
+    mueveSelector('vista-inicio', nueva);
+    sc.classList.toggle('en-mapa', nueva === 'mapa');
+    sc.scrollTop = 0;
+    cuerpo.innerHTML = cuerpoInicio(nueva);
+    cuerpoPintado = cuerpo.innerHTML; // antes de que el mapa dibuje dentro
+    cuerpo.classList.remove('cambia', 'der', 'izq');
+    void cuerpo.offsetWidth; // para que la entrada vuelva a empezar si se cambia rápido
+    cuerpo.classList.add('cambia', nueva === 'mapa' ? 'der' : 'izq');
+    enciendeMapa(el, { abrePais: (iso) => ((paisAbierto = iso), abreHoja(hojaPais(iso))), avisa: aviso });
+    revelaAlDeslizar(el, false);
+    ensenaPistas();
   },
   'abrir-del-mapa': (v) => {
     cierraHoja();
@@ -1294,6 +1338,11 @@ const acciones = {
     if (ED.donde) cargaCiudades().catch(() => {});
     abreHoja(hojaEditarGrupo(ED, A.grupos().indexOf(g)));
   },
+  'eg-icono-cat': (v) => {
+    ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
+    ED.iconoCat = v;
+    repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
+  },
   'eg-icono': (v) => {
     ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
     ED.icono = v || null;
@@ -1320,8 +1369,16 @@ const acciones = {
     FG = gid;
     abreHoja((A.soyCreador(g) ? hojaEliminarGrupo : hojaSalirGrupo)(g));
   },
-  'eliminar-grupo-si': () => fueraGrupo(A.eliminaGrupo, 'Eliminando…', 'Grupo eliminado'),
-  'salir-grupo-si': () => fueraGrupo(A.saleGrupo, 'Saliendo…', 'Has salido del grupo'),
+  'eliminar-grupo-si': (v) => fueraGrupo(A.eliminaGrupo, 'Eliminando…', v === 'lista' ? 'Grupo eliminado. Sigue en tu mapa' : 'Grupo eliminado', v),
+  'salir-grupo-si': (v) => fueraGrupo(A.saleGrupo, 'Saliendo…', v === 'lista' ? 'Has salido. Sigue en tu mapa' : 'Has salido del grupo', v),
+  'quitar-recuerdo': (v) => {
+    A.quitaRecuerdo(v);
+    const panel = paisAbierto ? hojaPais(paisAbierto) : '';
+    if (panel) repintaHoja(panel);
+    else cierraHoja();
+    refresca(false);
+    aviso('Quitado del mapa');
+  },
   'quitar-ejemplo': () => cambia('Ejemplo quitado', () => A.quitaEjemplo(V.gid)),
   'quitar-ejemplo-inicio': (v) => cambia('Ejemplo quitado', () => A.quitaEjemplo(v)),
   pestana: (v) => {

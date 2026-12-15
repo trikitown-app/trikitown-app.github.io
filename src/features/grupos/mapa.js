@@ -1,10 +1,10 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import * as A from '../../lib/almacen.js?v=0.8.1';
-import { formato } from '../../domain/dinero.js?v=0.8.1';
-import { porPais } from '../../domain/mapa.js?v=0.8.1';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.1';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.1';
+import * as A from '../../lib/almacen.js?v=0.8.2';
+import { formato } from '../../domain/dinero.js?v=0.8.2';
+import { porPais } from '../../domain/mapa.js?v=0.8.2';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.2';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.2';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,13 +13,18 @@ const ENCUADRA = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
 
 // ---------- Datos ----------
 
-/** Mis grupos (también los archivados: son viajes que he hecho), con su lugar y lo que llevo gastado yo. */
+/** Mis grupos (también los archivados: son viajes que he hecho), con su lugar y lo que llevo gastado yo. El ejemplo nunca cuenta (SPEC 3.22). */
 function misSitios() {
-  return A.grupos().filter((g) => g.yo).map((g) => {
+  const grupos = A.grupos().filter((g) => g.yo && !A.esEjemplo(g)).map((g) => {
     const lugar = A.lugarDe(g);
     return { id: g.id, pais: lugar?.pais ?? null, ciudad: lugar?.ciudad ?? null, mio: A.cuentas(g).parte[g.yo] ?? 0 };
   });
+  // Los recuerdos (grupos eliminados solo de la lista, SPEC 3.22) cuentan igual; su id lleva «r:» delante.
+  const vivos = new Set(grupos.map((s) => s.id));
+  const idos = A.recuerdos().filter((r) => !vivos.has(r.id)).map((r) => ({ id: `r:${r.id}`, pais: r.pais, ciudad: r.ciudad ?? null, mio: r.mio }));
+  return [...grupos, ...idos];
 }
+const recuerdo = (id) => (id.startsWith('r:') ? A.recuerdos().find((r) => r.id === id.slice(2)) ?? null : null);
 /** Países en los que ya tengo Trikis. */
 export const misPaises = () => porPais(misSitios()).paises.map((p) => p.iso);
 
@@ -28,7 +33,7 @@ export const misPaises = () => porPais(misSitios()).paises.map((p) => p.iso);
 /** La vista Mapa de Inicio. Lo que se mueve lo pone `enciendeMapa` cuando ya está en la página. */
 export function pintaMapa() {
   const r = porPais(misSitios());
-  const nombre = (id) => A.grupo(id)?.nombre ?? '';
+  const nombre = (id) => A.grupo(id)?.nombre ?? recuerdo(id)?.nombre ?? '';
   const filas = r.paises.map((p) => `<button class="mp-pais" data-iso="${p.iso}"><em>${bandera(p.iso)}</em>
       <span class="g"><span class="t">${esc(nombrePais(p.iso))}</span>
       <span class="mut">${cuantos(p.grupos.length, 'Triki', 'Trikis')}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
@@ -40,7 +45,10 @@ export function pintaMapa() {
         <svg id="mp-svg" aria-hidden="true"><g id="mp-mundo"><g id="mp-tierra"></g><g id="mp-halo"></g><g id="mp-mios"></g></g><use id="mp-copia" href="#mp-mundo"/></svg>
         <div id="mp-marcas"></div>
       </div>
-      <div class="mp-resumen">${r.paises.length ? `<b>${formato(r.total)}</b><span>gastados en ${cuantos(r.paises.length, 'país', 'países')}${r.ciudades ? ` y ${cuantos(r.ciudades, 'ciudad', 'ciudades')}` : ''}</span>` : ''}</div>
+      ${r.paises.length ? `<dl class="mp-resumen">
+        <div><dt>Gastado</dt><dd>${formato(r.total)}</dd></div>
+        <div><dt>${r.paises.length === 1 ? 'País' : 'Países'}</dt><dd>${r.paises.length}</dd></div>
+        <div><dt>${r.ciudades === 1 ? 'Ciudad' : 'Ciudades'}</dt><dd>${r.ciudades}</dd></div></dl>` : ''}
       <button class="round mp-todo" id="mp-todo" aria-label="Ver todos mis Trikis"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${ENCUADRA}"/></svg></button>
     </div>
     <div class="mp-paises${E.abierto && r.paises.length ? ' abierto' : ''}" id="mp-paises">${r.paises.length
@@ -60,6 +68,12 @@ export function hojaPais(iso) {
   return `<div class="grab"></div><div class="fila"><span class="mp-bandera" aria-hidden="true">${bandera(iso)}</span><div class="g"><h1>${esc(nombrePais(iso))}</h1>
     <p class="mut peq">${cuantos(p.grupos.length, 'Triki', 'Trikis')} · ${formato(p.gastado)} gastados</p></div></div>
     <div class="card">${p.grupos.map((id) => {
+      const r = recuerdo(id);
+      // Un recuerdo no se abre: el grupo ya no existe. Se puede quitar del mapa.
+      if (r) return `<div class="row mp-recuerdo">${letraGrupo(r, 0)}
+        <span class="g"><span class="t">${esc(r.nombre)}</span><span class="mut"><span class="etiqueta">Eliminado</span>${r.ciudad ? esc(r.ciudad) : ''}</span></span>
+        <span class="r"><span class="t">${formato(r.mio)}</span><span class="mut">gastado</span></span>
+        <button class="round mp-quita" data-a="quitar-recuerdo" data-v="${esc(r.id)}" aria-label="Quitar «${esc(r.nombre)}» del mapa">${icono(I.quitar)}</button></div>`;
       const g = A.grupo(id);
       const lugar = A.lugarDe(g);
       return `<button class="row" data-a="abrir-del-mapa" data-v="${g.id}">${letraGrupo(g, todos.indexOf(g))}
@@ -73,7 +87,7 @@ export function hojaPais(iso) {
 
 const MUNDO = { x0: 0, x1: 1000, y0: 30, y1: 700 };
 const ANCHO_MUNDO = MUNDO.x1 - MUNDO.x0;
-const HUECO = { arriba: 100, abajo: 60, lado: 28 }; // lo que ocupan la cifra de arriba y los fundidos
+const HUECO = { arriba: 84, abajo: 60, lado: 28 }; // lo que ocupan las cifras de arriba y los fundidos
 const E = { cam: { k: 1, x: 0, y: 0 }, encuadrado: false, abierto: false, pintados: new Set(), alto: 0, ancho: 0 };
 let vigia = null; // el que avisa de cambios de tamaño del mapa anterior
 let anim = 0;
