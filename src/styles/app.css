@@ -368,6 +368,12 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   padding: 10px 16px; border-radius: 20px; box-shadow: var(--shadow-btn);
   transition: transform var(--t-toast) var(--ease-out), opacity var(--t-toast) var(--ease-out);
 }
+/* Con un panel abierto sube al hueco que queda encima del panel: abajo tapaba sus botones. */
+#app.hoja #aviso {
+  bottom: auto; top: calc(env(safe-area-inset-top, 0px) + (var(--hueco-hoja) - var(--touch)) / 2);
+  transform-origin: left top; max-width: calc(100% - 2 * var(--pad-screen));
+}
+#app.hoja #aviso:not(.ver) { transform: translateY(-16px) scale(.96); }
 #aviso span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #aviso.ver { opacity: 1; transform: none; pointer-events: auto; }
 #aviso button { position: relative; color: var(--acc-on-light); font-weight: 700; white-space: nowrap; }

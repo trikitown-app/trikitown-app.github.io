@@ -50,7 +50,9 @@ final class Acceso: NSObject, WKScriptMessageHandlerWithReply, ASAuthorizationCo
         }
         // El nombre solo llega la primera vez que la persona entra con Apple.
         let nombre = credencial.fullName.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .default) } ?? ""
-        termina(["token": token, "nonce": nonce, "nombre": nombre])
+        // El código de un solo uso sirve al servidor para poder retirar el permiso de Apple si se borra la cuenta.
+        let codigo = credencial.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        termina(["token": token, "nonce": nonce, "nombre": nombre, "codigo": codigo])
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {

@@ -3,7 +3,7 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.7.43';
+import { esApp, WEB } from './plataforma.js?v=0.7.44';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -250,14 +250,36 @@ export async function entraGoogleToken(token, nonce) {
 /**
  * Entra con el comprobante que consigue la app de iPhone, de Apple o de Google (SPEC 3.18).
  * @param {'apple'|'google'} proveedor
- * @param {{ token: string, nonce: string, acceso?: string, nombre?: string }} c lo que devuelve `pideAccesoNativo`
+ * @param {{ token: string, nonce: string, acceso?: string, nombre?: string, codigo?: string }} c lo que devuelve `pideAccesoNativo`
  */
 export async function entraNativo(proveedor, c) {
   const { error } = await sb.auth.signInWithIdToken({ provider: proveedor, token: c.token, nonce: c.nonce, ...(c.acceso ? { access_token: c.acceso } : {}) });
   if (error) return { error: dice(error) };
   // Apple solo da el nombre la primera vez: se guarda en la cuenta, sin frenar la entrada si falla.
   if (c.nombre) await sb.auth.updateUser({ data: { full_name: c.nombre } }).catch(() => null);
+  // El servidor guarda el permiso de Apple para poder retirarlo si se borra la cuenta. No frena la entrada.
+  if (proveedor === 'apple' && c.codigo) appleCuenta({ accion: 'guarda', codigo: c.codigo });
   return {};
+}
+
+/**
+ * Llama a la función `apple-cuenta` con la sesión actual. Nunca falla hacia fuera: entrar y borrar la cuenta
+ * siguen aunque Apple o la función no contesten.
+ * @param {{ accion: 'guarda', codigo: string } | { accion: 'retira' }} cuerpo
+ */
+async function appleCuenta(cuerpo) {
+  try {
+    const { data } = await sb.auth.getSession();
+    const ficha = data?.session?.access_token;
+    if (!ficha) return;
+    await fetch(`${DIRECCION}/functions/v1/apple-cuenta`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ficha}`, apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    });
+  } catch {
+    // Sin red o sin función: no hay nada que hacer aquí.
+  }
 }
 
 export async function cambiaClave(clave) {
@@ -273,6 +295,8 @@ export async function olvido(correo) {
 
 /** Borra la cuenta en el servidor (SPEC 7) y cierra la sesión aquí. */
 export async function borraCuenta() {
+  // Antes de borrar: si se entró con Apple, se retira el permiso de la app en esa cuenta de Apple (Apple lo exige).
+  await appleCuenta({ accion: 'retira' });
   const { error } = await sb.rpc('borrar_mi_cuenta');
   if (error) return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
   await sb.auth.signOut({ scope: 'local' }).catch(() => null);
