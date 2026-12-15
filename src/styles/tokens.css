@@ -41,6 +41,7 @@
   --mio: var(--acc-fill); --mio-costa: color-mix(in srgb, var(--acc-fill) 70%, var(--tx)); --mio-halo: color-mix(in srgb, var(--acc-fill) 26%, transparent);
   --mio-toca: color-mix(in srgb, var(--acc-fill) 78%, var(--tx));
   --h-por-pais: 66px;     /* lo que asoma de «Por país» bajo el mapa */
+  --funde-bajado: 48px;   /* fundido bajo la cabecera al bajar hacia «Por país» */
   --funde-arriba: 96px; --funde-abajo: 56px; /* el mapa se funde con el fondo por arriba y por abajo */
   /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
   --estrella: #E9EEFF; --cielo-a: #141B3F; --cielo-b: #0D1230; --h-cielo: 420px; --accion: 48px;

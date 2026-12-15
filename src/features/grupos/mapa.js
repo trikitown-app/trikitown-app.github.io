@@ -1,10 +1,10 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import * as A from '../../lib/almacen.js?v=0.8.0';
-import { formato } from '../../domain/dinero.js?v=0.8.0';
-import { porPais } from '../../domain/mapa.js?v=0.8.0';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.0';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.0';
+import * as A from '../../lib/almacen.js?v=0.8.1';
+import { formato } from '../../domain/dinero.js?v=0.8.1';
+import { porPais } from '../../domain/mapa.js?v=0.8.1';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.1';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.1';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -325,8 +325,18 @@ export function enciendeMapa(raiz, al) {
   // La barra de cada país crece al aparecer, hasta su peso respecto al que más.
   const mayor = Math.max(1, ...r.paises.map((p) => p.gastado));
   requestAnimationFrame(() => lista.querySelectorAll('.mp-barra i').forEach((b, i) => (b.style.transform = `scaleX(${r.paises[i].gastado / mayor})`)));
+  // Al bajar hacia «Por país», el mapa se funde bajo la cabecera en vez de cortarse en línea recta.
+  // Se pone en el propio elemento (no en una variable CSS) para no recalcular el estilo de cada país.
+  const fundeMax = parseFloat(getComputedStyle(seccion).getPropertyValue('--funde-bajado')) || 0;
+  const funde = () => {
+    const n = Math.min(seccion.scrollTop, fundeMax);
+    const m = n > 0 ? `linear-gradient(to bottom, transparent, #000 ${n}px)` : '';
+    seccion.style.webkitMaskImage = m;
+    seccion.style.maskImage = m;
+  };
   if (E.abierto) seccion.scrollTop = E.scroll ?? 0;
-  seccion.addEventListener('scroll', () => (E.scroll = seccion.scrollTop), { passive: true });
+  funde();
+  seccion.addEventListener('scroll', () => { E.scroll = seccion.scrollTop; funde(); }, { passive: true });
 
   // ---------- Dibujo ----------
   function dibuja(mundo) {
