@@ -836,6 +836,9 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .cambio-in { width: 9em; text-align: center; }
 .monedas { gap: 8px; }
-.chips-mon { display: flex; flex-wrap: wrap; gap: 8px; max-height: 196px; overflow-y: auto; }
+.monedas { scroll-margin-top: 12px; }
+/* Sin teclado, la lista se ve larga; escribiendo en el buscador, cabe entre él y el teclado. */
+.chips-mon { display: flex; flex-wrap: wrap; gap: 8px; max-height: min(46dvh, 360px); overflow-y: auto; overscroll-behavior: contain; }
+.monedas:focus-within .chips-mon { max-height: 196px; }
 .chips-mon .chip { font-weight: 500; }
 .r .orig { font-size: var(--fs-caption); }

@@ -2,11 +2,11 @@
 // El recorte y qué fotos sobran los decide domain/perfil.js; aquí solo el lienzo y la red.
 // Una sola foto para todos mis grupos: el ajuste `miFoto` guarda { ruta, datos } (la ruta en el almacén `perfiles`
 // y la misma foto como `data:`), y almacen.js la pone en el miembro que soy de cada grupo.
-import * as N from './nube.js?v=0.9.1';
-import * as A from './almacen.js?v=0.9.1';
-import { abre, comprime, aTexto } from './tickets.js?v=0.9.1';
-import { recorteCuadrado, rutaPerfil, esRutaPerfil, esFotoLocal, duenoDe, perfilesSobrantes, fotoEnGrupos, MAX_LOCAL } from '../domain/perfil.js?v=0.9.1';
-import { ponUrlFoto } from '../ui/html.js?v=0.9.1';
+import * as N from './nube.js?v=0.9.2';
+import * as A from './almacen.js?v=0.9.2';
+import { abre, comprime, aTexto } from './tickets.js?v=0.9.2';
+import { recorteCuadrado, rutaPerfil, esRutaPerfil, esFotoLocal, duenoDe, perfilesSobrantes, fotoEnGrupos, MAX_LOCAL } from '../domain/perfil.js?v=0.9.2';
+import { ponUrlFoto } from '../ui/html.js?v=0.9.2';
 
 /** Fotos ya descargadas: ruta → dirección `blob:`. */
 const listas = new Map();

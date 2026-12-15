@@ -1,42 +1,42 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.1';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.1';
-import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.1';
-import { cambios, guardados } from './lib/cambio.js?v=0.9.1';
-import { esc, partido } from './ui/html.js?v=0.9.1';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.1';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.1';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.1';
-import { cargaCiudades } from './lib/lugares.js?v=0.9.1';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.1';
-import { listaGastos } from './features/gastos/lista.js?v=0.9.1';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.1';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.1';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.1';
-import { buscaOAnade } from './domain/propias.js?v=0.9.1';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.1';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.1';
-import * as T from './lib/tickets.js?v=0.9.1';
-import * as P from './lib/perfil.js?v=0.9.1';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.1';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.1';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.9.1';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.1';
-import { pintaAjustes, hojaTuMoneda, listaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.1';
-import * as Av from './lib/avisos.js?v=0.9.1';
-import { intro } from './features/intro/intro.js?v=0.9.1';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.9.1';
-import { alternaTodos } from './domain/reparto.js?v=0.9.1';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.1';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.1';
-import * as N from './lib/nube.js?v=0.9.1';
-import * as U from './lib/uso.js?v=0.9.1';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.1';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.1';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.1';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.1';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.1';
+import * as A from './lib/almacen.js?v=0.9.2';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.2';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.2';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.2';
+import { esc, partido } from './ui/html.js?v=0.9.2';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.2';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.2';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.2';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.2';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.2';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.2';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.2';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.2';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.2';
+import { buscaOAnade } from './domain/propias.js?v=0.9.2';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.2';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.2';
+import * as T from './lib/tickets.js?v=0.9.2';
+import * as P from './lib/perfil.js?v=0.9.2';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.2';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.2';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.9.2';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.2';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.2';
+import * as Av from './lib/avisos.js?v=0.9.2';
+import { intro } from './features/intro/intro.js?v=0.9.2';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.2';
+import { alternaTodos } from './domain/reparto.js?v=0.9.2';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.2';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.2';
+import * as N from './lib/nube.js?v=0.9.2';
+import * as U from './lib/uso.js?v=0.9.2';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.2';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.2';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.2';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.2';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.2';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -140,6 +140,11 @@ if (vista) {
   // Escribiendo en el buscador, la barra de pestañas y el «+» se apartan: con el teclado abierto
   // tapaban el campo, que desde el 14/12/2026 está bajo los botones del saldo (SPEC 3.2).
   addEventListener('focusin', (ev) => {
+    // Buscando moneda, el buscador y su lista suben a lo alto del panel: así el teclado no tapa los resultados.
+    if (ev.target.id === 'f-qmon' || ev.target.id === 'aj-qmon') {
+      setTimeout(() => ev.target.closest('.monedas')?.scrollIntoView({ block: 'start', behavior: sinMovimiento.matches ? 'auto' : 'smooth' }), 300);
+      return;
+    }
     if (ev.target.id !== 'q') return;
     app.classList.add('escribe');
     setTimeout(() => ev.target.scrollIntoView({ block: 'center', behavior: sinMovimiento.matches ? 'auto' : 'smooth' }), 300);
@@ -1637,6 +1642,7 @@ const acciones = {
   // Moneda del gasto (SPEC 3.26): el chip abre la lista; elegir una trae el cambio; tocar el cambio deja escribirlo.
   fmoneda: () => {
     F.menuMon = !F.menuMon;
+    if (F.menuMon) document.activeElement?.blur?.(); // con el teclado abierto, el menú quedaba debajo
     if (F.menuMon && F.monedas) {
       leeGasto();
       F.monedas = false;
@@ -1646,9 +1652,11 @@ const acciones = {
   },
   'fmoneda-todas': () => {
     leeGasto();
+    // Sin teclado: la lista se ve entera y sube a lo alto del panel. El buscador, solo si se toca (SPEC 3.26).
+    document.activeElement?.blur?.();
     Object.assign(F, { menuMon: false, monedas: true, qMon: '' });
     repintaHoja(hojaGasto(grupoActual(), F));
-    $('#f-qmon')?.focus({ preventScroll: true });
+    $('#f-monedas')?.scrollIntoView({ block: 'start', behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
   },
   'fmoneda-es': (v) => eligeMoneda(v),
   fcambio: () => {
