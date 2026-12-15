@@ -1,6 +1,7 @@
 // «¿Dónde?» (SPEC 3.21): país con buscador y ciudad del país elegido, al crear un grupo o al cambiarlo.
-import { esc, icono, I } from '../../ui/html.js?v=0.8.3';
-import { paises, nombrePais, bandera, llano, ciudadesDe, hayCiudades, textoLugar } from '../../lib/lugares.js?v=0.8.3';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.0';
+import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.0';
+import { paises, nombrePais, bandera, llano, ciudadesDe, hayCiudades, textoLugar } from '../../lib/lugares.js?v=0.9.0';
 
 /** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
 const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];
@@ -61,4 +62,26 @@ export function selectorLugar(L, mios = []) {
   return `<div class="col">${titulo}
     <input class="inp" id="lg-pais" aria-label="País" placeholder="Busca un país" maxlength="40" autocomplete="off" value="${esc(L.pais ? nombrePais(L.pais) : L.qPais)}">
     <div class="col" id="lg-resto">${restoLugar(L, mios)}</div></div>`;
+}
+
+/**
+ * Moneda del grupo (SPEC 3.25), bajo «¿Dónde?»: «Moneda: euro (€)»; al tocarla, la lista con buscador.
+ * `L.moneda` la elegida; `L.monAbierta` la lista abierta; `L.qMonG` lo buscado; `L.monFija` el grupo ya tiene gastos.
+ */
+export function selectorMoneda(L) {
+  const m = L.moneda ?? 'EUR';
+  if (L.monFija) return `<p class="mut peq">Moneda: ${esc(etiquetaMoneda(m))}. La moneda no se cambia con gastos apuntados.</p>`;
+  const boton = `<button class="enlace peq" data-a="moneda-abrir" aria-expanded="${!!L.monAbierta}">Moneda: ${esc(etiquetaMoneda(m))}</button>`;
+  if (!L.monAbierta) return boton;
+  return `${boton}<div class="col monedas"><input class="inp" id="gm-q" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda" value="${esc(L.qMonG ?? '')}">
+    <div class="chips-mon" id="gm-lista">${chipsMonedaGrupo(L)}</div></div>`;
+}
+
+/** Las monedas que salen con lo buscado, la elegida primero. */
+export function chipsMonedaGrupo(L) {
+  const m = L.moneda ?? 'EUR';
+  const lista = buscaMonedas(L.qMonG);
+  const orden = [...new Set([m, ...lista])].filter((x) => lista.includes(x));
+  return orden.map((x) => `<button class="chip t44${x === m ? ' on' : ''}" data-a="moneda-es" data-v="${x}" aria-pressed="${x === m}"><b>${x}</b>&nbsp;${esc(nombreMoneda(x))}</button>`).join('')
+    || '<p class="mut peq">No está entre las monedas del BCE.</p>';
 }

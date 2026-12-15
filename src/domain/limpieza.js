@@ -4,10 +4,11 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.8.3';
-import { fotoValida } from './perfil.js?v=0.8.3';
-import { propiasValidas } from './propias.js?v=0.8.3';
-import { lugarLimpio } from './mapa.js?v=0.8.3';
+import { ticketValido } from './tickets.js?v=0.9.0';
+import { fotoValida } from './perfil.js?v=0.9.0';
+import { propiasValidas } from './propias.js?v=0.9.0';
+import { lugarLimpio } from './mapa.js?v=0.9.0';
+import { MONEDAS } from './monedas.js?v=0.9.0';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -26,6 +27,15 @@ const hora = (x) => (typeof x === 'string' && x.length <= 40 && /^[0-9T:.\-+Z]+$
 /** Céntimos: entero entre 0 y el máximo; si no, `fuera`. */
 const centimos = (x, fuera = 0) => (Number.isInteger(x) && x >= 0 && x <= MAXIMO ? x : fuera);
 
+/** Un gasto apuntado en otra moneda (SPEC 3.26): moneda de la lista, importe en céntimos y cambio positivo. Si no, null. */
+export function originalLimpio(o) {
+  if (!esObjeto(o) || typeof o.moneda !== 'string' || !MONEDAS[o.moneda]) return null;
+  const importe = centimos(o.importe, -1);
+  const cambio = typeof o.cambio === 'number' && Number.isFinite(o.cambio) && o.cambio > 0 && o.cambio < 1e7 ? o.cambio : 0;
+  if (importe < 0 || !cambio) return null;
+  return { moneda: o.moneda, importe, cambio, fecha: typeof o.fecha === 'string' && FECHA.test(o.fecha) ? o.fecha : null };
+}
+
 /** El gasto de antes de una edición: solo los campos que se comparan, en su forma. Null si no tiene a nadie en el reparto. */
 function limpiaFoto(a, esMiembro, categorias, grupo) {
   const participantes = [...new Set(Array.isArray(a.participantes) ? a.participantes.filter(esMiembro) : [])];
@@ -41,6 +51,7 @@ function limpiaFoto(a, esMiembro, categorias, grupo) {
     fijos: fijos && Object.keys(fijos).length ? fijos : null,
     categoria: categorias.includes(a.categoria) ? a.categoria : 'otros',
     ...(a.ticket != null ? { ticket: ticketValido(a.ticket, grupo) } : {}),
+    ...(a.original != null ? { original: originalLimpio(a.original) } : {}),
   };
 }
 
@@ -102,6 +113,7 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
         revision,
       };
       if (x.ticket !== undefined) limpio.ticket = ticketValido(x.ticket, g.id); // la foto del ticket (SPEC 3.3)
+      if (x.original !== undefined) limpio.original = originalLimpio(x.original); // pagado en otra moneda (SPEC 3.26)
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
       for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
       for (const k of ['fijos', 'revision', 'editado', 'eliminado']) if (!(k in x)) delete limpio[k]; // no se añaden campos que no estaban
@@ -147,6 +159,8 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
   // Lugar del grupo (SPEC 3.21): el país, dos letras; la ciudad se escapa al pintarla.
   if (lugarLimpio(g.lugar)) limpio.lugar = lugarLimpio(g.lugar);
   else delete limpio.lugar;
+  // Moneda del grupo (SPEC 3.25): una de la lista; si no, se queda en euros.
+  if ('moneda' in g) limpio.moneda = MONEDAS[g.moneda] ? g.moneda : 'EUR';
   if ('yo' in g) limpio.yo = esMiembro(g.yo);
   if ('categorias' in g) limpio.categorias = propias;
   for (const k of ['codigo', 'creador']) if (!(k in g)) delete limpio[k];

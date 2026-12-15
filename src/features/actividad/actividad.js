@@ -1,10 +1,11 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.8.3';
-import * as A from '../../lib/almacen.js?v=0.8.3';
-import { momento } from '../../lib/fechas.js?v=0.8.3';
-import { formato } from '../../domain/dinero.js?v=0.8.3';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.8.3';
-import { catInfo } from '../../lib/categorias.js?v=0.8.3';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.0';
+import * as A from '../../lib/almacen.js?v=0.9.0';
+import { momento } from '../../lib/fechas.js?v=0.9.0';
+import { formato } from '../../domain/dinero.js?v=0.9.0';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.0';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.0';
+import { catInfo } from '../../lib/categorias.js?v=0.9.0';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
@@ -29,6 +30,7 @@ function textoDe(g, h, yo) {
     case 'pago-quitado': return `${v('desmarcó', 'desmarcaste')} un pago: ${esc(A.quien(g, h.pago?.de))} → ${esc(A.quien(g, h.pago?.a))} · ${formato(h.despues)}`;
     case 'nombre': return `${v('cambió', 'cambiaste')} el nombre del grupo${h.nota ? ` a «${esc(h.nota)}»` : ''}`;
     case 'icono': return h.nota ? `${v('puso', 'pusiste')} el icono ${esc(h.nota)} al grupo` : `${v('quitó', 'quitaste')} el icono del grupo`;
+    case 'moneda': return `${v('puso', 'pusiste')} el grupo en ${esc(etiquetaMoneda(h.nota))}`;
     case 'lugar': return h.nota ? `${v('puso', 'pusiste')} el grupo en ${esc(h.nota.replace(/(^|, )([A-Z]{2})$/, (_, antes, iso) => antes + nombrePais(iso)))}` : `${v('quitó', 'quitaste')} el lugar del grupo`;
     case 'miembro': return `${v('se unió', 'te uniste')} al grupo con el enlace`;
     case 'grupo': return `${v('creó', 'creaste')} el grupo${h.despues ? ` y ${v('añadió', 'añadiste')} a ${cuantos(h.despues, 'persona', 'personas')}` : ''}`;

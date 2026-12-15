@@ -10,6 +10,7 @@ struct TrikiTownApp: App {
             VistaWeb()
                 .ignoresSafeArea()
                 .background(Color(red: 11 / 255, green: 12 / 255, blue: 15 / 255)) // --bg de tokens.css, mientras carga
+                .onOpenURL { Widgets.comun.abre($0) } // toque en un widget (Widgets.swift)
         }
     }
 }

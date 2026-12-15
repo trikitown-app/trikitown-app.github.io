@@ -1,10 +1,10 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.8.3';
-import { conSigno } from '../../domain/dinero.js?v=0.8.3';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.3';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.8.3';
-import { selectorLugar } from './lugar.js?v=0.8.3';
-import { pintaMapa, misPaises } from './mapa.js?v=0.8.3';
+import * as A from '../../lib/almacen.js?v=0.9.0';
+import { conSigno } from '../../domain/dinero.js?v=0.9.0';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.0';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.0';
+import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.0';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.0';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -30,7 +30,7 @@ function tarjeta(g, i) {
   return `<div class="tarjeta desliza">${detras}<button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
       ${letraGrupo(g, i)}
       <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}</span></span>
-      <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s)}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? 'tu saldo' : 'en paz') : 'sin entrar'}</span></span>
+      <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s, A.monedaDe(g))}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? 'tu saldo' : 'en paz') : 'sin entrar'}</span></span>
     </button>${quita}</div>`;
 }
 
@@ -79,6 +79,7 @@ export function hojaNuevoGrupo(N, AV) {
       <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo. Por ejemplo, Lisboa" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
     ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}
     ${selectorLugar(N, misPaises())}
+    ${selectorMoneda(N)}
     <div class="col"><div class="sec">Tú</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 44)}</button>
         <input class="inp" id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"></div>

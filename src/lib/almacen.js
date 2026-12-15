@@ -1,17 +1,18 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.8.3';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.8.3';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.0';
+import { monedaValida } from '../domain/monedas.js?v=0.9.0';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.0';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.8.3';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.8.3';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.8.3';
-import * as N from './nube.js?v=0.8.3';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.8.3';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.8.3';
-import { grupoDemo } from './demo.js?v=0.8.3';
-import { hoy } from './fechas.js?v=0.8.3';
+import { fusiona } from '../domain/fusion.js?v=0.9.0';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.0';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.0';
+import * as N from './nube.js?v=0.9.0';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.0';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.0';
+import { grupoDemo } from './demo.js?v=0.9.0';
+import { hoy } from './fechas.js?v=0.9.0';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -535,13 +536,18 @@ export function ponMiFoto(foto) {
 }
 
 /** @param {{ nombre: string, yo: string, otros: string[], avatar?: string|null, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `avatar`: el de quien crea el grupo; `icono`: el del grupo; `lugar`: dónde es, para el mapa (SPEC 3.21) */
-export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null }) {
+/** La moneda del grupo (SPEC 3.25); los grupos de antes, en euros. */
+export const monedaDe = (g) => monedaValida(g?.moneda);
+/** ¿Tiene algún gasto sin eliminar? Las deudas saldadas también cuentan: van en su moneda. */
+export const conGastos = (g) => (g?.gastos ?? []).some((x) => !x.eliminado);
+
+export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null, moneda = 'EUR' }) {
   const miembros = [yo, ...otros].map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: i === 0 ? avatar : null }));
   const g = {
     id: nuevoId(),
     nombre,
     codigo: codigoNuevo(),
-    moneda: 'EUR',
+    moneda: monedaValida(moneda),
     creado: new Date().toISOString(),
     creador: miembros[0].id,
     yo: miembros[0].id,
@@ -582,7 +588,7 @@ export function unirse(gid, { id, nombre, avatar = null }) {
  * @param {{ nombre: string, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `icono`: un emoji; vacío vuelve a la inicial.
  *   `lugar`: sin pasarlo no se toca; null lo quita
  */
-export function renombra(gid, { nombre, icono = null, lugar }) {
+export function renombra(gid, { nombre, icono = null, lugar, moneda }) {
   const g = grupo(gid);
   const limpio = String(nombre ?? '').trim().slice(0, 60);
   if (!soyCreador(g) || !limpio) return false;
@@ -605,8 +611,14 @@ export function renombra(gid, { nombre, icono = null, lugar }) {
     else delete g.lugar;
     anota(g, 'lugar', null, null, null, sitio ? [sitio.ciudad, sitio.pais].filter(Boolean).join(', ') : null);
   }
-  if (cambiaNombre || cambiaIcono || cambiaLugar) guarda();
-  return cambiaNombre || cambiaIcono || cambiaLugar;
+  // La moneda solo cambia mientras el grupo no tiene gastos (SPEC 3.25): los importes no se convierten.
+  const cambiaMoneda = moneda !== undefined && monedaValida(moneda) !== monedaDe(g) && !conGastos(g);
+  if (cambiaMoneda) {
+    g.moneda = monedaValida(moneda);
+    anota(g, 'moneda', null, null, null, g.moneda);
+  }
+  if (cambiaNombre || cambiaIcono || cambiaLugar || cambiaMoneda) guarda();
+  return cambiaNombre || cambiaIcono || cambiaLugar || cambiaMoneda;
 }
 
 /**
@@ -688,6 +700,7 @@ export function guardaGasto(gid, datos, id = null) {
     const enRevision = gasto.revision?.tipo === 'edicion' ? gasto.revision.antes : null;
     Object.assign(gasto, datos, { catIA, editado: true });
     if (!gasto.ticket) delete gasto.ticket;
+    if (!gasto.original) delete gasto.original;
     const original = enRevision ?? foto;
     // Si con la nueva edición vuelve a ser como era, ya no hay nada que revisar.
     gasto.revision = g.miembros.length > 1 && comparaEdicion(original, fotoDe(gasto)).hay ? { tipo: 'edicion', autor: g.yo, antes: original } : null;
@@ -695,6 +708,7 @@ export function guardaGasto(gid, datos, id = null) {
   } else {
     gasto = { id: nuevoId(), ...datos, catIA, fecha: hoy(), creado: new Date().toISOString(), editado: false, eliminado: false, revision: null };
     if (!gasto.ticket) delete gasto.ticket;
+    if (!gasto.original) delete gasto.original;
     g.gastos.push(gasto);
     anota(g, 'alta', gasto, null, gasto.importe);
   }
@@ -727,6 +741,7 @@ export function restauraGasto(gid, id) {
 function fotoDe(gasto) {
   const f = Object.fromEntries(CAMPOS_EDICION.map((k) => [k, structuredClone(gasto[k] ?? null)]));
   if (f.ticket == null) delete f.ticket; // sin foto, el campo no se guarda
+  if (f.original == null) delete f.original; // en la moneda del grupo, tampoco
   return { ...f, participantes: f.participantes ?? [] };
 }
 

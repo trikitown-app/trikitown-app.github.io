@@ -17,6 +17,7 @@ struct VistaWeb: UIViewRepresentable {
         config.userContentController.addScriptMessageHandler(Acceso(), contentWorld: .page, name: "acceso") // Apple y Google
         config.userContentController.addScriptMessageHandler(Avisos.comun, contentWorld: .page, name: "avisos") // avisos del sistema
         config.userContentController.add(context.coordinator, name: "vibra") // golpes hápticos que pide la web (app.js)
+        config.userContentController.add(Widgets.comun, name: "widgets") // resumen para los widgets (Widgets.swift)
         #if DEBUG
         // Solo al probar: los errores de la página salen en el registro del simulador.
         let consola = """
@@ -42,6 +43,7 @@ struct VistaWeb: UIViewRepresentable {
         web.isInspectable = true // Safari > Desarrollo, para depurar en el simulador
         #endif
         Avisos.comun.web = web
+        Widgets.comun.web = web
         web.load(URLRequest(url: Self.inicio))
         return web
     }
@@ -79,7 +81,15 @@ struct VistaWeb: UIViewRepresentable {
         }
 
         /// Si el sistema cierra el proceso de la web (poca memoria), se vuelve a cargar.
-        func webViewWebContentProcessDidTerminate(_ web: WKWebView) { web.reload() }
+        func webViewWebContentProcessDidTerminate(_ web: WKWebView) {
+            Widgets.comun.recargando()
+            web.reload()
+        }
+
+        /// Al cargar de nuevo la página, los toques en widgets esperan a que vuelva a estar lista.
+        func webView(_ web: WKWebView, didStartProvisionalNavigation navegacion: WKNavigation!) {
+            Widgets.comun.recargando()
+        }
 
         private func abreFuera(_ url: URL) {
             guard ["http", "https", "mailto", "tel", "whatsapp", "sms"].contains(url.scheme?.lowercased() ?? "") else { return }

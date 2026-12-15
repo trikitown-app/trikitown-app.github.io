@@ -2,16 +2,24 @@
 
 const ESPACIO = ' '; // espacio que no parte la línea entre la cifra y el símbolo
 
-/** 123456 → "1.234,56 €". Siempre en positivo: el signo lo pone conSigno. */
-export function formato(centimos) {
+import { simbolo, monedaValida } from './monedas.js?v=0.9.0';
+
+// Moneda del grupo que se está viendo (SPEC 3.25). La pone app.js al pintar; sin grupo, el euro.
+let activa = 'EUR';
+/** Cambia la moneda con la que se escriben los importes que no dicen la suya. */
+export const ponMoneda = (m) => (activa = monedaValida(m));
+export const monedaActiva = () => activa;
+
+/** 123456 → "1.234,56 €" (o "1.234,56 US$" con otra moneda). Siempre en positivo: el signo lo pone conSigno. */
+export function formato(centimos, moneda = activa) {
   const n = Math.abs(Math.round(centimos));
-  const euros = String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${euros},${String(n % 100).padStart(2, '0')}${ESPACIO}€`;
+  const enteros = String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${enteros},${String(n % 100).padStart(2, '0')}${ESPACIO}${simbolo(moneda)}`;
 }
 
-/** Con signo delante, para la ficha de persona: "+5,00 €", "−5,00 €", "0,00 €". */
-export function conSigno(centimos) {
-  return (centimos > 0 ? '+' : centimos < 0 ? '−' : '') + formato(centimos);
+/** Con signo delante: "+5,00 €", "−5,00 €", "0,00 €". */
+export function conSigno(centimos, moneda = activa) {
+  return (centimos > 0 ? '+' : centimos < 0 ? '−' : '') + formato(centimos, moneda);
 }
 
 /** Texto del teclado ("12", "12,5", "12,50") → céntimos. Lo que no sea un importe vale 0. */

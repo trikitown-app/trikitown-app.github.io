@@ -808,3 +808,16 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   .mp-ciudad::after, #mp-mios path.nuevo, #mp-halo path.nuevo, .enter #mapa { animation: none; }
   .mp-plegable, .mp-barra i, .mp-despliega .ico { transition: none; }
 }
+
+/* Moneda del gasto y del grupo (SPEC 3.25 y 3.26). El chip va encima del campo invisible del importe. */
+.chip-mon { position: absolute; top: 2px; right: 2px; z-index: 1; min-width: var(--touch); height: var(--touch); padding: 0 10px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-caption); font-weight: 700; color: var(--mut); transition: color var(--t-press), transform var(--t-press) var(--ease-out); }
+.chip-mon .ico { width: 12px; height: 12px; }
+.chip-mon.on { color: var(--acc); }
+.chip-mon:active { transform: scale(.96); }
+.cambio-linea { align-self: center; text-align: center; margin-top: -4px; }
+div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
+.cambio-in { width: 9em; text-align: center; }
+.monedas { gap: 8px; }
+.chips-mon { display: flex; flex-wrap: wrap; gap: 8px; max-height: 196px; overflow-y: auto; }
+.chips-mon .chip { font-weight: 500; }
+.r .orig { font-size: var(--fs-caption); }

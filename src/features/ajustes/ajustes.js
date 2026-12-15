@@ -1,13 +1,13 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.8.3';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.8.3';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.8.3';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.8.3';
-import * as Av from '../../lib/avisos.js?v=0.8.3';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.8.3';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.8.3';
+import * as A from '../../lib/almacen.js?v=0.9.0';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.0';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.0';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.0';
+import * as Av from '../../lib/avisos.js?v=0.9.0';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.0';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.0';
 
-export const VERSION = '0.8.3';
+export const VERSION = '0.9.0';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Auto']];
 
@@ -70,8 +70,8 @@ const EJEMPLO = { grupo: 'Viaje a Lisboa', quien: 'Ana', concepto: 'Cena', impor
 function vistaAviso(f) {
   const e = EJEMPLO;
   const texto = f === 'saldo'
-    ? `${e.concepto}: ${formato(e.importe)} · Tu saldo: ${conSigno(e.saldo)}`
-    : `${e.quien} añadió «${e.concepto}» · ${formato(e.importe)}<br>Tu saldo: ${conSigno(e.saldo)}`;
+    ? `${e.concepto}: ${formato(e.importe, 'EUR')} · Tu saldo: ${conSigno(e.saldo, 'EUR')}`
+    : `${e.quien} añadió «${e.concepto}» · ${formato(e.importe, 'EUR')}<br>Tu saldo: ${conSigno(e.saldo, 'EUR')}`;
   return `<div class="noti"><img src="iconos/icono-192.png" alt="" width="38" height="38">
     <div class="noti-c"><div class="noti-cab"><b>${e.grupo}</b><span>ahora</span></div><p>${texto}</p></div></div>`;
 }

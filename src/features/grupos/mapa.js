@@ -1,10 +1,12 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import * as A from '../../lib/almacen.js?v=0.8.3';
-import { formato } from '../../domain/dinero.js?v=0.8.3';
-import { porPais } from '../../domain/mapa.js?v=0.8.3';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.3';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.3';
+import * as A from '../../lib/almacen.js?v=0.9.0';
+import { formato } from '../../domain/dinero.js?v=0.9.0';
+import { porPais } from '../../domain/mapa.js?v=0.9.0';
+import { cambioEntre } from '../../domain/monedas.js?v=0.9.0';
+import { guardados, cambios } from '../../lib/cambio.js?v=0.9.0';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.0';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.0';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,15 +17,23 @@ const ENCUADRA = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
 
 /** Mis grupos (también los archivados: son viajes que he hecho), con su lugar y lo que llevo gastado yo. El ejemplo nunca cuenta (SPEC 3.22). */
 function misSitios() {
+  // Lo gastado se suma en euros (SPEC 3.25): los grupos en otra moneda, al último cambio del BCE guardado.
+  const tabla = guardados()?.tabla;
+  sinCambio = [];
   const grupos = A.grupos().filter((g) => g.yo && !A.esEjemplo(g)).map((g) => {
     const lugar = A.lugarDe(g);
-    return { id: g.id, pais: lugar?.pais ?? null, ciudad: lugar?.ciudad ?? null, mio: A.cuentas(g).parte[g.yo] ?? 0 };
+    const mio = A.cuentas(g).parte[g.yo] ?? 0;
+    const x = cambioEntre(A.monedaDe(g), 'EUR', tabla);
+    if (!x && lugar) sinCambio.push(g.id);
+    return { id: g.id, pais: lugar?.pais ?? null, ciudad: lugar?.ciudad ?? null, mio: Math.round(mio * x) };
   });
   // Los recuerdos (grupos eliminados solo de la lista, SPEC 3.22) cuentan igual; su id lleva «r:» delante.
   const vivos = new Set(grupos.map((s) => s.id));
   const idos = A.recuerdos().filter((r) => !vivos.has(r.id)).map((r) => ({ id: `r:${r.id}`, pais: r.pais, ciudad: r.ciudad ?? null, mio: r.mio }));
   return [...grupos, ...idos];
 }
+/** Grupos en otra moneda que no suman porque no hay cambio guardado. */
+let sinCambio = [];
 const recuerdo = (id) => (id.startsWith('r:') ? A.recuerdos().find((r) => r.id === id.slice(2)) ?? null : null);
 /** Países en los que ya tengo Trikis. */
 export const misPaises = () => porPais(misSitios()).paises.map((p) => p.iso);
@@ -33,12 +43,13 @@ export const misPaises = () => porPais(misSitios()).paises.map((p) => p.iso);
 /** La vista Mapa de Inicio. Lo que se mueve lo pone `enciendeMapa` cuando ya está en la página. */
 export function pintaMapa() {
   const r = porPais(misSitios());
+  if (sinCambio.length) cambios(); // para la próxima vez que se pinte
   const nombre = (id) => A.grupo(id)?.nombre ?? recuerdo(id)?.nombre ?? '';
   const filas = r.paises.map((p) => `<button class="mp-pais" data-iso="${p.iso}"><em>${bandera(p.iso)}</em>
       <span class="g"><span class="t">${esc(nombrePais(p.iso))}</span>
       <span class="mut">${cuantos(p.grupos.length, 'Triki', 'Trikis')}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
       <span class="mp-barra"><i></i></span></span>
-      <span class="mp-cifra">${formato(p.gastado)}</span></button>`).join('');
+      <span class="mp-cifra">${formato(p.gastado, 'EUR')}</span></button>`).join('');
   return `<section id="mapa" aria-label="Mapa de tus Trikis">
     <div class="mp-caja">
       <div class="mp-lienzo" id="mp-lienzo">
@@ -46,7 +57,7 @@ export function pintaMapa() {
         <div id="mp-marcas"></div>
       </div>
       ${r.paises.length ? `<dl class="mp-resumen">
-        <div><dt>Gastado</dt><dd>${formato(r.total)}</dd></div>
+        <div><dt>Gastado</dt><dd>${formato(r.total, 'EUR')}</dd></div>
         <div><dt>${r.paises.length === 1 ? 'País' : 'Países'}</dt><dd>${r.paises.length}</dd></div>
         <div><dt>${r.ciudades === 1 ? 'Ciudad' : 'Ciudades'}</dt><dd>${r.ciudades}</dd></div></dl>` : ''}
       <button class="round mp-todo" id="mp-todo" aria-label="Ver todos mis Trikis"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${ENCUADRA}"/></svg></button>
@@ -54,6 +65,7 @@ export function pintaMapa() {
     <div class="mp-paises${E.abierto && r.paises.length ? ' abierto' : ''}" id="mp-paises">${r.paises.length
       ? `<button class="mp-despliega" aria-expanded="${E.abierto}">Por país <small>${r.paises.length}</small><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${FLECHA}"/></svg></button>
         <div class="mp-plegable"><div><div class="mp-lista">${filas}</div>
+        ${sinCambio.length ? `<p class="mp-nota">${cuantos(sinCambio.length, 'Triki', 'Trikis')} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.</p>` : ''}
         ${r.sinLugar.length ? `<p class="mp-nota">${cuantos(r.sinLugar.length, 'Triki', 'Trikis')} sin lugar: ${esc(r.sinLugar.map(nombre).join(', '))}</p>` : ''}</div></div>`
       : '<p class="mp-nota">Pon un lugar a un grupo y se iluminará en el mapa. Se elige al crearlo o, si lo creaste tú, en sus opciones.</p>'}</div>
   </section>
@@ -66,19 +78,19 @@ export function hojaPais(iso) {
   if (!p) return '';
   const todos = A.grupos();
   return `<div class="grab"></div><div class="fila"><span class="mp-bandera" aria-hidden="true">${bandera(iso)}</span><div class="g"><h1>${esc(nombrePais(iso))}</h1>
-    <p class="mut peq">${cuantos(p.grupos.length, 'Triki', 'Trikis')} · ${formato(p.gastado)} gastados</p></div></div>
+    <p class="mut peq">${cuantos(p.grupos.length, 'Triki', 'Trikis')} · ${formato(p.gastado, 'EUR')} gastados</p></div></div>
     <div class="card">${p.grupos.map((id) => {
       const r = recuerdo(id);
       // Un recuerdo no se abre: el grupo ya no existe. Se puede quitar del mapa.
       if (r) return `<div class="row mp-recuerdo">${letraGrupo(r, 0)}
         <span class="g"><span class="t">${esc(r.nombre)}</span><span class="mut"><span class="etiqueta">Eliminado</span>${r.ciudad ? esc(r.ciudad) : ''}</span></span>
-        <span class="r"><span class="t">${formato(r.mio)}</span><span class="mut">gastado</span></span>
+        <span class="r"><span class="t">${formato(r.mio, 'EUR')}</span><span class="mut">gastado</span></span>
         <button class="round mp-quita" data-a="quitar-recuerdo" data-v="${esc(r.id)}" aria-label="Quitar «${esc(r.nombre)}» del mapa">${icono(I.quitar)}</button></div>`;
       const g = A.grupo(id);
       const lugar = A.lugarDe(g);
       return `<button class="row" data-a="abrir-del-mapa" data-v="${g.id}">${letraGrupo(g, todos.indexOf(g))}
         <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${lugar?.ciudad ? `${esc(lugar.ciudad)} · ` : ''}${cuantos(g.miembros.length, 'persona', 'personas')}</span></span>
-        <span class="r"><span class="t">${formato(A.cuentas(g).parte[g.yo] ?? 0)}</span><span class="mut">gastado</span></span></button>`;
+        <span class="r"><span class="t">${formato(A.cuentas(g).parte[g.yo] ?? 0, A.monedaDe(g))}</span><span class="mut">gastado</span></span></button>`;
     }).join('')}</div>`;
 }
 
@@ -371,7 +383,7 @@ export function enciendeMapa(raiz, al) {
       const rotulo = document.createElement('div');
       rotulo.className = 'mp-rotulo fuera';
       rotulo.dataset.x = (c.x0 + c.x1) / 2; rotulo.dataset.y = c.y1; rotulo.dataset.w = c.x1 - c.x0;
-      rotulo.innerHTML = `<b>${formato(p.gastado)}</b>${esc(nombrePais(p.iso))}`;
+      rotulo.innerHTML = `<b>${formato(p.gastado, 'EUR')}</b>${esc(nombrePais(p.iso))}`;
       marcas.append(rotulo);
     }
     E.pintados = new Set(r.paises.map((p) => p.iso));

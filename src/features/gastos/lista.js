@@ -1,10 +1,10 @@
 // Pestaña Gastos: buscador con Invitar y Mi ficha, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.8.3';
-import { catInfo } from '../../lib/categorias.js?v=0.8.3';
-import { diaLargo } from '../../lib/fechas.js?v=0.8.3';
-import { partesDe } from '../../domain/saldos.js?v=0.8.3';
-import { formato } from '../../domain/dinero.js?v=0.8.3';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.8.3';
+import * as A from '../../lib/almacen.js?v=0.9.0';
+import { catInfo } from '../../lib/categorias.js?v=0.9.0';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.0';
+import { partesDe } from '../../domain/saldos.js?v=0.9.0';
+import { formato } from '../../domain/dinero.js?v=0.9.0';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.0';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? 'a medida' : `entre ${x.participantes.length}`);
@@ -18,7 +18,7 @@ export function filaGasto(g, x, derecha) {
   return `<div class="sw"><span class="hint hl">Editar</span><span class="hint hr">Eliminar</span>
     <button class="row" data-a="detalle" data-v="${x.id}"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span>
       <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${pago} · ${entreDe(x)}${marca}${clip}</span></span>
-      <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${derecha}</span></span></button></div>`;
+      <span class="r"><span class="t">${formato(x.importe)}</span>${x.original ? `<span class="mut peq orig">${formato(x.original.importe, x.original.moneda)}</span>` : ''}<span class="mut">${derecha}</span></span></button></div>`;
 }
 
 /** Fila de una deuda saldada (SPEC 3.5): no se edita ni se desliza; al tocarla se va a Saldos, donde se desmarca. */

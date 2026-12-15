@@ -1,37 +1,42 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.8.3';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.8.3';
-import { esc, partido } from './ui/html.js?v=0.8.3';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.8.3';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.8.3';
-import { restoLugar, chipsCiudades } from './features/grupos/lugar.js?v=0.8.3';
-import { cargaCiudades } from './lib/lugares.js?v=0.8.3';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.8.3';
-import { listaGastos } from './features/gastos/lista.js?v=0.8.3';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.8.3';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.8.3';
-import { enciendeCielo } from './ui/cielo.js?v=0.8.3';
-import { buscaOAnade } from './domain/propias.js?v=0.8.3';
-import { CATS } from './lib/categorias.js?v=0.8.3';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.8.3';
-import * as T from './lib/tickets.js?v=0.8.3';
-import * as P from './lib/perfil.js?v=0.8.3';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.8.3';
-import { pintaPersona } from './features/personas/ficha.js?v=0.8.3';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.8.3';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.8.3';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.8.3';
-import * as Av from './lib/avisos.js?v=0.8.3';
-import { intro } from './features/intro/intro.js?v=0.8.3';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.8.3';
-import { alternaTodos } from './domain/reparto.js?v=0.8.3';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.8.3';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.8.3';
-import * as N from './lib/nube.js?v=0.8.3';
-import * as U from './lib/uso.js?v=0.8.3';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.8.3';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.8.3';
+import * as A from './lib/almacen.js?v=0.9.0';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.0';
+import { cambioEntre, leeCambio, monedaDePais } from './domain/monedas.js?v=0.9.0';
+import { cambios } from './lib/cambio.js?v=0.9.0';
+import { esc, partido } from './ui/html.js?v=0.9.0';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.0';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.0';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.0';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.0';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.0';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.0';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas } from './features/gastos/hojas.js?v=0.9.0';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.0';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.0';
+import { buscaOAnade } from './domain/propias.js?v=0.9.0';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.0';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.0';
+import * as T from './lib/tickets.js?v=0.9.0';
+import * as P from './lib/perfil.js?v=0.9.0';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.0';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.0';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.9.0';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.0';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.0';
+import * as Av from './lib/avisos.js?v=0.9.0';
+import { intro } from './features/intro/intro.js?v=0.9.0';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.0';
+import { alternaTodos } from './domain/reparto.js?v=0.9.0';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.0';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.0';
+import * as N from './lib/nube.js?v=0.9.0';
+import * as U from './lib/uso.js?v=0.9.0';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.0';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.0';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.0';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.0';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.0';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -149,6 +154,7 @@ if (vista) {
 
 function pinta(nombre) {
   const g = grupoActual();
+  ponMoneda(nombre === 'inicio' ? 'EUR' : A.monedaDe(g)); // SPEC 3.25: los importes del grupo, en su moneda
   if (nombre === 'inicio') return pintaInicio(vistaInicio);
   if (nombre === 'acceso') return pintaAcceso(C);
   if (nombre === 'ajustes') {
@@ -204,7 +210,11 @@ function refresca(anim = false) {
   ensenaPistas();
   if (V.vista === 'grupo') T.limpia(grupoActual()); // fotos de tickets que ya no usa nadie, una vez al día
   if (V.vista === 'acceso') montaGoogle($('#g-boton'), (token, nonce) => conCuenta(() => N.entraGoogleToken(token, nonce), () => U.anota('cuenta', '', 'google')));
+  aWidgets();
 }
+
+/** Pasa a los widgets de iPhone el resumen de los grupos (SPEC 3.23). Fuera de la app no hace nada. */
+const aWidgets = () => esApp && publica(resumenWidgets(A.grupos(), { archivados: A.ajuste('archivados'), ultimo: A.ajuste('ultimoGrupo') ?? null }));
 
 /**
  * Inicio se repinta tras cada sincronización. Si la cabecera no ha cambiado se deja como está, y el cuerpo
@@ -518,6 +528,7 @@ function abreGrupo(gid, pestana = 'gastos') {
   const g = A.grupo(gid);
   if (!g) return;
   if (!g.yo) return ir({ vista: 'quien', codigo: g.codigo });
+  A.ponAjuste('ultimoGrupo', gid); // por defecto, los widgets enseñan el último grupo usado (SPEC 3.23)
   ir({ vista: 'grupo', gid, pestana, q: '' });
 }
 
@@ -860,10 +871,44 @@ function escribeImporte(campo) {
   const s = limpiaImporte(campo.value);
   if (campo.value !== s) campo.value = s;
   F.importe = s;
-  $('#f-importe').innerHTML = importeHtml(s);
+  $('#f-importe').innerHTML = importeHtml(s, F.moneda ?? monedaActiva());
+  pintaTrasImporte();
+}
+
+/** Tras cambiar el importe o el cambio: lo que toca a cada uno, lo que queda con importes a mano y la línea del cambio. */
+function pintaTrasImporte() {
   if (F.aMano) pintaCuadre();
   else $('#f-reparto').textContent = repartoTexto(F);
   pintaPartes();
+  const l = $('#f-cambio');
+  if (l && l.tagName === 'BUTTON') l.outerHTML = lineaCambio(F);
+}
+
+/** Elige la moneda del gasto (SPEC 3.26) y trae el cambio del BCE del día. */
+function eligeMoneda(m) {
+  leeGasto();
+  const g = grupoActual();
+  const delGrupo = A.monedaDe(g);
+  F.monedas = false;
+  F.qMon = '';
+  F.editaCambio = false;
+  if (m === delGrupo) {
+    Object.assign(F, { moneda: null, cambio: 0, fechaCambio: null, trayendo: false });
+    repintaHoja(hojaGasto(g, F));
+    return;
+  }
+  Object.assign(F, { moneda: m, cambio: 0, fechaCambio: null, trayendo: true });
+  repintaHoja(hojaGasto(g, F));
+  const f = F;
+  cambios().then((c) => {
+    if (F !== f || f.moneda !== m) return;
+    f.trayendo = false;
+    const x = c ? cambioEntre(m, delGrupo, c.tabla) : 0;
+    if (x > 0) Object.assign(f, { cambio: x, fechaCambio: c.fecha });
+    repintaHoja(hojaGasto(grupoActual(), f));
+    if (!(f.cambio > 0)) $('#f-cambio-in')?.focus();
+    else $('#f-importe-in')?.focus({ preventScroll: true });
+  });
 }
 
 /** Lo que toca a cada uno en la lista del reparto, sin repintar el panel. */
@@ -968,7 +1013,7 @@ const acciones = {
     abreGrupo(A.cargaDemo());
   },
   'nuevo-grupo': () => {
-    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo() };
+    G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo(), moneda: 'EUR' };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
     abreHoja(hojaNuevoGrupo(G, AV), true);
   },
@@ -1006,6 +1051,7 @@ const acciones = {
     const L = G ?? ED;
     if (!L) return;
     Object.assign(L, { pais: v, ciudad: '', qPais: '' });
+    if (!L.monElegida && !L.monFija) L.moneda = monedaDePais(v); // la del país, si no se eligió otra (SPEC 3.25)
     repintaLugar();
   },
   'lugar-ciudad': (v) => {
@@ -1018,6 +1064,21 @@ const acciones = {
     const L = G ?? ED;
     if (!L) return;
     Object.assign(L, dondeNuevo());
+    repintaLugar();
+  },
+  // Moneda del grupo (SPEC 3.25), al crearlo o, sin gastos, al cambiarlo.
+  'moneda-abrir': () => {
+    const L = G ?? ED;
+    if (!L) return;
+    L.monAbierta = !L.monAbierta;
+    L.qMonG = '';
+    repintaLugar();
+    if (L.monAbierta) $('#gm-q')?.focus({ preventScroll: true });
+  },
+  'moneda-es': (v) => {
+    const L = G ?? ED;
+    if (!L) return;
+    Object.assign(L, { moneda: v, monElegida: true, monAbierta: false, qMonG: '' });
     repintaLugar();
   },
   // «Lista | Mapa» (SPEC 3.22): el selector no se repinta, su relleno se desliza; solo cambia lo de debajo.
@@ -1079,7 +1140,7 @@ const acciones = {
   },
   'crear-grupo': () => {
     anadePersona();
-    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono, lugar: lugarDe(G) };
+    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono, lugar: lugarDe(G), moneda: G.moneda };
     if (!datos.nombre) return aviso('Pon un nombre al grupo');
     if (!datos.yo) return aviso('Pon tu nombre');
     const gid = A.creaGrupo(datos);
@@ -1342,7 +1403,7 @@ const acciones = {
   // Nombre, icono y eliminar (SPEC 3.19)
   'editar-grupo': () => {
     const g = grupoActual();
-    ED = { nombre: g.nombre, icono: g.icono ?? null, ...dondeNuevo(g.lugar), donde: !g.lugar };
+    ED = { nombre: g.nombre, icono: g.icono ?? null, ...dondeNuevo(g.lugar), donde: !g.lugar, moneda: A.monedaDe(g), monElegida: true, monFija: A.conGastos(g) };
     if (ED.donde) cargaCiudades().catch(() => {});
     abreHoja(hojaEditarGrupo(ED, A.grupos().indexOf(g)));
   },
@@ -1361,7 +1422,7 @@ const acciones = {
     if (!nombre) return aviso('Pon un nombre al grupo');
     const { icono } = ED;
     const foto = A.instantanea();
-    const hay = A.renombra(V.gid, { nombre, icono, lugar: lugarDe(ED) });
+    const hay = A.renombra(V.gid, { nombre, icono, lugar: lugarDe(ED), moneda: ED.moneda });
     if (hay) reencuadraMapa();
     cierraHoja();
     if (!hay) return;
@@ -1442,6 +1503,22 @@ const acciones = {
     guardaImagen(f);
     aviso('Imagen guardada. Adjúntala en WhatsApp');
   },
+  // Exportar los gastos a un CSV para Excel (SPEC 3.27): hoja de compartir si la hay; si no, se descarga.
+  exportar: () => {
+    const g = grupoActual();
+    if (!g) return;
+    const texto = csvGastos(g, A.cuentas(g), (x) => catInfo(g, A.catDe(x)).n);
+    const f = new File([texto], nombreCsv(g, new Date().toISOString().slice(0, 10)), { type: 'text/csv' });
+    cierraHoja();
+    if (navigator.canShare?.({ files: [f] })) {
+      navigator.share({ files: [f] }).catch(() => {
+        /* la persona cerró el menú de compartir */
+      });
+      return;
+    }
+    guardaImagen(f);
+    aviso('Fichero descargado. Ábrelo con Excel');
+  },
   'informe-guardar': () => {
     if (!informeArchivo) return;
     guardaImagen(informeArchivo);
@@ -1486,7 +1563,7 @@ const acciones = {
   // Gasto: nuevo, editar, detalle
   nuevo: () => {
     const g = grupoActual();
-    F = { id: null, importe: '', concepto: '', pagador: g.yo, participantes: g.miembros.map((m) => m.id), categoria: 'ia', cat: false, aMano: false, fijos: {}, ticket: null, ticketUrl: null, t0: Date.now() };
+    F = { id: null, importe: '', concepto: '', pagador: g.yo, participantes: g.miembros.map((m) => m.id), categoria: 'ia', cat: false, aMano: false, fijos: {}, ticket: null, ticketUrl: null, t0: Date.now(), moneda: null, cambio: 0, fechaCambio: null };
     U.anota('gasto-abre');
     abreHoja(hojaGasto(g, F));
     $('#f-importe-in').focus({ preventScroll: true }); // dentro del toque en "+": así el móvil saca el teclado numérico
@@ -1495,7 +1572,8 @@ const acciones = {
     const g = grupoActual();
     const x = g.gastos.find((y) => y.id === v);
     const fijos = Object.fromEntries(Object.entries(x.fijos ?? {}).map(([id, c]) => [id, aTeclado(c)]));
-    F = { id: x.id, importe: aTeclado(x.importe), concepto: x.concepto, pagador: x.pagador, participantes: [...x.participantes], categoria: x.categoria, cat: false, aMano: !!x.fijos, fijos, ticket: x.ticket ?? null, ticketUrl: null };
+    const o = x.original; // pagado en otra moneda (SPEC 3.26): se edita lo escrito y se conserva el cambio
+    F = { id: x.id, importe: aTeclado(o ? o.importe : x.importe), concepto: x.concepto, pagador: x.pagador, participantes: [...x.participantes], categoria: x.categoria, cat: false, aMano: !!x.fijos, fijos, ticket: x.ticket ?? null, ticketUrl: null, moneda: o?.moneda ?? null, cambio: o?.cambio ?? 0, fechaCambio: o ? o.fecha ?? 'mano' : null };
     muestraHoja(hojaGasto(g, F)); // desde el detalle o al deslizar la fila a la derecha (SPEC 3.4)
     if (F.ticket) {
       const f = F;
@@ -1510,6 +1588,22 @@ const acciones = {
     repintaHoja(hojaGasto(grupoActual(), F));
   },
   'a-concepto': () => $('#f-concepto')?.focus(),
+  // Moneda del gasto (SPEC 3.26): el chip abre la lista; elegir una trae el cambio; tocar el cambio deja escribirlo.
+  fmoneda: () => {
+    leeGasto();
+    F.monedas = !F.monedas;
+    F.qMon = '';
+    repintaHoja(hojaGasto(grupoActual(), F));
+    if (F.monedas) $('#f-qmon')?.focus({ preventScroll: true });
+  },
+  'fmoneda-es': (v) => eligeMoneda(v),
+  fcambio: () => {
+    leeGasto();
+    F.editaCambio = true;
+    repintaHoja(hojaGasto(grupoActual(), F));
+    const i = $('#f-cambio-in');
+    if (i) { i.focus(); i.select(); }
+  },
   fpaga: (v) => {
     leeGasto();
     F.pagador = v;
@@ -1584,13 +1678,15 @@ const acciones = {
       f.subida.then(() => F === f && acciones.guardar(), () => { if (b?.isConnected) { b.disabled = false; b.textContent = f.id ? 'Guardar cambios' : 'Guardar gasto'; } });
       return;
     }
-    const importe = aCentimos(F.importe);
+    if (F.moneda && !(F.cambio > 0)) return aviso('Escribe el cambio');
+    const importe = importeDe(F);
     if (!importe) return aviso('Pon un importe');
     if (!F.participantes.length) return aviso('Elige al menos una persona');
     const c = cuadreDe(F);
     if (c.error) return aviso(textoCuadre(grupoActual(), F).texto);
     const { id, pagador, participantes, categoria } = F;
-    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos: c.fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null };
+    const original = F.moneda ? { moneda: F.moneda, importe: aCentimos(F.importe), cambio: F.cambio, fecha: F.fechaCambio === 'mano' ? null : F.fechaCambio } : null;
+    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos: c.fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original };
     // Un gasto nuevo lleva a lo alto de la lista y entra solo su fila (revelaAlDeslizar). Repetir la
     // entrada de toda la pantalla mientras se cierra el panel y baja el teclado daba tirones.
     const otraPestana = !id && V.pestana !== 'gastos';
@@ -1737,6 +1833,11 @@ document.addEventListener('input', (ev) => {
     V.q = ev.target.value;
     const g = grupoActual();
     $('#lista').innerHTML = listaGastos(g, A.cuentas(g), V);
+  } else if (ev.target.id === 'gm-q' && (G ?? ED)) {
+    const L = G ?? ED;
+    L.qMonG = ev.target.value;
+    const l = $('#gm-lista');
+    if (l) l.innerHTML = chipsMonedaGrupo(L);
   } else if (ev.target.id === 'lg-pais' && (G ?? ED)) {
     // Al escribir se busca otro país: el elegido y su ciudad dejan de valer hasta tocar uno de la lista.
     Object.assign(G ?? ED, { pais: '', ciudad: '', qPais: ev.target.value });
@@ -1749,13 +1850,23 @@ document.addEventListener('input', (ev) => {
     if (F.categoria === 'ia') $('#f-cat').outerHTML = botonCategoria(grupoActual(), F);
   } else if (ev.target.id === 'f-importe-in' && F) {
     escribeImporte(ev.target);
+  } else if (ev.target.id === 'f-qmon' && F) {
+    F.qMon = ev.target.value;
+    const l = $('#f-monedas .chips-mon');
+    const t = document.createElement('template');
+    t.innerHTML = listaMonedas(grupoActual(), F);
+    if (l) l.replaceWith(t.content.querySelector('.chips-mon'));
+  } else if (ev.target.id === 'f-cambio-in' && F) {
+    F.cambio = leeCambio(ev.target.value);
+    F.fechaCambio = 'mano';
+    pintaTrasImporte();
   } else if (ev.target.dataset.fijo && F) {
     F.fijos[ev.target.dataset.fijo] = ev.target.value;
     pintaCuadre();
   }
 });
 
-const AL_PULSAR_INTRO = { 'f-cat-nueva': 'fcat-anade', 'f-importe-in': 'a-concepto', 'f-concepto': 'guardar', 'ng-persona': 'anadir-persona', 'eg-nombre': 'guardar-grupo', 'un-enlace': 'entrar-enlace', 'q-nombre': 'soy-nuevo', 'ac-correo': 'entrar-correo', 'ac-clave': 'entrar-correo', 'aj-nombre': 'aj-nombre', 'aj-clave': 'cambiar-clave' };
+const AL_PULSAR_INTRO = { 'f-cat-nueva': 'fcat-anade', 'f-importe-in': 'a-concepto', 'f-cambio-in': 'a-concepto', 'f-concepto': 'guardar', 'ng-persona': 'anadir-persona', 'eg-nombre': 'guardar-grupo', 'un-enlace': 'entrar-enlace', 'q-nombre': 'soy-nuevo', 'ac-correo': 'entrar-correo', 'ac-clave': 'entrar-correo', 'aj-nombre': 'aj-nombre', 'aj-clave': 'cambiar-clave' };
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && visorAbierto()) return cierraVisor();
   if (ev.key === 'Escape' && GU) return cierraGuia();
@@ -1893,6 +2004,13 @@ else if (parametros.get('abre')) abreAviso(parametros.get('abre'));
 Av.limpiaGlobo();
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && Av.limpiaGlobo());
 Av.alTocarAviso(abreAviso);
+// Toque en un widget de iPhone (SPEC 3.23): 'grupo' abre el grupo, 'saldos' su pestaña Saldos y 'gasto' Nuevo gasto en él.
+alAbrirDesdeWidget((gid, accion) => {
+  if (!A.grupo(gid)) return;
+  cierraHoja();
+  abreGrupo(gid, accion === 'saldos' ? 'saldos' : 'gastos');
+  if (accion === 'gasto' && V.vista === 'grupo' && V.gid === gid) acciones.nuevo();
+});
 if (A.ajuste('avisos') && Av.permiso() !== 'granted') A.ponAjuste('avisos', false);
 revisaArchivados();
 // Primera vez en el navegador de un móvil: guía de instalación. Con un enlace de invitación sale antes de entrar (opción A).
@@ -1920,6 +2038,7 @@ A.conecta((evento) => {
     atras();
     return aviso('Has entrado. Tus grupos se guardan en tu cuenta');
   }
+  aWidgets();
   revisaArchivados();
   if (!app.classList.contains('hoja')) refresca(false);
 }).finally(() => {
@@ -1932,6 +2051,7 @@ document.querySelector('.fallo-carga')?.remove();
 
 // Otra pestaña ha cambiado los datos: se repinta sin animación.
 A.suscribe(() => {
+  aWidgets();
   P.revisa(); // mi foto de perfil al día con la sesión y con lo puesto en otro móvil (SPEC 3.24)
   revisaArchivados();
   revisaEliminados();

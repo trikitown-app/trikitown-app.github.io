@@ -1,0 +1,102 @@
+// Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
+// la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
+
+/** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
+export const MONEDAS = {
+  EUR: ['euro', '€'],
+  USD: ['dólar estadounidense', 'US$'],
+  GBP: ['libra esterlina', '£'],
+  CHF: ['franco suizo', 'CHF'],
+  MXN: ['peso mexicano', 'MX$'],
+  BRL: ['real brasileño', 'R$'],
+  JPY: ['yen japonés', '¥'],
+  CNY: ['yuan chino', '¥'],
+  CAD: ['dólar canadiense', 'C$'],
+  AUD: ['dólar australiano', 'A$'],
+  NZD: ['dólar neozelandés', 'NZD'],
+  DKK: ['corona danesa', 'DKK'],
+  SEK: ['corona sueca', 'SEK'],
+  NOK: ['corona noruega', 'NOK'],
+  ISK: ['corona islandesa', 'ISK'],
+  CZK: ['corona checa', 'CZK'],
+  PLN: ['esloti polaco', 'PLN'],
+  HUF: ['forinto húngaro', 'HUF'],
+  RON: ['leu rumano', 'RON'],
+  BGN: ['lev búlgaro', 'BGN'],
+  TRY: ['lira turca', 'TRY'],
+  ILS: ['nuevo séquel israelí', 'ILS'],
+  ZAR: ['rand sudafricano', 'ZAR'],
+  INR: ['rupia india', 'INR'],
+  IDR: ['rupia indonesia', 'IDR'],
+  THB: ['baht tailandés', 'THB'],
+  MYR: ['ringit malasio', 'MYR'],
+  PHP: ['peso filipino', 'PHP'],
+  SGD: ['dólar de Singapur', 'SGD'],
+  HKD: ['dólar de Hong Kong', 'HKD'],
+  KRW: ['won surcoreano', 'KRW'],
+};
+
+/** País (ISO de dos letras) → moneda, solo para las de la lista. */
+const ZONA_EURO = 'AT BE HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK'.split(' ');
+const PAISES = {
+  US: 'USD', PR: 'USD', EC: 'USD', SV: 'USD', PA: 'USD', GB: 'GBP', CH: 'CHF', LI: 'CHF', MX: 'MXN', BR: 'BRL',
+  JP: 'JPY', CN: 'CNY', CA: 'CAD', AU: 'AUD', NZ: 'NZD', DK: 'DKK', GL: 'DKK', FO: 'DKK', SE: 'SEK', NO: 'NOK',
+  IS: 'ISK', CZ: 'CZK', PL: 'PLN', HU: 'HUF', RO: 'RON', BG: 'BGN', TR: 'TRY', IL: 'ILS', ZA: 'ZAR', IN: 'INR',
+  ID: 'IDR', TH: 'THB', MY: 'MYR', PH: 'PHP', SG: 'SGD', HK: 'HKD', KR: 'KRW',
+};
+
+/** Una moneda válida o el euro. */
+export const monedaValida = (m) => (m && MONEDAS[m] ? m : 'EUR');
+
+/** Moneda de un país, o el euro si no tiene una de la lista. */
+export function monedaDePais(iso) {
+  const p = String(iso ?? '').toUpperCase();
+  return ZONA_EURO.includes(p) ? 'EUR' : PAISES[p] ?? 'EUR';
+}
+
+export const simbolo = (m) => MONEDAS[monedaValida(m)][1];
+export const nombreMoneda = (m) => MONEDAS[monedaValida(m)][0];
+/** «euro (€)», «franco suizo (CHF)». */
+export const etiquetaMoneda = (m) => `${nombreMoneda(m)} (${simbolo(m)})`;
+
+/** Busca por código, nombre o símbolo, sin tildes ni mayúsculas. */
+export function buscaMonedas(q) {
+  const n = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const b = n(q ?? '').trim();
+  return Object.keys(MONEDAS).filter((m) => !b || n(m).includes(b) || n(MONEDAS[m][0]).includes(b) || n(MONEDAS[m][1]).includes(b));
+}
+
+/**
+ * Pasa un importe de otra moneda a la del grupo. `cambio`: unidades de la moneda del grupo por cada una
+ * de la otra (1 USD = 0,9317 EUR → 0.9317). Redondea al céntimo.
+ */
+export function convierte(centimos, cambio) {
+  if (!(cambio > 0) || !Number.isFinite(cambio)) return 0;
+  return Math.round(centimos * cambio);
+}
+
+/** El cambio como texto español: cuatro cifras decimales significativas como mínimo, sin ceros de más («0,9317», «165,3»). */
+export function textoCambio(c) {
+  if (!(c > 0)) return '';
+  const dec = c >= 1 ? 4 : Math.min(10, 3 - Math.floor(Math.log10(c)));
+  return c.toFixed(dec).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+}
+
+/** Lo que escribe la persona como cambio («0,93», «1.234,5») → número, o 0 si no vale. */
+export function leeCambio(texto) {
+  const t = String(texto ?? '').trim().replace(/\./g, '').replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(t)) return 0;
+  const n = Number(t);
+  return n > 0 && n < 1e7 ? n : 0;
+}
+
+/**
+ * Cambio entre dos monedas con una tabla de cambios contra el euro (como la publica el BCE: 1 € = x unidades).
+ * Devuelve cuántas unidades de `a` vale una de `de`, o 0 si falta alguna.
+ */
+export function cambioEntre(de, a, tabla) {
+  if (de === a) return 1;
+  const x = de === 'EUR' ? 1 : tabla?.[de];
+  const y = a === 'EUR' ? 1 : tabla?.[a];
+  return x > 0 && y > 0 ? y / x : 0;
+}

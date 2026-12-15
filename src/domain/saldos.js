@@ -175,7 +175,7 @@ export function propuesta(gasto) {
 }
 
 /** Lo que se guarda del gasto antes de editarlo, para poder compararlo y volver a él (SPEC 3.6). */
-export const CAMPOS_EDICION = ['concepto', 'importe', 'pagador', 'participantes', 'fijos', 'categoria', 'ticket'];
+export const CAMPOS_EDICION = ['concepto', 'importe', 'pagador', 'participantes', 'fijos', 'categoria', 'ticket', 'original'];
 
 /**
  * Antes y después de una edición en revisión (SPEC 3.6). Cada campo es [antes, después], o null si no cambió.
@@ -200,6 +200,7 @@ export function comparaEdicion(antes, ahora) {
     reparto,
     categoria: par(antes.categoria, ahora.categoria),
     ticket: par(antes.ticket ?? null, ahora.ticket ?? null),
+    moneda: par(antes.original ? `${antes.original.moneda} ${antes.original.importe} ${antes.original.cambio}` : null, ahora.original ? `${ahora.original.moneda} ${ahora.original.importe} ${ahora.original.cambio}` : null),
     parte: par(cada[0], cada[1]),
   };
   return { ...r, hay: Object.values(r).some((v) => v !== null) };
