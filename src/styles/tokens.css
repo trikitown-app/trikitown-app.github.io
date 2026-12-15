@@ -7,7 +7,8 @@
   --card: #15171C;        /* tarjetas */
   --line: #23262E;        /* líneas y pista de barras */
   --chip: #1D2027;        /* botón secundario, chips */
-  --tx: #F2F1EC;          /* texto principal y botón principal */
+  --tx: #FFFFFF;          /* texto principal: blanco puro, solo las letras (15/12/2026) */
+  --relleno: #F2F1EC;     /* botón principal, chip elegido, botón + y puntos: el crema de marca */
   --tx-on-light: #0B0C0F; /* texto sobre botón principal */
   --mut: #8E94A0;         /* texto secundario */
   --acc: #8C9EFF;         /* azul violáceo de marca: enlaces, detalles, "Town" */
@@ -24,8 +25,11 @@
   --av-5: #8FD694; --av-6: #FF8FB1; --av-7: #FFD98A;
 
   /* Tipografía */
-  --font-display: "Sora", "Inter", system-ui, sans-serif; /* cifras, títulos, logotipo */
-  --font-body: "Inter", system-ui, sans-serif;
+  /* Letra del sistema en toda la app (15/12/2026): San Francisco en el iPhone. Sora queda solo para la marca. */
+  --font-sistema: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sistema); /* cifras y títulos */
+  --font-body: var(--font-sistema);
+  --font-logo: "Sora", var(--font-sistema); /* logotipo «TrikiTown» y su animación de entrada */
   --fs-balance: 52px; --fs-big: 44px; --fs-h1: 20px; --fs-body: 15px;
   --fs-small: 13px; --fs-caption: 12px; --fs-nav: 11px;
   --fs-saldo-fino: 40px; --fs-centimos: 22px; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
@@ -133,7 +137,7 @@ body { font-variant-numeric: tabular-nums; }
   color-scheme: light;
   --bg: #F2F1EC; --bg-nav: #F8F7F3; --bg-sheet: #F7F6F2;
   --card: #FDFCF9; --line: #E3E1D8; --chip: #E8E6DE;
-  --tx: #0B0C0F; --tx-on-light: #F2F1EC; --mut: #60656E;
+  --tx: #0B0C0F; --relleno: #0B0C0F; --tx-on-light: #F2F1EC; --mut: #60656E;
   --acc: #4F62DB; --acc-on-light: #8C9EFF;
   --pos: #0F7A53; --neg: #C93535; --pos-bg: #DCEFE6; --neg-bg: #F6E0DE;
   --shadow-fab: 0 10px 26px rgb(40 34 12 / .22);

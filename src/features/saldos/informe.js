@@ -1,12 +1,12 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.3';
-import { catInfo } from '../../lib/categorias.js?v=0.9.3';
-import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.3';
-import { formato } from '../../domain/dinero.js?v=0.9.3';
-import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.3';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.3';
+import * as A from '../../lib/almacen.js?v=0.9.4';
+import { catInfo } from '../../lib/categorias.js?v=0.9.4';
+import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.4';
+import { formato } from '../../domain/dinero.js?v=0.9.4';
+import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.4';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.4';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
@@ -74,7 +74,7 @@ function avatarEn(ctx, t, m, x, y, d) {
   ctx.fillStyle = t.v(`--av-${m.color}`);
   ctx.fill();
   ctx.fillStyle = t.v('--tx-on-fill');
-  ctx.font = `700 ${d * 0.45}px Sora`;
+  ctx.font = `700 ${d * 0.45}px ${t.v('--font-sistema')}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(m.avatar || (m.nombre[0] ?? '?').toUpperCase(), x + d / 2, y + d / 2 + 1);
@@ -92,7 +92,7 @@ function avatarEn(ctx, t, m, x, y, d) {
 export async function pintaInforme(lienzo, g, i) {
   const inf = informeDe(g);
   if (!inf) return null;
-  await Promise.all(['800 30px Sora', '700 30px Sora', '400 15px Inter', '600 15px Inter'].map((f) => document.fonts.load(f)));
+  await document.fonts.load('700 30px Sora'); // solo el logotipo; el resto va en la letra del sistema
   const t = tokens();
   const P = t.px('--pad-screen');
   const GAP = t.px('--gap');
@@ -116,19 +116,21 @@ export async function pintaInforme(lienzo, g, i) {
     texto(s, x, y, fuente, color);
     ctx.textAlign = 'left';
   };
-  const inter = (peso, tam) => `${peso} ${tam}px Inter`;
-  const sora = (peso, tam) => `${peso} ${tam}px Sora`;
+  const SISTEMA = t.v('--font-sistema'); // la letra de la app (tokens.css)
+  const inter = (peso, tam) => `${peso} ${tam}px ${SISTEMA}`; // texto
+  const sora = (peso, tam) => `${peso} ${tam}px ${SISTEMA}`;  // cifras y títulos
+  const logo = (peso, tam) => `${peso} ${tam}px Sora`;
   const fs = { body: t.px('--fs-body'), small: t.px('--fs-small'), cap: t.px('--fs-caption'), h1: t.px('--fs-h1'), title: t.px('--fs-title'), big: t.px('--fs-big'), logo: t.px('--fs-logo') };
   const tx = t.v('--tx');
   const mut = t.v('--mut');
 
   let y = P + fs.logo;
   // Cabecera: el logotipo y qué es esto.
-  ctx.font = sora(700, fs.logo);
+  ctx.font = logo(700, fs.logo);
   ctx.letterSpacing = `${parseFloat(t.v('--ls-logo')) * fs.logo}px`;
   const anchoTriki = ctx.measureText('Triki').width;
-  texto('Triki', P, y, sora(700, fs.logo), tx);
-  texto('Town', P + anchoTriki, y, sora(700, fs.logo), t.v('--acc'));
+  texto('Triki', P, y, logo(700, fs.logo), tx);
+  texto('Town', P + anchoTriki, y, logo(700, fs.logo), t.v('--acc'));
   ctx.letterSpacing = '0px';
   derecha('Informe de cierre', ANCHO - P, y - 2, inter(600, fs.cap), mut);
 

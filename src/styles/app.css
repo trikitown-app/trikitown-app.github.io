@@ -63,14 +63,14 @@
 
 /* ---------- Texto ---------- */
 h1 { margin: 0; font: 600 var(--fs-h1)/1.2 var(--font-display); letter-spacing: -.3px; }
-h1.titulo { font-size: var(--fs-title); letter-spacing: -.6px; }
+h1.titulo { font-size: var(--fs-title); letter-spacing: -.3px; }
 p { margin: 0; }
 b { font-weight: 600; }
 .mut { color: var(--mut); font-size: var(--fs-caption); }
 .peq { font-size: var(--fs-small); line-height: 1.45; }
 .sec { font-size: var(--fs-small); font-weight: 600; color: var(--mut); }
 .t { font-size: var(--fs-body); font-weight: 600; }
-.big { font: 600 var(--fs-big)/1.1 var(--font-display); letter-spacing: -1.6px; }
+.big { font: 600 var(--fs-big)/1.1 var(--font-display); letter-spacing: -.6px; }
 .big.saldo { font-size: var(--fs-balance); margin: 6px 0 8px; }
 .pos { color: var(--pos); }
 .neg { color: var(--neg); }
@@ -159,7 +159,7 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
   font-size: var(--fs-body); font-weight: 600; box-shadow: inset 0 1px 0 var(--card-top);
   display: flex; align-items: center; justify-content: center; padding: 0 18px; flex: 1; white-space: nowrap;
 }
-.btn.pri { background: var(--tx); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
+.btn.pri { background: var(--relleno); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
 /* En una columna, un botón no se estira ni se encoge: si no, Safari lo deja más bajo que su texto. */
 .btn.fijo { flex: none; }
 .btn.alto { height: 52px; flex: none; }
@@ -185,7 +185,7 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .fuera-opciones > p { margin: -2px 0 6px; }
 div.btn { transition: none; }
 .chip { height: 40px; padding: 0 15px; border-radius: 20px; background: var(--chip); font-size: var(--fs-small); font-weight: 600; flex: none; display: inline-flex; align-items: center; gap: 6px; transition: background var(--t-press), color var(--t-press), transform var(--t-press) var(--ease-out); }
-.chip.on { background: var(--tx); color: var(--tx-on-light); }
+.chip.on { background: var(--relleno); color: var(--tx-on-light); }
 .chip.t44 { height: var(--touch); }
 .chip.hecho { background: none; box-shadow: inset 0 0 0 1px var(--pos); color: var(--pos); }
 .chip .ico { width: 14px; height: 14px; }
@@ -202,7 +202,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* Botón flotante */
 .fab {
   position: absolute; right: var(--fab-derecha); bottom: calc(var(--h-nav) + var(--nav-abajo) + 14px);
-  width: var(--fab); height: var(--fab); border-radius: 50%; background: var(--tx); color: var(--tx-on-light);
+  width: var(--fab); height: var(--fab); border-radius: 50%; background: var(--relleno); color: var(--tx-on-light);
   display: flex; align-items: center; justify-content: center; z-index: 4;
   box-shadow: var(--shadow-fab), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) var(--glow), transparent);
   transition: transform var(--t-press) var(--ease-out);
@@ -353,7 +353,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   animation: gira var(--t-gira) linear infinite;
 }
 @keyframes gira { to { transform: rotate(1turn); } }
-.foto-x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--tx); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
+.foto-x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--relleno); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
 .foto-x::before { content: ""; position: absolute; inset: -16px -16px -6px -6px; } /* zona táctil de 44 px, hacia fuera: no tapa la miniatura */
 .foto-x .ico { width: 12px; height: 12px; stroke-width: 3; }
 .clip { display: inline-flex; vertical-align: -2px; margin-left: 5px; }
@@ -387,7 +387,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   transform: translateY(16px) scale(.96); transform-origin: left bottom; opacity: 0; pointer-events: none; z-index: 9;
   display: flex; align-items: center; gap: 14px; min-height: var(--touch);
   max-width: calc(100% - var(--pad-screen) - var(--fab-derecha) - var(--fab) - 12px);
-  background: var(--tx); color: var(--tx-on-light); font-size: var(--fs-small); font-weight: 600;
+  background: var(--relleno); color: var(--tx-on-light); font-size: var(--fs-small); font-weight: 600;
   padding: 10px 16px; border-radius: 20px; box-shadow: var(--shadow-btn);
   transition: transform var(--t-toast) var(--ease-out), opacity var(--t-toast) var(--ease-out);
 }
@@ -443,7 +443,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .linea .r1 { stop-color: var(--acc); stop-opacity: 0; }
 .linea .guia, .linea .punto { position: absolute; left: var(--x); pointer-events: none; }
 .linea .guia { top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: color-mix(in srgb, var(--tx) 22%, transparent); }
-.linea .punto { top: var(--y); width: var(--graf-punto); height: var(--graf-punto); border-radius: 50%; background: var(--tx); transform: translate(-50%, -50%); box-shadow: 0 0 0 3px var(--card), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) 60%, transparent); }
+.linea .punto { top: var(--y); width: var(--graf-punto); height: var(--graf-punto); border-radius: 50%; background: var(--relleno); transform: translate(-50%, -50%); box-shadow: 0 0 0 3px var(--card), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) 60%, transparent); }
 .linea-dias { position: relative; height: calc(var(--fs-caption) * 1.5); margin: 0 var(--graf-margen); font-size: var(--fs-caption); color: var(--mut); }
 .linea-dias span { position: absolute; left: var(--x); transform: translateX(-50%); white-space: nowrap; transition: color var(--t-press); }
 .linea-dias span.on { color: var(--tx); font-weight: 600; }
@@ -539,7 +539,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .g-dibujo { position: relative; height: min(290px, 36vh); display: grid; place-items: center; }
 @media (max-height: 720px) { .g-dibujo > * { scale: .8; } .g-paso { gap: 18px; } }
 .g-texto { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.g-texto h1 { font-size: var(--fs-title); letter-spacing: -.6px; line-height: 1.15; max-width: 16ch; }
+.g-texto h1 { font-size: var(--fs-title); letter-spacing: -.3px; line-height: 1.15; max-width: 16ch; }
 .g-texto p { color: var(--mut); font-size: var(--fs-body); line-height: 1.5; max-width: 32ch; }
 .g-paso.on .g-texto > * { animation: sube var(--t-enter) var(--ease-out) both; }
 .g-paso.on .g-texto > :nth-child(2) { animation-delay: var(--stagger-block); }
@@ -570,7 +570,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* Pantalla con los tres pasos a la vista (SPEC 3.10): pestañas por navegador y una fila por paso. */
 .g-una { justify-content: flex-start; gap: 14px; padding-top: 12px; overflow-y: auto; }
-.g-una h1 { font-size: var(--fs-title); letter-spacing: -.6px; line-height: 1.15; max-width: 18ch; }
+.g-una h1 { font-size: var(--fs-title); letter-spacing: -.3px; line-height: 1.15; max-width: 18ch; }
 .g-una-c { display: flex; flex-direction: column; gap: 14px; }
 .g-navs { display: flex; gap: 8px; }
 .g-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -642,7 +642,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* Letras, cuadrado y onda se colocan con transform desde intro.js (física de muelles y gravedad). */
 .i-l {
   position: absolute; left: 0; top: 0; white-space: pre; opacity: 0; will-change: transform, opacity;
-  font: var(--fw-intro) var(--fs-intro)/1 var(--font-display); color: var(--tx);
+  font: var(--fw-intro) var(--fs-intro)/1 var(--font-logo); color: var(--tx);
 }
 .i-l.a { color: var(--acc); }
 .i-cuadro {
@@ -682,8 +682,8 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 @keyframes golpe { from { transform: scale(var(--golpe)); } }
 #app.escribe .nav, #app.escribe .fab { opacity: 0; pointer-events: none; transition: opacity var(--t-press) var(--ease-out); }
 .heroe { padding: 4px 0 0; }
-.heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 500; letter-spacing: -1px; margin: 2px 0 4px; }
-.heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: -.4px; font-weight: 500; }
+.heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 500; letter-spacing: -.5px; margin: 2px 0 4px; }
+.heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: -.2px; font-weight: 500; }
 .acciones { display: flex; justify-content: center; gap: 28px; margin-top: 14px; }
 .acciones button {
   display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: var(--accion); min-height: var(--touch);
@@ -694,7 +694,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   background: color-mix(in srgb, var(--tx) 13%, transparent); box-shadow: inset 0 1px 0 var(--card-top);
 }
 .acciones button:active { transform: scale(.94); }
-.acciones button[aria-expanded="true"] span { background: var(--tx); color: var(--tx-on-light); }
+.acciones button[aria-expanded="true"] span { background: var(--relleno); color: var(--tx-on-light); }
 
 /* Ajustes en filas (SPEC 3.20): una fila por ajuste y selector fino con el relleno morado que se desliza. */
 .row.aj { min-height: var(--fila-aj); padding: 0; gap: 10px; text-align: left; color: inherit; text-decoration: none; }
@@ -749,7 +749,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 @keyframes nace { from { opacity: 0; } }
 #mp-mios path.toca { fill: var(--mio-toca); }
 #mp-marcas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.mp-ciudad { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--tx); box-shadow: 0 0 0 2px var(--mio), var(--shadow-card); will-change: transform; }
+.mp-ciudad { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--relleno); box-shadow: 0 0 0 2px var(--mio), var(--shadow-card); will-change: transform; }
 .mp-ciudad::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid var(--tx); opacity: 0; animation: pulso-ciudad var(--t-pulso) var(--ease-out) infinite; }
 @keyframes pulso-ciudad { from { transform: scale(.5); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
 /* Rótulo de país: solo texto sobre el mapa, sin pastilla. Sale al acercarse. */

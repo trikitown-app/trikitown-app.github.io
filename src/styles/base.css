@@ -1,16 +1,9 @@
 /* TrikiTown - estilos base. Los valores salen de tokens.css. */
 
 @font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("../../fuentes/inter-latin.woff2") format("woff2");
-}
-@font-face {
   font-family: "Sora";
   font-style: normal;
-  font-weight: 500 800; /* fichero variable: 800 solo en la animación de entrada */
+  font-weight: 500 800; /* solo el logotipo y su animación de entrada (800) */
   font-display: swap;
   src: url("../../fuentes/sora-latin.woff2") format("woff2");
 }
@@ -52,7 +45,7 @@ button { -webkit-user-select: none; user-select: none; }
 /* Logotipo: "Triki" en texto principal y "Town" en el color de marca. */
 .wm {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-logo);
   font-weight: 600;
   font-size: var(--fs-logo);
   letter-spacing: var(--ls-logo);
@@ -85,5 +78,5 @@ button { -webkit-user-select: none; user-select: none; }
 .fallo-carga p + p { color: var(--mut); }
 .fallo-carga button {
   margin-top: 16px; min-height: var(--touch); padding: 0 28px; border: 0; border-radius: var(--r-button);
-  background: var(--tx); color: var(--bg); font: inherit; font-weight: 600;
+  background: var(--relleno); color: var(--bg); font: inherit; font-weight: 600;
 }
