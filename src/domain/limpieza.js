@@ -4,8 +4,8 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.7.46';
-import { propiasValidas } from './propias.js?v=0.7.46';
+import { ticketValido } from './tickets.js?v=0.7.47';
+import { propiasValidas } from './propias.js?v=0.7.47';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;

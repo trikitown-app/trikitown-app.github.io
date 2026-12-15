@@ -1,33 +1,33 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.7.46';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.46';
-import { esc, partido } from './ui/html.js?v=0.7.46';
-import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.46';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.46';
-import { listaGastos } from './features/gastos/lista.js?v=0.7.46';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.46';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.46';
-import { enciendeCielo } from './ui/cielo.js?v=0.7.46';
-import { buscaOAnade } from './domain/propias.js?v=0.7.46';
-import { CATS } from './lib/categorias.js?v=0.7.46';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.46';
-import * as T from './lib/tickets.js?v=0.7.46';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.46';
-import { pintaPersona } from './features/personas/ficha.js?v=0.7.46';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.46';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.46';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.7.46';
-import * as Av from './lib/avisos.js?v=0.7.46';
-import { intro } from './features/intro/intro.js?v=0.7.46';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.7.46';
-import { alternaTodos } from './domain/reparto.js?v=0.7.46';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.46';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.46';
-import * as N from './lib/nube.js?v=0.7.46';
-import * as U from './lib/uso.js?v=0.7.46';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.7.46';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.46';
+import * as A from './lib/almacen.js?v=0.7.47';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.7.47';
+import { esc, partido } from './ui/html.js?v=0.7.47';
+import { pintaInicio, botonTema, hojaDeudas, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.7.47';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.7.47';
+import { listaGastos } from './features/gastos/lista.js?v=0.7.47';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.7.47';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.7.47';
+import { enciendeCielo } from './ui/cielo.js?v=0.7.47';
+import { buscaOAnade } from './domain/propias.js?v=0.7.47';
+import { CATS } from './lib/categorias.js?v=0.7.47';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.7.47';
+import * as T from './lib/tickets.js?v=0.7.47';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.7.47';
+import { pintaPersona } from './features/personas/ficha.js?v=0.7.47';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.7.47';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.7.47';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.7.47';
+import * as Av from './lib/avisos.js?v=0.7.47';
+import { intro } from './features/intro/intro.js?v=0.7.47';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.7.47';
+import { alternaTodos } from './domain/reparto.js?v=0.7.47';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.7.47';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.7.47';
+import * as N from './lib/nube.js?v=0.7.47';
+import * as U from './lib/uso.js?v=0.7.47';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.7.47';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.7.47';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -503,7 +503,18 @@ async function abreCodigo(codigo) {
 
 // ---------- Panel inferior y aviso ----------
 
-function abreHoja(html) {
+/**
+ * @param {string} html
+ * @param {boolean} [centro] tarjeta en mitad de la pantalla con el fondo difuminado, en vez de panel que sube desde abajo (SPEC 3.16)
+ */
+function abreHoja(html, centro = false) {
+  if (app.classList.contains('centro') !== centro) {
+    // Cambia de sitio estando cerrado: sin animación, para que no cruce la pantalla al abrirse.
+    hoja.style.transition = 'none';
+    app.classList.toggle('centro', centro);
+    hoja.getBoundingClientRect();
+    hoja.style.transition = '';
+  }
   hoja.innerHTML = html;
   hoja.scrollTop = 0;
   app.classList.add('hoja');
@@ -916,7 +927,7 @@ const acciones = {
   'nuevo-grupo': () => {
     G = { nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
-    abreHoja(hojaNuevoGrupo(G, AV));
+    abreHoja(hojaNuevoGrupo(G, AV), true);
   },
   'anadir-persona': () => {
     if (!anadePersona()) return;

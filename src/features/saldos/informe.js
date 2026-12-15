@@ -1,12 +1,12 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.7.46';
-import { catInfo } from '../../lib/categorias.js?v=0.7.46';
-import { diaLargo, rango } from '../../lib/fechas.js?v=0.7.46';
-import { formato } from '../../domain/dinero.js?v=0.7.46';
-import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.7.46';
-import { esc, cuantos } from '../../ui/html.js?v=0.7.46';
+import * as A from '../../lib/almacen.js?v=0.7.47';
+import { catInfo } from '../../lib/categorias.js?v=0.7.47';
+import { diaLargo, rango } from '../../lib/fechas.js?v=0.7.47';
+import { formato } from '../../domain/dinero.js?v=0.7.47';
+import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.7.47';
+import { esc, cuantos } from '../../ui/html.js?v=0.7.47';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
