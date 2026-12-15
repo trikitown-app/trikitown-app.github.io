@@ -30,18 +30,19 @@
   --font-display: var(--font-sistema); /* cifras y títulos */
   --font-body: var(--font-sistema);
   --font-logo: "Sora", var(--font-sistema); /* logotipo «TrikiTown» y su animación de entrada */
-  /* Niveles de texto de Apple (15/12/2026, DESIGN_SYSTEM.md): tamaño y su espaciado (--ls-*) van juntos. */
-  --fs-title: 28px;  --ls-title: .36px;   /* Title 1: título de pantalla */
-  --fs-key: 22px;    --ls-key: .35px;     /* Title 2: avatar con letra, teclas */
-  --fs-h1: 20px;     --ls-h1: .38px;      /* Title 3: título de panel y cabecera */
-  --fs-bubble: 17px; --ls-bubble: -.41px; /* Headline */
-  --fs-body: 17px;   --ls-body: -.41px;   /* Body */
-  --fs-input: 17px;  --ls-input: -.41px;  /* los campos no bajan de 16 px: por debajo, el iPhone amplía la pantalla al escribir */
-  --fs-small: 15px;  --ls-small: -.24px;  /* Subheadline: línea secundaria */
-  --fs-nota: 13px;   --ls-nota: -.08px;   /* Footnote: chips, botones pequeños, control segmentado */
-  --fs-caption: 12px; --ls-caption: 0px;  /* Caption 1 */
-  --fs-nav: 11px;    --ls-nav: .07px;     /* Caption 2: pestañas */
-  --lh-body: 1.29;                        /* 22/17, el interlineado de Body */
+  /* Niveles de texto de Apple, tamaño «Pequeño» del iPhone: un punto menos que el estándar (15/12/2026, DESIGN_SYSTEM.md).
+     Tamaño y su espaciado (--ls-*) van juntos; el espaciado es el de la tabla de San Francisco para cada tamaño. */
+  --fs-title: 27px;  --ls-title: .29px;   /* Title 1: título de pantalla */
+  --fs-key: 21px;    --ls-key: -.36px;    /* Title 2: avatar con letra, teclas */
+  --fs-h1: 19px;     --ls-h1: -.45px;     /* Title 3: título de panel y cabecera */
+  --fs-bubble: 16px; --ls-bubble: -.31px; /* Headline */
+  --fs-body: 16px;   --ls-body: -.31px;   /* Body */
+  --fs-input: 16px;  --ls-input: -.31px;  /* los campos no bajan de 16 px: por debajo, el iPhone amplía la pantalla al escribir */
+  --fs-small: 14px;  --ls-small: -.15px;  /* Subheadline: línea secundaria */
+  --fs-nota: 12px;   --ls-nota: 0px;      /* Footnote: chips, botones pequeños, control segmentado */
+  --fs-caption: 11px; --ls-caption: .06px; /* Caption 1 */
+  --fs-nav: 11px;    --ls-nav: .06px;     /* Caption 2: pestañas */
+  --lh-body: 1.31;                        /* 21/16, el interlineado de Body en tamaño «Pequeño» */
   /* Cifras grandes: sin nivel de Apple; espaciado neutro. */
   --fs-balance: 52px; --fs-big: 44px; --ls-balance: 0px; --ls-big: 0px;
   --fs-saldo-fino: 40px; --fs-centimos: 22px; --ls-saldo-fino: 0px; --ls-centimos: 0px; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
