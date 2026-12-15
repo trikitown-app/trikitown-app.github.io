@@ -1,13 +1,13 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.8.2';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.8.2';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.8.2';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.8.2';
-import * as Av from '../../lib/avisos.js?v=0.8.2';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.8.2';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.8.2';
+import * as A from '../../lib/almacen.js?v=0.8.3';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.8.3';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.8.3';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.8.3';
+import * as Av from '../../lib/avisos.js?v=0.8.3';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.8.3';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.8.3';
 
-export const VERSION = '0.8.2';
+export const VERSION = '0.8.3';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Auto']];
 
@@ -47,12 +47,20 @@ export function hojaCuenta() {
     <button class="btn fijo aviso" data-a="borrar-cuenta">Borrar mi cuenta</button>`;
 }
 
-/** Panel del perfil: nombre y avatar que se proponen al crear un grupo o al entrar en uno. */
+/**
+ * Panel del perfil: nombre y avatar que se proponen al crear un grupo o al entrar en uno.
+ * Arriba, la foto de perfil (SPEC 3.24): una para todos los Trikis; el móvil ofrece cámara o fototeca.
+ */
 export function hojaPerfil(AV) {
+  const foto = AV.subiendo
+    ? '<button class="btn" disabled>Subiendo la foto…</button>'
+    : `<label class="btn elige-foto">${icono(I.camara)}${AV.foto ? 'Cambiar la foto' : 'Usar una foto'}<input type="file" accept="image/*" id="aj-foto-in" class="oculto"></label>
+      ${AV.foto ? '<button class="btn rojo" data-a="aj-foto-quita">Quitar foto</button>' : ''}`;
   return `<div class="grab"></div><h1>Tu perfil</h1>
-    <div class="yo"><span class="elige">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar }, 44)}</span>
+    <div class="yo"><span class="elige">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 44)}</span>
       <input class="inp" id="aj-nombre" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn pri fijo" data-a="aj-nombre">Guardar</button></div>
-    <p class="mut">Es el nombre y el avatar que se proponen al crear un grupo o al entrar en uno.</p>
+    <div class="botones">${foto}</div>
+    <p class="mut">${AV.foto ? 'Tu foto sale en todos tus Trikis y solo la ven quienes comparten alguno contigo. Si la quitas, vuelve tu avatar.' : 'Una foto sale en todos tus Trikis y solo la ven quienes comparten alguno contigo.'} El nombre y el avatar se proponen al crear un grupo o al entrar en uno.</p>
     ${selectorAvatar(AV)}`;
 }
 
@@ -94,7 +102,7 @@ export function pintaAjustes(AV) {
   return `<div class="scroll">
     <div class="fila"><button class="round" data-a="atras" aria-label="Volver">${icono(I.atras)}</button><h1 class="titulo">Ajustes</h1></div>
     <div class="col"><div class="sec">Tú</div>
-      <div class="card"><button class="row aj" data-a="aj-perfil">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar }, 30)}<span class="g corta">${esc(AV.nombre) || 'Tu nombre'}</span><span class="mut peq">Editar</span>${icono(I.sig)}</button>
+      <div class="card"><button class="row aj" data-a="aj-perfil">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 30)}<span class="g corta">${esc(AV.nombre) || 'Tu nombre'}</span><span class="mut peq">Editar</span>${icono(I.sig)}</button>
         ${enlace('Cuenta', 'aj-cuenta', estadoCuenta())}</div></div>
     <div class="col"><div class="sec">Apariencia</div>
       <div class="card">${ajuste('Tema', 'aj-tema', TEMAS, tema)}${ajuste('Vibración', 'aj-vibra', SI_NO, vibra)}</div></div>

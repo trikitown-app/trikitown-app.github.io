@@ -1,10 +1,10 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.8.2';
-import { conSigno } from '../../domain/dinero.js?v=0.8.2';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.2';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.8.2';
-import { selectorLugar } from './lugar.js?v=0.8.2';
-import { pintaMapa, misPaises } from './mapa.js?v=0.8.2';
+import * as A from '../../lib/almacen.js?v=0.8.3';
+import { conSigno } from '../../domain/dinero.js?v=0.8.3';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.3';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.8.3';
+import { selectorLugar } from './lugar.js?v=0.8.3';
+import { pintaMapa, misPaises } from './mapa.js?v=0.8.3';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -80,7 +80,7 @@ export function hojaNuevoGrupo(N, AV) {
     ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}
     ${selectorLugar(N, misPaises())}
     <div class="col"><div class="sec">Tú</div>
-      <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar }, 44)}</button>
+      <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 44)}</button>
         <input class="inp" id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"></div>
       ${AV.abierto ? selectorAvatar(AV) : '<p class="mut">Toca el círculo para elegir tu avatar.</p>'}</div>
     <div class="col"><div class="sec">Quién más está</div>

@@ -1,10 +1,10 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import * as A from '../../lib/almacen.js?v=0.8.2';
-import { formato } from '../../domain/dinero.js?v=0.8.2';
-import { porPais } from '../../domain/mapa.js?v=0.8.2';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.2';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.2';
+import * as A from '../../lib/almacen.js?v=0.8.3';
+import { formato } from '../../domain/dinero.js?v=0.8.3';
+import { porPais } from '../../domain/mapa.js?v=0.8.3';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.8.3';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.8.3';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');

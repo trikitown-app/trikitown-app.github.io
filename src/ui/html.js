@@ -35,9 +35,26 @@ export const I = {
   ajustes: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z',
 };
 
-/** Avatar: círculo con el avatar elegido o, si no hay, la inicial, sobre el color fijo del miembro. Tamaños 28, 32, 36 (por defecto), 40, 44 y 64. */
-export const avatar = (m, tam = 36) =>
-  `<span class="av av-${tam}${m.avatar ? ' em' : ''}" style="--c:var(--av-${m.color})" aria-hidden="true">${esc(m.avatar || (m.nombre[0] ?? '?').toUpperCase())}</span>`;
+/**
+ * De dónde sale la foto de perfil ya descargada (SPEC 3.24). La pone lib/perfil.js: devuelve la dirección
+ * para <img> o null, y entonces la pide y cambia el círculo cuando llega.
+ * @type {(foto: string) => string|null}
+ */
+let urlFoto = () => null;
+export const ponUrlFoto = (f) => {
+  urlFoto = f;
+};
+
+/**
+ * Avatar: círculo con la foto de perfil, el avatar elegido o, si no hay, la inicial, sobre el color fijo del miembro.
+ * Mientras la foto no llega (o si no se puede ver) sale el emoji o la inicial. Tamaños 28, 32, 36 (por defecto), 40, 44 y 64.
+ */
+export function avatar(m, tam = 36) {
+  const u = m.foto ? urlFoto(m.foto) : null;
+  if (u) return `<span class="av av-${tam} foto" style="--c:var(--av-${m.color})" aria-hidden="true"><img src="${esc(u)}" alt=""></span>`;
+  const espera = m.foto ? ` data-foto="${esc(m.foto)}"` : '';
+  return `<span class="av av-${tam}${m.avatar ? ' em' : ''}"${espera} style="--c:var(--av-${m.color})" aria-hidden="true">${esc(m.avatar || (m.nombre[0] ?? '?').toUpperCase())}</span>`;
+}
 
 /** Recuadro de un grupo: su icono (un emoji, SPEC 3.19) o la inicial de su nombre. `i`: su puesto en la lista, que da el color. */
 export const letraGrupo = (g, i = 0) =>

@@ -3,7 +3,7 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.8.2';
+import { esApp, WEB } from './plataforma.js?v=0.8.3';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -165,6 +165,40 @@ export async function borraTickets(rutas) {
   if (error) throw error;
 }
 
+// ---------- Foto de perfil (SPEC 3.24) ----------
+// Almacén privado `perfiles`: una carpeta por persona (`<id de usuario>/<id>.jpg`). Subir y borrar, solo en la propia;
+// leer, solo quien comparte algún grupo con el dueño (reglas de la base de datos).
+const perfiles = () => sb.storage.from('perfiles');
+
+/** Sube mi foto ya recortada. Nunca sustituye otra: cada foto lleva un nombre nuevo. */
+export async function subePerfil(ruta, blob) {
+  await asegura();
+  const { error } = await perfiles().upload(ruta, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
+  if (error) throw error;
+}
+
+/** Descarga la foto de alguien con la sesión. Devuelve el Blob. */
+export async function bajaPerfil(ruta) {
+  const { data, error } = await perfiles().download(ruta);
+  if (error) throw error;
+  return data;
+}
+
+/** Lo que hay en mi carpeta: [{ name }]. */
+export async function listaMisPerfiles() {
+  if (!actual) return [];
+  const { data, error } = await perfiles().list(actual.id, { limit: 100 });
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Borra fotos de mi carpeta. */
+export async function borraPerfiles(rutas) {
+  if (!rutas.length) return;
+  const { error } = await perfiles().remove(rutas);
+  if (error) throw error;
+}
+
 // ---------- Avisos al móvil ----------
 
 /** Guarda la suscripción de este dispositivo (endpoint y claves que da el navegador) y su formato. */
@@ -315,6 +349,14 @@ export async function olvido(correo) {
 export async function borraCuenta() {
   // Antes de borrar: si se entró con Apple, se retira el permiso de la app en esa cuenta de Apple (Apple lo exige).
   await appleCuenta({ accion: 'retira' });
+  // Mi foto de perfil se borra antes: después ya no habría sesión para hacerlo (la base de datos no borra ficheros).
+  const mias = await listaMisPerfiles().catch(() => null);
+  if (!mias) return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
+  try {
+    await borraPerfiles(mias.map((a) => `${actual.id}/${a.name}`));
+  } catch {
+    return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
+  }
   const { error } = await sb.rpc('borrar_mi_cuenta');
   if (error) return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
   await sb.auth.signOut({ scope: 'local' }).catch(() => null);

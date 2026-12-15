@@ -1,8 +1,8 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.8.2';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.8.2';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.8.2';
-import { baseWeb } from '../../lib/plataforma.js?v=0.8.2';
+import * as A from '../../lib/almacen.js?v=0.8.3';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.8.3';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.8.3';
+import { baseWeb } from '../../lib/plataforma.js?v=0.8.3';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => `${baseWeb()}?g=${g.codigo}`;
@@ -39,7 +39,7 @@ export function pintaQuien(g, AV, buscando = false) {
     <div><h1 class="titulo">¿Quién eres?</h1><p class="mut peq">Te han invitado a «${esc(g.nombre)}» · ${cuantos(g.miembros.length, 'persona', 'personas')}</p></div>
     <div class="card">${g.miembros.map((m) => `<button class="row" data-a="soy" data-v="${m.id}">${avatar(m)}<span class="g t">${esc(m.nombre)}</span><span class="acc t">Soy yo</span></button>`).join('')}</div>
     <div class="col"><div class="sec">¿No estás en la lista?</div>
-      <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: AV.nombre || '?', color: (g.miembros.length % 7) + 1, avatar: AV.avatar }, 44)}</button>
+      <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: AV.nombre || '?', color: (g.miembros.length % 7) + 1, avatar: AV.avatar, foto: AV.foto }, 44)}</button>
         <input class="inp" id="q-nombre" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn fijo" data-a="soy-nuevo">Añadirme</button></div>
       ${AV.abierto ? selectorAvatar(AV) : '<p class="mut">Toca el círculo para elegir tu avatar.</p>'}</div>
     <button class="enlace" data-a="atras">Ahora no</button></div>`;

@@ -1,36 +1,37 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.8.2';
-import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.8.2';
-import { esc, partido } from './ui/html.js?v=0.8.2';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.8.2';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.8.2';
-import { restoLugar, chipsCiudades } from './features/grupos/lugar.js?v=0.8.2';
-import { cargaCiudades } from './lib/lugares.js?v=0.8.2';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.8.2';
-import { listaGastos } from './features/gastos/lista.js?v=0.8.2';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.8.2';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.8.2';
-import { enciendeCielo } from './ui/cielo.js?v=0.8.2';
-import { buscaOAnade } from './domain/propias.js?v=0.8.2';
-import { CATS } from './lib/categorias.js?v=0.8.2';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.8.2';
-import * as T from './lib/tickets.js?v=0.8.2';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.8.2';
-import { pintaPersona } from './features/personas/ficha.js?v=0.8.2';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.8.2';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.8.2';
-import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.8.2';
-import * as Av from './lib/avisos.js?v=0.8.2';
-import { intro } from './features/intro/intro.js?v=0.8.2';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.8.2';
-import { alternaTodos } from './domain/reparto.js?v=0.8.2';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.8.2';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.8.2';
-import * as N from './lib/nube.js?v=0.8.2';
-import * as U from './lib/uso.js?v=0.8.2';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.8.2';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.8.2';
+import * as A from './lib/almacen.js?v=0.8.3';
+import { formato, aCentimos, aTeclado } from './domain/dinero.js?v=0.8.3';
+import { esc, partido } from './ui/html.js?v=0.8.3';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.8.3';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.8.3';
+import { restoLugar, chipsCiudades } from './features/grupos/lugar.js?v=0.8.3';
+import { cargaCiudades } from './lib/lugares.js?v=0.8.3';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.8.3';
+import { listaGastos } from './features/gastos/lista.js?v=0.8.3';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe } from './features/gastos/hojas.js?v=0.8.3';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.8.3';
+import { enciendeCielo } from './ui/cielo.js?v=0.8.3';
+import { buscaOAnade } from './domain/propias.js?v=0.8.3';
+import { CATS } from './lib/categorias.js?v=0.8.3';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.8.3';
+import * as T from './lib/tickets.js?v=0.8.3';
+import * as P from './lib/perfil.js?v=0.8.3';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.8.3';
+import { pintaPersona } from './features/personas/ficha.js?v=0.8.3';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.8.3';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.8.3';
+import { pintaAjustes, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.8.3';
+import * as Av from './lib/avisos.js?v=0.8.3';
+import { intro } from './features/intro/intro.js?v=0.8.3';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.8.3';
+import { alternaTodos } from './domain/reparto.js?v=0.8.3';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.8.3';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.8.3';
+import * as N from './lib/nube.js?v=0.8.3';
+import * as U from './lib/uso.js?v=0.8.3';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.8.3';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.8.3';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -71,7 +72,7 @@ let ultimaFrase = null; // frase del último recordatorio por WhatsApp, para no 
 let vecesInforme = Math.floor(Math.random() * 3); // cada vez que se abre el informe salen otras frases (SPEC 3.14)
 /** @type {File|null} la imagen del informe abierto, lista antes del toque para que compartir no pierda el gesto en iOS */
 let informeArchivo = null;
-const avatarNuevo = (donde, avatar = null) => ({ donde, avatar, cat: categoriaDe(avatar), abierto: donde === 'ficha', nombre: '' });
+const avatarNuevo = (donde, avatar = null) => ({ donde, avatar, cat: categoriaDe(avatar), abierto: donde === 'ficha', nombre: '', foto: P.miFoto() });
 
 const grupoActual = () => (V.gid ? A.grupo(V.gid) : null);
 const enEjemplo = () => (V.vista === 'grupo' || V.vista === 'persona') && A.esEjemplo(grupoActual());
@@ -652,7 +653,7 @@ function repintaHoja(html) {
   if (carril) carril.scrollLeft = lado;
 }
 
-const hojaAvatar = () => `<div class="grab"></div><h1>Tu avatar</h1>${selectorAvatar(AV)}`;
+const hojaAvatar = () => `<div class="grab"></div><h1>Tu avatar</h1>${AV.foto ? '<p class="mut">Tienes foto de perfil: es lo que se ve. Puedes cambiarla o quitarla en Ajustes.</p>' : ''}${selectorAvatar(AV)}`;
 
 /** Repinta el sitio donde se está eligiendo avatar, sin perder lo escrito. */
 function pintaAvatar() {
@@ -1169,6 +1170,13 @@ const acciones = {
     ir({ vista: 'ajustes', desde: V.vista === 'grupo' ? 'grupo' : 'inicio' });
   },
   'aj-perfil': () => abreHoja(hojaPerfil(AV)),
+  // Foto de perfil (SPEC 3.24): «Quitar foto» vuelve al avatar o a la inicial en todos los grupos.
+  'aj-foto-quita': () => {
+    P.quitaFoto();
+    AV.foto = null;
+    pintaAvatar();
+    aviso('Foto quitada');
+  },
   'aj-cuenta': () => abreHoja(hojaCuenta()),
   'aj-nombre': () => {
     AV.nombre = $('#aj-nombre').value.trim();
@@ -1688,6 +1696,33 @@ document.addEventListener('scroll', (ev) => {
   else if (d > 0) app.classList.add('nav-compacta');
 }, { capture: true, passive: true });
 
+/** La foto de perfil elegida en Ajustes (SPEC 3.24): se recorta, se sube y se pone en todos los grupos. */
+async function eligeFotoPerfil(archivo) {
+  const perfil = AV;
+  if (!perfil) return;
+  perfil.subiendo = true;
+  pintaAvatar();
+  try {
+    await P.ponFoto(archivo);
+    perfil.foto = P.miFoto();
+    aviso('Foto puesta en todos tus Trikis');
+  } catch (e) {
+    aviso(e?.alLeer ? 'No se ha podido leer la foto' : 'No se ha podido subir la foto. Prueba otra vez');
+  } finally {
+    perfil.subiendo = false;
+    if (AV === perfil && AV.donde === 'ajustes' && app.classList.contains('hoja')) pintaAvatar();
+    else refresca(false);
+  }
+}
+
+// Foto de perfil elegida en el selector del móvil (SPEC 3.24).
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'aj-foto-in') return;
+  const archivo = ev.target.files?.[0];
+  ev.target.value = '';
+  if (archivo) eligeFotoPerfil(archivo);
+});
+
 // Foto del ticket elegida en el selector del móvil (SPEC 3.3).
 document.addEventListener('change', (ev) => {
   if (ev.target.id !== 'f-ticket-in') return;
@@ -1897,6 +1932,7 @@ document.querySelector('.fallo-carga')?.remove();
 
 // Otra pestaña ha cambiado los datos: se repinta sin animación.
 A.suscribe(() => {
+  P.revisa(); // mi foto de perfil al día con la sesión y con lo puesto en otro móvil (SPEC 3.24)
   revisaArchivados();
   revisaEliminados();
   if (!app.classList.contains('hoja')) refresca(false);

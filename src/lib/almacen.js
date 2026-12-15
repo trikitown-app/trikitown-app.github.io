@@ -1,17 +1,17 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.8.2';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.8.2';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.8.3';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.8.3';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.8.2';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.8.2';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.8.2';
-import * as N from './nube.js?v=0.8.2';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.8.2';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.8.2';
-import { grupoDemo } from './demo.js?v=0.8.2';
-import { hoy } from './fechas.js?v=0.8.2';
+import { fusiona } from '../domain/fusion.js?v=0.8.3';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.8.3';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.8.3';
+import * as N from './nube.js?v=0.8.3';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.8.3';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.8.3';
+import { grupoDemo } from './demo.js?v=0.8.3';
+import { hoy } from './fechas.js?v=0.8.3';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -486,6 +486,7 @@ export function cargaDemo({ invitado = false } = {}) {
   const g = grupoDemo();
   for (const x of g.gastos) x.catIA = categoriaPorReglas(x.concepto);
   if (invitado) g.yo = null;
+  else ponFotoEn(g); // mi foto de perfil va dentro del grupo de ejemplo (SPEC 3.24)
   E.grupos = [g, ...E.grupos.filter((x) => !esEjemplo(x))]; // también quita un ejemplo anterior (el de Lisboa)
   guarda();
   return g.id;
@@ -497,6 +498,39 @@ export function ponAvatar(gid, avatar) {
   const yo = g?.miembros.find((m) => m.id === g.yo);
   if (!yo) return;
   yo.avatar = avatar || null;
+  guarda();
+}
+
+/**
+ * Mi foto de perfil tal como va en un grupo (SPEC 3.24): la ruta del almacén en los compartidos y la foto
+ * misma en los que solo viven en el móvil (el de ejemplo). null si no tengo.
+ */
+function miFotoPara(g) {
+  const f = E.ajustes.miFoto;
+  return (enNube(g) ? f?.ruta : f?.datos) ?? null;
+}
+
+/** Pone mi foto en el miembro que soy de un grupo, o la quita. Devuelve si ha cambiado. */
+function ponFotoEn(g) {
+  const yo = g.miembros.find((m) => m.id === g.yo);
+  const f = miFotoPara(g);
+  if (!yo || (yo.foto ?? null) === f) return false;
+  if (f) yo.foto = f;
+  else delete yo.foto;
+  return true;
+}
+
+/**
+ * Cambia mi foto de perfil (o la quita, con null) y la pone en todos mis grupos.
+ * Es un cambio de aspecto: sube sin avisar a nadie al móvil.
+ * @param {{ ruta: string|null, datos: string|null }|null} foto
+ */
+export function ponMiFoto(foto) {
+  E.ajustes.miFoto = foto?.ruta || foto?.datos ? foto : null;
+  for (const g of E.grupos) {
+    const limpio = enNube(g) && !g.sucio && subido.get(g.id) === JSON.stringify(paraNube(g));
+    if (ponFotoEn(g) && limpio) callados.set(g.id, g.historial.length);
+  }
   guarda();
 }
 
@@ -518,6 +552,7 @@ export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, luga
   };
   if (icono) g.icono = icono;
   if (lugarLimpio(lugar)) g.lugar = lugarLimpio(lugar);
+  ponFotoEn(g);
   anota(g, 'grupo', null, null, otros.length);
   E.grupos.unshift(g);
   guarda();
@@ -535,6 +570,7 @@ export function unirse(gid, { id, nombre, avatar = null }) {
     g.miembros.push({ id, nombre: limpio, color: (g.miembros.length % 7) + 1, avatar });
   }
   g.yo = id;
+  ponFotoEn(g); // mi foto de perfil también en este grupo (SPEC 3.24)
   anota(g, 'miembro', null);
   guarda();
   return { id };

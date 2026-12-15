@@ -4,9 +4,10 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.8.2';
-import { propiasValidas } from './propias.js?v=0.8.2';
-import { lugarLimpio } from './mapa.js?v=0.8.2';
+import { ticketValido } from './tickets.js?v=0.8.3';
+import { fotoValida } from './perfil.js?v=0.8.3';
+import { propiasValidas } from './propias.js?v=0.8.3';
+import { lugarLimpio } from './mapa.js?v=0.8.3';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -63,6 +64,8 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
       const limpio = { ...m, nombre: texto(m.nombre, 40) || 'Sin nombre', color };
       if (typeof m.avatar === 'string' && m.avatar.length <= 16) limpio.avatar = m.avatar;
       else delete limpio.avatar;
+      if (fotoValida(m.foto)) limpio.foto = m.foto; // foto de perfil (SPEC 3.24): ruta del almacén o foto local
+      else delete limpio.foto;
       return limpio;
     });
   const esMiembro = (x) => (typeof x === 'string' && vistos.has(x) ? x : null);

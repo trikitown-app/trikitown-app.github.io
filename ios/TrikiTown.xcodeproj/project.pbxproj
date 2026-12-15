@@ -196,8 +196,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = TrikiTown;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Para hacer la foto del ticket de un gasto.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Para adjuntar la foto del ticket de un gasto.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para hacer la foto del ticket de un gasto o tu foto de perfil.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Para adjuntar la foto del ticket de un gasto o elegir tu foto de perfil.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -229,8 +229,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = TrikiTown;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Para hacer la foto del ticket de un gasto.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Para adjuntar la foto del ticket de un gasto.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Para hacer la foto del ticket de un gasto o tu foto de perfil.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Para adjuntar la foto del ticket de un gasto o elegir tu foto de perfil.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

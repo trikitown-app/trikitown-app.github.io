@@ -145,6 +145,9 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .av-28.em { font-size: var(--fs-body); }
 .av-44.em { font-size: var(--fs-key); }
 .av-64.em { font-size: var(--fs-big); }
+/* Foto de perfil (SPEC 3.24): ya viene recortada en cuadrado; el círculo la recorta en redondo. */
+.av.foto { overflow: hidden; background: var(--field); }
+.av.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--c, var(--tx)) 14%, var(--line)); color: var(--c, var(--tx)); display: flex; align-items: center; justify-content: center; }
 .ic.peq { width: 32px; height: 32px; }
@@ -175,6 +178,9 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .bienvenida .invitado { padding-top: 12px; border-top: 1px solid var(--line); }
 .btn.peligro { background: var(--neg); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
 .btn.rojo { color: var(--neg); }
+/* «Usar una foto» (SPEC 3.24): una etiqueta con el selector de fichero escondido dentro. */
+.btn.elige-foto { position: relative; cursor: pointer; gap: 8px; } /* con la cámara delante, como la foto del ticket */
+.btn:disabled { opacity: .6; }
 .fuera-opciones { gap: 8px; }
 .fuera-opciones > p { margin: -2px 0 6px; }
 div.btn { transition: none; }
