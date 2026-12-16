@@ -33,8 +33,8 @@ test('la frase de los gastos solo sale si el grupo tiene gastos, y nunca lleva i
 });
 
 test('sin icono no quedan espacios raros, y sin nombre no queda vacío', () => {
-  const { texto } = invitacion({ ...datos, icono: null, quien: '  ' }, 0);
-  assert.ok(texto.startsWith('Alguien te ha metido en «Lisboa». '));
+  const { texto } = invitacion({ ...datos, icono: null, quien: '  ' }, 1);
+  assert.ok(texto.startsWith('Alguien ha abierto un Triki para «Lisboa». '));
 });
 
 test('el índice da la vuelta y no se rompe con negativos', () => {
