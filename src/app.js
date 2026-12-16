@@ -1,42 +1,43 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.6';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.6';
-import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.6';
-import { cambios, guardados } from './lib/cambio.js?v=0.9.6';
-import { esc, partido } from './ui/html.js?v=0.9.6';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.6';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.6';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.6';
-import { cargaCiudades } from './lib/lugares.js?v=0.9.6';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.6';
-import { listaGastos } from './features/gastos/lista.js?v=0.9.6';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.6';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.6';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.6';
-import { buscaOAnade } from './domain/propias.js?v=0.9.6';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.6';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.6';
-import * as T from './lib/tickets.js?v=0.9.6';
-import * as P from './lib/perfil.js?v=0.9.6';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.6';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.6';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, codigoDe } from './features/invitar/invitar.js?v=0.9.6';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.6';
-import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.6';
-import * as Av from './lib/avisos.js?v=0.9.6';
-import { intro } from './features/intro/intro.js?v=0.9.6';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.9.6';
-import { alternaTodos } from './domain/reparto.js?v=0.9.6';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.6';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.6';
-import * as N from './lib/nube.js?v=0.9.6';
-import * as U from './lib/uso.js?v=0.9.6';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.6';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.6';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.6';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.6';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.6';
+import * as A from './lib/almacen.js?v=0.9.7';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.7';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.7';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.7';
+import { esc, partido } from './ui/html.js?v=0.9.7';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.7';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.7';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.7';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.7';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.7';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.7';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.7';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.7';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.7';
+import { buscaOAnade } from './domain/propias.js?v=0.9.7';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.7';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.7';
+import * as T from './lib/tickets.js?v=0.9.7';
+import * as P from './lib/perfil.js?v=0.9.7';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.7';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.7';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.7';
+import { otraInvitacion } from './domain/invitacion.js?v=0.9.7';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.7';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.7';
+import * as Av from './lib/avisos.js?v=0.9.7';
+import { intro } from './features/intro/intro.js?v=0.9.7';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.7';
+import { alternaTodos } from './domain/reparto.js?v=0.9.7';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.7';
+import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.7';
+import * as N from './lib/nube.js?v=0.9.7';
+import * as U from './lib/uso.js?v=0.9.7';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.7';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.7';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.7';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.7';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.7';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -74,6 +75,7 @@ let buscando = null; // código de enlace que se está pidiendo al servidor
 let ocupado = false; // hay una petición de cuenta en curso: no se lanza otra
 let GU = null; // guía de instalación abierta: { paso, codigo, manual, hecha }
 let ultimaFrase = null; // frase del último recordatorio por WhatsApp, para no repetirla
+let fraseInvita = null; // frase de invitación que se está enseñando (cambia con «Otra frase»)
 let vecesInforme = Math.floor(Math.random() * 3); // cada vez que se abre el informe salen otras frases (SPEC 3.14)
 /** @type {File|null} la imagen del informe abierto, lista antes del toque para que compartir no pierda el gesto en iOS */
 let informeArchivo = null;
@@ -1536,6 +1538,7 @@ const acciones = {
   'informe-compartir': () => {
     const f = informeArchivo;
     if (!f) return;
+    U.anota('informe', '', 'comparte');
     if (navigator.canShare?.({ files: [f] })) {
       navigator.share({ files: [f] }).catch(() => {
         /* la persona cerró el menú de compartir */
@@ -1573,10 +1576,20 @@ const acciones = {
     refresca(false);
     if (V.buscando) $('#q')?.focus();
   },
-  invitar: () => abreHoja(hojaInvitar(grupoActual())),
+  // Invitar: cada vez que se abre sale una frase al azar; «Otra frase» la cambia. Se anota el tono enviado.
+  invitar: () => {
+    const g = grupoActual();
+    fraseInvita = otraInvitacion(null, frasesDe(g));
+    abreHoja(hojaInvitar(g, mensajeDe(g, fraseInvita)));
+  },
+  'otra-invita': () => {
+    const g = grupoActual();
+    fraseInvita = otraInvitacion(fraseInvita, frasesDe(g));
+    repintaHoja(hojaInvitar(g, mensajeDe(g, fraseInvita)));
+  },
   wa: async () => {
-    const texto = mensajeDe(grupoActual());
-    U.anota('invita', '', 'whatsapp');
+    const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
+    U.anota('invita', tono, 'whatsapp');
     cierraHoja();
     if (navigator.share) {
       try {
@@ -1599,7 +1612,7 @@ const acciones = {
   },
   regenerar: () => {
     cambia('Enlace nuevo. El anterior ya no sirve', () => A.regeneraEnlace(V.gid), { cerrar: false });
-    repintaHoja(hojaInvitar(grupoActual()));
+    repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0)));
   },
 
   // Gasto: nuevo, editar, detalle
