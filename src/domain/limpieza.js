@@ -4,11 +4,12 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.7';
-import { fotoValida } from './perfil.js?v=0.9.7';
-import { propiasValidas } from './propias.js?v=0.9.7';
-import { lugarLimpio } from './mapa.js?v=0.9.7';
-import { MONEDAS } from './monedas.js?v=0.9.7';
+import { ticketValido } from './tickets.js?v=0.9.8';
+import { fotoValida } from './perfil.js?v=0.9.8';
+import { propiasValidas } from './propias.js?v=0.9.8';
+import { lugarLimpio } from './mapa.js?v=0.9.8';
+import { MONEDAS } from './monedas.js?v=0.9.8';
+import { reglaLimpia } from './repetir.js?v=0.9.8';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -120,6 +121,7 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
       };
       if (x.ticket !== undefined) limpio.ticket = ticketValido(x.ticket, g.id); // la foto del ticket (SPEC 3.3)
       if (x.original !== undefined) limpio.original = originalLimpio(x.original); // pagado en otra moneda (SPEC 3.26)
+      if (x.repite !== undefined) limpio.repite = id(x.repite); // sale de un gasto que se repite (grupos Casa)
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
       for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
       for (const k of ['fijos', 'revision', 'editado', 'eliminado']) if (!(k in x)) delete limpio[k]; // no se añaden campos que no estaban
@@ -169,6 +171,14 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
   if ('moneda' in g) limpio.moneda = MONEDAS[g.moneda] ? g.moneda : 'EUR';
   if ('yo' in g) limpio.yo = esMiembro(g.yo);
   if ('categorias' in g) limpio.categorias = propias;
+  // Tipo de Triki: «casa» (Casa o recurrente); sin tipo, Viaje o plan.
+  if (g.tipo === 'casa') limpio.tipo = 'casa';
+  else delete limpio.tipo;
+  // Gastos que se repiten (solo en Casa): cada regla, en su forma; las que no sirven se quitan.
+  if ('repetidos' in g) {
+    const ids = new Set();
+    limpio.repetidos = (Array.isArray(g.repetidos) ? g.repetidos : []).map((r) => reglaLimpia(r, esMiembro, categorias)).filter((r) => r && !ids.has(r.id) && ids.add(r.id)).slice(0, 50);
+  }
   for (const k of ['codigo', 'creador']) if (!(k in g)) delete limpio[k];
   return limpio;
 }

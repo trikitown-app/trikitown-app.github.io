@@ -1,7 +1,8 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { fusionaPropias } from './propias.js?v=0.9.7';
+import { fusionaPropias } from './propias.js?v=0.9.8';
+import { fusionaRepetidos } from './repetir.js?v=0.9.8';
 
 const fecha = (x) => x.modificado ?? x.creado ?? '';
 
@@ -17,6 +18,8 @@ const fecha = (x) => x.modificado ?? x.creado ?? '';
  * - Historial: solo crece, así que se suman las entradas de los dos lados, por hora.
  * - Pagos marcados: los de los dos lados (el almacén descarta después los que ya no existan).
  * - Categorías propias: las de los dos lados, sin repetir.
+ * - Tipo de Triki: se elige al crear y no cambia; si un lado lo tiene, se queda.
+ * - Gastos que se repiten: los de los dos lados; si una regla está en ambos, gana el cambio más reciente.
  */
 export function fusiona(local, remoto) {
   const { yo, ...mio } = local;
@@ -54,5 +57,7 @@ export function fusiona(local, remoto) {
     historial: todo,
     pagados: [...new Set([...(remoto.pagados ?? []), ...(mio.pagados ?? [])])],
     ...(remoto.categorias || mio.categorias ? { categorias: fusionaPropias(remoto.categorias, mio.categorias) } : {}),
+    ...(remoto.tipo || mio.tipo ? { tipo: remoto.tipo ?? mio.tipo } : {}),
+    ...(remoto.repetidos || mio.repetidos ? { repetidos: fusionaRepetidos(remoto.repetidos, mio.repetidos) } : {}),
   };
 }

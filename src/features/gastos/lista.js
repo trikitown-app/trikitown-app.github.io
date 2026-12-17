@@ -1,10 +1,11 @@
 // Pestaña Gastos: buscador con Invitar y Mi ficha, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.9.7';
-import { catInfo } from '../../lib/categorias.js?v=0.9.7';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.7';
-import { partesDe } from '../../domain/saldos.js?v=0.9.7';
-import { formato } from '../../domain/dinero.js?v=0.9.7';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.7';
+import * as A from '../../lib/almacen.js?v=0.9.8';
+import { catInfo } from '../../lib/categorias.js?v=0.9.8';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.8';
+import { partesDe } from '../../domain/saldos.js?v=0.9.8';
+import { formato } from '../../domain/dinero.js?v=0.9.8';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.8';
+import { listaFijos } from './fijos.js?v=0.9.8';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? 'a medida' : `entre ${x.participantes.length}`);
@@ -13,7 +14,7 @@ export const entreDe = (x) => (x.fijos ? 'a medida' : `entre ${x.participantes.l
 export function filaGasto(g, x, derecha) {
   const c = catInfo(g, A.catDe(x));
   const pago = x.pagador === g.yo ? 'Pagaste tú' : `Pagó ${esc(A.miembro(g, x.pagador).nombre)}`;
-  const marca = x.revision ? ' · <span class="neg">en revisión</span>' : x.editado ? ' · editado' : '';
+  const marca = (x.repite ? ' · fijo' : '') + (x.revision ? ' · <span class="neg">en revisión</span>' : x.editado ? ' · editado' : '');
   const clip = x.ticket ? `<span class="clip" role="img" aria-label="con foto del ticket">${icono(I.clip)}</span>` : '';
   return `<div class="sw"><span class="hint hl">Editar</span><span class="hint hr">Eliminar</span>
     <button class="row" data-a="detalle" data-v="${x.id}"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span>
@@ -56,6 +57,7 @@ export function tabGastos(g, k, V) {
   return `${ofrecerAcceso ? `<div class="card aire"><div><div class="t">Guarda tu acceso</div><p class="mut peq">Entra con correo o Google para tener este grupo en cualquier dispositivo.</p></div><div class="botones"><button class="btn pri" data-a="acceso">Guardar acceso</button><button class="btn" data-a="no-acceso">Ahora no</button></div></div>` : ''}
     ${V.buscando || V.q ? `<div class="fila"><input class="inp" id="q" type="search" enterkeyhint="search" placeholder="Buscar gasto" aria-label="Buscar gastos por concepto, categoría o persona" value="${esc(V.q)}"></div>` : ''}
     ${enRevision ? `<button class="row banner" data-a="pestana" data-v="actividad"><span class="g">${cuantos(enRevision, 'gasto en revisión', 'gastos en revisión')}</span><span class="neg">Ver</span></button>` : ''}
+    ${A.esCasa(g) && !V.q ? listaFijos(g) : ''}
     <div id="lista" class="col" style="gap:var(--gap)">${listaGastos(g, k, V)}</div>
     ${k.vivos.length && !A.ajuste('gestoVisto') ? '<p class="mut centro">Desliza un gasto: a la izquierda para eliminarlo, a la derecha para editarlo.</p>' : ''}`;
 }

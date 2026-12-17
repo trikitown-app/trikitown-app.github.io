@@ -1,13 +1,14 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.7';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.7';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.7';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.7';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.7';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.7';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.7';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.7';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.7';
+import * as A from '../../lib/almacen.js?v=0.9.8';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.8';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.8';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.8';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.8';
+import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.8';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.8';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.8';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.8';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.8';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -234,12 +235,15 @@ export function hojaGasto(g, F, usadas = []) {
   const reparto = g.miembros.map((m) => filaReparto(g, F, m, parte, auto)).join('');
   const categorias = F.cat ? opcionesCategoria(g, F, chip) : '';
   // El importe se escribe en un campo invisible encima de la tarjeta: así sale el teclado numérico del móvil y se ve con el punto de los miles.
+  const pendiente = F.pendiente ? g.repetidos?.find((r) => r.id === F.pendiente.regla) : null;
   return `<div class="grab"></div><h1>${F.id ? 'Editar gasto' : 'Nuevo gasto'}</h1>
+    ${pendiente ? avisoPendiente(pendiente, F.pendiente.fecha) : ''}
     <div class="importe-caja"><label class="importe"><span class="sec cab-importe">Importe</span>
       <span class="big" id="f-importe" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
       <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="Importe en ${esc(nombreMoneda(monedaPanel(F)))}" value="${esc(F.importe)}"></label>${chipMoneda(F)}${menuMoneda(g, F, usadas)}</div>
     ${lineaCambio(F)}${listaMonedas(g, F)}
     <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="Concepto" placeholder="¿En qué? Ej.: cena" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div>${botonCategoria(g, F)}${categorias}</div>
+    ${A.esCasa(g) && !F.id && !F.pendiente ? bloqueRepite(F.rep ?? null) : ''}
     <div class="col"><div class="sec">Pagado por</div><div class="carril">${pagan}</div></div>
     <div class="col"><div class="cab-reparto"><div class="sec">${tituloReparto(g, F)}</div>${chip('fparte', 'todos', todos, 'Todos', 'acento')}</div>
       <div class="card reparto${F.aMano ? ' a-mano' : ''}">${reparto}</div>${botonAMano(g, F)}</div>

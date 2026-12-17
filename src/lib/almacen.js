@@ -1,18 +1,19 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.7';
-import { monedaValida } from '../domain/monedas.js?v=0.9.7';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.7';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.8';
+import { monedaValida } from '../domain/monedas.js?v=0.9.8';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.8';
 export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.9.7';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.7';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.7';
-import * as N from './nube.js?v=0.9.7';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.7';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.7';
-import { grupoDemo } from './demo.js?v=0.9.7';
-import { hoy } from './fechas.js?v=0.9.7';
+import { fusiona } from '../domain/fusion.js?v=0.9.8';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.8';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.8';
+import * as N from './nube.js?v=0.9.8';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.8';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.8';
+import { grupoDemo } from './demo.js?v=0.9.8';
+import { hoy } from './fechas.js?v=0.9.8';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.8';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -541,7 +542,7 @@ export const monedaDe = (g) => monedaValida(g?.moneda);
 /** ¿Tiene algún gasto sin eliminar? Las deudas saldadas también cuentan: van en su moneda. */
 export const conGastos = (g) => (g?.gastos ?? []).some((x) => !x.eliminado);
 
-export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null, moneda = 'EUR' }) {
+export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null, moneda = 'EUR', tipo = 'viaje' }) {
   const miembros = [yo, ...otros].map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: i === 0 ? avatar : null }));
   const g = {
     id: nuevoId(),
@@ -558,6 +559,7 @@ export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, luga
   };
   if (icono) g.icono = icono;
   if (lugarLimpio(lugar)) g.lugar = lugarLimpio(lugar);
+  if (tipo === 'casa') Object.assign(g, { tipo: 'casa', repetidos: [] });
   ponFotoEn(g);
   anota(g, 'grupo', null, null, otros.length);
   E.grupos.unshift(g);
@@ -676,7 +678,10 @@ export function regeneraEnlace(gid) {
  *   `nueva`: categoría escrita a mano en el panel; si es la elegida, se añade a las del grupo (o se usa la que ya tenga ese nombre).
  * @param {string|null} [id] si viene, se edita ese gasto
  */
-export function guardaGasto(gid, datos, id = null) {
+/**
+ * @param {object} [extra] solo en un gasto nuevo: `id`, `fecha` y `repite` de un gasto que sale de una regla (grupos Casa)
+ */
+export function guardaGasto(gid, datos, id = null, extra = {}) {
   const g = grupo(gid);
   const catIA = categoriaPorReglas(datos.concepto);
   const { nueva, ...resto } = datos;
@@ -706,7 +711,7 @@ export function guardaGasto(gid, datos, id = null) {
     gasto.revision = g.miembros.length > 1 && comparaEdicion(original, fotoDe(gasto)).hay ? { tipo: 'edicion', autor: g.yo, antes: original } : null;
     anota(g, 'edicion', gasto, foto.importe, gasto.importe);
   } else {
-    gasto = { id: nuevoId(), ...datos, catIA, fecha: hoy(), creado: new Date().toISOString(), editado: false, eliminado: false, revision: null };
+    gasto = { id: nuevoId(), ...datos, catIA, fecha: hoy(), creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, ...extra };
     if (!gasto.ticket) delete gasto.ticket;
     if (!gasto.original) delete gasto.original;
     g.gastos.push(gasto);
@@ -718,6 +723,105 @@ export function guardaGasto(gid, datos, id = null) {
 }
 
 /** Borrado lógico: el gasto se queda guardado y se puede restaurar desde el historial. */
+// ---------- Gastos que se repiten (grupos «Casa o recurrente») ----------
+
+/** ¿El grupo es de tipo Casa o recurrente? */
+export const esCasa = (g) => g?.tipo === 'casa';
+/** Las reglas que siguen en marcha. */
+export const repetidos = (g) => (g?.repetidos ?? []).filter((r) => r.activa);
+
+/**
+ * Guarda un gasto nuevo que se repite: el de hoy y la regla para los siguientes.
+ * @param {{ cada: number, unidad: 'd'|'s'|'m', dia: number, variable: boolean }} cada
+ */
+export function creaRepetido(gid, datos, cada) {
+  const g = grupo(gid);
+  if (!esCasa(g) || !cadaValido(cada.cada, cada.unidad, cada.dia)) return guardaGasto(gid, datos);
+  const rid = nuevoId();
+  const fecha = hoy();
+  const gasto = guardaGasto(gid, datos, null, { id: `${rid}-${fecha}`, repite: rid });
+  const ahora = new Date().toISOString();
+  const regla = { id: rid, concepto: gasto.concepto, importe: gasto.importe, variable: !!cada.variable, cada: cada.cada, unidad: cada.unidad, dia: cada.dia, desde: fecha, hasta: fecha,
+    pagador: gasto.pagador, participantes: [...gasto.participantes], fijos: gasto.fijos ?? null, categoria: gasto.categoria, activa: true, creado: ahora, modificado: ahora };
+  (g.repetidos ??= []).push(regla);
+  anota(g, 'repite', gasto, null, null, textoRegla(regla));
+  guarda();
+  return gasto;
+}
+
+/** Cambia cada cuánto, qué día, el importe o quién paga de una regla. Lo ya apuntado no se toca. */
+export function cambiaRepetido(gid, rid, cambios) {
+  const g = grupo(gid);
+  const r = g?.repetidos?.find((x) => x.id === rid);
+  if (!r) return false;
+  const nuevo = { ...r, ...cambios };
+  if (!cadaValido(nuevo.cada, nuevo.unidad, nuevo.dia)) return false;
+  // Con otro calendario, se cuenta desde lo último apuntado para no repetir ni saltarse nada.
+  if (nuevo.cada !== r.cada || nuevo.unidad !== r.unidad || nuevo.dia !== r.dia) nuevo.desde = r.hasta;
+  nuevo.variable = nuevo.variable || !nuevo.importe;
+  nuevo.modificado = new Date().toISOString();
+  Object.assign(r, nuevo);
+  anota(g, 'repite-cambio', null, null, null, textoRegla(r), { concepto: r.concepto });
+  guarda();
+  return true;
+}
+
+/** Deja de repetir un gasto. Lo ya apuntado se queda. */
+export function quitaRepetido(gid, rid) {
+  const g = grupo(gid);
+  const r = g?.repetidos?.find((x) => x.id === rid);
+  if (!r) return;
+  Object.assign(r, { activa: false, modificado: new Date().toISOString() });
+  anota(g, 'repite-fin', null, null, null, null, { concepto: r.concepto });
+  guarda();
+}
+
+/** La próxima fecha de una regla de importe variable que ya ha llegado y está sin apuntar, o null. */
+export function pendienteDe(r, dia = hoy()) {
+  return r.variable && r.activa ? fechasEntre(r, r.hasta, dia, 1)[0] ?? null : null;
+}
+
+/** Apunta un gasto que llega de una regla en su fecha (los de importe variable, cuando alguien dice cuánto ha sido). */
+function apuntaDe(g, r, fecha, importe) {
+  const id = `${r.id}-${fecha}`;
+  if (fecha > r.hasta) r.hasta = fecha;
+  if (g.gastos.some((x) => x.id === id)) return null;
+  const gasto = { id, concepto: r.concepto, importe, pagador: r.pagador, participantes: [...r.participantes], fijos: fijosValidos(importe, r.participantes, r.fijos),
+    categoria: r.categoria, catIA: categoriaPorReglas(r.concepto), fecha, creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, repite: r.id };
+  g.gastos.push(gasto);
+  anota(g, 'alta', gasto, null, importe, null, { autor: r.pagador, auto: true });
+  return gasto;
+}
+
+/** Apunta un fijo de importe variable que ha llegado, con lo escrito en Nuevo gasto, en su fecha. */
+export function apuntaPendiente(gid, rid, fecha, datos) {
+  const g = grupo(gid);
+  const r = g?.repetidos?.find((x) => x.id === rid);
+  if (!r || g.gastos.some((x) => x.id === `${rid}-${fecha}`)) return guardaGasto(gid, datos);
+  if (fecha > r.hasta) r.hasta = fecha;
+  if (datos.importe) Object.assign(r, { importe: datos.importe, modificado: new Date().toISOString() }); // la próxima vez se enseña como aproximado
+  return guardaGasto(gid, datos, null, { id: `${rid}-${fecha}`, fecha, repite: rid });
+}
+
+/**
+ * Apunta solos los gastos fijos que han llegado hasta hoy, en los grupos Casa en los que estoy.
+ * Los de importe variable esperan a que alguien diga cuánto han sido. Devuelve cuántos ha apuntado.
+ */
+export function apuntaRepetidos(dia = hoy()) {
+  let n = 0;
+  for (const g of E.grupos) {
+    if (!esCasa(g) || !g.yo || esEjemplo(g)) continue;
+    let antes = n;
+    for (const r of repetidos(g)) {
+      if (r.variable || !g.miembros.some((m) => m.id === r.pagador)) continue;
+      for (const f of fechasEntre(r, r.hasta, dia)) if (apuntaDe(g, r, f, r.importe)) n++;
+    }
+    if (n > antes) recalculaPagos(g);
+  }
+  if (n) guarda();
+  return n;
+}
+
 export function eliminaGasto(gid, id) {
   const g = grupo(gid);
   const gasto = g.gastos.find((x) => x.id === id);

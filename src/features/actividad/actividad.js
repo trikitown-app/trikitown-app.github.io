@@ -1,18 +1,21 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.7';
-import * as A from '../../lib/almacen.js?v=0.9.7';
-import { momento } from '../../lib/fechas.js?v=0.9.7';
-import { formato } from '../../domain/dinero.js?v=0.9.7';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.7';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.7';
-import { catInfo } from '../../lib/categorias.js?v=0.9.7';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.8';
+import * as A from '../../lib/almacen.js?v=0.9.8';
+import { momento } from '../../lib/fechas.js?v=0.9.8';
+import { formato } from '../../domain/dinero.js?v=0.9.8';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.8';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.8';
+import { catInfo } from '../../lib/categorias.js?v=0.9.8';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
   const c = `<b>${esc(h.concepto ?? '')}</b>`;
   const v = (el, tu) => (yo ? tu : el);
   switch (h.tipo) {
-    case 'alta': return `${v('añadió', 'añadiste')} ${c} · ${formato(h.despues)}`;
+    case 'alta': return h.auto ? `Se apuntó solo ${c} · ${formato(h.despues)}` : `${v('añadió', 'añadiste')} ${c} · ${formato(h.despues)}`;
+    case 'repite': return `${v('hizo fijo', 'hiciste fijo')} ${c}${h.nota ? `: ${esc(h.nota.toLowerCase())}` : ''}`;
+    case 'repite-cambio': return `${v('cambió', 'cambiaste')} el fijo ${c}${h.nota ? `: ${esc(h.nota.toLowerCase())}` : ''}`;
+    case 'repite-fin': return `${v('dejó', 'dejaste')} de repetir ${c}`;
     case 'edicion':
       if (h.vuelta) return `${v('devolvió', 'devolviste')} ${c} a como estaba${h.antes !== h.despues ? `: ${formato(h.antes)} → ${formato(h.despues)}` : ''}`;
       return `${v('editó', 'editaste')} ${c}${h.antes !== h.despues ? `: ${formato(h.antes)} → ${formato(h.despues)}` : ''}`;
@@ -114,7 +117,7 @@ export function tabActividad(g, k) {
       // En un alta, quien apunta puede no ser quien paga: se dice quién pagó y se enseña a la derecha.
       const pagador = h.tipo === 'alta' ? g.gastos.find((x) => x.id === h.gasto)?.pagador : null;
       return `<div class="row arriba">${avatar(A.miembro(g, h.autor), 32)}
-      <span class="g peq">${esc(A.quien(g, h.autor))} ${textoDe(g, h, h.autor === g.yo)}<br><span class="mut">${pagador ? `${pagador === g.yo ? 'Pagaste tú' : `Pagó ${esc(A.miembro(g, pagador).nombre)}`} · ` : ''}${momento(h.hora)}</span></span>
+      <span class="g peq">${h.auto ? '' : `${esc(A.quien(g, h.autor))} `}${textoDe(g, h, h.autor === g.yo)}<br><span class="mut">${pagador ? `${pagador === g.yo ? 'Pagaste tú' : `Pagó ${esc(A.miembro(g, pagador).nombre)}`} · ` : ''}${momento(h.hora)}</span></span>
       ${pagador ? `<span class="paga">${avatar(A.miembro(g, pagador), 28)}pagó</span>` : ''}
       ${restaurable.has(h.id) ? `<button class="chip t44" data-a="restaurar" data-v="${h.gasto}">Restaurar</button>` : ''}</div>`;
     }).join('') || '<div class="row mut">Aquí aparecerá todo lo que pase en el grupo.</div>'}</div>`;

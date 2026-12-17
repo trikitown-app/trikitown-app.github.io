@@ -851,3 +851,40 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .chips-mon { display: flex; flex-wrap: wrap; gap: 8px; max-height: 196px; overflow-y: auto; }
 .chips-mon .chip { font-weight: 500; }
 .r .orig { font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
+
+/* Tipos de Triki: «Nuevo grupo» en dos pasos, con dos tarjetas para elegir Viaje o plan / Casa o recurrente. */
+.pasos { display: inline-flex; gap: 6px; }
+.pasos i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background-color var(--t-press) ease, width var(--t-press) var(--ease-out); }
+.pasos i.on { width: 18px; border-radius: 4px; background: var(--acc); }
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tipo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; border-radius: var(--r-card); background: var(--card); border: 1.5px solid var(--line); text-align: left; transition: border-color var(--t-press) ease, transform var(--t-press) var(--ease-out); }
+.tipo:active { transform: scale(.98); }
+.tipo.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--card)); }
+.tipo .tipo-ic { display: inline-flex; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 10px; align-items: center; justify-content: center; background: var(--chip); color: var(--mut); }
+.tipo.on .tipo-ic { background: var(--acc-fill); color: var(--tx-on-fill); }
+.tipo .tipo-ic .ico { width: 18px; height: 18px; }
+.tipo .t { font-weight: 600; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
+.tipo .mut { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+
+/* Desplegables (gastos que se repiten): el selector del sistema, con forma de chip y su flecha. */
+.dds { display: inline-flex; gap: 8px; }
+.dd { position: relative; display: inline-flex; }
+.dd select { appearance: none; -webkit-appearance: none; height: 36px; padding: 0 30px 0 12px; border: 0; border-radius: 10px; background: var(--chip); color: var(--tx); font: inherit; font-size: var(--fs-input); letter-spacing: var(--ls-input); font-weight: 600; }
+.dd select:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.dd::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--mut); border-bottom: 1.6px solid var(--mut); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.card.repite .row.aj { gap: 12px; }
+.card.resumen { padding: 16px; text-align: center; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 700; color: var(--acc); }
+.inp.fino-imp { width: 120px; height: 36px; text-align: right; }
+
+/* Gastos fijos arriba en Gastos: filas finas de una línea, para que no ocupen la pantalla. */
+.card.fijos { padding: 4px 0; }
+.fino { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--touch); padding: 0 16px; font-size: var(--fs-small); letter-spacing: var(--ls-small); text-align: left; color: var(--tx); }
+.fino:not(:first-child) { border-top: 1px solid var(--line); }
+.fino:active { background: var(--glass-pill); }
+.fino > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pos); }
+.fino > i.pend { background: var(--neg); }
+.fino .n { font-weight: 600; white-space: nowrap; }
+.fino .m { flex: 1; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fino .a { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fino .a.mut { font-weight: 400; }
+.fijos-vacio .wrap { justify-content: center; gap: 8px; margin-top: 12px; }
