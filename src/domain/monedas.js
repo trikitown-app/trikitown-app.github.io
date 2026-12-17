@@ -54,6 +54,10 @@ export function monedaDePais(iso) {
   return ZONA_EURO.includes(p) ? 'EUR' : PAISES[p] ?? 'EUR';
 }
 
+/** Las que no usan céntimos en los precios: en un ticket «1.200» son mil doscientos. */
+const SIN_CENTIMOS = new Set(['JPY', 'KRW', 'IDR', 'HUF', 'ISK']);
+export const usaCentimos = (m) => !SIN_CENTIMOS.has(m);
+
 export const simbolo = (m) => MONEDAS[monedaValida(m)][1];
 export const nombreMoneda = (m) => MONEDAS[monedaValida(m)][0];
 /** «euro (€)», «franco suizo (CHF)». */

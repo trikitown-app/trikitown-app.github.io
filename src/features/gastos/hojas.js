@@ -1,14 +1,15 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.9';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.9';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.9';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.9';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.9';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.9';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.9';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.9';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.9';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.9';
+import * as A from '../../lib/almacen.js?v=0.9.10';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.10';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.10';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.10';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.10';
+import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.10';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.10';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.10';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.10';
+import { filaTicket } from './ticket.js?v=0.9.10';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.10';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -17,6 +18,7 @@ import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.9';
  * `nueva`: la categoría propia escrita en este panel, que se añade al grupo al guardar. `escribe`: el campo para escribirla está abierto.
  * `aMano`: se ven las casillas de importes a mano (SPEC 3.3); `fijos`: lo escrito en ellas, por persona ("25" o "12,50").
  * `ticket`: la foto del ticket (ruta o foto local); `ticketUrl`: cómo se enseña; `subiendo`: aún se está preparando o subiendo.
+ * `tk`: la foto leída para repartir por líneas (SPEC 3.30, ver ticket.js); sin ella, nada.
  * Otra moneda (SPEC 3.26): `moneda` (null = la del grupo), `cambio` (unidades de la del grupo por una de la otra),
  * `fechaCambio` (la del BCE, o 'mano' si se escribió), `menuMon` (el menú corto abierto), `monedas` (la lista completa abierta),
  * `qMon` (lo buscado), `editaCambio`, `trayendo`. Mientras se apunta, todo el panel va en la moneda del gasto; al guardar se pasa a la del grupo.
@@ -242,7 +244,7 @@ export function hojaGasto(g, F, usadas = []) {
       <span class="big" id="f-importe" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
       <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="Importe en ${esc(nombreMoneda(monedaPanel(F)))}" value="${esc(F.importe)}"></label>${chipMoneda(F)}${menuMoneda(g, F, usadas)}</div>
     ${lineaCambio(F)}${listaMonedas(g, F)}
-    <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="Concepto" placeholder="¿En qué? Ej.: cena" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div>${botonCategoria(g, F)}${categorias}</div>
+    <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="Concepto" placeholder="¿En qué? Ej.: cena" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div><div id="f-lineas" aria-live="polite">${filaTicket(F)}</div>${botonCategoria(g, F)}${categorias}</div>
     ${A.esCasa(g) && !F.id && !F.pendiente ? bloqueRepite(F.rep ?? null) : ''}
     <div class="col"><div class="sec">Pagado por</div><div class="carril">${pagan}</div></div>
     <div class="col"><div class="cab-reparto"><div class="sec">${tituloReparto(g, F)}</div>${chip('fparte', 'todos', todos, 'Todos', 'acento')}</div>

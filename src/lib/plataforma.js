@@ -28,6 +28,25 @@ export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.me
   }
 }
 
+/** ¿Puede este dispositivo leer la foto de un ticket? Solo la app de iPhone, desde la versión que trae el lector. */
+export const hayLector = () => !!globalThis.webkit?.messageHandlers?.lector;
+
+/**
+ * Pide a la app los textos de una foto (ios/TrikiTown/Lector.swift). Se leen en el propio teléfono.
+ * @param {string} foto JPEG en base64, sin la cabecera `data:`
+ * @param {{ postMessage: (m: object) => Promise<any> }} [puente] el de la app, para poder probarlo
+ * @returns {Promise<import('../domain/ticket-lector.js').Trozo[]>} vacío si no se puede leer
+ */
+export async function leeTextosNativo(foto, puente = globalThis.webkit?.messageHandlers?.lector) {
+  const punto = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+  try {
+    const r = await puente?.postMessage({ foto });
+    return Array.isArray(r) ? r.filter((x) => typeof x?.t === 'string' && [x.tl, x.tr, x.bl, x.br].every(punto)) : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Dirección de la web para enlaces que se comparten o a los que se vuelve: dentro de la app, la publicada;
  * en el navegador, la de la página actual, sin `index.html`.

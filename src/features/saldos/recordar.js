@@ -2,9 +2,9 @@
 // La tarjeta es una imagen cuadrada que se comparte junto al texto: en WhatsApp llega como foto con
 // el importe bien grande, que es lo que una vista previa de enlace no puede enseñar desde GitHub Pages.
 // Lleva siempre los colores oscuros de la marca, aunque la app esté en modo claro: es una pieza de TrikiTown.
-import * as A from '../../lib/almacen.js?v=0.9.9';
-import { formato } from '../../domain/dinero.js?v=0.9.9';
-import { esc } from '../../ui/html.js?v=0.9.9';
+import * as A from '../../lib/almacen.js?v=0.9.10';
+import { formato } from '../../domain/dinero.js?v=0.9.10';
+import { esc } from '../../ui/html.js?v=0.9.10';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080

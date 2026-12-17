@@ -30,3 +30,19 @@ test('acceso nativo: cancelar no es un error, y sin puente o sin comprobante sí
   assert.ok('error' in (await pideAccesoNativo('google', { postMessage: async () => Promise.reject(new Error('x')) })));
   assert.ok('error' in (await pideAccesoNativo('apple', undefined)));
 });
+
+test('lector de tickets: manda la foto y solo deja pasar textos con sus esquinas', async () => {
+  const { leeTextosNativo } = await import('../src/lib/plataforma.js');
+  const bien = { t: 'CAFE', tl: [0, 0], tr: [40, 0], bl: [0, 20], br: [40, 20] };
+  const pedido = [];
+  const puente = { postMessage: async (m) => (pedido.push(m), [bien, { t: 'sin esquinas' }, { ...bien, tl: [0, null] }, null]) };
+  assert.deepEqual(await leeTextosNativo('abc', puente), [bien]);
+  assert.deepEqual(pedido, [{ foto: 'abc' }]);
+});
+
+test('lector de tickets: sin puente o con fallo no hay textos, pero no rompe', async () => {
+  const { leeTextosNativo, hayLector } = await import('../src/lib/plataforma.js');
+  assert.deepEqual(await leeTextosNativo('abc', undefined), []);
+  assert.deepEqual(await leeTextosNativo('abc', { postMessage: async () => Promise.reject(new Error('x')) }), []);
+  assert.equal(hayLector(), false);
+});

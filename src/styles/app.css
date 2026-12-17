@@ -254,7 +254,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - env(safe-area-inset-top) - var(--hueco-hoja));
   background: var(--glass-sheet); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet);
   -webkit-backdrop-filter: blur(var(--blur-sheet)) saturate(var(--sat)); backdrop-filter: blur(var(--blur-sheet)) saturate(var(--sat));
-  display: flex; flex-direction: column; gap: 16px; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 16px; overflow: hidden auto; overscroll-behavior: contain; /* la X de la foto del ticket sobresale: sin esto el panel se movía de lado */
   padding: 0 var(--pad-screen) calc(20px + env(safe-area-inset-bottom));
   transform: translateY(105%); visibility: hidden; outline: 0; z-index: 6;
   transition: transform var(--t-sheet) var(--ease-drawer), visibility 0s linear var(--t-sheet);
@@ -362,6 +362,93 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .ticket-mini { display: grid; place-items: center; width: 100%; height: var(--ticket-mini); padding: 0; border-radius: var(--r-field); overflow: hidden; background: var(--field); transition: transform var(--t-press) var(--ease-out); }
 .ticket-mini:active { transform: scale(.98); }
 .ticket-mini img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; } /* de un ticket se reconoce la cabecera */
+
+/* ---------- Repartir el ticket por líneas (SPEC 3.30) ---------- */
+/* La fila de «Nuevo gasto», bajo el concepto: la misma píldora que la categoría. */
+#hoja .col > #f-lineas { margin-top: -4px; }
+#hoja .col > #f-lineas:empty { display: none; }
+.tk-fila { --c: var(--acc); }
+p.tk-fila:active { transform: none; }
+.tk-fila .g > b + span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.tk-fila .g:has(> span) { padding: 6px 0; line-height: 1.3; }
+.tk-fila .tk-cambia { flex: none; color: var(--acc); font-weight: 600; }
+.tk-gira { width: 18px; height: 18px; margin: 0 6px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--acc) 25%, transparent); border-top-color: var(--acc); animation: gira var(--t-gira) linear infinite; }
+.tk-nada { padding: 8px 4px 4px; }
+
+/* El panel: a toda la altura, para que abrir una línea no lo haga crecer. */
+#hoja:has(> .tk) { height: 100%; }
+.tk { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.corta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mut-t { color: var(--mut); }
+.tk-cab { display: flex; align-items: center; margin: 0 -8px; text-align: center; }
+.tk-bot { flex: none; width: var(--touch); height: var(--touch); display: grid; place-items: center; }
+.tk-estado { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-card); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.tk-estado b, .tk-estado .peq { display: block; }
+.tk-s { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--bg); font-weight: 700; }
+.tk-ac { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-estado .tk-ac { margin-top: 10px; }
+.tk .chip { white-space: nowrap; }
+.tk-lista { border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); overflow: hidden; }
+.tk-ln { position: relative; }
+.tk-ln + .tk-ln::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--line); }
+.tk-ln.abre { background: var(--glass-line); }
+.tk-ln.dud { background: color-mix(in srgb, var(--neg) 7%, transparent); }
+.tk-fi { display: flex; align-items: center; padding-right: 2px; }
+.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 4px 8px 14px; text-align: left; transition: background var(--t-press); }
+.tk-toca:active { background: var(--glass-line); }
+.tk-n { font-weight: 600; }
+.tk-n em { font-style: normal; font-weight: 400; color: var(--mut); }
+.tk-quien { display: flex; align-items: center; gap: 8px; min-width: 0; height: 22px; color: var(--mut); font-size: var(--fs-small); letter-spacing: var(--ls-small); white-space: nowrap; }
+.tk-caras { display: flex; flex: none; }
+.tk-caras .av { width: 22px; height: 22px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); box-shadow: 0 0 0 2px var(--bg-sheet); }
+.tk-caras .av + .av { margin-left: -5px; }
+.tk-caras .tk-sobran { background: var(--chip); color: var(--tx); }
+.tk-precio { flex: none; min-width: 68px; height: var(--touch); padding: 0 12px 0 6px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
+.tk-precio > span { border-bottom: 1px dotted var(--mut); }
+.tk-precio.mal { color: var(--neg); font-weight: 600; }
+.tk-precio.mal > span { border-color: var(--neg); }
+.tk-tic { display: flex; color: var(--pos); }
+.tk-tic .ico { width: 15px; height: 15px; stroke-width: 2.6; }
+.tk-tic.tuyo { color: var(--mut); }
+.tk-tic.tuyo .ico { stroke-width: 2; }
+.tk-separa { flex: none; height: var(--touch); display: grid; place-items: center; }
+.tk-separa span { padding: 5px 10px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 600; }
+/* De quién es la línea abierta. */
+.tk-elige { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); padding: 0 8px 10px; }
+.tk-cara { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); color: var(--mut); transition: transform var(--t-press) var(--ease-out); }
+.tk-cara:active { transform: scale(.97); }
+.tk-cara .corta { max-width: 100%; }
+.tk-cara.on { color: var(--tx); font-weight: 600; }
+.tk-cara .tk-todos { background: var(--acc-fill); }
+.tk-cara:not(.on) .av:not(.em, .foto) { background: var(--chip); color: var(--mut); }
+.tk-cara:not(.on) .av:is(.em, .foto) { opacity: .45; }
+/* Corregir una línea o el total; y por qué hay que mirarla. */
+.tk-ed { display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 8px; padding: 2px 14px 12px; }
+/* Al salir el teclado, la app sube el campo lo justo para verlo (ajustaAlto): con este margen se ven también «Hecho» y «Quitar línea». */
+#hoja .tk-ed .inp { height: var(--touch); padding: 0 12px; background: var(--glass-pill); scroll-margin-bottom: calc(var(--touch) + 28px); }
+#hoja .tk-ed .inp:not(:focus) { box-shadow: none; }
+.tk-ed .num { text-align: right; font-variant-numeric: tabular-nums; }
+#hoja #tk-u { padding: 0 6px; text-align: center; }
+.tk-ed-total { grid-template-columns: 1fr 130px; }
+.tk-ed-total .chip { justify-self: start; }
+.tk-fuera { color: var(--neg); }
+.tk-rev { display: grid; gap: 8px; padding: 0 14px 12px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-rev .chip:not(.on) { color: var(--tx); }
+.tk-mas { display: flex; align-items: center; gap: 10px; min-height: var(--touch); margin: -4px 0; padding: 0 6px; color: var(--acc); font-weight: 600; transition: opacity var(--t-press); }
+.tk-mas:active { opacity: .6; }
+.tk-total { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 2px 0 14px; font-weight: 600; }
+/* Abajo, siempre a la vista. Mientras se corrige un precio se quita: con el teclado abierto taparía el campo. */
+.tk-pie { position: sticky; z-index: 1; bottom: calc(-20px - env(safe-area-inset-bottom)); margin: auto calc(-1 * var(--pad-screen)) calc(-20px - env(safe-area-inset-bottom)); padding: 12px var(--pad-screen) calc(20px + env(safe-area-inset-bottom)); background: var(--bg-sheet); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet); }
+.tk.edita .tk-pie { display: none; }
+.tk-pie .btn { width: 100%; }
+.tk-pie .btn[aria-disabled] { background: var(--chip); color: var(--mut); box-shadow: none; opacity: 1; }
+.tk-marcador { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 20px; margin: 0 2px 8px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-dock { gap: 0; margin-bottom: 12px; }
+.tk-per { flex: 1 0 56px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); color: var(--mut); }
+.tk-per .av { margin-bottom: 3px; }
+.tk-per .corta { max-width: 56px; }
+.tk-per b { color: var(--tx); font-weight: 600; }
+.tk-per b.neg { color: var(--neg); }
 
 /* Visor a pantalla completa: la foto entra con un pequeño zoom y se va hacia abajo con el dedo. */
 #visor {
