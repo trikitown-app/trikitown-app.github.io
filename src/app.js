@@ -42,6 +42,7 @@ import { resumenWidgets } from './domain/widgets.js?v=0.9.8';
 import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.8';
 import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.8';
 import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.8';
+import { tipoError } from './lib/errores.js?v=0.9.8';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -89,6 +90,8 @@ const avatarNuevo = (donde, avatar = null) => ({ donde, avatar, cat: categoriaDe
 
 const grupoActual = () => (V.gid ? A.grupo(V.gid) : null);
 const enEjemplo = () => (V.vista === 'grupo' || V.vista === 'persona') && A.esEjemplo(grupoActual());
+// Nombre de la pantalla para las estadísticas de uso. Una pantalla del grupo de ejemplo no se cuenta: queda sin nombre.
+const pantallaUso = () => (enEjemplo() ? '' : V.vista === 'grupo' ? V.pestana : V.vista === 'persona' ? 'ficha' : V.vista);
 
 // ---------- Respuesta háptica ----------
 
@@ -218,8 +221,7 @@ function refresca(anim = false) {
   if (anim) cuenta($(`#v-${V.vista}`));
   revelaAlDeslizar($(`#v-${V.vista}`), anim);
   enciendeCielo($(`#v-${V.vista}`));
-  // Una pantalla del grupo de ejemplo no se cuenta: queda como pantalla sin nombre.
-  U.pantalla(enEjemplo() ? '' : V.vista === 'grupo' ? V.pestana : V.vista === 'persona' ? 'ficha' : V.vista);
+  U.pantalla(pantallaUso());
   ensenaPistas();
   if (V.vista === 'grupo') T.limpia(grupoActual()); // fotos de tickets que ya no usa nadie, una vez al día
   if (V.vista === 'acceso') montaGoogle($('#g-boton'), (token, nonce) => conCuenta(() => N.entraGoogleToken(token, nonce), () => U.anota('cuenta', '', 'google')));
@@ -2248,8 +2250,18 @@ U.anota('abre', '', instalada() ? 'instalada' : 'navegador');
 document.addEventListener('visibilitychange', () => (document.hidden ? U.pausa() : U.sigue()));
 addEventListener('pagehide', () => U.pausa());
 setInterval(U.vacia, 30_000);
-addEventListener('error', () => U.anota('error'));
-addEventListener('unhandledrejection', () => U.anota('error'));
+// Cada error se cuenta con su tipo (una palabra de una lista fija, nunca el mensaje) y la pantalla en la que pasó.
+const anotaError = (e) => {
+  let donde = '';
+  try {
+    donde = pantallaUso();
+  } catch {
+    // si falla al saber la pantalla, se cuenta sin ella
+  }
+  U.anota('error', donde, tipoError(e));
+};
+addEventListener('error', (ev) => anotaError(ev.error ?? ev.message));
+addEventListener('unhandledrejection', (ev) => anotaError(ev.reason));
 // Al volver de Google o de un enlace de correo, la sesión llega en la dirección: no se limpia hasta que la nube la ha leído.
 const vuelveDeCuenta = /access_token=|error_description=|[?&#]code=/.test(location.href);
 if (!vuelveDeCuenta) history.replaceState({ ...V }, '', location.pathname);
