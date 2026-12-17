@@ -1,13 +1,20 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.9.6';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.6';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.6';
-import { baseWeb } from '../../lib/plataforma.js?v=0.9.6';
+import * as A from '../../lib/almacen.js?v=0.9.7';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.7';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.7';
+import { baseWeb } from '../../lib/plataforma.js?v=0.9.7';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.7';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => `${baseWeb()}?g=${g.codigo}`;
 
-export const mensajeDe = (g) => `Únete a «${g.nombre}» en TrikiTown y apunta tus gastos: ${enlaceDe(g)}`;
+/** Cuántas frases de invitación valen para este grupo (la de los gastos, solo si ya tiene). */
+export const frasesDe = (g) => disponibles(A.cuentas(g).vivos.length).length;
+
+/** El mensaje de invitación número `i`, con quién invita, el icono y cuántos gastos lleva el grupo. */
+export function mensajeDe(g, i = 0) {
+  return invitacion({ quien: A.miembro(g, g.yo)?.nombre, grupo: g.nombre, icono: g.icono, gastos: A.cuentas(g).vivos.length, enlace: enlaceDe(g) }, i);
+}
 
 /** Saca el código de un enlace pegado (o del propio código). */
 export function codigoDe(texto) {
@@ -15,10 +22,13 @@ export function codigoDe(texto) {
   return /[?&]g=([^&#\s]+)/.exec(t)?.[1] ?? /\/g\/([^/?#\s]+)/.exec(t)?.[1] ?? (/^[\w-]{6,}$/.test(t) ? t : null);
 }
 
-export function hojaInvitar(g) {
+/** @param {{ texto: string }} m el mensaje que se va a enviar */
+export function hojaInvitar(g, m) {
+  const [frase, enlace] = m.texto.split('\n\n');
   return `<div class="grab"></div><h1>Invitar a ${esc(g.nombre)}</h1>
     <p class="mut peq">Quien abra el enlace entra como invitado: elige su nombre y ya puede apuntar gastos. Sin registro.</p>
-    <div class="card mensaje">Únete a «${esc(g.nombre)}» en TrikiTown y apunta tus gastos:<br><span class="acc">${esc(enlaceDe(g))}</span></div>
+    <div class="card mensaje">${esc(frase)}<br><span class="acc">${esc(enlace)}</span></div>
+    ${frasesDe(g) > 1 ? '<button class="enlace" data-a="otra-invita">Otra frase</button>' : ''}
     <div class="botones"><button class="btn pri" data-a="wa">Enviar por WhatsApp</button><button class="btn fijo" data-a="copiar">Copiar enlace</button></div>
     ${g.yo === g.creador ? '<button class="enlace" data-a="regenerar">Cambiar el enlace por uno nuevo</button>' : ''}`;
 }
