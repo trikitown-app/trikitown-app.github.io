@@ -30,7 +30,8 @@ import { intro } from './features/intro/intro.js?v=0.9.7';
 import { hojaPagar } from './features/saldos/saldos.js?v=0.9.7';
 import { alternaTodos } from './domain/reparto.js?v=0.9.7';
 import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.7';
-import { recordatorio, otraFrase } from './domain/recordatorio.js?v=0.9.7';
+import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.7';
+import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.7';
 import * as N from './lib/nube.js?v=0.9.7';
 import * as U from './lib/uso.js?v=0.9.7';
 import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.7';
@@ -75,6 +76,7 @@ let buscando = null; // código de enlace que se está pidiendo al servidor
 let ocupado = false; // hay una petición de cuenta en curso: no se lanza otra
 let GU = null; // guía de instalación abierta: { paso, codigo, manual, hecha }
 let ultimaFrase = null; // frase del último recordatorio por WhatsApp, para no repetirla
+let REC = null; // recordatorio abierto: { gid, clave, nivel, dias, texto, archivo }
 let fraseInvita = null; // frase de invitación que se está enseñando (cambia con «Otra frase»)
 let vecesInforme = Math.floor(Math.random() * 3); // cada vez que se abre el informe salen otras frases (SPEC 3.14)
 /** @type {File|null} la imagen del informe abierto, lista antes del toque para que compartir no pierda el gesto en iOS */
@@ -691,6 +693,23 @@ function pintaAvatar() {
 let relojAviso;
 let fotoDeshacer = null;
 /** Aviso inferior. Con `foto` (estado anterior) ofrece "Deshacer" durante 4,5 s. */
+/** El mensaje de recordatorio con la frase elegida. */
+function textoRecordatorio(g, p, nivel, dias) {
+  return recordatorio({ deudor: A.miembro(g, p.de).nombre, cobra: A.miembro(g, g.yo).nombre, importe: p.importe, grupo: g.nombre, enlace: enlaceDe(g), dias }, ultimaFrase, nivel);
+}
+
+/** Apunta que se ha enviado el recordatorio abierto: sube el tono del siguiente y lo cuenta en las estadísticas. */
+function recordado(como) {
+  const ahora = Date.now();
+  const clave = `${REC.gid}|${REC.clave}`;
+  const todos = { ...(A.ajuste('recordados') ?? {}) };
+  for (const [k, h] of Object.entries(todos)) if (ahora - h.ultimo > OLVIDO) delete todos[k];
+  todos[clave] = anotaEnvio(todos[clave], ahora);
+  A.ponAjuste('recordados', todos);
+  U.anota('recuerda', NIVELES[REC.nivel], como);
+  REC = null;
+}
+
 /** Descarga un fichero generado en el dispositivo (la imagen del informe). */
 function guardaImagen(f) {
   const url = URL.createObjectURL(f);
@@ -1516,14 +1535,52 @@ const acciones = {
     U.anota('pago-marca');
     cambia('Pago marcado', () => A.alternaPago(V.gid, v));
   },
-  // Recordar por WhatsApp: el mensaje va escrito y se elige el chat en WhatsApp (la app no tiene teléfonos).
-  recordar: (v) => {
+  // Recordar por WhatsApp (SPEC 3.5): sube de tono cada vez que se recuerda la misma deuda (amable, pícaro, épico).
+  // La hoja enseña la tarjeta con el importe y el mensaje; se envía con la tarjeta o solo el texto.
+  // La app no tiene teléfonos: el chat se elige en WhatsApp.
+  recordar: async (v) => {
     const g = grupoActual();
     const p = A.cuentas(g).pagos.find((x) => x.clave === v);
     if (!p) return;
-    ultimaFrase = otraFrase(ultimaFrase);
-    U.anota('recuerda');
-    const texto = recordatorio({ deudor: A.miembro(g, p.de).nombre, cobra: A.miembro(g, g.yo).nombre, importe: p.importe, grupo: g.nombre, enlace: enlaceDe(g) }, ultimaFrase);
+    const { nivel, dias } = nivelDe(A.ajuste('recordados')?.[`${g.id}|${v}`], Date.now());
+    ultimaFrase = otraFrase(ultimaFrase, FRASES_RECUERDA[nivel].length);
+    REC = { gid: g.id, clave: v, nivel, dias, texto: textoRecordatorio(g, p, nivel, dias), archivo: null };
+    abreHoja(hojaRecordar(g, p, nivel, REC.texto));
+    const yo = REC;
+    const blob = await pintaTarjeta($('#tarjeta-deuda'), g, p, nivel);
+    if (blob && REC === yo) REC.archivo = new File([blob], archivoRecordatorio(A.miembro(g, p.de).nombre), { type: 'image/png' });
+  },
+  'rec-otra': () => {
+    const g = grupoActual();
+    const p = REC && A.cuentas(g).pagos.find((x) => x.clave === REC.clave);
+    if (!p) return;
+    ultimaFrase = otraFrase(ultimaFrase, FRASES_RECUERDA[REC.nivel].length);
+    REC.texto = textoRecordatorio(g, p, REC.nivel, REC.dias);
+    ponTexto($('#rec-texto'), REC.texto);
+  },
+  'rec-enviar': async () => {
+    if (!REC) return;
+    const { texto, archivo } = REC;
+    if (archivo && navigator.canShare?.({ files: [archivo], text: texto })) {
+      recordado('tarjeta');
+      cierraHoja();
+      try {
+        await navigator.share({ files: [archivo], text: texto });
+      } catch {
+        /* la persona cerró el menú de compartir */
+      }
+      return;
+    }
+    // Sin compartir fotos (ordenador, navegador viejo): va el texto y la tarjeta se puede guardar aparte.
+    recordado('texto');
+    cierraHoja();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  },
+  'rec-solo': () => {
+    if (!REC) return;
+    const { texto } = REC;
+    recordado('texto');
+    cierraHoja();
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
   },
   // Cerrar Triki (SPEC 3.14): simbólico, no cambia datos. Se dibuja la imagen y se deja lista para compartir.
