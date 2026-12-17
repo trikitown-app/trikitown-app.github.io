@@ -1,10 +1,10 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.7';
-import { conSigno } from '../../domain/dinero.js?v=0.9.7';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.7';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.7';
-import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.7';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.7';
+import * as A from '../../lib/almacen.js?v=0.9.8';
+import { conSigno } from '../../domain/dinero.js?v=0.9.8';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.8';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.8';
+import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.8';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.8';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -13,7 +13,7 @@ export function botonTema() {
 }
 
 /** Etiqueta pequeña junto al nombre del grupo: "Ejemplo" o "Saldado". */
-export const etiquetas = (g) => `${A.esEjemplo(g) ? '<span class="etiqueta">Ejemplo</span>' : ''}${A.archivado(g) ? '<span class="etiqueta saldado">Saldado</span>' : ''}`;
+export const etiquetas = (g) => `${A.esEjemplo(g) ? '<span class="etiqueta">Ejemplo</span>' : ''}${A.esCasa(g) ? '<span class="etiqueta">Casa</span>' : ''}${A.archivado(g) ? '<span class="etiqueta saldado">Saldado</span>' : ''}`;
 
 function tarjeta(g, i) {
   const k = A.cuentas(g);
@@ -69,17 +69,39 @@ export function pintaInicio(vista = 'lista') {
   </div>`;
 }
 
+/** Los dos tipos de Triki: cómo se llaman y qué los distingue, en una línea. */
+const TIPOS = [
+  ['viaje', 'Viaje o plan', 'Se cierra al acabar', 'M4 9h16v10H4zM9 9V6h6v3M4 13h16'],
+  ['casa', 'Casa o recurrente', 'Se repite cada mes', 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
+];
+
+/** Paso 1 de «Nuevo grupo»: las dos tarjetas para elegir el tipo de Triki. */
+const tarjetasTipo = (tipo) => `<div class="tipos" role="radiogroup" aria-label="Tipo de Triki">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="ng-tipo" data-v="${id}">
+    <span class="tipo-ic">${icono(ic)}</span><span class="t">${n}</span><span class="mut">${d}</span></button>`).join('')}</div>`;
+
+/** Los dos puntos de arriba: en qué paso va. */
+const puntos = (paso) => `<span class="pasos" aria-label="Paso ${paso} de 2"><i class="${paso === 1 ? 'on' : ''}"></i><i class="${paso === 2 ? 'on' : ''}"></i></span>`;
+
 /**
- * @param {{ nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, pais: string, ciudad: string, donde: boolean, qPais: string }} N lo que lleva escrito, el icono del grupo y dónde es
+ * «Nuevo grupo» en dos pasos. Paso 1: el tipo de Triki, el icono y el nombre, dónde y la moneda. Paso 2: quién está.
+ * Crear es igual en los dos tipos: lo que se repite se elige al añadir cada gasto.
+ * @param {{ paso: 1|2, tipo: 'viaje'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, pais: string, ciudad: string, donde: boolean, qPais: string }} N lo que lleva escrito y elegido
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
-  return `<div class="grab"></div><h1>Nuevo grupo</h1>
+  const cab = `<div class="grab"></div><div class="fila entre"><h1>Nuevo grupo</h1>${puntos(N.paso)}</div>`;
+  if (N.paso !== 2) {
+    return `${cab}
+    ${tarjetasTipo(N.tipo)}
     <div class="yo"><button class="elige cuadro" data-a="ng-icono-abrir" aria-label="Elegir el icono del grupo" aria-expanded="${N.iconoAbierto}">${letraGrupo({ nombre: N.nombre || '?', icono: N.icono })}</button>
-      <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo. Por ejemplo, Lisboa" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
+      <input class="inp" id="ng-nombre" aria-label="Nombre del grupo" placeholder="${N.tipo === 'casa' ? 'Nombre del grupo. Por ejemplo, Piso Lavapiés' : 'Nombre del grupo. Por ejemplo, Lisboa'}" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
     ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}
     ${selectorLugar(N, misPaises())}
     ${selectorMoneda(N)}
+    <button class="btn pri alto" data-a="ng-siguiente">Siguiente</button>`;
+  }
+  return `${cab}
+    <button class="enlace" data-a="ng-atras">${icono(I.atras)}${esc(N.nombre.trim() || 'Paso 1')}</button>
     <div class="col"><div class="sec">Tú</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${avatar({ nombre: N.yo || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 44)}</button>
         <input class="inp" id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"></div>
