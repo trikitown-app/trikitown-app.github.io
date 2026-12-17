@@ -1,15 +1,15 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.10';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.10';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.10';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.10';
-import * as Av from '../../lib/avisos.js?v=0.9.10';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.10';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.10';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.10';
-import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.10';
+import * as A from '../../lib/almacen.js?v=0.9.11';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.11';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.11';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.11';
+import * as Av from '../../lib/avisos.js?v=0.9.11';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.11';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.11';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.11';
+import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.11';
 
-export const VERSION = '0.9.10';
+export const VERSION = '0.9.11';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Auto']];
 

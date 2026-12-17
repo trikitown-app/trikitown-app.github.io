@@ -1,11 +1,11 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.10';
-import * as A from '../../lib/almacen.js?v=0.9.10';
-import { momento } from '../../lib/fechas.js?v=0.9.10';
-import { formato } from '../../domain/dinero.js?v=0.9.10';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.10';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.10';
-import { catInfo } from '../../lib/categorias.js?v=0.9.10';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.11';
+import * as A from '../../lib/almacen.js?v=0.9.11';
+import { momento } from '../../lib/fechas.js?v=0.9.11';
+import { formato } from '../../domain/dinero.js?v=0.9.11';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.11';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.11';
+import { catInfo } from '../../lib/categorias.js?v=0.9.11';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
