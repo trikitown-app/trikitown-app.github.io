@@ -1,10 +1,10 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.8';
-import { conSigno } from '../../domain/dinero.js?v=0.9.8';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.8';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.8';
-import { chipsLugarMoneda } from './lugar.js?v=0.9.8';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.8';
+import * as A from '../../lib/almacen.js?v=0.9.9';
+import { conSigno } from '../../domain/dinero.js?v=0.9.9';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.9';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.9';
+import { chipsLugarMoneda } from './lugar.js?v=0.9.9';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.9';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -97,7 +97,7 @@ export const caraTuya = (N, AV) => (AV.avatar || AV.foto || N.yo.trim()
 /**
  * «Nuevo grupo» en dos pasos (SPEC 3.16). Paso 1, qué es: tipo, icono y nombre, lugar y moneda. Paso 2, quién está.
  * Crear es igual en los dos tipos, salvo que en casa no se pregunta el lugar.
- * @param {{ paso: 1|2, tipo: 'viaje'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, pais: string, ciudad: string, donde: boolean, qPais: string, falta?: ''|'nombre'|'yo' }} N lo que lleva escrito y elegido
+ * @param {{ paso: 1|2, tipo: 'viaje'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, pais: string, ciudad: string, donde: boolean, qPais: string, anade?: boolean, falta?: ''|'nombre'|'yo' }} N lo que lleva escrito y elegido
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
@@ -117,7 +117,9 @@ export function hojaNuevoGrupo(N, AV) {
         <div class="ng-fila"><button class="elige ng-av" id="ng-cara-yo" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${caraTuya(N, AV)}</button><input id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"><span class="ng-tu">Tú</span></div>
         ${AV.abierto ? `<div class="ng-avatares">${selectorAvatar(AV)}</div>` : ''}
         ${N.otros.map((n, i) => `<div class="ng-fila">${avatar({ nombre: n, color: ((i + 1) % 7) + 1 }, 28)}<span class="ng-nombre">${esc(n)}</span><button class="ng-quita" data-a="quitar-persona" data-v="${i}" aria-label="Quitar a ${esc(n)}">${icono(I.quitar)}</button></div>`).join('')}
-        <div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" aria-label="Añadir persona" placeholder="Añadir persona" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>Añadir</button></div>
+        ${N.anade
+          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" aria-label="Nombre de la persona" placeholder="Nombre" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>Añadir</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="No añadir a nadie más">${icono(I.quitar)}</button></div>`
+          : `<button class="ng-fila ng-otra" id="ng-otra" data-a="otra-persona"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><span class="ng-nombre">Añadir persona</span></button>`}
       </div>
       ${N.falta === 'yo' ? error('Pon tu nombre') : ''}
       <p class="mut peq ng-nota">O que entren ellos después con el enlace.</p></div>

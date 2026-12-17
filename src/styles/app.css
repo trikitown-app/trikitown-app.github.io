@@ -880,6 +880,9 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .ng-tu { padding: 3px 9px; border-radius: 10px; background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 600; }
 .ng-quita { flex: none; width: var(--touch); height: var(--touch); margin-right: -12px; display: grid; place-items: center; color: var(--mut); }
 .ng-quita .ico { width: 16px; height: 16px; }
+.ng-quita[hidden] { display: none; }
+.ng-otra { width: 100%; color: var(--acc); font-weight: 600; transition: background var(--t-press) ease; }
+.ng-otra:active { background: var(--glass-line); }
 .ng-fila .enlace { min-height: var(--touch); padding: 0 4px; }
 .ng-fila .enlace[hidden] { display: none; }
 .ng-avatares { padding: 4px 14px 14px; }
