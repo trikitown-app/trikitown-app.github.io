@@ -77,3 +77,10 @@ test('la lista de eventos es la misma que acepta el servidor', { skip: !existsSy
   const lista = sql.match(/e not in \(([^)]*)\)/)[1].match(/'([a-z-]+)'/g).map((s) => s.slice(1, -1));
   assert.deepEqual(lista, U.EVENTOS);
 });
+
+test('cada campo tiene la misma forma que acepta el servidor', { skip: !existsSync(dir) }, () => {
+  const sql = readFileSync(new URL(readdirSync(dir).find((f) => f.endsWith('_uso.sql') && !f.includes('sauco')), dir), 'utf8');
+  const forma = (campo) => sql.match(new RegExp(`x->>'${campo}' from '([^']+)'`))[1];
+  assert.equal(U.FORMA.pantalla.source, forma('p'));
+  assert.equal(U.FORMA.tramo.source, forma('t'));
+});

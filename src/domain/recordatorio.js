@@ -4,7 +4,7 @@
 import { formato } from './dinero.js?v=0.9.8';
 
 /** Los tres niveles, en orden. Su nombre es lo que se anota en las estadísticas de uso. */
-export const NIVELES = ['n1', 'n2', 'n3'];
+export const NIVELES = ['n-a', 'n-b', 'n-c'];
 
 /** Huecos: {deudor} quien debe, {cobra} quien envía el recordatorio, {importe} y {grupo}. Una lista por nivel. */
 export const FRASES = [

@@ -2,12 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FRASES, NIVELES, recordatorio, otraFrase, nivelDe, anotaEnvio, OLVIDO } from '../src/domain/recordatorio.js';
+import { FORMA } from '../src/lib/uso.js';
 
 const datos = { deudor: 'Leo', cobra: 'Ana', importe: 1250, grupo: 'Lisboa', enlace: 'https://ejemplo.test/?g=ABC' };
 const DIA = 86_400_000;
 
 test('cada frase de cada nivel lleva quién debe, quién cobra, el importe bien escrito, el grupo y el enlace', () => {
   assert.equal(FRASES.length, NIVELES.length);
+  for (const n of NIVELES) assert.match(n, FORMA.pantalla); // va en «pantalla», que no admite cifras
   for (let nivel = 0; nivel < FRASES.length; nivel++) {
     for (let i = 0; i < FRASES[nivel].length; i++) {
       const t = recordatorio(datos, i, nivel);

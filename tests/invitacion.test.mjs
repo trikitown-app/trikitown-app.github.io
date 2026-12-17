@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FRASES, disponibles, invitacion, otraInvitacion } from '../src/domain/invitacion.js';
+import { FORMA } from '../src/lib/uso.js';
 
 const datos = { quien: 'Ana', grupo: 'Lisboa', icono: '🏝️', gastos: 6, enlace: 'https://ejemplo.test/?g=ABC' };
 
@@ -18,7 +19,7 @@ test('cada frase dice quién invita y el grupo, y acaba con el enlace solo en su
 test('los tonos son únicos y con el formato que acepta el servidor', () => {
   const tonos = FRASES.map((f) => f.tono);
   assert.equal(new Set(tonos).size, tonos.length);
-  for (const t of tonos) assert.match(t, /^[a-z0-9-]{1,20}$/);
+  for (const t of tonos) assert.match(t, FORMA.pantalla); // va en «pantalla», que no admite cifras
 });
 
 test('la frase de los gastos solo sale si el grupo tiene gastos, y nunca lleva importes', () => {

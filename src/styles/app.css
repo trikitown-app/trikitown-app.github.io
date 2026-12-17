@@ -268,6 +268,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 #app.centro #hoja {
   left: var(--pad-screen); right: var(--pad-screen); top: env(safe-area-inset-top); bottom: 0; margin: auto;
   height: -webkit-fit-content; height: fit-content; max-height: calc(100% - env(safe-area-inset-top) - 2 * var(--pad-screen));
+  background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; /* opaca: el botón se queda fijo abajo y no debe notarse su fondo */
   border-radius: var(--r-sheet); box-shadow: var(--shadow-float); padding: 22px var(--pad-screen) var(--pad-screen);
   transform: scale(.96); opacity: 0;
   transition: transform var(--t-sheet) var(--ease-drawer), opacity var(--t-tab) var(--ease-out), visibility 0s linear var(--t-sheet);
@@ -852,10 +853,40 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .chips-mon .chip { font-weight: 500; }
 .r .orig { font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
 
-/* Tipos de Triki: «Nuevo grupo» en dos pasos, con dos tarjetas para elegir Viaje o plan / Casa o recurrente. */
-.pasos { display: inline-flex; gap: 6px; }
-.pasos i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background-color var(--t-press) ease, width var(--t-press) var(--ease-out); }
-.pasos i.on { width: 18px; border-radius: 4px; background: var(--acc); }
+/* «Nuevo grupo» en dos pasos (SPEC 3.16): cabecera con dos rayitas, tarjetas de tipo, chips y lista de personas. */
+.ng-cab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ng-cab h1 { max-width: calc(100% - 2 * var(--touch)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ng-atras { position: absolute; left: -8px; top: -11px; width: var(--touch); height: var(--touch); display: grid; place-items: center; }
+.pasos { display: flex; gap: 6px; }
+.pasos i { width: 26px; height: 4px; border-radius: 2px; background: var(--line); }
+.pasos i.on { background: var(--acc-fill); }
+.ng-extra { scroll-margin-top: var(--pad-screen); }
+.ng-extra .chip .ico { color: var(--acc); }
+.ng-extra .chip.abierto { box-shadow: inset 0 0 0 1.5px var(--acc); }
+#hoja .inp.falta { box-shadow: 0 0 0 1.5px var(--neg); }
+.ng-error { margin: 0 4px; text-align: left; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.ng-quien { margin: 0 4px; text-align: left; }
+.ng-gente { border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); overflow: hidden; }
+.ng-fila { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; }
+.ng-fila:focus-within { background: var(--glass-line); }
+.ng-gente > .ng-fila:not(:first-child)::before { content: ""; position: absolute; left: 54px; right: 0; top: 0; height: 1px; background: var(--line); }
+.ng-fila input { flex: 1; min-width: 0; height: 52px; padding: 0; border: 0; outline: 0; background: none; font-size: var(--fs-input); letter-spacing: var(--ls-input); }
+.ng-fila input::placeholder { color: var(--mut); }
+.ng-nombre { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ng-fila .av .ico { width: 16px; height: 16px; }
+.ng-av { width: var(--touch); height: var(--touch); margin: 0 -8px; display: grid; place-items: center; }
+.ng-av::after { right: 3px; bottom: 3px; width: 11px; height: 11px; }
+.ng-mas { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
+.ng-tu { padding: 3px 9px; border-radius: 10px; background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 600; }
+.ng-quita { flex: none; width: var(--touch); height: var(--touch); margin-right: -12px; display: grid; place-items: center; color: var(--mut); }
+.ng-quita .ico { width: 16px; height: 16px; }
+.ng-fila .enlace { min-height: var(--touch); padding: 0 4px; }
+.ng-fila .enlace[hidden] { display: none; }
+.ng-avatares { padding: 4px 14px 14px; }
+.ng-nota { margin: 0 4px; text-align: left; }
+/* El botón, siempre a la vista: se queda pegado abajo cuando la tarjeta no cabe entera. */
+.ng-pie { position: sticky; z-index: 1; bottom: calc(-1 * var(--pad-screen)); margin: 0 calc(-1 * var(--pad-screen)) calc(-1 * var(--pad-screen)); padding: 4px var(--pad-screen) var(--pad-screen); background: var(--bg-sheet); }
+.ng-pie .btn { width: 100%; }
 .tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tipo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; border-radius: var(--r-card); background: var(--card); border: 1.5px solid var(--line); text-align: left; transition: border-color var(--t-press) ease, transform var(--t-press) var(--ease-out); }
 .tipo:active { transform: scale(.98); }

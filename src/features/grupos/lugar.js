@@ -46,6 +46,12 @@ export function restoLugar(L, mios = []) {
     <div class="carril" id="lg-ciudades">${chipsCiudades(L)}</div>` : ''}`;
 }
 
+const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
+
+/** El buscador de países y, con uno elegido, la ciudad. */
+export const editaLugar = (L, mios = []) => `<input class="inp" id="lg-pais" aria-label="País" placeholder="Busca un país" maxlength="40" autocomplete="off" value="${esc(L.pais ? nombrePais(L.pais) : L.qPais)}">
+    <div class="col" id="lg-resto">${restoLugar(L, mios)}</div>`;
+
 /**
  * El bloque «¿Dónde?». Recogido es una sola fila; desplegado, el buscador de países y la ciudad.
  * @param {Donde} L
@@ -60,8 +66,7 @@ export function selectorLugar(L, mios = []) {
       ${texto ? `<button class="round" data-a="lugar-quitar" aria-label="Quitar el lugar">${icono(I.quitar)}</button>` : ''}</div></div>`;
   }
   return `<div class="col">${titulo}
-    <input class="inp" id="lg-pais" aria-label="País" placeholder="Busca un país" maxlength="40" autocomplete="off" value="${esc(L.pais ? nombrePais(L.pais) : L.qPais)}">
-    <div class="col" id="lg-resto">${restoLugar(L, mios)}</div></div>`;
+    ${editaLugar(L, mios)}</div>`;
 }
 
 /**
@@ -73,8 +78,25 @@ export function selectorMoneda(L) {
   if (L.monFija) return `<p class="mut peq">Moneda: ${esc(etiquetaMoneda(m))}. La moneda no se cambia con gastos apuntados.</p>`;
   const boton = `<button class="enlace peq" data-a="moneda-abrir" aria-expanded="${!!L.monAbierta}">Moneda: ${esc(etiquetaMoneda(m))}</button>`;
   if (!L.monAbierta) return boton;
-  return `${boton}<div class="col monedas"><input class="inp" id="gm-q" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda" value="${esc(L.qMonG ?? '')}">
+  return `${boton}${editaMoneda(L)}`;
+}
+
+/** El buscador de monedas y su lista. */
+export const editaMoneda = (L) => `<div class="col monedas"><input class="inp" id="gm-q" type="search" autocomplete="off" placeholder="Buscar moneda" aria-label="Buscar moneda" value="${esc(L.qMonG ?? '')}">
     <div class="chips-mon" id="gm-lista">${chipsMonedaGrupo(L)}</div></div>`;
+
+/**
+ * Lugar y moneda de «Nuevo grupo» (SPEC 3.16): dos chips que se despliegan debajo, de uno en uno.
+ * En un grupo de casa no hay lugar.
+ */
+export function chipsLugarMoneda(L, mios = []) {
+  const casa = L.tipo === 'casa';
+  const lugar = textoLugar(L);
+  const abre = !casa && L.donde;
+  return `<div class="col ng-extra"><div class="wrap">
+      ${casa ? '' : `<button class="chip t44${abre ? ' abierto' : ''}" data-a="lugar-abrir" aria-expanded="${!!abre}">${lugar ? `${bandera(L.pais)} ${esc(lugar)}` : `${icono(I.lugar)}Añadir lugar`}</button>`}
+      <button class="chip t44${L.monAbierta ? ' abierto' : ''}" data-a="moneda-abrir" aria-label="Moneda: ${esc(etiquetaMoneda(L.moneda ?? 'EUR'))}" aria-expanded="${!!L.monAbierta}">${icono(I.moneda)}${esc(mayuscula(etiquetaMoneda(L.moneda ?? 'EUR')))}</button></div>
+    ${abre ? `${editaLugar(L, mios)}${L.pais ? '<button class="enlace" data-a="lugar-quitar">Quitar el lugar</button>' : ''}` : ''}${L.monAbierta ? editaMoneda(L) : ''}</div>`;
 }
 
 /** Las monedas que salen con lo buscado, la elegida primero. */

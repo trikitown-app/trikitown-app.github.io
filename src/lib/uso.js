@@ -22,8 +22,9 @@ export function tramoTiempo(ms) {
   return 'mas120';
 }
 
-/** Lo que se escribe en pantalla o tramo: letras minúsculas, cifras y guiones, como en el servidor. */
-const limpio = (s) => (/^[a-z0-9-]{1,20}$/.test(s ?? '') ? s : '');
+/** Lo que se escribe en cada campo, con la misma regla que el servidor: la pantalla no admite cifras; el tramo, sí. */
+export const FORMA = { pantalla: /^[a-z-]{1,20}$/, tramo: /^[a-z0-9-]{1,20}$/ };
+const limpio = (s, forma) => (forma.test(s ?? '') ? s : '');
 
 /** @type {(lote: {e: string, p?: string, t?: string, n: number}[]) => unknown} */
 let enviar = () => {};
@@ -49,7 +50,7 @@ export function anota(evento, pantalla = '', tramo = '') {
   } catch {
     return;
   }
-  const clave = `${evento}|${limpio(pantalla)}|${limpio(tramo)}`;
+  const clave = `${evento}|${limpio(pantalla, FORMA.pantalla)}|${limpio(tramo, FORMA.tramo)}`;
   cola.set(clave, (cola.get(clave) ?? 0) + 1);
   if (cola.size >= MAX_LOTE) vacia();
 }
@@ -86,7 +87,7 @@ function cierra(ahora) {
 
 /** Se llama al pintar una pantalla: si es otra, cuenta la anterior con su tiempo. */
 export function pantalla(nombre, ahora = Date.now()) {
-  nombre = limpio(nombre);
+  nombre = limpio(nombre, FORMA.pantalla);
   if (nombre === actual && !pausada) return;
   if (nombre !== actual) cierra(ahora);
   actual = nombre;

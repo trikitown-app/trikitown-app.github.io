@@ -5,7 +5,7 @@ import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/
 import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.8';
 import { cambios, guardados } from './lib/cambio.js?v=0.9.8';
 import { esc, partido } from './ui/html.js?v=0.9.8';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, hojaUnirme } from './features/grupos/inicio.js?v=0.9.8';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme } from './features/grupos/inicio.js?v=0.9.8';
 import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.8';
 import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.8';
 import { cargaCiudades } from './lib/lugares.js?v=0.9.8';
@@ -900,10 +900,18 @@ function repintaLugar() {
   if (G) {
     leeGrupoNuevo();
     repintaHoja(hojaNuevoGrupo(G, AV));
+    if (G.donde || G.monAbierta) $('#hoja .ng-extra').scrollIntoView({ block: 'start' }); // con el teclado abierto, que se vea la lista
   } else if (ED) {
     ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
     repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
   }
+}
+
+/** Falta un dato en «Nuevo grupo»: el aviso sale junto al campo y el cursor se pone en él. */
+function faltaEnGrupo(falta, campo) {
+  G.falta = falta;
+  repintaHoja(hojaNuevoGrupo(G, AV));
+  $(campo).focus();
 }
 
 function anadePersona() {
@@ -917,6 +925,14 @@ function anadePersona() {
   }
   G.otros.push(nombre);
   return true;
+}
+
+/** Al escribir en el campo que faltaba, se va su aviso. */
+function quitaFalta(campo) {
+  if (!G.falta) return;
+  G.falta = '';
+  campo.classList.remove('falta');
+  $('#hoja .ng-error')?.remove();
 }
 
 /** Limpia lo escrito en el importe: coma decimal (el punto vale), seis cifras enteras y dos decimales como máximo. */
@@ -1114,19 +1130,22 @@ const acciones = {
   'ng-tipo': (v) => {
     leeGrupoNuevo();
     G.tipo = v === 'casa' ? 'casa' : 'viaje';
+    if (G.tipo === 'casa') G.donde = false; // en casa no se pregunta el lugar
     repintaHoja(hojaNuevoGrupo(G, AV));
   },
   'ng-siguiente': () => {
     leeGrupoNuevo();
-    if (!G.nombre.trim()) return aviso('Pon un nombre al grupo');
-    G.paso = 2;
-    G.iconoAbierto = false;
+    if (!G.nombre.trim()) return faltaEnGrupo('nombre', '#ng-nombre');
+    Object.assign(G, { paso: 2, falta: '', iconoAbierto: false, donde: false, monAbierta: false });
     repintaHoja(hojaNuevoGrupo(G, AV));
+    hoja.scrollTop = 0;
   },
   'ng-atras': () => {
     leeGrupoNuevo();
-    G.paso = 1;
+    Object.assign(G, { paso: 1, falta: '' });
+    AV.abierto = false;
     repintaHoja(hojaNuevoGrupo(G, AV));
+    hoja.scrollTop = 0;
   },
   'anadir-persona': () => {
     if (!anadePersona()) return;
@@ -1153,9 +1172,10 @@ const acciones = {
   'lugar-abrir': () => {
     const L = G ?? ED;
     if (!L) return;
-    L.donde = true;
+    L.donde = !L.donde;
+    if (G) G.monAbierta = false; // de uno en uno
     repintaLugar();
-    if (!L.pais) $('#lg-pais')?.focus();
+    if (L.donde && !L.pais) $('#lg-pais')?.focus({ preventScroll: true });
     cargaCiudades().then(() => (G ?? ED) === L && L.pais && $('#lg-ciudades') && ($('#lg-ciudades').innerHTML = chipsCiudades(L)), () => {});
   },
   'lugar-pais': (v) => {
@@ -1182,6 +1202,7 @@ const acciones = {
     if (!L) return;
     L.monAbierta = !L.monAbierta;
     L.qMonG = '';
+    if (G) G.donde = false;
     repintaLugar();
     if (L.monAbierta) $('#gm-q')?.focus({ preventScroll: true });
   },
@@ -1250,9 +1271,8 @@ const acciones = {
   },
   'crear-grupo': () => {
     anadePersona();
-    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono, lugar: lugarDe(G), moneda: G.moneda, tipo: G.tipo };
-    if (!datos.nombre) return aviso('Pon un nombre al grupo');
-    if (!datos.yo) return aviso('Pon tu nombre');
+    if (!G.yo.trim()) return faltaEnGrupo('yo', '#ng-yo');
+    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono, lugar: G.tipo === 'casa' ? null : lugarDe(G), moneda: G.moneda, tipo: G.tipo };
     const gid = A.creaGrupo(datos);
     if (datos.lugar) reencuadraMapa();
     U.anota('grupo-crea');
@@ -2095,6 +2115,16 @@ document.addEventListener('input', (ev) => {
     V.q = ev.target.value;
     const g = grupoActual();
     $('#lista').innerHTML = listaGastos(g, A.cuentas(g), V);
+  } else if (ev.target.id === 'ng-nombre' && G) {
+    leeGrupoNuevo();
+    $('#ng-cara').innerHTML = caraGrupo(G);
+    quitaFalta(ev.target);
+  } else if (ev.target.id === 'ng-yo' && G) {
+    leeGrupoNuevo();
+    $('#ng-cara-yo').innerHTML = caraTuya(G, AV);
+    quitaFalta(ev.target);
+  } else if (ev.target.id === 'ng-persona') {
+    $('#ng-anade').hidden = !ev.target.value.trim();
   } else if (ev.target.id === 'gm-q' && (G ?? ED)) {
     const L = G ?? ED;
     L.qMonG = ev.target.value;
