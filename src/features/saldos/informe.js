@@ -161,7 +161,7 @@ export async function pintaInforme(lienzo, g, i) {
     const cat = catInfo(g, c.cat);
     y += 16 + fs.body;
     texto(cat.n, P, y, inter(600, fs.body), tx);
-    derecha(`${c.pct} % · ${formato(c.total)}`, ANCHO - P, y, inter(400, fs.small), mut);
+    derecha(`${txt('{x} %', { x: c.pct })} · ${formato(c.total)}`, ANCHO - P, y, inter(400, fs.small), mut);
     y += 9;
     caja(ctx, P, y, W, 6, 3, t.v('--line'));
     caja(ctx, P, y, Math.max(6, (W * c.pct) / 100), 6, 3, t.v(cat.c));

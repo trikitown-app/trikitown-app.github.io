@@ -1058,4 +1058,7 @@ export default {
   "Se reparte entre {n} de {total}": "Split between {n} of {total}",
   // añadidas en el repaso
   "«{x}»": "“{x}”",
+  // añadidas en el repaso
+  // añadidas en el repaso
+  "{x} %": "{x}%",
 };

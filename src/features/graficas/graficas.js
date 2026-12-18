@@ -37,11 +37,11 @@ export function tabGraficas(g, k) {
 
   return `<div class="kpis">${cifras.map(([t, v]) => `<div class="card kpi"><div class="mut">${t}</div><b>${v}</b></div>`).join('')}</div>
     <div class="card aire"><div class="t">${txt('Quién ha pagado')}</div>
-      ${pagadores.map((id) => `<div><div class="fila entre peq"><b>${esc(A.quien(g, id))}</b><b>${formato(k.pagado[id])} · ${pct(k.pagado[id], k.total)} %</b></div>
+      ${pagadores.map((id) => `<div><div class="fila entre peq"><b>${esc(A.quien(g, id))}</b><b>${formato(k.pagado[id])} · ${txt('{x} %', { x: pct(k.pagado[id], k.total) })}</b></div>
         <div class="track"><i style="--w:${(k.pagado[id] / mayorPago) * 100}%;--c:var(--av-${A.miembro(g, id).color})"></i></div></div>`).join('')}</div>
     <div class="card aire"><div class="t">${txt('Gastos por categoría')}</div>
       ${cats.length ? `${rosco(g, cats, porCat, k.total)}
-      <div class="leyenda">${cats.map((c) => `<button data-a="categoria" data-v="${esc(c)}" aria-label="${txt('Ver los gastos de {nombre}', { nombre: esc(catInfo(g, c).n) })}"><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${pct(porCat[c], k.total)} %</span></button>`).join('')}</div>
+      <div class="leyenda">${cats.map((c) => `<button data-a="categoria" data-v="${esc(c)}" aria-label="${txt('Ver los gastos de {nombre}', { nombre: esc(catInfo(g, c).n) })}"><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${txt('{x} %', { x: pct(porCat[c], k.total) })}</span></button>`).join('')}</div>
       <p class="mut peq">${txt('Toca una categoría para ver sus gastos.')}</p>` : `<p class="mut">${txt('Aún no hay gastos que repartir en categorías.')}</p>`}
       <p class="mut">${txt('La IA asigna la categoría a partir de la descripción. Puedes corregirla al editar un gasto.')}</p></div>
     <div class="card aire"><div class="t">${txt('Gasto por día')}</div>
@@ -57,7 +57,7 @@ export function hojaCategoria(g, k, cat) {
     <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(c.n)}</h1><div class="mut">${txt('{length} · {total} % del grupo', { length: cuantos(suyos.length, 'gasto', 'gastos'), total: pct(total, k.total) })}</div></div><b class="t">${formato(total)}</b></div>
     <div class="card">${suyos.map((x) => `<button class="row" data-a="detalle" data-v="${x.id}">
       <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? txt('Pagaste tú') : txt('Pagó {nombre}', { nombre: esc(A.miembro(g, x.pagador).nombre) })} · ${diaCorto(x.fecha)}${x.categoria === 'ia' ? '' : ` ${txt('· a mano')}`}</span></span>
-      <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${pct(x.importe, total)} %</span></span></button>`).join('')}</div>
+      <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${txt('{x} %', { x: pct(x.importe, total) })}</span></span></button>`).join('')}</div>
     <p class="mut peq">${txt('Toca un gasto para verlo y, si hace falta, corregir su categoría.')}</p>
     <div class="botones"><button class="btn" data-a="cerrar">${txt('Cerrar')}</button></div>`;
 }
