@@ -9,7 +9,7 @@ import { listaFijos } from './fijos.js?v=0.9.16';
 import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
-export const entreDe = (x) => (x.fijos ? txt('a medida') : `entre ${x.participantes.length}`);
+export const entreDe = (x) => (x.fijos ? txt('a medida') : txt('entre {x}', { x: x.participantes.length }));
 
 /** Fila deslizable de un gasto. `derecha`: texto pequeño bajo el importe. */
 export function filaGasto(g, x, derecha) {

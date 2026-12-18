@@ -29,9 +29,9 @@ function filaLinea(g, id, l) {
   const x = l.gasto;
   const detalle = l.saldada
     ? x.pagador === id
-      ? `${yo ? txt('Pagaste') : txt('Pagó')} a ${nombreA(g, x.participantes[0])}`
-      : `${yo ? txt('Te pagó') : txt('Le pagó')} ${quien(g, x.pagador)}`
-    : [l.pagado ? `${yo ? 'pagaste' : txt('pagó')} ${formato(l.pagado)}` : '', l.parte ? `${yo ? 'tu' : 'su'} parte ${formato(l.parte)}` : '']
+      ? txtYo(yo, 'Pagó a {nombre}', 'Pagaste a {nombre}', { nombre: nombreA(g, x.participantes[0]) })
+      : txtYo(yo, 'Le pagó {nombre}', 'Te pagó {nombre}', { nombre: quien(g, x.pagador) })
+    : [l.pagado ? txtYo(yo, 'pagó {importe}', 'pagaste {importe}', { importe: formato(l.pagado) }) : '', l.parte ? txtYo(yo, 'su parte {importe}', 'tu parte {importe}', { importe: formato(l.parte) }) : '']
         .filter(Boolean).join(' · ');
   return `<button class="row mov" data-a="detalle" data-v="${esc(x.id)}"><span class="g"><span class="t">${esc(l.saldada ? txt('Deuda saldada') : x.concepto)}</span>
     <span class="mut peq">${diaCorto(x.fecha)} · ${detalle}</span></span><b class="${cls(l.efecto)}">${conSigno(l.efecto)}</b></button>`;

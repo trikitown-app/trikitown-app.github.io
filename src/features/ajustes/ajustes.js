@@ -8,7 +8,7 @@ import { formato, conSigno } from '../../domain/dinero.js?v=0.9.16';
 import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.16';
 import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.16';
 import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.16';
-import { txt } from '../../lib/idioma.js?v=0.9.16';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.16';
 
 export const VERSION = '0.9.16';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
@@ -20,6 +20,8 @@ const selector = (accion, lista, elegido, nombre) => {
   return `<div class="seg" role="group" aria-label="${nombre}" data-n="${lista.length}" data-i="${i}"><i></i>${lista.map(([v, n], k) => `<button class="${k === i ? 'on' : ''}" data-a="${accion}" data-v="${v}" aria-pressed="${k === i}">${n}</button>`).join('')}</div>`;
 };
 const SI_NO = [['si', txt('Sí')], ['no', txt('No')]];
+/** Idioma (cada uno en su lengua, para encontrarlo aunque no entiendas el otro). «Auto» sigue al del móvil. */
+const IDIOMAS = [['auto', txt('Auto')], ['es', 'Español'], ['en', 'English']];
 /** Fila de un ajuste: nombre a la izquierda y selector a la derecha. */
 const ajuste = (nombre, accion, lista, elegido) => `<div class="row aj"><span class="g">${nombre}</span>${selector(accion, lista, elegido, nombre)}</div>`;
 /** Fila que lleva a otro sitio: texto, valor en gris y flecha. */
@@ -128,7 +130,7 @@ export function pintaAjustes(AV) {
       <div class="card"><button class="row aj" data-a="aj-perfil">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 30)}<span class="g corta">${esc(AV.nombre) || txt('Tu nombre')}</span><span class="mut peq">${txt('Editar')}</span>${icono(I.sig)}</button>
         ${enlace(txt('Cuenta'), 'aj-cuenta', estadoCuenta())}</div></div>
     <div class="col"><div class="sec">${txt('Apariencia')}</div>
-      <div class="card">${ajuste(txt('Tema'), 'aj-tema', TEMAS, tema)}${ajuste(txt('Vibración'), 'aj-vibra', SI_NO, vibra)}${enlace(txt('Tu moneda'), 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}</div></div>
+      <div class="card">${ajuste(txt('Tema'), 'aj-tema', TEMAS, tema)}${ajuste(txt('Vibración'), 'aj-vibra', SI_NO, vibra)}${ajuste(txt('Idioma'), 'aj-idioma', IDIOMAS, elegido() ?? 'auto')}${enlace(txt('Tu moneda'), 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}</div></div>
     <div class="col"><div class="sec">${txt('Avisos')}</div>${avisos()}</div>
     <div class="col"><div class="sec">${txt('Datos')}</div>
       <div class="card">${ajuste(txt('Ayudar a mejorar la app'), 'aj-uso', SI_NO, uso)}

@@ -73,7 +73,7 @@ function bienvenida(C) {
   return `<div class="scroll bienvenida"><div class="wm grande" aria-label="${'TrikiTown'}">${'Triki'}<span>${'Town'}</span></div>
     <div><h1 class="titulo">${txt('Entra para empezar')}</h1><p class="mut peq">${txt('Con una cuenta tienes tus grupos en cualquier móvil y no los pierdes si lo cambias.')}</p></div>
     ${BOTON_GOOGLE}<div class="o mut">${txt('o con tu correo')}</div>
-    <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="${txt('Correo')}" placeholder="tu@correo.com" value="${esc(C.correo)}">
+    <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="${txt('Correo')}" placeholder="${txt('tu@correo.com')}" value="${esc(C.correo)}">
       <input class="inp" id="ac-clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" aria-label="${txt('Contraseña')}" placeholder="${crear ? txt('Contraseña (mínimo 8 caracteres)') : txt('Contraseña')}" maxlength="72">
       <button class="btn pri alto" data-a="entrar-correo">${crear ? txt('Crear cuenta') : txt('Entrar')}</button></div>
     <div class="fila entre"><button class="enlace" data-a="ac-modo">${crear ? txt('Ya tengo cuenta') : txt('Crear una cuenta')}</button>${crear ? '' : `<button class="enlace" data-a="olvido">${txt('He olvidado la contraseña')}</button>`}</div>
@@ -95,7 +95,7 @@ export function pintaAcceso(C) {
   const crear = C.modo === 'crear';
   return `<div class="scroll">${cabecera}
     <div><h1 class="titulo">${crear ? txt('Crea tu cuenta') : txt('Entra con tu cuenta')}</h1><p class="mut peq">${txt('Con una cuenta tienes tus grupos en cualquier dispositivo y no los pierdes si cambias de móvil.')}</p></div>
-    <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="${txt('Correo')}" placeholder="tu@correo.com" value="${esc(C.correo)}">
+    <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="${txt('Correo')}" placeholder="${txt('tu@correo.com')}" value="${esc(C.correo)}">
       <input class="inp" id="ac-clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" aria-label="${txt('Contraseña')}" placeholder="${crear ? txt('Contraseña (mínimo 8 caracteres)') : txt('Contraseña')}" maxlength="72">
       <button class="btn pri alto" data-a="entrar-correo">${crear ? txt('Crear cuenta') : txt('Entrar')}</button></div>
     ${BOTON_GOOGLE}

@@ -3,6 +3,7 @@
 // si el navegador la ofrece; en iPhone solo se puede desde el menú Compartir de Safari.
 import { esc, icono, I } from '../../ui/html.js?v=0.9.16';
 import { esApp } from '../../lib/plataforma.js?v=0.9.16';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.16';
 import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
@@ -48,9 +49,9 @@ const casa = () => `<div class="g-casa" aria-hidden="true">${'<i></i>'.repeat(7)
 
 const bienvenida = () => `<div class="g-hola" aria-hidden="true">
     <span class="g-icono"><img src="iconos/icono-192.png" alt=""></span>
-    <span class="g-burbuja b1"><span class="mut">${txt('Cena · Bairro Alto')}</span><b>60,00 €</b></span>
-    <span class="g-burbuja b2"><span class="mut">${txt('Tu saldo')}</span><b class="pos">+12,40 €</b></span>
-    <span class="g-burbuja b3"><span class="mut">${txt('Ana te debe')}</span><b>18,00 €</b></span>
+    <span class="g-burbuja b1"><span class="mut">${txt('Cena · Bairro Alto')}</span><b>${formato(6000, 'EUR')}</b></span>
+    <span class="g-burbuja b2"><span class="mut">${txt('Tu saldo')}</span><b class="pos">${conSigno(1240, 'EUR')}</b></span>
+    <span class="g-burbuja b3"><span class="mut">${txt('Ana te debe')}</span><b>${formato(1800, 'EUR')}</b></span>
   </div>`;
 
 // Navegador en el que se está: decide la pestaña que sale marcada. Chrome en iPhone se presenta como CriOS.

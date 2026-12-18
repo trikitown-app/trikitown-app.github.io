@@ -47,13 +47,17 @@ import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.16';
 import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.16';
 import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.16';
 import { tipoError } from './lib/errores.js?v=0.9.16';
-import { txt } from './lib/idioma.js?v=0.9.16';
+import { txt, eligeIdioma } from './lib/idioma.js?v=0.9.16';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
 const hoja = $('#hoja');
 const avisoEl = $('#aviso');
 const guia = $('#guia');
+// Lo fijo de index.html, en su idioma (el resto se pinta ya traducido).
+$('#hoja').setAttribute('aria-label', txt('Panel'));
+$('#guia').setAttribute('aria-label', txt('Instala TrikiTown'));
+$('#visor').setAttribute('aria-label', txt('Foto del ticket'));
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
 const css = getComputedStyle(document.documentElement);
 const T_CUENTA = parseFloat(css.getPropertyValue('--t-count')) || 650;
@@ -1501,6 +1505,12 @@ const acciones = {
     cierraHoja();
     if (V.vista === 'ajustes') refresca(false);
     aviso(txt('Tu moneda: {v}', { v: nombreMoneda(v) }));
+  },
+  'aj-idioma': (v) => {
+    mueveSelector('aj-idioma', v);
+    eligeIdioma(v === 'auto' ? null : v);
+    // Las listas fijas (categorías, días…) nacen en su idioma al cargar: se vuelve a abrir la app en Ajustes.
+    setTimeout(() => location.reload(), 250);
   },
   'aj-vibra': (v) => {
     A.ponAjuste('vibra', v === 'si');
