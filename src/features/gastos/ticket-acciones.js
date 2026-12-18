@@ -1,13 +1,13 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket } from '../../domain/ticket-lector.js?v=0.9.14';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.14';
-import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.14';
-import { usaCentimos } from '../../domain/monedas.js?v=0.9.14';
-import { leeFoto } from '../../lib/lector.js?v=0.9.14';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.14';
-import { abreVisor } from './visor.js?v=0.9.14';
-import { monedaPanel } from './hojas.js?v=0.9.14';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.14';
+import { leeTicket } from '../../domain/ticket-lector.js?v=0.9.15';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.15';
+import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.15';
+import { usaCentimos } from '../../domain/monedas.js?v=0.9.15';
+import { leeFoto } from '../../lib/lector.js?v=0.9.15';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.15';
+import { abreVisor } from './visor.js?v=0.9.15';
+import { monedaPanel } from './hojas.js?v=0.9.15';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.15';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -15,6 +15,8 @@ const medida = (v) => parseFloat(css.getPropertyValue(v));
 const T_ENTRA = medida('--t-tab');
 const LADO = medida('--tab-shift');
 const T_CARAS = medida('--t-menu');
+const T_BANDEJA = medida('--t-sheet');
+const CURVA_BANDEJA = css.getPropertyValue('--ease-drawer').trim();
 const CURVA = css.getPropertyValue('--ease-out').trim();
 
 /**
@@ -32,7 +34,21 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
   const $ = (s) => hoja.querySelector(s);
   const tk = () => gasto()?.tk ?? null;
   const linea = (v) => R.lineaDe(tk().reparto, v);
-  const anima = (el, desde, ms) => el && !quieto() && el.animate([desde, { opacity: 1, transform: 'none' }], { duration: ms, easing: CURVA });
+  const anima = (el, desde, ms, easing = CURVA) => el && !quieto() && el.animate([desde, { opacity: 1, transform: 'none' }], { duration: ms, easing });
+  /** El bloque del ticket, que se desplaza por dentro (SPEC 3.30, dos bloques). */
+  const caja = () => $('.tk-scroll');
+  /** Deja `el` a la vista dentro del bloque del ticket, sin mover nada más de la pantalla. */
+  function aLaVista(el, { centro = false, suave = false } = {}) {
+    const c = caja();
+    if (!el || !c) return;
+    const r = el.getBoundingClientRect();
+    const b = c.getBoundingClientRect();
+    const margen = 12;
+    const d = centro ? r.top + r.height / 2 - (b.top + b.height / 2)
+      : r.top < b.top + margen ? r.top - b.top - margen
+        : r.bottom > b.bottom - margen ? Math.min(r.bottom - b.bottom + margen, r.top - b.top - margen) : 0;
+    if (d) c.scrollBy({ top: d, behavior: suave && !quieto() ? 'smooth' : 'auto' });
+  }
 
   // ---------- Leer la foto ----------
 
@@ -103,24 +119,25 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
   /**
    * Repinta sin mover lo que se está tocando.
    * @param {{ fija?: number, muestra?: boolean, cara?: { l: number, p: string }, foco?: string, elige?: boolean }} [o]
-   *   `fija`: la línea que no cambia de sitio. `muestra`: acaba de abrirse, que se vea entera. `cara`: la persona recién puesta.
+   *   `fija`: la línea que no cambia de sitio. `muestra`: la línea recién elegida, que se vea entera. `cara`: la persona recién puesta.
    */
   function pinta({ fija = 0, muestra = false, cara, foco, elige = false } = {}) {
     const fila = () => $(`[data-l="${fija}"]`);
     const antes = fija ? fila()?.getBoundingClientRect().top : 0;
-    const { scrollTop } = hoja;
-    const lado = $('.tk-dock')?.scrollLeft ?? 0;
+    const arriba = caja()?.scrollTop ?? 0;
+    const lado = $('.tk-gente')?.scrollLeft ?? 0;
+    const eligiendo = !!$('.tk-bandeja.eligiendo');
+    const aviso = () => $('.tk-scroll > .tk-estado')?.offsetHeight ?? 0;
+    const avisoAntes = aviso();
     hoja.innerHTML = html();
-    hoja.scrollTop = scrollTop;
-    if ($('.tk-dock')) $('.tk-dock').scrollLeft = lado;
-    if (fija && fila()) {
-      hoja.scrollTop += fila().getBoundingClientRect().top - antes;
-      if (muestra) {
-        const tapa = fila().getBoundingClientRect().bottom - $('.tk-pie').getBoundingClientRect().top;
-        if (tapa > 0) hoja.scrollTop += tapa + 8;
-        anima(fila().querySelector('.tk-elige'), { opacity: 0, transform: 'translateY(-6px)' }, T_CARAS);
-      }
-    }
+    hoja.scrollTop = 0;
+    // Si el aviso de arriba aparece o se va con la lista ya bajada, las líneas no se mueven y el aviso no sale a medias.
+    if (caja()) caja().scrollTop = arriba > 0 ? arriba + aviso() - avisoAntes : 0;
+    if ($('.tk-gente')) $('.tk-gente').scrollLeft = lado;
+    // La bandeja cambia la altura del bloque del ticket: la línea tocada se queda donde estaba.
+    if (fija && fila() && caja()) caja().scrollTop += fila().getBoundingClientRect().top - antes;
+    if (muestra) aLaVista($('.tk-ln.abre'), { suave: true });
+    if (!eligiendo && $('.tk-bandeja.eligiendo')) anima($('.tk-bandeja'), { opacity: 0, transform: 'translateY(10px)' }, T_BANDEJA, CURVA_BANDEJA);
     if (cara) {
       const n = linea(cara.l).de.indexOf(cara.p);
       if (n >= 0) anima(hoja.querySelectorAll(`[data-l="${cara.l}"] .tk-caras .av`)[n], { opacity: 0, transform: 'scale(.7)' }, T_CARAS);
@@ -129,7 +146,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       const f = $(foco);
       f?.focus({ preventScroll: true });
       if (elige) f?.select();
-      f?.scrollIntoView({ block: 'center' });
+      aLaVista(f, { centro: true });
     }
   }
 
@@ -210,6 +227,15 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       t.abre = t.abre === id ? 0 : id;
       pinta({ fija: id, muestra: !!t.abre });
     },
+    // «Anterior» (-1), «Siguiente» (1) y «Hecho» (0) de la bandeja: de línea en línea sin volver a la lista.
+    'tk-paso': (v) => {
+      const t = tk();
+      const ls = t.reparto.lineas;
+      const i = ls.findIndex((l) => l.id === t.abre) + Number(v);
+      if (Number(v) && !ls[i]) return;
+      t.abre = Number(v) ? ls[i].id : 0;
+      pinta({ muestra: !!t.abre });
+    },
     // `v`: la línea y la persona, «3:m1».
     'tk-cara': (v) => {
       const corte = v.indexOf(':');
@@ -253,12 +279,12 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     'tk-pon': (v) => (R.ponCuenta(tk().reparto, linea(v)), pinta({ fija: Number(v) })),
     'tk-bien': (v) => (R.daPorBuena(tk().reparto, linea(v)), pinta({ fija: Number(v) })),
     'tk-bien-todo': () => (R.daPorBuenoElTicket(tk().reparto), pinta()),
-    'tk-ir': () => $('.tk-ln.dud')?.scrollIntoView({ block: 'center', behavior: quieto() ? 'auto' : 'smooth' }),
+    'tk-ir': () => aLaVista($('.tk-ln.dud'), { centro: true, suave: true }),
     'tk-ver': () => gasto().ticketUrl && abreVisor(gasto().ticketUrl),
     'tk-listo': () => {
       const F = gasto();
       const r = F.tk.reparto;
-      if (!R.cuadra(r)) return hoja.scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); // arriba está qué falla y cómo arreglarlo
+      if (!R.cuadra(r)) return caja()?.scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); // arriba del ticket está qué falla y cómo arreglarlo
       if (R.enNegativo(r)) return; // lo dice la línea roja sobre el botón
       const { importe, participantes, fijos } = R.alGasto(r);
       if (aCentimos(aTeclado(importe)) !== importe) return aviso('El importe es demasiado grande');
