@@ -2475,7 +2475,8 @@ entrada.then(ofreceAvisosAlAbrir);
 A.conecta((evento) => {
   const cuenta = N.usuario() && !N.usuario().anonimo;
   // Otra sesión en este dispositivo: sus avisos pasan a la sesión nueva.
-  if (evento === 'SIGNED_IN' && A.ajuste('avisos')) Av.actualiza(A.ajuste('formatoAvisos') ?? 'completa');
+  // Y si la app cambió de idioma, los avisos también (una vez al abrir; si falla, se reintenta la próxima).
+  if (A.ajuste('avisos') && (evento === 'SIGNED_IN' || (evento === 'INITIAL_SESSION' && N.usuario() && Av.idiomaPendiente()))) Av.actualiza(A.ajuste('formatoAvisos') ?? 'completa');
   if (evento === 'PASSWORD_RECOVERY') {
     AV = null;
     ir({ vista: 'ajustes', desde: 'inicio' });

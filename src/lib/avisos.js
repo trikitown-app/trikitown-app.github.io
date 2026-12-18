@@ -3,7 +3,7 @@
 // La clave de aquí es la pública: la privada, la que firma los avisos, solo está en Supabase.
 import { esApp } from './plataforma.js?v=0.9.18';
 import * as N from './nube.js?v=0.9.18';
-import { txt } from './idioma.js?v=0.9.18';
+import { txt, idioma } from './idioma.js?v=0.9.18';
 
 const CLAVE_PUBLICA = 'BBAdVdUAkElzU4J307u5UnRcq9niw0dfY9P8C-en0BFerCFxnmuQKalCpzswbxWW7kIo5Y97t8wx7OyWg2N8ZVo';
 
@@ -39,11 +39,26 @@ async function direccionApp() {
   const d = await pide('direccion').catch(() => null);
   return esDireccionApple(d) ? d : null;
 }
+// Los avisos llegan en el idioma de la app. Se apunta cuál sabe ya el servidor, para decírselo otra vez solo si cambia.
+const CLAVE_IDIOMA = 'trikitown.idiomaAvisos';
+/** Si el servidor aún no sabe de idiomas, falla sin ruido: los avisos siguen llegando, en español. */
+async function ponIdioma(endpoint) {
+  try {
+    await N.ponIdiomaAvisos(endpoint, idioma());
+    localStorage.setItem(CLAVE_IDIOMA, idioma());
+  } catch {}
+}
+/** ¿El idioma de la app ha cambiado desde la última vez que se le dijo al servidor? */
+export const idiomaPendiente = () => {
+  try { return localStorage.getItem(CLAVE_IDIOMA) !== idioma(); } catch { return false; }
+};
+
 async function guardaApp(formato) {
   const d = await direccionApp();
   if (!d) return false;
   await N.asegura();
   await N.guardaSuscripcion(d, SIN_CLAVE, SIN_CLAVE, formato);
+  await ponIdioma(d);
   return true;
 }
 
@@ -55,6 +70,7 @@ async function guarda(sub, formato) {
   const { endpoint, keys } = sub.toJSON();
   await N.asegura(); // un invitado también recibe avisos: su sesión anónima es la que se guarda
   await N.guardaSuscripcion(endpoint, keys.p256dh, keys.auth, formato);
+  await ponIdioma(endpoint);
 }
 
 /**

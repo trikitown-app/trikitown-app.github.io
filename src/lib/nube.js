@@ -205,6 +205,8 @@ export async function borraPerfiles(rutas) {
 /** Guarda la suscripción de este dispositivo (endpoint y claves que da el navegador) y su formato. */
 export const guardaSuscripcion = (endpoint, p256dh, auth, formato) =>
   rpc('guarda_suscripcion', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_formato: formato });
+/** En qué idioma llegan los avisos a este dispositivo ('es' o 'en'). Va aparte de guarda_suscripcion para no cambiarla. */
+export const ponIdiomaAvisos = (endpoint, idioma) => rpc('pon_idioma_avisos', { p_endpoint: endpoint, p_idioma: idioma });
 /** Deja de enviar avisos a este dispositivo. */
 export const quitaSuscripcion = (endpoint) => rpc('quita_suscripcion', { p_endpoint: endpoint });
 
