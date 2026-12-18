@@ -225,17 +225,16 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     'tk-toca': (v) => {
       const t = tk();
       const id = Number(v);
+      if (linea(id)?.fuera) return; // ya pagada aparte: no es de nadie
       t.abre = t.abre === id ? 0 : id;
       pinta({ fija: id, muestra: !!t.abre });
     },
-    // «Anterior» (-1), «Siguiente» (1) y «Hecho» (0) de la bandeja: de línea en línea sin volver a la lista.
-    'tk-paso': (v) => {
+    // «Hecho» de la bandeja: suelta la línea elegida (18/12/2026: ya no hay «Anterior» ni «Siguiente»).
+    'tk-paso': () => {
       const t = tk();
-      const ls = t.reparto.lineas;
-      const i = ls.findIndex((l) => l.id === t.abre) + Number(v);
-      if (Number(v) && !ls[i]) return;
-      t.abre = Number(v) ? ls[i].id : 0;
-      pinta({ muestra: !!t.abre });
+      const id = t.abre;
+      t.abre = 0;
+      pinta({ fija: id });
     },
     // `v`: la línea y la persona, «3:m1».
     'tk-cara': (v) => {
@@ -249,17 +248,21 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     'tk-edita': (v) => abreEditor(v),
     'tk-nombre': (v) => abreEditor(v, '#tk-n'),
     'tk-vale': () => pinta(),
-    // Deslizar una línea hacia la derecha la quita, con Deshacer (18/12/2026).
-    'tk-borra': (v) => {
+    // Deslizar una línea hacia la derecha, o «Incluir», la tacha como ya pagada aparte o la vuelve a meter (18/12/2026).
+    'tk-fuera': (v) => {
       const t = tk();
-      if (!linea(v)) return;
-      if (t.reparto.lineas.length < 2) return aviso(txt('Tiene que quedar una línea'));
-      Object.assign(t, { abre: t.abre === Number(v) ? 0 : t.abre, edita: 0 });
-      conDeshacer(`${linea(v).n === R.SIN_NOMBRE ? txt('Línea') : linea(v).n} quitada`, (r) => R.quitaLinea(r, linea(v)));
+      const l = linea(v);
+      if (!l) return;
+      if (!R.alternaFuera(t.reparto, l)) return aviso(txt('Tiene que quedar una línea por repartir'));
+      Object.assign(t, { abre: t.abre === l.id ? 0 : t.abre, edita: 0 });
+      pinta({ fija: l.id });
+      $(`.tk-ln[data-l="${l.id}"]`)?.classList.add(l.fuera ? 'tacha' : 'incluye');
     },
+    // «Quitar línea» del editor: para una línea mal leída, que no es del ticket.
     'tk-quita': (v) => {
       const t = tk();
       if (t.reparto.lineas.length < 2) return aviso(txt('Tiene que quedar una línea'));
+      if (!linea(v).fuera && R.dentro(t.reparto).length < 2) return aviso(txt('Tiene que quedar una línea por repartir'));
       t.edita = 0;
       if (linea(v).cent) return conDeshacer(txt('Línea quitada'), (r) => R.quitaLinea(r, linea(v)));
       R.quitaLinea(t.reparto, linea(v));

@@ -10,7 +10,7 @@ import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.17';
 import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.17';
 import { txt, elegido } from '../../lib/idioma.js?v=0.9.17';
 
-export const VERSION = '0.9.16';
+export const VERSION = '0.9.17';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 

@@ -1826,27 +1826,36 @@ const acciones = {
     fraseInvita = otraInvitacion(fraseInvita, frasesDe(g));
     repintaHoja(hojaInvitar(g, mensajeDe(g, fraseInvita)));
   },
-  wa: async () => {
+  // Panel de compartir (SPEC 8, 18/12/2026): WhatsApp directo, código QR o el menú del sistema.
+  wa: () => {
     const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
     U.anota('invita', tono, 'whatsapp');
     cierraHoja();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  },
+  'invita-qr': () => {
+    U.anota('invita', '', 'qr');
+    repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0), 'qr'));
+  },
+  'invita-menu': () => repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0))),
+  otros: async () => {
+    const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
+    U.anota('invita', tono, 'otros');
     if (navigator.share) {
       try {
         await navigator.share({ text: texto });
+        cierraHoja();
       } catch {
-        /* la persona cerró el menú de compartir */
+        /* la persona cerró el menú de compartir: el panel sigue abierto */
       }
-    } else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-  },
-  copiar: async () => {
-    const enlace = enlaceDe(grupoActual());
-    U.anota('invita', '', 'copiar');
+      return;
+    }
     cierraHoja();
     try {
-      await navigator.clipboard.writeText(enlace);
+      await navigator.clipboard.writeText(enlaceDe(grupoActual()));
       aviso(txt('Enlace copiado'));
     } catch {
-      aviso(txt('No se ha podido copiar. Usa "Enviar por WhatsApp"'));
+      aviso(txt('No se ha podido copiar. Usa «Vía WhatsApp»'));
     }
   },
   regenerar: () => {
@@ -2383,7 +2392,7 @@ function sueltaGesto() {
     fila.style.transform = `translateX(-${asoma(tarjeta.querySelector('.hint'))})`;
     return;
   }
-  if (fila.classList.contains('tk-fi')) return acciones['tk-borra'](fila.dataset.v); // línea del ticket: se quita
+  if (fila.classList.contains('tk-fi')) return acciones['tk-fuera'](fila.dataset.v); // línea del ticket: ya pagada aparte, o vuelve
   if (!A.ajuste('gestoVisto')) A.ponAjuste('gestoVisto', true);
   U.anota('desliza', '', dx < 0 ? 'eliminar' : 'editar');
   acciones[dx < 0 ? 'eliminar' : 'editar'](fila.dataset.v);

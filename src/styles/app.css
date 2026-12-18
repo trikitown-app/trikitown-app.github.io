@@ -391,15 +391,13 @@ p.tk-fila:active { transform: none; }
 .tk-sello > span { display: flex; font-weight: 700; }
 .tk-sello .ico { width: 13px; height: 13px; stroke-width: 2.6; }
 .tk-bloque { flex: none; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); }
-.tk-ticket { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.tk-bcab { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 4px 8px 0 14px; color: var(--mut); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; }
-.tk-foto { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: var(--chip); color: var(--tx); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: transform var(--t-press) var(--ease-out); }
-.tk-foto::after { content: ""; position: absolute; inset: -6px -4px; } /* zona táctil de 44 px */
-.tk-foto:active { transform: scale(.97); }
-.tk-foto .ico { width: 15px; height: 15px; }
+.tk-ticket { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; --tk-x: var(--pad-screen); }
+/* A toda la pantalla (18/12/2026, pedido por Luis): sin recuadro, de borde a borde, para que quepan más líneas. */
+.tk > .tk-ticket { margin: 0 calc(-1 * var(--pad-screen)); border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--line); }
 .tk-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
 .tk-scroll > * { flex-shrink: 0; }
-.tk-scroll > .tk-estado { margin: 0 8px; }
+.tk-scroll { padding-top: 8px; }
+.tk-scroll > .tk-estado { margin: 0 calc(var(--tk-x) - 6px); }
 .corta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mut-t { color: var(--mut); }
 .tk-cab { display: flex; align-items: center; margin: 0 -8px; text-align: center; }
@@ -411,22 +409,26 @@ p.tk-fila:active { transform: none; }
 .tk-estado .tk-ac { margin-top: 10px; }
 .tk .chip { white-space: nowrap; }
 .tk-ln { position: relative; }
-.tk-ln + .tk-ln::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 1px; background: var(--line); }
+.tk-ln + .tk-ln::before { content: ""; position: absolute; left: var(--tk-x); right: var(--tk-x); top: 0; height: 1px; background: var(--line); }
 .tk-ln.abre { background: color-mix(in srgb, var(--acc) 14%, transparent); }
 .tk-ln.abre::after { content: ""; position: absolute; z-index: 2; left: 0; top: 8px; height: 40px; width: 3px; border-radius: 0 3px 3px 0; background: var(--acc); }
 .tk-ln.dud { background: color-mix(in srgb, var(--neg) 7%, transparent); }
-.tk-fi { display: flex; align-items: center; padding-right: 2px; }
-/* Deslizar una línea hacia la derecha la quita (18/12/2026). El panel es de cristal y las líneas no tapan
-   lo de debajo: «Quitar» solo se ve mientras la línea se mueve, a la izquierda, sobre rojo suave;
-   la línea que se mueve se vuelve opaca para no dejar ver la palabra a través. */
+.tk-fi { display: flex; align-items: center; padding-right: calc(var(--tk-x) - 12px); }
+/* Deslizar una línea hacia la derecha la tacha como ya pagada aparte, o la vuelve a meter (18/12/2026). Debajo se ve
+   lo que pasará al soltar solo mientras la línea se mueve: «Ya pagado» en gris, o «Incluir otra vez» en verde.
+   La línea que se mueve se vuelve opaca para no dejar ver la palabra a través. */
 .tk-sw { position: relative; overflow: hidden; }
 .tk-sw > .tk-fi { position: relative; z-index: 1; touch-action: pan-y; }
-.tk-sw.mueve { background: color-mix(in srgb, var(--neg) 16%, transparent); }
+.tk-sw.mueve { background: var(--chip); }
+.tk-ln.fuera .tk-sw.mueve { background: var(--pos-bg); }
 .tk-sw.mueve > .tk-fi { background: linear-gradient(var(--field), var(--field)), var(--bg-sheet); }
-.tk-sw .hint { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 14px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 700; opacity: 0; transition: transform var(--t-press) var(--ease-out); }
+.tk-sw .hint { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 var(--tk-x); gap: 8px; color: var(--mut); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; opacity: 0; transition: transform var(--t-press) var(--ease-out); }
+.tk-sw .hint .ico { width: 18px; height: 18px; }
+.tk-sw.listo .hint { color: var(--tx); }
+.tk-ln.fuera .tk-sw .hint { color: var(--pos); }
 .tk-sw.mueve .hint { opacity: 1; }
-.tk-sw.listo .hint { transform: scale(1.12); }
-.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px 6px 14px; text-align: left; transition: background var(--t-press); }
+.tk-sw.listo .hint { transform: scale(1.06); }
+.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px 6px var(--tk-x); text-align: left; transition: background var(--t-press); }
 .tk-toca:active { background: var(--glass-line); }
 /* Cada línea, «un pelín» más pequeña (17/12/2026, elegido por Luis en prototype/ticket-tamano/): 56 px de alto. */
 .tk-n, .tk-fi .tk-precio { font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
@@ -441,6 +443,19 @@ p.tk-fila:active { transform: none; }
 .tk-precio > span { border-bottom: 1px dotted var(--mut); }
 .tk-precio.mal { color: var(--neg); font-weight: 600; }
 .tk-precio.mal > span { border-color: var(--neg); }
+/* Ya pagada aparte: tachada y en gris, con «Incluir» en verde para volver a meterla */
+.tk-ln.fuera .tk-n, .tk-ln.fuera .tk-fi .tk-precio { color: var(--mut); font-weight: 400; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.tk-ln.fuera .tk-precio > span { border-bottom: 0; }
+.tk-ln.fuera .tk-tic { display: none; }
+.tk-ln.fuera .tk-toca:active { background: none; }
+.tk-incluir { flex: none; position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: var(--pos-bg); color: var(--pos); font-weight: 600; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: transform var(--t-press) var(--ease-out); }
+.tk-incluir::after { content: ""; position: absolute; inset: -7px -2px; } /* zona táctil de 44 px */
+.tk-incluir:active { transform: scale(.97); }
+.tk-ln.tacha .tk-fi { animation: tk-tacha var(--t-pill) var(--ease-out); }
+.tk-ln.incluye .tk-fi { animation: tk-incluye var(--t-pill) var(--ease-out); }
+@keyframes tk-tacha { from { opacity: .4; } }
+@keyframes tk-incluye { from { background: var(--pos-bg); } }
+@media (prefers-reduced-motion: reduce) { .tk-ln.tacha .tk-fi, .tk-ln.incluye .tk-fi { animation: none; } }
 .tk-tic { display: flex; color: var(--pos); }
 .tk-tic .ico { width: 15px; height: 15px; stroke-width: 2.6; }
 .tk-tic.tuyo { color: var(--mut); }
@@ -460,7 +475,7 @@ p.tk-fila:active { transform: none; }
 .tk-cara:not(.on) .av:not(.em, .foto) { background: var(--chip); color: var(--mut); }
 .tk-cara:not(.on) .av:is(.em, .foto) { opacity: .45; }
 /* Corregir una línea o el total; y por qué hay que mirarla. */
-.tk-ed { display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 8px; padding: 2px 14px 12px; }
+.tk-ed { display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 8px; padding: 2px var(--tk-x) 12px; }
 /* Al salir el teclado, la app sube el campo lo justo para verlo (ajustaAlto): con este margen se ven también «Hecho» y «Quitar línea». */
 #hoja .tk-ed .inp { height: var(--touch); padding: 0 12px; background: var(--glass-pill); scroll-margin-bottom: calc(var(--touch) + 28px); }
 #hoja .tk-ed .inp:not(:focus) { box-shadow: none; }
@@ -469,32 +484,39 @@ p.tk-fila:active { transform: none; }
 .tk-ed-total { grid-template-columns: 1fr 130px; }
 .tk-ed-total .chip { justify-self: start; }
 .tk-fuera { color: var(--neg); }
-.tk-rev { display: grid; gap: 8px; padding: 0 14px 12px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-rev { display: grid; gap: 8px; padding: 0 var(--tk-x) 12px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .tk-rev .chip:not(.on) { color: var(--tx); }
-.tk-mas { display: flex; align-items: center; gap: 10px; min-height: var(--touch); margin: -4px 0; padding: 0 14px; color: var(--acc); font-weight: 600; transition: opacity var(--t-press); }
+.tk-mas { display: flex; align-items: center; gap: 10px; min-height: var(--touch); margin: -4px 0; padding: 0 var(--tk-x); color: var(--acc); font-weight: 600; transition: opacity var(--t-press); }
 .tk-mas:active { opacity: .6; }
-.tk-total { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 2px 0 14px; font-weight: 600; border-top: 1px solid var(--line); }
+.tk-total { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 calc(var(--tk-x) - 12px) 0 var(--tk-x); font-weight: 600; border-top: 1px solid var(--line); }
+/* Con líneas ya pagadas aparte: el total del ticket pasa a gris y debajo va lo que queda por repartir */
+.tk-total.con-aparte { font-weight: 400; color: var(--mut); min-height: 48px; }
+.tk-cuenta { margin-top: -8px; display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 var(--tk-x); font-variant-numeric: tabular-nums; }
+.tk-cuenta.mut-t { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-cuenta.tk-queda { min-height: 52px; font-weight: 700; font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
 /* La bandeja, abajo y siempre a la vista. Mientras se corrige un precio se quita: con el teclado abierto quitaría sitio al campo. */
 .tk-bandeja { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
 .tk.edita .tk-bandeja { display: none; }
 .tk-bandeja .btn[aria-disabled] { background: var(--chip); color: var(--mut); box-shadow: none; opacity: 1; }
 .tk-marcador { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 20px; padding: 0 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
-/* Lo de cada persona: tres por fila; con más de seis, dos filas que se deslizan de lado. */
-.tk-gente { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.tk-gente.ancha { grid-template-columns: none; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: calc((100% - 12px) / 3); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* Lo de cada persona: una sola fila de pastillas pequeñas que se desliza de lado (18/12/2026). */
+.tk-gente { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -12px; padding: 0 12px; scroll-padding: 0 12px; scroll-snap-type: x proximity; }
 .tk-gente::-webkit-scrollbar { display: none; }
-.tk-per { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 6px 8px; border-radius: var(--r-field); background: var(--chip); }
-.tk-per .g { display: flex; flex-direction: column; line-height: 1.25; }
-.tk-per .g > span { color: var(--mut); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
-.tk-per b { font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tk-per { flex: none; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px 0 5px; border-radius: var(--r-pill); background: var(--chip); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); scroll-snap-align: start; }
+.tk-per > .corta { max-width: 92px; color: var(--mut); }
+.tk-per b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tk-per b.neg { color: var(--neg); }
-.tk-btit { display: flex; align-items: baseline; gap: 8px; padding: 0 2px; }
+/* El total del ticket, en gris dentro de «Listo». */
+.tk-tot { margin-left: 4px; font-weight: 500; opacity: .6; font-variant-numeric: tabular-nums; }
+.tk-btit { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 .tk-btit .g { display: flex; flex-direction: column; }
 .tk-btit b { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .tk-btit .g > span, .tk-cuanto { color: var(--mut); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
 .tk-cuanto { font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tk-pasos { display: flex; gap: 8px; }
-.tk-pasos .btn { flex: 1; height: var(--touch); }
+.tk-btit .g { flex: 1; min-width: 0; }
+.tk-hecho { position: relative; flex: none; height: 32px; padding: 0 14px; border-radius: var(--r-pill); background: var(--relleno); color: var(--tx-on-light); font-weight: 600; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: transform var(--t-press) var(--ease-out); }
+.tk-hecho::after { content: ""; position: absolute; inset: -6px -2px; } /* zona táctil de 44 px */
+.tk-hecho:active { transform: scale(.97); }
 
 /* Visor a pantalla completa: la foto entra con un pequeño zoom y se va hacia abajo con el dedo. */
 #visor {
@@ -1124,3 +1146,45 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .puntos { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
 .puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width var(--t-press) var(--ease-out), background var(--t-press); }
 .puntos i.on { width: 16px; background: var(--acc); }
+
+/* ---------- Compartir el grupo (SPEC 8, 18/12/2026): WhatsApp, código QR u otros ---------- */
+.comparte { display: flex; flex-direction: column; gap: 12px; }
+.comparte > h1, .comparte > p.peq { text-align: center; }
+.comparte > h1 { margin-top: -4px; }
+.comparte > p.peq { margin-top: -6px; }
+.comparte-sello { display: grid; place-items: center; width: 56px; height: 56px; margin: 6px auto 0; border-radius: 50%; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) 30%, transparent); }
+.comparte-sello .ico { width: 26px; height: 26px; }
+.comparte-filas { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.comparte-fila { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 16px 0 14px; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); font-size: var(--fs-body); letter-spacing: var(--ls-body); font-weight: 600; text-align: left; transition: transform var(--t-press) var(--ease-out); }
+.comparte-fila:active { transform: scale(.98); }
+.comparte-fila > .ico { color: var(--mut); width: 18px; height: 18px; }
+.comparte-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; flex: none; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.comparte-ic .ico { width: 22px; height: 22px; }
+.comparte > .sec { margin: 8px 0 -4px; }
+.comparte-mas { display: flex; justify-content: center; flex-wrap: wrap; margin-top: -6px; }
+.comparte-mas:empty { display: none; }
+/* El código QR, siempre negro sobre blanco aunque la app esté en oscuro: así lo leen todas las cámaras. */
+.qr-marco { align-self: center; width: min(100%, 280px); padding: 10px; border-radius: var(--r-card); background: var(--qr-fondo); box-shadow: var(--shadow-btn); }
+.qr { display: block; width: 100%; height: auto; }
+.qr-fondo { fill: var(--qr-fondo); }
+.qr-tinta { fill: var(--qr-tinta); }
+.qr-vista > .btn { margin-top: 4px; }
+
+/* ---------- Opciones del grupo (botón ⋯), en cuadrícula (18/12/2026) ---------- */
+.op-tit { margin-top: 2px; }
+.op-atajos { display: flex; gap: 10px; }
+.op-atajo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 104px; padding: 14px 6px 12px; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; transition: transform var(--t-press) var(--ease-out); }
+.op-atajo:active, .op-fila:active { transform: scale(.97); }
+.op-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; flex: none; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.op-ic .ico { width: 22px; height: 22px; }
+.op-filas { display: flex; flex-direction: column; gap: 8px; }
+.op-fila { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 16px 10px 12px; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); text-align: left; transition: transform var(--t-press) var(--ease-out); }
+.op-fila .op-ic { width: 38px; height: 38px; border-radius: 12px; color: var(--tx); background: color-mix(in srgb, var(--tx) 10%, transparent); }
+.op-fila .op-ic .ico { width: 20px; height: 20px; }
+.op-fila .g { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.op-fila b { font-size: var(--fs-body); letter-spacing: var(--ls-body); font-weight: 600; }
+.op-fila .g > span { color: var(--mut); font-size: var(--fs-detalle); letter-spacing: var(--ls-detalle); line-height: 1.35; }
+.op-fila > .ico { color: var(--mut); width: 18px; height: 18px; }
+.op-fila.aviso b, .op-fila.aviso .op-ic { color: var(--neg); }
+.op-fila.aviso .op-ic { background: var(--neg-bg); }
+@media (prefers-reduced-motion: reduce) { .op-atajo, .op-fila, .comparte-fila { transition: none; } }
