@@ -33,8 +33,13 @@ export function elige({ url = '', guardado = null, delMovil = [] } = {}) {
 const enNavegador = typeof window !== 'undefined' && typeof document !== 'undefined';
 const leeGuardado = () => { try { return localStorage.getItem(CLAVE); } catch { return null; } };
 
+/** Los idiomas del móvil. En la app de iPhone los pasa VistaWeb.swift: navigator.languages solo da los de la app. */
+const idiomasDelMovil = () => (Array.isArray(window.trikiIdiomasMovil) && window.trikiIdiomasMovil.length
+  ? window.trikiIdiomasMovil
+  : navigator.languages?.length ? navigator.languages : [navigator.language]);
+
 let activo = enNavegador
-  ? elige({ url: location.search, guardado: leeGuardado(), delMovil: navigator.languages?.length ? navigator.languages : [navigator.language] })
+  ? elige({ url: location.search, guardado: leeGuardado(), delMovil: idiomasDelMovil() })
   : 'es'; // en las pruebas (Node), siempre español
 if (enNavegador) document.documentElement.lang = activo;
 

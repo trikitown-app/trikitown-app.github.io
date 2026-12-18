@@ -2,13 +2,13 @@
 // La web lo pasa a la app (lib/widgets.js), la app lo guarda en un espacio compartido y los widgets lo pintan.
 
 import { saldos, pagosMinimos } from './saldos.js?v=0.9.16';
-import { txt } from '../lib/idioma.js?v=0.9.16';
+import { txt, idioma } from '../lib/idioma.js?v=0.9.16';
 
 /**
  * @typedef {{ nombre: string, centimos: number }} Deudor
  * @typedef {{ a: string, centimos: number }} Deuda
  * @typedef {{ id: string, nombre: string, icono: string, color: number, moneda: string, saldo: number, teDeben: Deudor[], debes: Deuda|null }} GrupoWidget
- * @typedef {{ version: 1, actualizado: string, ultimo: string|null, grupos: GrupoWidget[] }} ResumenWidgets
+ * @typedef {{ version: 1, idioma: string, actualizado: string, ultimo: string|null, grupos: GrupoWidget[] }} ResumenWidgets
  */
 
 /** Como mucho tantos grupos: el resumen tiene que ser pequeño. */
@@ -72,6 +72,7 @@ export function resumenWidgets(grupos, { archivados = null, ultimo = null, ahora
   const lista = elegidos.map(([g, i]) => resumenGrupo(g, i));
   return {
     version: 1,
+    idioma: idioma(), // los widgets hablan el mismo idioma que la app, también si se eligió en Ajustes
     actualizado: ahora.toISOString(),
     ultimo: ultimo && lista.some((g) => g.id === ultimo) ? ultimo : null,
     grupos: lista,

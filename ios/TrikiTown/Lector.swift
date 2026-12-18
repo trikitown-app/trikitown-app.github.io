@@ -34,7 +34,7 @@ final class Lector: NSObject, WKScriptMessageHandlerWithReply {
 
         let peticion = VNRecognizeTextRequest()
         peticion.recognitionLevel = .accurate
-        peticion.recognitionLanguages = ["es-ES"]
+        peticion.recognitionLanguages = ["es-ES", "en-US"] // tickets en español o en inglés
         peticion.usesLanguageCorrection = false // «corrige» los nombres abreviados y los importes
         #if targetEnvironment(simulator)
         peticion.usesCPUOnly = true // el simulador no tiene el motor neuronal

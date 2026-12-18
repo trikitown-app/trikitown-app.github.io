@@ -8,7 +8,7 @@ struct Entrada: TimelineEntry {
     let grupo: GrupoWidget?
     let actualizado: Date?
 
-    static let ejemplo = Entrada(date: .now, grupo: Datos.ejemplo, actualizado: .now)
+    static var ejemplo: Entrada { Entrada(date: .now, grupo: Datos.ejemplo, actualizado: .now) }
 }
 
 struct Proveedor: AppIntentTimelineProvider {
