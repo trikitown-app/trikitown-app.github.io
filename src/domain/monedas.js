@@ -1,7 +1,7 @@
 // Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
 // la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
 
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.16';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.17';
 
 /** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
 export const MONEDAS = {
