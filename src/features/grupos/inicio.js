@@ -44,14 +44,14 @@ const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 
  * @param {'lista'|'mapa'} vista
  */
 export function cuerpoInicio(vista) {
-  if (vista === 'mapa') return pintaMapa() + botonMas(); // el + del mapa abre el mismo menú que en la lista (SPEC 3.1)
+  if (vista === 'mapa') return pintaMapa();
   const gs = A.grupos();
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
   const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
-  return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Crea el primero o únete con el enlace que te enviaron.'}</p>`}
-    ${gs.length ? `<div class="mas-hueco" aria-hidden="true"></div>${botonMas()}` : '<div class="botones"><button class="btn pri" data-a="nuevo-grupo">Nuevo grupo</button><button class="btn" data-a="unirme">Unirme con enlace</button></div>'}
+  return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.'}</p>`}
     ${gs.length ? '' : '<button class="btn fijo" data-a="demo">Ver un grupo de ejemplo</button>'}
+    <div class="mas-hueco" aria-hidden="true"></div>
     ${archivados.length ? `<div class="sec">Archivados</div>${archivados.join('')}` : ''}`;
 }
 
@@ -69,12 +69,14 @@ export const hayMapa = () => A.grupos().some((g) => g.yo);
 /** @param {'lista'|'mapa'} [vista] */
 export function pintaInicio(vista = 'lista') {
   const mapa = vista === 'mapa' && hayMapa();
+  // El + (SPEC 3.1), en la lista y en el mapa, con grupos o sin ellos, va fuera de lo que se desplaza: el cuerpo se anima al entrar
+  // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
   return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
     <div class="fila entre"><div class="wm" aria-label="TrikiTown">Triki<span>Town</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div></div>
     <div class="fila entre titular"><h1 class="titulo">Tus Tri<span class="acc">kis</span></h1>${hayMapa() ? selectorVista(mapa) : ''}</div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
-  </div>`;
+  </div>${botonMas()}`;
 }
 
 /** Los dos tipos de Triki: cómo se llaman y qué los distingue, en una línea. */

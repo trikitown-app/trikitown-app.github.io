@@ -168,6 +168,8 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 /* Hueco del botón de Google: misma altura antes y después de que llegue, sin salto. */
 .g-boton { display: flex; justify-content: center; align-items: center; min-height: 52px; }
 .g-boton > .btn { flex: 1; }
+/* El botón de Google llega en un marco claro: con la app en oscuro, el navegador le pondría un fondo blanco opaco. Mismo esquema, fondo transparente. */
+.g-boton iframe { color-scheme: light; }
 /* Marcas de Apple y Google en sus botones (app de iPhone). Los colores de la G son los de su marca, no del sistema. */
 .btn .marca { width: 18px; height: 18px; flex: none; fill: currentColor; margin-right: 8px; }
 .g-rojo { fill: #ea4335; } .g-azul { fill: #4285f4; } .g-amarillo { fill: #fbbc05; } .g-verde { fill: #34a853; }
@@ -1054,7 +1056,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .carrusel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--r-card); }
 .carrusel::-webkit-scrollbar { display: none; }
 .carrusel > .lienzo { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.carrusel > .lienzo canvas { aspect-ratio: 1; background: #15171C; box-shadow: none; }
+.carrusel > .lienzo canvas { aspect-ratio: 1; background: var(--card); box-shadow: none; }
 .puntos { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
 .puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width var(--t-press) var(--ease-out), background var(--t-press); }
 .puntos i.on { width: 16px; background: var(--acc); }
