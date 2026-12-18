@@ -137,7 +137,7 @@ export function pintaAjustes(AV) {
         <p class="mut nota-aj">${txt('Anónimo: cuenta qué pantallas y funciones se usan. Nunca quién, ni grupos, nombres o importes.')}</p>
         ${instalada() || (esIOS && !Av.hay) ? '' : enlace(txt('Instalar la app en el móvil'), 'guia')}
         ${enlace(txt('Ver el grupo de ejemplo'), 'demo')}
-        <a class="row aj" href="${esApp ? WEB : ''}privacidad.html"><span class="g">${txt('Política de privacidad')}</span>${icono(I.sig)}</a>
+        <a class="row aj" href="${esApp ? WEB : ''}${txt('privacidad.html')}"><span class="g">${txt('Política de privacidad')}</span>${icono(I.sig)}</a>
         ${enlace(txt('Borrar los datos de este dispositivo'), 'borrar-datos', '', 'rojo')}</div></div>
     <p class="mut centro">${'TrikiTown'} ${VERSION}</p></div>`;
 }

@@ -12,7 +12,7 @@ const MARCA_GOOGLE = '<svg class="marca" viewBox="0 0 48 48" aria-hidden="true">
 const BOTON_GOOGLE = esApp
   ? `<div class="col"><button class="btn pri alto" data-a="entrar-apple">${MARCA_APPLE}${txt('Continuar con Apple')}</button><button class="btn alto" data-a="entrar-google-app">${MARCA_GOOGLE}${txt('Continuar con Google')}</button></div>`
   : `<div class="g-boton" id="g-boton"><button class="btn alto" data-a="entrar-google">${txt('Continuar con Google')}</button></div>`;
-const POLITICA = `<a class="acc" href="${esApp ? WEB : ''}privacidad.html">${txt('Política de privacidad')}</a>`;
+const POLITICA = `<a class="acc" href="${esApp ? WEB : ''}${txt('privacidad.html')}">${txt('Política de privacidad')}</a>`;
 
 // Botón de Google: así Google enseña la web de TrikiTown y no la dirección del servidor de cuentas.
 // Su script solo se carga cuando se abre esta pantalla. El identificador del cliente es público.

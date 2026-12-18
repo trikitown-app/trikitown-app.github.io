@@ -1061,4 +1061,6 @@ export default {
   // añadidas en el repaso
   // añadidas en el repaso
   "{x} %": "{x}%",
+  // añadidas en el repaso
+  "privacidad.html": "privacy.html",
 };
