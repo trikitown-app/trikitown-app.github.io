@@ -1,8 +1,8 @@
 // Mensaje para recordar una deuda por WhatsApp (SPEC 3.5). Cálculo puro: sin red ni interfaz.
 // Sube de tono si la deuda sigue ahí: amable la primera vez, pícaro la segunda y épico a partir de la tercera.
 // Cada vez sale una frase distinta, con gracia, y siempre con quién cobra, el importe y el grupo.
-import { formato } from './dinero.js?v=0.9.19';
-import { txt } from '../lib/idioma.js?v=0.9.19';
+import { formato } from './dinero.js?v=0.9.20';
+import { txt } from '../lib/idioma.js?v=0.9.20';
 
 /** Los tres niveles, en orden. Su nombre es lo que se anota en las estadísticas de uso. */
 export const NIVELES = ['n-a', 'n-b', 'n-c'];

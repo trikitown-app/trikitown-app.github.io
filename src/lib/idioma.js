@@ -5,7 +5,7 @@
 // Se decide al cargar este módulo, antes que ninguna pantalla, para que las listas fijas
 // (categorías, días de la semana…) ya nazcan en su idioma. Cambiarlo en Ajustes recarga la app.
 
-import en from '../idiomas/en.js?v=0.9.19';
+import en from '../idiomas/en.js?v=0.9.20';
 
 export const IDIOMAS = ['es', 'en'];
 const DICCIONARIOS = { en };
