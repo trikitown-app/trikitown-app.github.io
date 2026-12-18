@@ -6,6 +6,7 @@ import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '..
 import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.18';
 import { esc } from '../../ui/html.js?v=0.9.18';
 import { txt } from '../../lib/idioma.js?v=0.9.18';
+import { simbolo } from '../../domain/monedas.js?v=0.9.18';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
 export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), 'Internet', txt('Comunidad'), 'Netflix'];
@@ -14,8 +15,14 @@ const VARIABLES = new Set([txt('Luz'), txt('Agua'), txt('Gas')]);
 export const esVariable = (concepto) => VARIABLES.has(concepto);
 
 const opcion = (v, texto, actual) => `<option value="${v}"${String(v) === String(actual) ? ' selected' : ''}>${texto}</option>`;
-/** Un desplegable del sistema (en el iPhone, la rueda), con su flecha. */
-const desplegable = (id, etiqueta, opciones) => `<span class="dd"><select id="${id}" aria-label="${etiqueta}">${opciones}</select></span>`;
+/** El texto de la opción elegida (o de la primera), para pintarlo encima del desplegable. */
+const elegida = (opciones) => (opciones.match(/<option[^>]* selected>([^<]*)</) ?? opciones.match(/<option[^>]*>([^<]*)</))?.[1] ?? '';
+/**
+ * Un desplegable del sistema (en el iPhone, la rueda), con su flecha. Lo que se ve es una pastilla con el texto
+ * de lo elegido, alineado a la derecha; el select va encima, invisible, para que el toque abra la rueda.
+ * (El select a la vista centra el texto a su manera en cada navegador y las filas quedaban descolocadas.)
+ */
+const desplegable = (id, etiqueta, opciones) => `<span class="dd"><span class="dd-v" aria-hidden="true">${elegida(opciones)}</span><select id="${id}" aria-label="${etiqueta}">${opciones}</select></span>`;
 
 /** «Cada [N] [días / semanas / meses]» y «Qué día», según la unidad. `p`: prefijo de los ids. */
 function filasCada(p, r) {
@@ -86,7 +93,7 @@ export function hojaFijo(g, R) {
   return `<div class="grab"></div><h1>${esc(R.concepto)}</h1>
     <div class="card resumen" id="fj-frase">${esc(textoRegla(R))}</div>
     <div class="card">${filasCada('fj', R)}
-      ${R.variable ? '' : `<div class="row aj"><span class="g">${txt('Cuánto')}</span><input class="inp fino-imp" id="fj-importe" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Importe')}" value="${esc(R.importe)}"></div>`}
+      ${R.variable ? '' : `<div class="row aj"><span class="g">${txt('Cuánto')}</span><span class="dd dd-imp"><input id="fj-importe" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Importe')}" value="${esc(R.importe)}"><span class="dd-eur" aria-hidden="true">${esc(simbolo(g.moneda))}</span></span></div>`}
       <div class="row aj"><span class="g">${txt('Lo paga')}</span>${desplegable('fj-paga', txt('Lo paga'), pagan)}</div></div>
     <p class="mut">${R.variable ? `${txt('El día que toque, se pregunta cuánto ha sido.')} ` : ''}${txt('Los cambios cuentan desde el próximo. Lo ya apuntado no cambia.')}</p>
     <button class="btn pri alto" data-a="fijo-guardar">${txt('Guardar')}</button>

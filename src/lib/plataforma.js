@@ -48,6 +48,26 @@ export async function leeTextosNativo(foto, puente = globalThis.webkit?.messageH
   }
 }
 
+/** ¿Puede este dispositivo traer un grupo de Tricount? Solo la app de iPhone: Tricount no deja entrar desde servidores ni navegadores. */
+export const hayTricount = () => !!globalThis.webkit?.messageHandlers?.tricount;
+
+/**
+ * Pide a la app el grupo de Tricount de una clave (ios/TrikiTown/Tricount.swift). La llamada sale del propio teléfono.
+ * @param {string} clave la del enlace (tricount.com/<clave>)
+ * @param {{ postMessage: (m: object) => Promise<any> }} [puente] el de la app, para poder probarlo
+ * @returns {Promise<{ Registry: object } | { error: 'no-existe'|'tricount'|'red'|'clave' }>}
+ */
+export async function leeTricountNativo(clave, puente = globalThis.webkit?.messageHandlers?.tricount) {
+  if (!puente) return { error: 'tricount' };
+  try {
+    const r = await puente.postMessage({ clave });
+    return r?.Registry ? r : { error: 'tricount' };
+  } catch (e) {
+    const m = String(e?.message ?? e);
+    return { error: ['no-existe', 'red', 'clave'].find((k) => m.includes(k)) ?? 'tricount' };
+  }
+}
+
 /**
  * Dirección de la web para enlaces que se comparten o a los que se vuelve: dentro de la app, la publicada;
  * en el navegador, la de la página actual, sin `index.html`.

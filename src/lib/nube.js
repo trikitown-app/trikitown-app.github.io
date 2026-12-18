@@ -71,6 +71,28 @@ export function cuentaUso(lote, version) {
   });
 }
 
+// ---------- Importar de Tricount ----------
+
+/**
+ * Pide al servidor los datos de un grupo compartido de Tricount (función `importa-tricount`).
+ * @param {string} clave la del enlace (tricount.com/<clave>)
+ * @returns {Promise<{ Registry: object } | { error: 'no-existe'|'tricount'|'red'|'clave' }>}
+ */
+export async function leeTricount(clave) {
+  try {
+    const r = await fetch(`${DIRECCION}/functions/v1/importa-tricount`, {
+      method: 'POST',
+      headers: { apikey: CLAVE_PUBLICA, ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clave }),
+    });
+    const datos = await r.json().catch(() => ({}));
+    if (r.ok && datos.Registry) return datos;
+    return { error: datos.error === 'no-existe' || datos.error === 'clave' ? datos.error : 'tricount' };
+  } catch {
+    return { error: 'red' };
+  }
+}
+
 // ---------- Grupos ----------
 
 async function rpc(nombre, args) {

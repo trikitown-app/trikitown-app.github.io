@@ -57,11 +57,12 @@ export function cuerpoInicio(vista) {
 }
 
 /** El + de Inicio, en la lista y en el mapa (SPEC 3.1): abre un menú corto con «Nuevo Triki» y «Unirme con enlace». */
-export const botonMas = () => `<div class="mas" id="mas"><button class="fab" data-a="mas" aria-label="${txt('Nuevo Triki o unirme con enlace')}" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
+export const botonMas = () => `<div class="mas" id="mas"><button class="fab" data-a="mas" aria-label="${txt('Nuevo Triki, traer de otra app o unirme con enlace')}" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
 
 /** El menú del +: crece desde el botón hacia arriba. */
 export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role="menu" aria-label="${txt('Añadir un Triki')}">
   <button type="button" class="mm-fila" role="menuitem" data-a="nuevo-grupo"><span class="mm-marca" aria-hidden="true">${icono(I.mas)}</span><span class="g">${txt('Nuevo Triki')}</span></button>
+  <button type="button" class="mm-fila" role="menuitem" data-a="importar"><span class="mm-marca" aria-hidden="true">${icono(I.abajo)}</span><span class="g">${txt('Traer de otra app')}</span></button>
   <button type="button" class="mm-fila" role="menuitem" data-a="unirme"><span class="mm-marca" aria-hidden="true">${icono(I.enlace)}</span><span class="g">${txt('Unirme con enlace')}</span></button></div>`;
 
 /** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo. */
@@ -86,8 +87,8 @@ const TIPOS = [
   ['casa', txt('Casa o recurrente'), txt('Se repite cada mes'), 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
 ];
 
-/** Las dos tarjetas para elegir el tipo de Triki. */
-const tarjetasTipo = (tipo) => `<div class="tipos" role="radiogroup" aria-label="${txt('Tipo de Triki')}">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="ng-tipo" data-v="${id}">
+/** Las dos tarjetas para elegir el tipo de Triki. `accion`: la que se lanza al tocar una (nuevo grupo o traer de otra app). */
+export const tarjetasTipo = (tipo, accion = 'ng-tipo') => `<div class="tipos" role="radiogroup" aria-label="${txt('Tipo de Triki')}">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="${accion}" data-v="${id}">
     <span class="tipo-ic">${icono(ic)}</span><span class="t">${n}</span><span class="mut">${d}</span></button>`).join('')}</div>`;
 
 /** Las dos rayitas de arriba: en qué paso va. */

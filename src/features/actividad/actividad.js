@@ -46,6 +46,7 @@ function textoDe(g, h, yo) {
     case 'icono': return h.nota ? txtYo(yo, 'puso el icono {nombre} al grupo', 'pusiste el icono {nombre} al grupo', { c, nombre: esc(h.nota) }) : txtYo(yo, 'quitó el icono del grupo', 'quitaste el icono del grupo', { c });
     case 'moneda': return txtYo(yo, 'puso el grupo en {nombre}', 'pusiste el grupo en {nombre}', { c, nombre: esc(etiquetaMoneda(h.nota)) });
     case 'lugar': return h.nota ? txtYo(yo, 'puso el grupo en {nombre}', 'pusiste el grupo en {nombre}', { c, nombre: esc(h.nota.replace(/(^|, )([A-Z]{2})$/, (_, antes, iso) => antes + nombrePais(iso))) }) : txtYo(yo, 'quitó el lugar del grupo', 'quitaste el lugar del grupo', { c });
+    case 'importado': return txtYo(yo, 'trajo el grupo de {app}{apuntes}', 'trajiste el grupo de {app}{apuntes}', { c, app: esc(h.nota ?? txt('otra app')), apuntes: h.despues ? txt(' con {n}', { n: cuantos(h.despues, 'apunte', 'apuntes') }) : '' });
     case 'miembro': return txtYo(yo, 'se unió al grupo con el enlace', 'te uniste al grupo con el enlace', { c });
     case 'grupo': return h.despues
       ? txtYo(yo, 'creó el grupo y añadió a {personas}', 'creaste el grupo y añadiste a {personas}', { c, personas: cuantos(h.despues, 'persona', 'personas') })

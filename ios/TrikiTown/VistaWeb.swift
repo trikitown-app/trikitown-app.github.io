@@ -17,6 +17,7 @@ struct VistaWeb: UIViewRepresentable {
         config.userContentController.addScriptMessageHandler(Acceso(), contentWorld: .page, name: "acceso") // Apple y Google
         config.userContentController.addScriptMessageHandler(Avisos.comun, contentWorld: .page, name: "avisos") // avisos del sistema
         config.userContentController.addScriptMessageHandler(Lector(), contentWorld: .page, name: "lector") // leer la foto del ticket
+        config.userContentController.addScriptMessageHandler(Tricount(), contentWorld: .page, name: "tricount") // traer un grupo de Tricount
         config.userContentController.add(context.coordinator, name: "vibra") // golpes hápticos que pide la web (app.js)
         config.userContentController.add(Widgets.comun, name: "widgets") // resumen para los widgets (Widgets.swift)
         // Los idiomas del iPhone, tal cual (src/lib/idioma.js). navigator.languages dentro de la app solo da

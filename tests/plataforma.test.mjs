@@ -46,3 +46,14 @@ test('lector de tickets: sin puente o con fallo no hay textos, pero no rompe', a
   assert.deepEqual(await leeTextosNativo('abc', { postMessage: async () => Promise.reject(new Error('x')) }), []);
   assert.equal(hayLector(), false);
 });
+
+test('leeTricountNativo: el grupo de la app, o el error que dice', async () => {
+  const { leeTricountNativo } = await import('../src/lib/plataforma.js');
+  const ok = { postMessage: async (m) => ({ Registry: { title: m.clave } }) };
+  assert.deepEqual(await leeTricountNativo('tAbC123', ok), { Registry: { title: 'tAbC123' } });
+  const falla = (txt) => ({ postMessage: async () => { throw new Error(txt); } });
+  assert.deepEqual(await leeTricountNativo('tAbC123', falla('no-existe')), { error: 'no-existe' });
+  assert.deepEqual(await leeTricountNativo('tAbC123', falla('red')), { error: 'red' });
+  assert.deepEqual(await leeTricountNativo('tAbC123', falla('otra cosa')), { error: 'tricount' });
+  assert.deepEqual(await leeTricountNativo('tAbC123', null), { error: 'tricount' });
+});
