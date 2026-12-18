@@ -1,0 +1,898 @@
+{
+ "Response": [
+  {
+   "Registry": {
+    "id": 1,
+    "title": "Piso Lavapiés",
+    "currency": "EUR",
+    "memberships": [
+     {
+      "RegistryMembershipNonUser": {
+       "id": 101,
+       "uuid": "u-101",
+       "alias": {
+        "display_name": "Ana"
+       }
+      }
+     },
+     {
+      "RegistryMembershipNonUser": {
+       "id": 102,
+       "uuid": "u-102",
+       "alias": {
+        "display_name": "Bruno"
+       }
+      }
+     },
+     {
+      "RegistryMembershipNonUser": {
+       "id": 103,
+       "uuid": "u-103",
+       "alias": {
+        "display_name": "Carla"
+       }
+      }
+     }
+    ],
+    "all_registry_entry": [
+     {
+      "RegistryEntry": {
+       "id": 10,
+       "uuid": "e-10",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Alquiler enero",
+       "date": "2026-01-01 12:00:00.000000",
+       "amount": {
+        "value": "-900.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 101,
+         "uuid": "u-101",
+         "alias": {
+          "display_name": "Ana"
+         }
+        }
+       },
+       "category": "ACCOMMODATION",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 11,
+       "uuid": "e-11",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Alquiler febrero",
+       "date": "2026-02-01 12:00:00.000000",
+       "amount": {
+        "value": "-900.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 101,
+         "uuid": "u-101",
+         "alias": {
+          "display_name": "Ana"
+         }
+        }
+       },
+       "category": "ACCOMMODATION",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 12,
+       "uuid": "e-12",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Alquiler marzo",
+       "date": "2026-03-02 12:00:00.000000",
+       "amount": {
+        "value": "-900.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 101,
+         "uuid": "u-101",
+         "alias": {
+          "display_name": "Ana"
+         }
+        }
+       },
+       "category": "ACCOMMODATION",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 13,
+       "uuid": "e-13",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Alquiler abril",
+       "date": "2026-04-01 12:00:00.000000",
+       "amount": {
+        "value": "-900.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 101,
+         "uuid": "u-101",
+         "alias": {
+          "display_name": "Ana"
+         }
+        }
+       },
+       "category": "ACCOMMODATION",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-300.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 20,
+       "uuid": "e-20",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Luz",
+       "date": "2026-01-15 12:00:00.000000",
+       "amount": {
+        "value": "-61.27",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 102,
+         "uuid": "u-102",
+         "alias": {
+          "display_name": "Bruno"
+         }
+        }
+       },
+       "category": "UNCATEGORIZED",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-20.42",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-20.42",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-20.43",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 21,
+       "uuid": "e-21",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Luz",
+       "date": "2026-02-14 12:00:00.000000",
+       "amount": {
+        "value": "-74.10",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 102,
+         "uuid": "u-102",
+         "alias": {
+          "display_name": "Bruno"
+         }
+        }
+       },
+       "category": "UNCATEGORIZED",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-24.70",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-24.70",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-24.70",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 22,
+       "uuid": "e-22",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Luz",
+       "date": "2026-03-16 12:00:00.000000",
+       "amount": {
+        "value": "-58.90",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 102,
+         "uuid": "u-102",
+         "alias": {
+          "display_name": "Bruno"
+         }
+        }
+       },
+       "category": "UNCATEGORIZED",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-19.63",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-19.63",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-19.64",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 30,
+       "uuid": "e-30",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Cena tailandesa",
+       "date": "2026-02-20 12:00:00.000000",
+       "amount": {
+        "value": "-87.40",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 103,
+         "uuid": "u-103",
+         "alias": {
+          "display_name": "Carla"
+         }
+        }
+       },
+       "category": "FOOD_AND_DRINK",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-40.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-47.40",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 31,
+       "uuid": "e-31",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Taxi aeropuerto",
+       "date": "2026-03-05 12:00:00.000000",
+       "amount": {
+        "value": "-45.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 101,
+         "uuid": "u-101",
+         "alias": {
+          "display_name": "Ana"
+         }
+        }
+       },
+       "category": "TRANSPORT",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-15.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-15.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-15.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ],
+       "amount_local": {
+        "value": "-49.50",
+        "currency": "USD"
+       },
+       "exchange_rate": "0.9090909090909091"
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 32,
+       "uuid": "e-32",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "BALANCE",
+       "description": "Reembolso",
+       "date": "2026-03-10 12:00:00.000000",
+       "amount": {
+        "value": "-40.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 101,
+         "uuid": "u-101",
+         "alias": {
+          "display_name": "Ana"
+         }
+        }
+       },
+       "category": "UNCATEGORIZED",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-40.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 33,
+       "uuid": "e-33",
+       "status": "ACTIVE",
+       "type": "MANUAL",
+       "type_transaction": "INCOME",
+       "description": "Devolución fianza",
+       "date": "2026-04-20 12:00:00.000000",
+       "amount": {
+        "value": "-60.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 102,
+         "uuid": "u-102",
+         "alias": {
+          "display_name": "Bruno"
+         }
+        }
+       },
+       "category": "UNCATEGORIZED",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-20.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 102,
+           "uuid": "u-102",
+           "alias": {
+            "display_name": "Bruno"
+           }
+          }
+         },
+         "amount": {
+          "value": "-20.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        },
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 103,
+           "uuid": "u-103",
+           "alias": {
+            "display_name": "Carla"
+           }
+          }
+         },
+         "amount": {
+          "value": "-20.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     },
+     {
+      "RegistryEntry": {
+       "id": 34,
+       "uuid": "e-34",
+       "status": "DELETED",
+       "type": "MANUAL",
+       "type_transaction": "NORMAL",
+       "description": "Borrado",
+       "date": "2026-04-21 12:00:00.000000",
+       "amount": {
+        "value": "-10.00",
+        "currency": "EUR"
+       },
+       "membership_owned": {
+        "RegistryMembershipNonUser": {
+         "id": 102,
+         "uuid": "u-102",
+         "alias": {
+          "display_name": "Bruno"
+         }
+        }
+       },
+       "category": "UNCATEGORIZED",
+       "allocations": [
+        {
+         "membership": {
+          "RegistryMembershipNonUser": {
+           "id": 101,
+           "uuid": "u-101",
+           "alias": {
+            "display_name": "Ana"
+           }
+          }
+         },
+         "amount": {
+          "value": "-10.00",
+          "currency": "EUR"
+         },
+         "type": "RATIO",
+         "share_ratio": 1
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

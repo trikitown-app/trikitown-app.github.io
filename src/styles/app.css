@@ -1101,13 +1101,17 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 
 /* Desplegables (gastos que se repiten): el selector del sistema, con forma de chip y su flecha. */
 .dds { display: inline-flex; gap: 8px; }
-.dd { position: relative; display: inline-flex; }
-.dd select { appearance: none; -webkit-appearance: none; height: 36px; padding: 0 30px 0 12px; border: 0; border-radius: 10px; background: var(--chip); color: var(--tx); font: inherit; font-size: var(--fs-input); letter-spacing: var(--ls-input); font-weight: 600; }
-.dd select:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-.dd::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--mut); border-bottom: 1.6px solid var(--mut); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+/* Desplegable: pastilla con lo elegido a la derecha y su flecha; el select, invisible, encima. Todas iguales. */
+.dd { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; min-width: 64px; height: 36px; padding: 0 30px 0 14px; border-radius: 10px; background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); color: var(--tx); font-size: var(--fs-input); letter-spacing: var(--ls-input); font-weight: 600; white-space: nowrap; }
+.dd select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; -webkit-appearance: none; border: 0; font-size: 16px; cursor: pointer; }
+.dd:focus-within { box-shadow: 0 0 0 1.5px var(--acc); }
+.dd::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--mut); border-bottom: 1.6px solid var(--mut); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.dd.dd-imp { padding: 0 14px; }
+.dd.dd-imp::after { content: none; }
+.dd-imp input { width: 84px; height: 100%; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: right; }
+.dd-eur { margin-left: 4px; color: var(--mut); }
 .card.repite .row.aj { gap: 12px; }
 .card.resumen { padding: 16px; text-align: center; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 700; color: var(--acc); }
-.inp.fino-imp { width: 120px; height: 36px; text-align: right; }
 
 /* Gastos fijos arriba en Gastos: filas finas de una línea, para que no ocupen la pantalla. */
 .card.fijos { padding: 4px 0; }
@@ -1146,6 +1150,31 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .puntos { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
 .puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width var(--t-press) var(--ease-out), background var(--t-press); }
 .puntos i.on { width: 16px; background: var(--acc); }
+
+/* ---------- Traer un grupo de otra app (Tricount, Splitwise) ---------- */
+.imp-origen { display: grid; gap: 12px; padding: 16px; margin-top: 12px; }
+.imp-cab { display: flex; gap: 12px; align-items: flex-start; }
+.imp-cab .t { font-weight: 600; }
+.imp-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.imp-logo.tc { background: #3F7CF5; }
+.imp-logo.sw { background: #1CC29F; }
+.imp-origen .btn .ico { width: 16px; height: 16px; }
+.imp-leyendo { margin-top: 16px; }
+.imp-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
+.imp-cifras div { background: var(--chip); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+.imp-cifras b { font-size: var(--fs-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.imp-cifras span { font-size: var(--fs-small); color: var(--mut); }
+.imp-saldo .n { flex: 1; }
+.imp-fijo .caja { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.imp-fijo.on .caja { background: var(--relleno); border-color: var(--relleno); color: var(--tx-on-light); }
+.imp-fijo .caja .ico { width: 12px; height: 12px; }
+.imp-avisos { margin-top: 8px; display: grid; gap: 4px; }
+.chip .av { margin-left: -8px; }
+.imp-origen .btn { gap: 8px; }
+
+.imp-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
+.imp-pasos li { counter-increment: paso; display: flex; gap: 10px; align-items: center; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.imp-pasos li::before { content: counter(paso); flex: none; width: 22px; height: 22px; border-radius: 11px; background: var(--chip); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
 
 /* ---------- Compartir el grupo (SPEC 8, 18/12/2026): WhatsApp, código QR u otros ---------- */
 .comparte { display: flex; flex-direction: column; gap: 12px; }

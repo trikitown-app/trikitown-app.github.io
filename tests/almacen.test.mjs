@@ -308,3 +308,33 @@ test('eliminar o salir de un grupo: solo archivado; eliminar, solo quien lo cre�
   A.archiva(demo, true);
   assert.ok((await A.eliminaGrupo(demo)).error, 'el ejemplo se quita con su propio botón');
 });
+
+test('importar: el Triki sale con los saldos de la app de origen, quien importa es «yo» y los fijos siguen desde hoy', async () => {
+  const { readFileSync } = await import('node:fs');
+  const I = await import('../src/domain/importa.js');
+  const b = I.deTricount(JSON.parse(readFileSync(new URL('./datos/tricount-ejemplo.json', import.meta.url), 'utf8')));
+  A.borraTodo();
+  const fijos = I.buscaFijos(b);
+  const gid = A.importaGrupo(b, { yo: 'Bruno', fijos });
+  const g = A.grupo(gid);
+  assert.equal(g.nombre, 'Piso Lavapiés');
+  assert.equal(A.quien(g, g.yo), 'Tú');
+  assert.equal(g.miembros.find((m) => m.id === g.yo).nombre, 'Bruno');
+  assert.equal(g.gastos.length, b.gastos.length);
+  const k = A.cuentas(g);
+  const esperado = I.saldosBorrador(b);
+  for (const m of g.miembros) assert.equal(k.saldo[m.id], esperado[m.nombre], m.nombre);
+  assert.equal(g.tipo, 'casa');
+  assert.equal(g.repetidos.length, fijos.length);
+  assert.ok(g.repetidos.every((r) => r.hasta >= hoy()));
+  assert.equal(A.apuntaRepetidos(hoy()), 0, 'no se apuntan meses atrasados');
+  assert.ok(g.gastos.some((x) => x.saldada));
+  assert.deepEqual(g.historial.map((h) => [h.tipo, h.nota]), [['importado', 'Tricount']]);
+  // Al guardarlo y volver a leerlo (limpieza) no se pierde nada.
+  const sinFijos = A.grupo(A.importaGrupo(I.deSplitwise(readFileSync(new URL('./datos/splitwise-ejemplo.csv', import.meta.url), 'utf8')), { yo: 'Carla' }));
+  assert.equal(sinFijos.tipo, undefined);
+  // Casa elegido a mano, sin fijos: tipo Casa con la lista de repetidos vacía.
+  const casa = A.grupo(A.importaGrupo(I.deSplitwise(readFileSync(new URL('./datos/splitwise-ejemplo.csv', import.meta.url), 'utf8')), { yo: 'Carla', tipo: 'casa' }));
+  assert.equal(casa.tipo, 'casa');
+  assert.deepEqual(casa.repetidos, []);
+});
