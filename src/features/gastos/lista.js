@@ -9,7 +9,7 @@ import { listaFijos } from './fijos.js?v=0.9.16';
 import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
-export const entreDe = (x) => (x.fijos ? txt('a medida') : txt('entre {x}', { x: x.participantes.length }));
+export const entreDe = (x) => (x.fijos ? txt('a medida') : (x.participantes.length === 1 ? txt('entre 1') : txt('entre {x}', { x: x.participantes.length })));
 
 /** Fila deslizable de un gasto. `derecha`: texto pequeño bajo el importe. */
 export function filaGasto(g, x, derecha) {
@@ -27,7 +27,7 @@ export function filaGasto(g, x, derecha) {
 export function filaSaldada(g, x) {
   return `<button class="row" data-a="pestana" data-v="saldos"><span class="ic" style="--c:var(--pos)">${icono(I.hecho)}</span>
     <span class="g"><span class="t">${txt('Deuda saldada')}</span><span class="mut">${esc(A.quien(g, x.pagador))} → ${esc(A.quien(g, x.participantes[0]))}</span></span>
-    <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">pagado</span></span></button>`;
+    <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${txt('pagado')}</span></span></button>`;
 }
 
 /** La lista sola, para refrescarla mientras se escribe en el buscador. */

@@ -148,7 +148,7 @@ export function botonFoto(F) {
 }
 
 /** Título del reparto: "entre todos", "entre 5 de 6" o, sin nadie marcado, que se elija (SPEC 3.3). */
-export const tituloReparto = (g, F) => (F.participantes.length ? txt('Se reparte entre {x}', { x: entreTodos(g, F) ? 'todos' : `${F.participantes.length} de ${g.miembros.length}` }) : txt('Elige entre quién se reparte'));
+export const tituloReparto = (g, F) => (F.participantes.length ? (entreTodos(g, F) ? txt('Se reparte entre todos') : txt('Se reparte entre {n} de {total}', { n: F.participantes.length, total: g.miembros.length })) : txt('Elige entre quién se reparte'));
 
 /** El importe como un campo: "0,00 €" en gris mientras está vacío; al teclear, el número lo sustituye. El cursor solo se ve escribiendo. */
 export function importeHtml(s, moneda = monedaActiva()) {

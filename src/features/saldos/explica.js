@@ -13,14 +13,15 @@ const VISIBLES = 6;
 const quien = (g, id) => esc(A.quien(g, id));
 
 /** El nombre de alguien visto desde la persona explicada: «ti» si eres tú. */
-const nombreA = (g, id) => (id === g.yo ? 'ti' : esc(A.miembro(g, id).nombre));
+const nombreA = (g, id) => (id === g.yo ? txt('ti') : esc(A.miembro(g, id).nombre));
 
 /** Texto de un pago visto desde la persona: «Pagas 12 € a Ana», «Luis te paga 8 €». */
 function frasePago(g, id, p) {
   const yo = id === g.yo;
-  if (p.de === id) return `${yo ? txt('Pagas') : txt('Paga')} <b>${formato(p.importe)}</b> a ${nombreA(g, p.a)}`;
-  if (p.de === g.yo) return `${txt('Tú le pagas')} <b>${formato(p.importe)}</b>`;
-  return `${quien(g, p.de)} ${yo ? txt('te paga') : txt('le paga')} <b>${formato(p.importe)}</b>`;
+  const importe = `<b>${formato(p.importe)}</b>`;
+  if (p.de === id) return txtYo(yo, 'Paga {importe} a {nombre}', 'Pagas {importe} a {nombre}', { importe, nombre: nombreA(g, p.a) });
+  if (p.de === g.yo) return txt('Tú le pagas {importe}', { importe });
+  return txtYo(yo, '{nombre} le paga {importe}', '{nombre} te paga {importe}', { nombre: quien(g, p.de), importe });
 }
 
 /** Una fila de «gasto a gasto»: concepto, qué pagó y su parte, y cómo mueve el saldo. */
@@ -91,7 +92,7 @@ export function hojaExplica(g, id, todos = false) {
     : '';
 
   return `<div class="grab"></div>
-    <div class="fila">${avatar(m, 40)}<div class="g"><h1>${txt('¿De dónde sale?')}</h1><div class="mut">${yo ? txt('Tus cuentas') : txt('Las cuentas de {nombre}', { nombre: esc(m.nombre) })} en ${esc(g.nombre)}</div></div></div>
+    <div class="fila">${avatar(m, 40)}<div class="g"><h1>${txt('¿De dónde sale?')}</h1><div class="mut">${yo ? txt('Tus cuentas en {grupo}', { grupo: esc(g.nombre) }) : txt('Las cuentas de {nombre} en {grupo}', { nombre: esc(m.nombre), grupo: esc(g.nombre) })}</div></div></div>
     ${cuenta}
     <p class="peq">${resumen}</p>
     ${porque}

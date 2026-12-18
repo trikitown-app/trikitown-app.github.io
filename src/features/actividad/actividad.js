@@ -26,7 +26,7 @@ function textoDe(g, h, yo) {
     case 'edicion-aprobada': return txtYo(yo, 'aprobó la edición de {c}', 'aprobaste la edición de {c}', { c });
     case 'borrado': return txtYo(yo, 'eliminó {c} · {importe}', 'eliminaste {c} · {importe}', { c, importe });
     case 'restauracion': return txtYo(yo, 'restauró {c} · {importe}', 'restauraste {c} · {importe}', { c, importe });
-    case 'revision': return txtYo(yo, 'pidió revisar {c}{nota}{propone}', 'pediste revisar {c}{nota}{propone}', { c, nota: h.nota ? `: «${esc(h.nota)}»` : '', propone: propone(g, h) });
+    case 'revision': return txtYo(yo, 'pidió revisar {c}{nota}{propone}', 'pediste revisar {c}{nota}{propone}', { c, nota: h.nota ? ': ' + txt('«{x}»', { x: esc(h.nota) }) : '', propone: propone(g, h) });
     case 'revision-cerrada': return txtYo(yo, 'cerró la revisión de {c}', 'cerraste la revisión de {c}', { c });
     case 'revision-retirada': return txtYo(yo, 'retiró la petición de revisar {c}', 'retiraste la petición de revisar {c}', { c });
     case 'cambio-aceptado':
@@ -116,7 +116,7 @@ export function tabActividad(g, k) {
       // Petición de revisión de antes del 10/12/2026.
       const r = x.revision;
       const mia = r.autor === g.yo;
-      const msj = r.mensaje ? `: «${esc(r.mensaje)}»` : '.';
+      const msj = r.mensaje ? ': ' + txt('«{x}»', { x: esc(r.mensaje) }) : '.';
       const pide = mia ? txt('Pides revisarlo{msj}', { msj }) : txt('{nombre} pide revisarlo{msj}', { nombre: esc(A.miembro(g, r.autor).nombre), msj });
       const p = A.propuesta(x);
       // Decide cualquiera menos quien la pidió; quien la pidió puede retirarla.

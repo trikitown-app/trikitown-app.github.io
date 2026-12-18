@@ -149,7 +149,7 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
   ctx.fillText(cabe(ctx, txt('{nombre} debe a {nombre2}', { nombre: deudor.nombre, nombre2: cobra.nombre }), LADO - 2 * P), LADO / 2, 254);
   ctx.font = `400 14px ${SISTEMA}`;
   ctx.fillStyle = MARCA.mut;
-  ctx.fillText(cabe(ctx, `«${g.nombre}»`, LADO - 2 * P), LADO / 2, 276);
+  ctx.fillText(cabe(ctx, txt('«{x}»', { x: g.nombre }), LADO - 2 * P), LADO / 2, 276);
 
   // Pie.
   caja(ctx, P, LADO - P - 40, LADO - 2 * P, 40, 20, MARCA.card);
