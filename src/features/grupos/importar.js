@@ -1,0 +1,67 @@
+// «Traer un grupo» de otra app: Tricount (pegando su enlace) o Splitwise (subiendo su CSV).
+// Primero se enseña cómo quedará (gente, gastos, saldos y gastos fijos que parece haber) y se elige quién eres.
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.17';
+import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.17';
+import { textoCorto } from '../../domain/repetir.js?v=0.9.17';
+import { rango } from '../../lib/fechas.js?v=0.9.17';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.17';
+
+const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
+
+/**
+ * @param {{ paso: 'elige'|'leyendo'|'vista', error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, yo?: string|null, falta?: boolean }} M
+ */
+export function hojaImportar(M) {
+  if (M.paso === 'leyendo') {
+    return `<div class="grab"></div><h1>Traer un grupo</h1>
+      <div class="card aire centro imp-leyendo" role="status"><div class="t">Leyendo el grupo…</div><p class="mut peq">Un momento: estamos trayendo la gente y los gastos.</p></div>`;
+  }
+  if (M.paso === 'vista') return vista(M);
+  return `<div class="grab"></div><h1>Traer un grupo</h1>
+    <p class="mut peq">Trae un grupo de otra app con su gente, sus gastos y sus saldos tal cual. No se borra nada allí.</p>
+    <div class="card imp-origen">
+      <div class="imp-cab"><span class="imp-logo tc" aria-hidden="true">T</span><div><div class="t">Tricount</div><p class="mut peq">En Tricount: el grupo › Compartir › Copiar enlace.</p></div></div>
+      <input class="inp" id="imp-enlace" aria-label="Enlace de Tricount" placeholder="https://tricount.com/…" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <button class="btn pri" data-a="imp-tricount">Traer de Tricount</button>
+    </div>
+    <div class="card imp-origen">
+      <div class="imp-cab"><span class="imp-logo sw" aria-hidden="true">S</span><div><div class="t">Splitwise</div><p class="mut peq">En Splitwise: el grupo › Ajustes › Exportar como hoja de cálculo. Te llega un fichero CSV.</p></div></div>
+      <label class="btn">${icono(I.clip)}Elegir el fichero CSV<input type="file" accept=".csv,text/csv,text/plain" id="imp-csv" class="oculto"></label>
+    </div>
+    ${M.error ? `<p class="ng-error" role="alert">${esc(M.error)}</p>` : ''}`;
+}
+
+function vista(M) {
+  const b = M.borrador;
+  const r = resumen(b);
+  const s = saldosBorrador(b);
+  const m = (c) => formato(c, b.moneda);
+  const quien = b.personas.map((n, i) => `<button class="chip${M.yo === n ? ' on' : ''}" role="radio" aria-checked="${M.yo === n}" data-a="imp-yo" data-v="${i}">${avatar({ nombre: n, color: (i % 7) + 1 }, 22)}${esc(n)}</button>`).join('');
+  const saldos = b.personas.map((n, i) => `<div class="fino imp-saldo">${avatar({ nombre: n, color: (i % 7) + 1 }, 22)}<span class="n">${esc(n)}${M.yo === n ? ' <span class="mut">(tú)</span>' : ''}</span><span class="a ${s[n] > 0 ? 'pos' : s[n] < 0 ? 'neg' : 'mut'}">${conSigno(s[n], b.moneda)}</span></div>`).join('');
+  const fijos = (M.fijos ?? []).map((f, i) => {
+    const on = M.marcados?.has(i);
+    return `<button class="fino imp-fijo${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-a="imp-fijo" data-v="${i}">
+      <span class="caja" aria-hidden="true">${on ? icono(I.hecho) : ''}</span><span class="n">${esc(f.concepto)}</span>
+      <span class="m">${textoCorto(f)} · ${esc(f.pagador)} · ${f.veces} veces</span><span class="a">${f.variable ? `${m(f.importe)} aprox.` : m(f.importe)}</span></button>`;
+  }).join('');
+  return `<div class="grab"></div><div class="ng-cab"><button class="ng-atras" data-a="imp-atras" aria-label="Volver">${icono(I.atras)}</button><h1>Así quedará</h1></div>
+    <div class="col">
+      <div class="yo"><input class="inp" id="imp-nombre" aria-label="Nombre del Triki" maxlength="60" value="${esc(b.nombre)}"></div>
+      <p class="mut peq">De ${NOMBRES[b.origen] ?? 'otra app'} · ${cuantos(b.personas.length, 'persona', 'personas')}${r.desde ? ` · ${rango(r.desde, r.hasta)}` : ''}</p>
+      <div class="imp-cifras"><div><b>${r.gastos}</b><span>gastos</span></div><div><b>${r.pagos}</b><span>pagos</span></div><div><b>${m(r.total)}</b><span>gastado</span></div></div>
+
+      <div class="sec">¿Quién eres tú?</div>
+      <div class="wrap" role="radiogroup" aria-label="Quién eres">${quien}</div>
+      ${M.falta ? '<p class="ng-error" role="alert">Elige quién eres para seguir</p>' : ''}
+
+      <div class="sec">Saldos, como en ${NOMBRES[b.origen] ?? 'la otra app'}</div>
+      <div class="card">${saldos}</div>
+
+      ${fijos ? `<div class="sec">Parecen gastos fijos</div>
+      <p class="mut peq">Márcalos y el Triki será de tipo Casa: se apuntarán solos a partir de ahora.</p>
+      <div class="card fijos">${fijos}</div>` : ''}
+
+      ${b.avisos.length ? `<div class="imp-avisos">${b.avisos.map((a) => `<p class="mut peq">${esc(a)}</p>`).join('')}</div>` : ''}
+    </div>
+    <div class="ng-pie"><button class="btn pri alto" data-a="imp-crear">Crear el Triki</button></div>`;
+}

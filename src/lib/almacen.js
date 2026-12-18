@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.16';
-import { monedaValida } from '../domain/monedas.js?v=0.9.16';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.16';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.16';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.17';
+import { monedaValida } from '../domain/monedas.js?v=0.9.17';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, partes, comparaEdicion as comparaCampos, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.17';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.17';
 export { propuesta };
 
 /**
@@ -16,15 +16,15 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.16';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.16';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.16';
-import * as N from './nube.js?v=0.9.16';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.16';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.16';
-import { grupoDemo } from './demo.js?v=0.9.16';
-import { hoy } from './fechas.js?v=0.9.16';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.16';
+import { fusiona } from '../domain/fusion.js?v=0.9.17';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.17';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.17';
+import * as N from './nube.js?v=0.9.17';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.17';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.17';
+import { grupoDemo } from './demo.js?v=0.9.17';
+import { hoy } from './fechas.js?v=0.9.17';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.17';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -573,6 +573,58 @@ export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, luga
   if (tipo === 'casa') Object.assign(g, { tipo: 'casa', repetidos: [] });
   ponFotoEn(g);
   anota(g, 'grupo', null, null, otros.length);
+  E.grupos.unshift(g);
+  guarda();
+  return g.id;
+}
+
+const ORIGENES = { tricount: 'Tricount', splitwise: 'Splitwise' };
+
+/**
+ * Crea un Triki con un grupo traído de otra app (ver domain/importa.js), con todos sus gastos en su fecha.
+ * Los saldos quedan como en la app de origen. Con `fijos`, el grupo es de tipo Casa y esos gastos se siguen
+ * apuntando solos desde el último (los de importe variable, cuando alguien diga cuánto han sido).
+ * @param {{ origen: string, nombre: string, moneda: string, personas: string[], gastos: any[] }} b el borrador
+ * @param {{ yo: string, fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
+ * @returns {string} el id del grupo
+ */
+export function importaGrupo(b, { yo, fijos = [], avatar = null }) {
+  const ahora = new Date().toISOString();
+  const miembros = b.personas.map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: n === yo ? avatar : null }));
+  const id = Object.fromEntries(miembros.map((m) => [m.nombre, m.id]));
+  const orden = miembros.map((m) => m.id);
+  const yoId = id[yo] ?? miembros[0].id;
+  const g = {
+    id: nuevoId(), nombre: String(b.nombre).trim().slice(0, 60) || 'Grupo importado', codigo: codigoNuevo(), moneda: monedaValida(b.moneda),
+    creado: ahora, creador: yoId, yo: yoId, miembros, gastos: [], pagados: [], historial: [],
+  };
+  for (const x of b.gastos) {
+    const participantes = Object.keys(x.partes).map((n) => id[n]);
+    if (x.tipo === 'pago') {
+      g.gastos.push(nuevaSaldada({ id: nuevoId(), de: id[x.pagador], a: participantes[0], importe: x.importe, fecha: x.fecha, hora: ahora }));
+      continue;
+    }
+    const porId = Object.fromEntries(Object.entries(x.partes).map(([n, c]) => [id[n], c]));
+    const iguales = partes(x.importe, participantes, orden);
+    const mismas = participantes.every((p) => iguales[p] === porId[p]);
+    const gasto = { id: nuevoId(), concepto: x.concepto, importe: x.importe, pagador: id[x.pagador], participantes, fijos: mismas ? null : fijosValidos(x.importe, participantes, porId),
+      categoria: x.categoria in CATS ? x.categoria : 'otros', catIA: categoriaPorReglas(x.concepto), fecha: x.fecha, creado: ahora, modificado: ahora, editado: false, eliminado: false, revision: null };
+    if (x.original) gasto.original = { moneda: x.original.moneda, importe: x.original.importe, cambio: x.original.cambio, fecha: null };
+    g.gastos.push(gasto);
+  }
+  if (fijos.length) {
+    Object.assign(g, { tipo: 'casa', repetidos: [] });
+    for (const f of fijos) {
+      const participantes = Object.keys(f.partes).map((n) => id[n]);
+      const porId = Object.fromEntries(Object.entries(f.partes).map(([n, c]) => [id[n], c]));
+      const iguales = partes(f.importe, participantes, orden);
+      g.repetidos.push({ id: nuevoId(), concepto: f.concepto, importe: f.importe, variable: !!f.variable, cada: f.cada, unidad: f.unidad, dia: f.dia, desde: f.ultimo, hasta: f.ultimo > hoy() ? f.ultimo : hoy(), // solo los que lleguen a partir de hoy
+        pagador: id[f.pagador], participantes, fijos: participantes.every((p) => iguales[p] === porId[p]) ? null : fijosValidos(f.importe, participantes, porId),
+        categoria: f.categoria in CATS ? f.categoria : 'otros', activa: true, creado: ahora, modificado: ahora });
+    }
+  }
+  ponFotoEn(g);
+  anota(g, 'importado', null, null, b.gastos.length, ORIGENES[b.origen] ?? b.origen);
   E.grupos.unshift(g);
   guarda();
   return g.id;

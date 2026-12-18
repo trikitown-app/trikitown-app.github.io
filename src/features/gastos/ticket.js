@@ -1,9 +1,9 @@
 // Repartir el ticket por líneas (SPEC 3.30): la fila de «Nuevo gasto» que lo abre y su panel.
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
-import * as A from '../../lib/almacen.js?v=0.9.16';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.16';
-import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.16';
-import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.16';
+import * as A from '../../lib/almacen.js?v=0.9.17';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.17';
+import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.17';
+import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.17';
 
 /**
  * @typedef {object} TicketAbierto lo que guarda el formulario de gasto en `F.tk` mientras tiene una foto leída
