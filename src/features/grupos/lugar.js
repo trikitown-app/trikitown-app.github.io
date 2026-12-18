@@ -1,8 +1,8 @@
 // «¿Dónde?» (SPEC 3.21): país con buscador y ciudad del país elegido, al crear un grupo o al cambiarlo.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.17';
-import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.17';
-import { paises, nombrePais, bandera, llano, ciudadesDe, hayCiudades, textoLugar } from '../../lib/lugares.js?v=0.9.17';
-import { txt } from '../../lib/idioma.js?v=0.9.17';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.18';
+import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.18';
+import { paises, nombrePais, bandera, llano, ciudadesDe, hayCiudades, textoLugar } from '../../lib/lugares.js?v=0.9.18';
+import { txt } from '../../lib/idioma.js?v=0.9.18';
 
 /** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
 const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];

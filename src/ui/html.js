@@ -1,5 +1,5 @@
 // Piezas base de la interfaz: texto seguro, iconos, avatares y las palabras del saldo.
-import { enIngles, txt } from '../lib/idioma.js?v=0.9.17';
+import { enIngles, txt } from '../lib/idioma.js?v=0.9.18';
 
 /** Escapa texto escrito por personas antes de meterlo en HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

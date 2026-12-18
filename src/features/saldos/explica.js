@@ -1,11 +1,11 @@
 // «¿De dónde sale?»: explica el saldo de una persona en tres pasos, con los mismos números que la pestaña Saldos.
 // 1) La cuenta: pagado − parte (± deudas ya saldadas) = saldo. 2) Gasto a gasto. 3) Por qué paga o cobra a quien le toca.
-import * as A from '../../lib/almacen.js?v=0.9.17';
-import { diaCorto } from '../../lib/fechas.js?v=0.9.17';
-import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.17';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.17';
-import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.17';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.17';
+import * as A from '../../lib/almacen.js?v=0.9.18';
+import { diaCorto } from '../../lib/fechas.js?v=0.9.18';
+import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.18';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.18';
+import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.18';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.18';
 
 /** Cuántas líneas de «gasto a gasto» se ven antes de «Ver todos». */
 const VISIBLES = 6;
