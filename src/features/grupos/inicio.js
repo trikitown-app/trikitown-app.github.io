@@ -57,7 +57,7 @@ export function cuerpoInicio(vista) {
 }
 
 /** El + de Inicio, en la lista y en el mapa (SPEC 3.1): abre un menú corto con «Nuevo Triki» y «Unirme con enlace». */
-export const botonMas = () => `<div class="mas" id="mas"><button class="fab" data-a="mas" aria-label="${txt('Nuevo Triki, traer de otra app o unirme con enlace')}" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
+export const botonMas = () => `<div class="mas-inicio" id="mas"><button class="fab" data-a="mas" aria-label="${txt('Nuevo Triki, traer de otra app o unirme con enlace')}" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
 
 /** El menú del +: crece desde el botón hacia arriba. */
 export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role="menu" aria-label="${txt('Añadir un Triki')}">
