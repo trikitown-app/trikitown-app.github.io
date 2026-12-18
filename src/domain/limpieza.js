@@ -4,12 +4,13 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.11';
-import { fotoValida } from './perfil.js?v=0.9.11';
-import { propiasValidas } from './propias.js?v=0.9.11';
-import { lugarLimpio } from './mapa.js?v=0.9.11';
-import { MONEDAS } from './monedas.js?v=0.9.11';
-import { reglaLimpia } from './repetir.js?v=0.9.11';
+import { ticketValido } from './tickets.js?v=0.9.12';
+import { fotoValida } from './perfil.js?v=0.9.12';
+import { propiasValidas } from './propias.js?v=0.9.12';
+import { lugarLimpio } from './mapa.js?v=0.9.12';
+import { MONEDAS } from './monedas.js?v=0.9.12';
+import { reglaLimpia } from './repetir.js?v=0.9.12';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.12';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -43,6 +44,12 @@ export function originalLimpio(o) {
   return limpio;
 }
 
+/** Las líneas del ticket de un gasto (SPEC 3.30), en su forma y solo con miembros del grupo. Si no valen, null: se quitan. */
+function lineasLimpias(x, esMiembro) {
+  const r = desdeGuardado(x);
+  return r && r.gente.every((p) => esMiembro(p)) ? paraGuardar(r) : null;
+}
+
 /** El gasto de antes de una edición: solo los campos que se comparan, en su forma. Null si no tiene a nadie en el reparto. */
 function limpiaFoto(a, esMiembro, categorias, grupo) {
   const participantes = [...new Set(Array.isArray(a.participantes) ? a.participantes.filter(esMiembro) : [])];
@@ -59,6 +66,7 @@ function limpiaFoto(a, esMiembro, categorias, grupo) {
     categoria: categorias.includes(a.categoria) ? a.categoria : 'otros',
     ...(a.ticket != null ? { ticket: ticketValido(a.ticket, grupo) } : {}),
     ...(a.original != null ? { original: originalLimpio(a.original) } : {}),
+    ...(a.porLineas != null && lineasLimpias(a.porLineas, esMiembro) ? { porLineas: lineasLimpias(a.porLineas, esMiembro) } : {}),
   };
 }
 
@@ -121,6 +129,11 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
       };
       if (x.ticket !== undefined) limpio.ticket = ticketValido(x.ticket, g.id); // la foto del ticket (SPEC 3.3)
       if (x.original !== undefined) limpio.original = originalLimpio(x.original); // pagado en otra moneda (SPEC 3.26)
+      if (x.porLineas !== undefined) { // las líneas del ticket (SPEC 3.30)
+        const l = lineasLimpias(x.porLineas, esMiembro);
+        if (l) limpio.porLineas = l;
+        else delete limpio.porLineas;
+      }
       if (x.repite !== undefined) limpio.repite = id(x.repite); // sale de un gasto que se repite (grupos Casa)
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
       for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);

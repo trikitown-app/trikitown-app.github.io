@@ -1,7 +1,7 @@
 // Repartir un ticket por líneas (SPEC 3.30): de quién es cada línea, cuánto toca a cada persona y si la lectura es de fiar.
 // Puro: sin interfaz ni red. Importes en céntimos enteros. Las funciones que cambian algo lo hacen sobre el reparto que reciben.
-import { aCentimos } from './dinero.js?v=0.9.11';
-import { verificaTicket } from './ticket-lector.js?v=0.9.11';
+import { aCentimos } from './dinero.js?v=0.9.12';
+import { verificaTicket } from './ticket-lector.js?v=0.9.12';
 
 /**
  * @typedef {import('./ticket-lector.js').Lectura} Lectura
@@ -256,4 +256,60 @@ export function alGasto(r) {
   if (comunes(r).length === r.lineas.length) return { importe: r.total, participantes: [...r.gente], fijos: null };
   const fijos = Object.fromEntries(Object.entries(cadaUno(r)).filter(([, c]) => c > 0));
   return { importe: r.total, participantes: Object.keys(fijos), fijos };
+}
+
+// ---------- Guardar el reparto con el gasto (18/12/2026) ----------
+
+/** Como mucho, líneas que se aceptan de un reparto guardado. */
+const MAX_LINEAS = 200;
+const PEGAS = ['cuenta', 'pareja', 'sin-nombre', 'cantidad'];
+
+/**
+ * Lo que guarda el gasto para poder reabrir el reparto al editarlo (SPEC 3.30). Una copia: no comparte nada con `r`.
+ * @param {Reparto} r
+ * @returns {Reparto}
+ */
+export function paraGuardar(r) {
+  return {
+    gente: [...r.gente], total: r.total, deTicket: r.deTicket, articulos: r.articulos, suelto: r.suelto, tocado: r.tocado, sig: r.sig,
+    lineas: r.lineas.map(({ id, n, uds, cent, uni, q, de, pegas, tuya }) => ({ id, n, uds, cent, uni, q, de: [...de], pegas: [...pegas], tuya })),
+  };
+}
+
+/**
+ * Si dos gastos llevan las mismas líneas del ticket. Se comparan en una forma fija: la base de datos devuelve el JSON
+ * con las claves en otro orden. Sin líneas, o con unas que no valen, cuenta como sin líneas.
+ */
+export function mismasLineas(a, b) {
+  const sello = (x) => {
+    const r = desdeGuardado(x);
+    return r ? JSON.stringify(paraGuardar(r)) : null;
+  };
+  return sello(a) === sello(b);
+}
+
+/**
+ * Un reparto guardado, comprobado antes de usarlo: lo escriben otros móviles del grupo.
+ * @param {any} x
+ * @returns {Reparto|null} null si no vale
+ */
+export function desdeGuardado(x) {
+  const ent = (v) => Number.isSafeInteger(v);
+  if (!x || typeof x !== 'object' || !Array.isArray(x.gente) || !x.gente.every((id) => typeof id === 'string')) return null;
+  if (!Array.isArray(x.lineas) || !x.lineas.length || x.lineas.length > MAX_LINEAS) return null;
+  /** @type {LineaReparto[]} */
+  const lineas = [];
+  for (const l of x.lineas) {
+    if (!l || !ent(l.id) || !ent(l.cent) || !ent(l.uds) || l.uds < 1 || l.uds > MAX_UDS || typeof l.n !== 'string') return null;
+    if (!Array.isArray(l.de) || !l.de.every((id) => x.gente.includes(id)) || lineas.some((o) => o.id === l.id)) return null;
+    lineas.push({
+      id: l.id, n: l.n.slice(0, MAX_NOMBRE) || SIN_NOMBRE, uds: l.uds, cent: l.cent, uni: ent(l.uni) ? l.uni : null,
+      q: Number.isFinite(l.q) ? l.q : null, de: [...new Set(l.de)], pegas: Array.isArray(l.pegas) ? l.pegas.filter((p) => PEGAS.includes(p)) : [], tuya: !!l.tuya,
+    });
+  }
+  return {
+    gente: [...new Set(x.gente)], lineas, total: ent(x.total) ? x.total : null, deTicket: !!x.deTicket,
+    articulos: ent(x.articulos) ? x.articulos : null, suelto: typeof x.suelto === 'string' ? x.suelto : null, tocado: !!x.tocado,
+    sig: Math.max(ent(x.sig) ? x.sig : 0, ...lineas.map((l) => l.id + 1)),
+  };
 }

@@ -1,19 +1,30 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.11';
-import { monedaValida } from '../domain/monedas.js?v=0.9.11';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.11';
-export { propuesta, comparaEdicion };
-import { fusiona } from '../domain/fusion.js?v=0.9.11';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.11';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.11';
-import * as N from './nube.js?v=0.9.11';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.11';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.11';
-import { grupoDemo } from './demo.js?v=0.9.11';
-import { hoy } from './fechas.js?v=0.9.11';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.11';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.12';
+import { monedaValida } from '../domain/monedas.js?v=0.9.12';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.12';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.12';
+export { propuesta };
+
+/**
+ * Antes y después de una edición (SPEC 3.6), con las líneas del ticket (3.30): `lineas` es [había, hay] si cambiaron.
+ * Las líneas se comparan aquí y no en saldos.js, que tiene una copia idéntica en el servidor.
+ */
+export function comparaEdicion(antes, ahora) {
+  const c = comparaCampos(antes, ahora);
+  const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
+  return { ...c, lineas, hay: c.hay || !!lineas };
+}
+import { fusiona } from '../domain/fusion.js?v=0.9.12';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.12';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.12';
+import * as N from './nube.js?v=0.9.12';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.12';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.12';
+import { grupoDemo } from './demo.js?v=0.9.12';
+import { hoy } from './fechas.js?v=0.9.12';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.12';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -706,6 +717,7 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
     Object.assign(gasto, datos, { catIA, editado: true });
     if (!gasto.ticket) delete gasto.ticket;
     if (!gasto.original) delete gasto.original;
+    if (!gasto.porLineas) delete gasto.porLineas;
     const original = enRevision ?? foto;
     // Si con la nueva edición vuelve a ser como era, ya no hay nada que revisar.
     gasto.revision = g.miembros.length > 1 && comparaEdicion(original, fotoDe(gasto)).hay ? { tipo: 'edicion', autor: g.yo, antes: original } : null;
@@ -714,6 +726,7 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
     gasto = { id: nuevoId(), ...datos, catIA, fecha: hoy(), creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, ...extra };
     if (!gasto.ticket) delete gasto.ticket;
     if (!gasto.original) delete gasto.original;
+    if (!gasto.porLineas) delete gasto.porLineas;
     g.gastos.push(gasto);
     anota(g, 'alta', gasto, null, gasto.importe);
   }
@@ -843,9 +856,10 @@ export function restauraGasto(gid, id) {
 
 /** Lo que se guarda del gasto para compararlo después y poder volver a él (SPEC 3.6). */
 function fotoDe(gasto) {
-  const f = Object.fromEntries(CAMPOS_EDICION.map((k) => [k, structuredClone(gasto[k] ?? null)]));
+  const f = Object.fromEntries([...CAMPOS_EDICION, 'porLineas'].map((k) => [k, structuredClone(gasto[k] ?? null)]));
   if (f.ticket == null) delete f.ticket; // sin foto, el campo no se guarda
   if (f.original == null) delete f.original; // en la moneda del grupo, tampoco
+  if (f.porLineas == null) delete f.porLineas; // sin repartir por líneas, tampoco (al volver atrás se quitan aparte)
   return { ...f, participantes: f.participantes ?? [] };
 }
 
@@ -871,6 +885,7 @@ export function deshaceEdicion(gid, id) {
   const despues = gasto.importe;
   const antes = gasto.revision.antes;
   Object.assign(gasto, structuredClone(antes), { catIA: categoriaPorReglas(antes.concepto), revision: null });
+  if (!antes.porLineas) delete gasto.porLineas; // las líneas puestas en la edición se van con ella
   gasto.fijos = fijosValidos(gasto.importe, gasto.participantes, gasto.fijos);
   anota(g, 'edicion', gasto, despues, gasto.importe, null, { vuelta: true });
   recalculaPagos(g);

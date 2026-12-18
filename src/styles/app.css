@@ -344,6 +344,11 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .foto-btn { position: relative; cursor: pointer; }
 .foto-btn:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
 .foto-btn.con { width: 48px; height: 48px; flex: none; }
+/* En la app de iPhone, que lee el ticket: algo más ancho, en morado y con la chispa de «Categoría automática» (17/12/2026). */
+.foto-btn.lee { width: 56px; }
+.foto-btn.lee > .ico { width: 24px; height: 24px; }
+.foto-chispa { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-fill); color: var(--tx-on-fill); box-shadow: 0 0 0 2px var(--bg-sheet); pointer-events: none; }
+.foto-chispa .ico { width: 13px; height: 13px; }
 .foto-ver { width: 100%; height: 100%; padding: 0; border-radius: var(--r-field); overflow: hidden; background: var(--field); display: block; transition: transform var(--t-press) var(--ease-out); }
 .foto-ver:active { transform: scale(.95); }
 .foto-ver img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -394,13 +399,25 @@ p.tk-fila:active { transform: none; }
 .tk-ln.abre { background: var(--glass-line); }
 .tk-ln.dud { background: color-mix(in srgb, var(--neg) 7%, transparent); }
 .tk-fi { display: flex; align-items: center; padding-right: 2px; }
-.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 4px 8px 14px; text-align: left; transition: background var(--t-press); }
+/* Deslizar una línea hacia la derecha la quita (18/12/2026). El panel es de cristal y las líneas no tapan
+   lo de debajo: «Quitar» solo se ve mientras la línea se mueve, a la izquierda, sobre rojo suave;
+   la línea que se mueve se vuelve opaca para no dejar ver la palabra a través. */
+.tk-sw { position: relative; overflow: hidden; }
+.tk-sw > .tk-fi { position: relative; z-index: 1; touch-action: pan-y; }
+.tk-sw.mueve { background: color-mix(in srgb, var(--neg) 16%, transparent); }
+.tk-sw.mueve > .tk-fi { background: linear-gradient(var(--field), var(--field)), var(--bg-sheet); }
+.tk-sw .hint { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 14px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 700; opacity: 0; transition: transform var(--t-press) var(--ease-out); }
+.tk-sw.mueve .hint { opacity: 1; }
+.tk-sw.listo .hint { transform: scale(1.12); }
+.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px 6px 14px; text-align: left; transition: background var(--t-press); }
 .tk-toca:active { background: var(--glass-line); }
+/* Cada línea, «un pelín» más pequeña (17/12/2026, elegido por Luis en prototype/ticket-tamano/): 56 px de alto. */
+.tk-n, .tk-fi .tk-precio { font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
 .tk-n { font-weight: 600; }
 .tk-n em { font-style: normal; font-weight: 400; color: var(--mut); }
-.tk-quien { display: flex; align-items: center; gap: 8px; min-width: 0; height: 22px; color: var(--mut); font-size: var(--fs-small); letter-spacing: var(--ls-small); white-space: nowrap; }
+.tk-quien { display: flex; align-items: center; gap: 7px; min-width: 0; height: 20px; color: var(--mut); font-size: var(--fs-detalle); letter-spacing: var(--ls-detalle); white-space: nowrap; }
 .tk-caras { display: flex; flex: none; }
-.tk-caras .av { width: 22px; height: 22px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); box-shadow: 0 0 0 2px var(--bg-sheet); }
+.tk-caras .av { width: 20px; height: 20px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); box-shadow: 0 0 0 2px var(--bg-sheet); }
 .tk-caras .av + .av { margin-left: -5px; }
 .tk-caras .tk-sobran { background: var(--chip); color: var(--tx); }
 .tk-precio { flex: none; min-width: 68px; height: var(--touch); padding: 0 12px 0 6px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
@@ -855,7 +872,14 @@ p.tk-fila:active { transform: none; }
 .round.mp-quita { width: var(--touch); height: var(--touch); flex: none; margin-right: -8px; background: none; box-shadow: none; color: var(--mut); }
 .round.mp-quita .ico { width: 16px; height: 16px; }
 .mp-todo { position: absolute; top: 10px; right: var(--pad-screen); }
-.fab.mp-nuevo { bottom: calc(14px + env(safe-area-inset-bottom)); }
+/* El + de Inicio, en la lista y en el mapa (SPEC 3.1): sin barra inferior, va más abajo que el de un grupo.
+   Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
+.mas { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
+.mas > .fab { position: relative; right: auto; bottom: auto; }
+.menu-mon.menu-mas { top: auto; right: 0; bottom: calc(100% + 10px); min-width: 220px; transform-origin: bottom right; animation-name: menu-mas; }
+@keyframes menu-mas { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .menu-mon.menu-mas { animation-name: menu-mon-suave; } }
+.mas-hueco { flex: none; height: var(--fab); } /* que la última tarjeta no quede debajo del + */
 
 /* «Por país» va recogido: el mapa ocupa la pantalla y la lista se despliega al tocar. */
 .mp-paises { padding: 0 var(--pad-screen); }

@@ -22,7 +22,10 @@ body {
 }
 
 button, input { font: inherit; color: inherit; }
-button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
+/* text-align: start y no inherit (18/12/2026): el motor del iPhone a veces no aplica inherit en los botones
+   y deja el texto centrado, como hace por defecto (filas de gastos, avisos). Donde se quiere centrado se dice. */
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: start; }
+.centro button { text-align: center; }
 
 /* La app ocupa el ancho del móvil; en escritorio queda centrada. */
 /* Va fija y con el alto de lo que se ve de verdad (--alto lo pone app.js): así, al salir el teclado

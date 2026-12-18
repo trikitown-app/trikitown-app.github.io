@@ -26,6 +26,11 @@
 
 const TOTAL = /(?<![a-z0-9])[t!][o0][t!1]al ttc|\b(tota[l1i]e?|[t!][o0][t!]al|totaux|gesamtsumme|rechnungsbetrag|tot|a pagar|a payer|payer|importe total|net ttc|summe|gesamt|zu zahlen|grand ?total|totaal|amount due|suma)\b/;
 const NO_TOTAL = /\bsub\W{0,2}t|sous ?-?total|zwischensumme|total ?ht|total ?tva|total (de )?(articul|art\b|ligne|iva|impuesto|qty|item)|total (remise|descuento|dto)|base|cuota|nombre|num\b|economi|ahorr|restant|points|puntos/;
+/**
+ * Red de seguridad (18/12/2026): una línea cuyo nombre dice «total» nunca es un gasto, aunque se haya colado
+ * (por ejemplo «TOTAL (IMPUESTOS INC.)», que parece de impuestos). Si no se encontró total, es el total.
+ */
+const DICE_TOTAL = /\b(sub\W{0,2})?(tota[l1i]e?|totaux|totaal|gesamt\w*|summe|grand ?total|a pagar|a payer|zu zahlen|amount due)\b/;
 const SUBTOTAL = /\bsub\W{0,2}t|sous ?-?total|zwischens|\btotal ?ht\b/;
 const PAGO = /tarjeta|tarj\b|efectivo|contado|entregado|cambio|metalico|visa|mastercard|carte|cartes|\bcb\b|especes|rendu|bancari|credit|debit|cash|change|tunai|kembali|\bcard\b|\bedc\b|bizum|contactless|pago diferido|venta\b|recu|paiement|reglement|bargeld|contanti|resto/;
 const ENTREGADO = /entreg|cambio|rendu|efectivo|cash|tunai/;
@@ -469,8 +474,11 @@ export function leeTicket(trozos, { dec = 2 } = {}) {
   const ini = dondeEmpieza(filas, primera);
   const { fin, total: impreso, ajustes } = buscaTotal(filas, ini, primera);
   const hayColumna = filas.some((f) => COLUMNA_UDS.test(f.b) && !f.cifras.length);
-  const { lineas, sueltos } = buscaLineas(filas.slice(ini, fin), dec, hayColumna);
-  const total = ajustaTotal(lineas, impreso, filas.slice(fin));
+  const leidas = buscaLineas(filas.slice(ini, fin), dec, hayColumna);
+  const coladas = leidas.lineas.filter((l) => DICE_TOTAL.test(llano(l.n)));
+  const lineas = leidas.lineas.filter((l) => !coladas.includes(l));
+  const sueltos = leidas.sueltos;
+  const total = ajustaTotal(lineas, impreso ?? coladas.find((l) => !SUBTOTAL.test(llano(l.n)))?.cent ?? null, filas.slice(fin));
   const m = filas.slice(Math.max(ini, 1)).map((f) => f.b.match(ARTICULOS)).find(Boolean);
   return { lineas: lineas.map(({ vistas, ...l }) => l), ajustes, total, articulos: m ? Number(m[1] ?? m[2]) : null, sueltos };
 }

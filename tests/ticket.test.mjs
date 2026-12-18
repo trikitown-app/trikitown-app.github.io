@@ -247,3 +247,58 @@ test('al cambiar entre quién se reparte, quien sale deja sus líneas', () => {
 test('lo escrito a mano: coma, punto, miles y lo que no vale', () => {
   assert.deepEqual(['12,50', '12.5', '1.234,56', '1.200', '8', ' 3,2 €', '', 'abc', '1,2,3', '0'].map(R.leeImporte), [1250, 1250, 123456, 120000, 800, 320, 0, 0, 0, 0]);
 });
+
+// 18/12/2026: en una foto real el total salió como una línea más. Lo que dice «total» nunca es un gasto.
+const TOTAL_COLADO = `
+|BAR LA ESQUINA
+1|CERVEZA||3,50
+2|TINTO VERANO|3,00|6,00
+1|BRAVAS||5,20
+|TOTAL (IMPUESTOS INC.)||14,70
+|EFECTIVO||20,00`;
+
+test('una fila que dice «total» nunca es una línea, aunque parezca de impuestos', () => {
+  const r = leeTicket(ticket(TOTAL_COLADO));
+  assert.deepEqual(lineas(r), ['1 CERVEZA 350', '2 TINTO VERANO 600', '1 BRAVAS 520']);
+  assert.equal(r.total, 1470);
+});
+
+// 18/12/2026: el gasto guarda sus líneas para reabrir el reparto al editarlo.
+test('un reparto guardado se recupera igual y no comparte nada con el original', () => {
+  const r = R.nuevoReparto(leeTicket(ticket(BAR)), ['a', 'b', 'c']);
+  R.alternaPersona(r, r.lineas[3], 'b');
+  const g = R.paraGuardar(r);
+  const vuelta = R.desdeGuardado(JSON.parse(JSON.stringify(g)));
+  assert.deepEqual(vuelta, g);
+  assert.deepEqual(R.cadaUno(vuelta), R.cadaUno(r));
+  g.lineas[3].de.push('c');
+  assert.deepEqual(r.lineas[3].de, ['b']);
+});
+
+test('un reparto guardado que no vale no se usa', () => {
+  const bueno = R.paraGuardar(R.nuevoReparto(leeTicket(ticket(BAR)), ['a', 'b']));
+  const con = (cambio) => { const x = structuredClone(bueno); cambio(x); return R.desdeGuardado(x); };
+  assert.equal(R.desdeGuardado(null), null);
+  assert.equal(R.desdeGuardado('hola'), null);
+  assert.equal(con((x) => { x.lineas = []; }), null);
+  assert.equal(con((x) => { x.lineas[0].cent = 1.5; }), null, 'céntimos con decimales');
+  assert.equal(con((x) => { x.lineas[0].uds = 0; }), null);
+  assert.equal(con((x) => { x.lineas[0].de = ['z']; }), null, 'alguien que no está en el reparto');
+  assert.equal(con((x) => { x.lineas[1].id = x.lineas[0].id; }), null, 'dos líneas con el mismo id');
+  assert.equal(con((x) => { x.lineas[0].n = 'x'.repeat(500); }).lineas[0].n.length, R.MAX_NOMBRE);
+  assert.deepEqual(con((x) => { x.lineas[0].pegas = ['cuenta', '<script>']; }).lineas[0].pegas, ['cuenta']);
+  assert.equal(con((x) => { x.sig = 1; }).sig, bueno.lineas.length + 1, 'el siguiente id no pisa a ninguno');
+});
+
+test('las mismas líneas con las claves en otro orden son las mismas; cambiar de quién es una, no', () => {
+  const r = R.nuevoReparto(leeTicket(ticket(BAR)), ['a', 'b']);
+  const guardado = R.paraGuardar(r);
+  // Como lo devuelve la base de datos: mismas claves, otro orden.
+  const desordena = (o) => (Array.isArray(o) ? o.map(desordena) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).reverse().map(([k, v]) => [k, desordena(v)])) : o);
+  assert.equal(R.mismasLineas(guardado, desordena(guardado)), true);
+  const otro = R.paraGuardar(r);
+  otro.lineas[0].de = ['b'];
+  assert.equal(R.mismasLineas(guardado, otro), false);
+  assert.equal(R.mismasLineas(guardado, undefined), false);
+  assert.equal(R.mismasLineas(undefined, null), true, 'dos gastos sin líneas');
+});

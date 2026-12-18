@@ -1,49 +1,49 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.11';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.11';
-import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.11';
-import { cambios, guardados } from './lib/cambio.js?v=0.9.11';
-import { esc, partido } from './ui/html.js?v=0.9.11';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme } from './features/grupos/inicio.js?v=0.9.11';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.11';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.11';
-import { cargaCiudades } from './lib/lugares.js?v=0.9.11';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.11';
-import { listaGastos } from './features/gastos/lista.js?v=0.9.11';
-import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.11';
-import { hoy } from './lib/fechas.js?v=0.9.11';
-import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.11';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.11';
-import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.11';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.11';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.11';
-import { buscaOAnade } from './domain/propias.js?v=0.9.11';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.11';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.11';
-import * as T from './lib/tickets.js?v=0.9.11';
-import * as P from './lib/perfil.js?v=0.9.11';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.11';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.11';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.11';
-import { otraInvitacion } from './domain/invitacion.js?v=0.9.11';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.11';
-import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.11';
-import * as Av from './lib/avisos.js?v=0.9.11';
-import { intro } from './features/intro/intro.js?v=0.9.11';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.9.11';
-import { alternaTodos } from './domain/reparto.js?v=0.9.11';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.11';
-import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.11';
-import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.11';
-import * as N from './lib/nube.js?v=0.9.11';
-import * as U from './lib/uso.js?v=0.9.11';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.11';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.11';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.11';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.11';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.11';
-import { tipoError } from './lib/errores.js?v=0.9.11';
+import * as A from './lib/almacen.js?v=0.9.12';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.12';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.12';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.12';
+import { esc, partido } from './ui/html.js?v=0.9.12';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme, menuMas } from './features/grupos/inicio.js?v=0.9.12';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.12';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.12';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.12';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.12';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.12';
+import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.12';
+import { hoy } from './lib/fechas.js?v=0.9.12';
+import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.12';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.12';
+import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.12';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.12';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.12';
+import { buscaOAnade } from './domain/propias.js?v=0.9.12';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.12';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.12';
+import * as T from './lib/tickets.js?v=0.9.12';
+import * as P from './lib/perfil.js?v=0.9.12';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.12';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.12';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.12';
+import { otraInvitacion } from './domain/invitacion.js?v=0.9.12';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.12';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.12';
+import * as Av from './lib/avisos.js?v=0.9.12';
+import { intro } from './features/intro/intro.js?v=0.9.12';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.12';
+import { alternaTodos } from './domain/reparto.js?v=0.9.12';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.12';
+import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.12';
+import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.12';
+import * as N from './lib/nube.js?v=0.9.12';
+import * as U from './lib/uso.js?v=0.9.12';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.12';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.12';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.12';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.12';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.12';
+import { tipoError } from './lib/errores.js?v=0.9.12';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -238,6 +238,15 @@ const aWidgets = () => esApp && publica(resumenWidgets(A.grupos(), { archivados:
  * se sustituya entre que se pulsa y se suelta. Devuelve si el cuerpo se ha pintado de nuevo.
  */
 let cuerpoPintado = '';
+
+/** Abre o cierra el menú del + de Inicio, sin repintar el botón (SPEC 3.1). */
+function pintaMenuMas(abre) {
+  const mas = document.querySelector('#mas');
+  if (!mas) return;
+  mas.querySelector('#menu-mas')?.remove();
+  mas.querySelector('.fab').setAttribute('aria-expanded', String(abre));
+  if (abre) mas.insertAdjacentHTML('beforeend', menuMas());
+}
 function pintaInicioEn(el, desdeCero) {
   const html = pinta('inicio');
   const viejo = el.querySelector('.inicio');
@@ -1137,7 +1146,10 @@ const acciones = {
     V.desde = V.desdeAcceso = null;
     abreGrupo(A.cargaDemo());
   },
+  // El + de Inicio (SPEC 3.1): abre o cierra el menú con «Nuevo Triki» y «Unirme con enlace».
+  mas: () => pintaMenuMas(!document.querySelector('#menu-mas')),
   'nuevo-grupo': () => {
+    pintaMenuMas(false);
     G = { paso: 1, tipo: 'viaje', nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo(), moneda: miMoneda() };
     AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
     abreHoja(hojaNuevoGrupo(G, AV), true);
@@ -1305,7 +1317,7 @@ const acciones = {
     aviso('Grupo creado');
     ofreceAvisos();
   },
-  unirme: () => abreHoja(hojaUnirme()),
+  unirme: () => (pintaMenuMas(false), abreHoja(hojaUnirme())),
   'entrar-enlace': () => {
     const codigo = codigoDe($('#un-enlace').value);
     if (!codigo) return aviso('Pega el enlace completo del grupo');
@@ -1793,6 +1805,7 @@ const acciones = {
     const enSuMoneda = o ? o.fijos ?? Object.fromEntries(Object.entries(x.fijos ?? {}).map(([id, c]) => [id, Math.round(c / o.cambio)])) : x.fijos ?? {};
     const fijos = Object.fromEntries(Object.entries(enSuMoneda).map(([id, c]) => [id, aTeclado(c)]));
     F = { id: x.id, importe: aTeclado(o ? o.importe : x.importe), concepto: x.concepto, pagador: x.pagador, participantes: [...x.participantes], categoria: x.categoria, cat: false, aMano: !!x.fijos, fijos, ticket: x.ticket ?? null, ticketUrl: null, moneda: o?.moneda ?? null, cambio: o?.cambio ?? 0, fechaCambio: o ? o.fecha ?? 'mano' : null };
+    if (x.porLineas) lineasTicket.reabre(x.porLineas); // «Repartido por líneas · Cambiar» (SPEC 3.30)
     muestraHoja(hojaGasto(g, F)); // desde el detalle o al deslizar la fila a la derecha (SPEC 3.4)
     if (F.ticket) {
       const f = F;
@@ -1935,7 +1948,7 @@ const acciones = {
     const aMano = Object.keys(c.fijos ?? {}).length > 0;
     const fijos = F.moneda && aMano ? convierteFijos(c.fijos, F.cambio, importe, !c.libres.length) : c.fijos;
     const original = F.moneda ? { moneda: F.moneda, importe: aCentimos(F.importe), cambio: F.cambio, fecha: F.fechaCambio === 'mano' ? null : F.fechaCambio, ...(aMano ? { fijos: c.fijos } : {}) } : null;
-    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original };
+    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original, porLineas: F.rep ? null : lineasTicket.paraGuardar() };
     if (!id) anotaUsada(V.gid, monedaPanel(F));
     // Un gasto nuevo lleva a lo alto de la lista y entra solo su fila (revelaAlDeslizar). Repetir la
     // entrada de toda la pantalla mientras se cierra el panel y baja el teclado daba tirones.
@@ -2203,6 +2216,7 @@ const AL_PULSAR_INTRO = { 'tk-u': 'tk-vale', 'tk-n': 'tk-vale', 'tk-c': 'tk-vale
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && visorAbierto()) return cierraVisor();
   if (ev.key === 'Escape' && GU) return cierraGuia();
+  if (ev.key === 'Escape' && document.querySelector('#menu-mas')) return pintaMenuMas(false);
   if (ev.key === 'Escape' && F?.menuMon) return void ((F.menuMon = false), pintaMenuMoneda());
   if (ev.key === 'Escape' && app.classList.contains('hoja')) return cierraPanel();
   if (ev.key !== 'Enter' || ev.isComposing) return;
@@ -2217,6 +2231,8 @@ document.addEventListener('keydown', (ev) => {
 // Deslizar una fila de gasto: a la izquierda elimina, a la derecha edita.
 // Deslizar una tarjeta de grupo en Inicio: solo a la izquierda, archiva o desarchiva (SPEC 3.1).
 document.addEventListener('pointerdown', (ev) => {
+  // El menú del + de Inicio se cierra al tocar fuera de él (SPEC 3.1).
+  if (document.querySelector('#menu-mas') && !ev.target.closest('#mas')) pintaMenuMas(false);
   // El menú de monedas se cierra al tocar fuera de él (SPEC 3.26).
   if (F?.menuMon && !ev.target.closest('#f-menu-mon, .chip-mon')) {
     F.menuMon = false;
@@ -2229,12 +2245,15 @@ document.addEventListener('pointerdown', (ev) => {
     cierraTarjeta(abierta);
     if (abierta.contains(ev.target)) return void (cierraSinAbrir = true); // tocarla la cierra, no abre el grupo
   }
-  const fila = ev.target.closest('.sw .row, .tarjeta.desliza > .grupo');
-  if (fila) gesto = { fila, grupo: fila.classList.contains('grupo'), x: ev.clientX, y: ev.clientY, dx: 0, activo: false };
+  // Con el editor de una línea del ticket abierto, tocar fuera lo cierra (SPEC 3.30).
+  if (lineasTicket.abierto() && hoja.contains(ev.target)) lineasTicket.tocaFuera(ev.target);
+  const fila = ev.target.closest('.sw .row, .tarjeta.desliza > .grupo, .tk-sw > .tk-fi');
+  if (fila) gesto = { fila, grupo: fila.classList.contains('grupo'), linea: fila.classList.contains('tk-fi'), x: ev.clientX, y: ev.clientY, dx: 0, activo: false };
 });
 document.addEventListener('pointermove', (ev) => {
   if (!gesto) return;
-  const dx = gesto.grupo ? Math.min(ev.clientX - gesto.x, 0) : ev.clientX - gesto.x;
+  // Las tarjetas de grupo solo van a la izquierda; las líneas del ticket, solo a la derecha (SPEC 3.1 y 3.30).
+  const dx = gesto.grupo ? Math.min(ev.clientX - gesto.x, 0) : gesto.linea ? Math.max(ev.clientX - gesto.x, 0) : ev.clientX - gesto.x;
   const dy = ev.clientY - gesto.y;
   if (!gesto.activo) {
     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
@@ -2279,7 +2298,7 @@ function sueltaGesto() {
   fila.style.transition = 'transform var(--t-swipe) var(--ease-out)';
   fila.style.transform = '';
   fila.parentElement.classList.remove('listo');
-  if (esTarjetaGrupo(fila)) fila.addEventListener('transitionend', () => fila.parentElement?.classList.remove('mueve'), { once: true });
+  if (esTarjetaGrupo(fila) || fila.classList.contains('tk-fi')) fila.addEventListener('transitionend', () => fila.parentElement?.classList.remove('mueve'), { once: true });
   if (Math.abs(dx) <= UMBRAL_GESTO) return;
   if (esTarjetaGrupo(fila)) {
     if (!A.ajuste('archivarHecho')) A.ponAjuste('archivarHecho', true);
@@ -2290,6 +2309,7 @@ function sueltaGesto() {
     fila.style.transform = `translateX(-${asoma(tarjeta.querySelector('.hint'))})`;
     return;
   }
+  if (fila.classList.contains('tk-fi')) return acciones['tk-borra'](fila.dataset.v); // línea del ticket: se quita
   if (!A.ajuste('gestoVisto')) A.ponAjuste('gestoVisto', true);
   U.anota('desliza', '', dx < 0 ? 'eliminar' : 'editar');
   acciones[dx < 0 ? 'eliminar' : 'editar'](fila.dataset.v);

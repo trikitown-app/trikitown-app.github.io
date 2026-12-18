@@ -1,9 +1,9 @@
 // Repartir el ticket por líneas (SPEC 3.30): la fila de «Nuevo gasto» que lo abre y su panel.
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
-import * as A from '../../lib/almacen.js?v=0.9.11';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.11';
-import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.11';
-import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.11';
+import * as A from '../../lib/almacen.js?v=0.9.12';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.12';
+import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.12';
+import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.12';
 
 /**
  * @typedef {object} TicketAbierto lo que guarda el formulario de gasto en `F.tk` mientras tiene una foto leída
@@ -15,6 +15,7 @@ import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.11';
  * @property {number} abre línea con las caras abiertas, o 0
  * @property {number|'total'} edita línea (o el total) con el editor abierto, o 0
  * @property {{ huella: string, texto: string }|null} puesto lo que dejó «Listo» en el gasto
+ * @property {boolean} [guardado] recuperado del gasto al editarlo, sin lo que dio el lector
  */
 
 /** Como mucho, caras que se ven juntas en una línea; el resto, «+3». */
@@ -58,16 +59,16 @@ export function hojaTicket(g, t, moneda, foto) {
   const verFoto = foto ? chip('tk-ver', 'Ver la foto') : '';
   const todoBien = R.estadoDe(r) === 'bien';
 
-  /** Por qué hay que mirar una línea, y el arreglo a un toque si se sabe. */
+  /** Por qué hay que mirar una línea, el arreglo a un toque si se sabe y la foto, para comprobarlo antes. */
   const motivo = (l) => {
     const p = t.edita === l.id ? null : l.pegas[0];
     if (!p) return '';
     const bien = chip('tk-bien', 'Está bien', l.id);
     const [texto, arreglo] = {
-      cuenta: [`${l.uds} × ${fmt(l.uni)} son ${fmt(R.cuentaDe(l))}, no ${fmt(l.cent)}.`, chip('tk-pon', `Poner ${fmt(R.cuentaDe(l))}`, l.id, 'acento on')],
+      cuenta: [`${l.uds} × ${fmt(l.uni)} son ${fmt(R.cuentaDe(l))}, no ${fmt(l.cent)}.`, chip('tk-pon', `Poner ${fmt(R.cuentaDe(l))}`, l.id, 'acento on') + verFoto],
       pareja: ['Este precio puede ser de otra línea.', verFoto],
-      'sin-nombre': ['No se lee el nombre.', chip('tk-nombre', 'Escribirlo', l.id, 'acento on')],
-      cantidad: ['No está claro cuántas unidades son.', chip('tk-edita', 'Corregir', l.id, 'acento on')],
+      'sin-nombre': ['No se lee el nombre.', chip('tk-nombre', 'Escribirlo', l.id, 'acento on') + verFoto],
+      cantidad: ['No está claro cuántas unidades son.', chip('tk-edita', 'Corregir', l.id, 'acento on') + verFoto],
     }[p];
     return `<div class="tk-rev"><span>${texto}</span><div class="tk-ac">${arreglo}${bien}</div></div>`;
   };
@@ -101,7 +102,7 @@ export function hojaTicket(g, t, moneda, foto) {
 
   const separa = (l) => (l.uds > 1 && l.uds <= MAX_SEPARAR && !l.pegas.length && t.edita !== l.id ? `<button class="tk-separa" data-a="tk-separa" data-v="${l.id}" aria-label="Separar ${esc(l.n)} en ${l.uds} líneas"><span>Separar</span></button>` : '');
   const linea = (l) => `<div class="tk-ln${t.abre === l.id ? ' abre' : ''}${l.pegas.length ? ' dud' : ''}" data-l="${l.id}">
-    <div class="tk-fi"><button class="tk-toca" data-a="tk-toca" data-v="${l.id}" aria-expanded="${t.abre === l.id}"><span class="tk-n corta">${l.uds > 1 ? `<em>${l.uds} ×</em> ` : ''}${esc(l.n)}</span><span class="tk-quien">${quien(l)}</span></button>${separa(l)}${precio(l)}</div>
+    <div class="tk-sw"><span class="hint" aria-hidden="true">Quitar</span><div class="tk-fi" data-v="${l.id}"><button class="tk-toca" data-a="tk-toca" data-v="${l.id}" aria-expanded="${t.abre === l.id}"><span class="tk-n corta">${l.uds > 1 ? `<em>${l.uds} ×</em> ` : ''}${esc(l.n)}</span><span class="tk-quien">${quien(l)}</span></button>${separa(l)}${precio(l)}</div></div>
     ${caras(l)}${editor(l)}${motivo(l)}</div>`;
 
   const total = `<div class="tk-lista"><div class="tk-total"><span>Total del ticket</span><button class="tk-precio${R.cuadra(r) ? '' : ' mal'}" data-a="tk-edita" data-v="total" aria-expanded="${t.edita === 'total'}" aria-label="Corregir el total">${todoBien ? `<i class="tk-tic">${icono(I.hecho)}</i>` : ''}<span>${r.total === null ? 'Escribir' : fmt(r.total)}</span></button></div>

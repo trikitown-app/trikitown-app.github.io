@@ -82,3 +82,20 @@ test('nombres y textos largos se acortan', () => {
   assert.equal(l.nombre.length, 60);
   assert.equal(l.miembros[0].nombre.length, 40);
 });
+
+// 18/12/2026: el gasto guarda las líneas del ticket (SPEC 3.30). Llegan de otros móviles: se comprueban.
+test('las líneas del ticket se quedan si valen, también en el gasto de antes de una edición; si no, se quitan', () => {
+  const g = grupoDemo();
+  const lineas = { gente: ['dani', 'ana'], total: 900, deTicket: true, articulos: null, suelto: null, tocado: false, sig: 3,
+    lineas: [{ id: 1, n: 'Caña', uds: 2, cent: 500, uni: 250, q: 2, de: ['dani'], pegas: [], tuya: false }, { id: 2, n: 'Bravas', uds: 1, cent: 400, uni: null, q: null, de: [], pegas: [], tuya: false }] };
+  g.gastos[3].porLineas = lineas;
+  g.gastos[4].porLineas = { ...lineas, gente: ['dani', 'nadie'] };
+  g.gastos[5].porLineas = { ...lineas, lineas: [{ ...lineas.lineas[0], cent: P }] };
+  g.gastos[6].revision = { tipo: 'edicion', autor: 'ana', antes: { concepto: 'Cena', importe: 900, pagador: 'dani', participantes: ['dani', 'ana'], categoria: 'otros', porLineas: lineas } };
+  const l = limpiaGrupo(g);
+  const de = (i) => l.gastos.find((x) => x.id === g.gastos[i].id);
+  assert.deepEqual(de(3).porLineas, lineas);
+  assert.equal('porLineas' in de(4), false, 'alguien que no es del grupo');
+  assert.equal('porLineas' in de(5), false, 'un importe que no es un número');
+  assert.deepEqual(de(6).revision.antes.porLineas, lineas);
+});

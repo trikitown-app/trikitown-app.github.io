@@ -1,10 +1,10 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.11';
-import { conSigno } from '../../domain/dinero.js?v=0.9.11';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.11';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.11';
-import { chipsLugarMoneda } from './lugar.js?v=0.9.11';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.11';
+import * as A from '../../lib/almacen.js?v=0.9.12';
+import { conSigno } from '../../domain/dinero.js?v=0.9.12';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.12';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.12';
+import { chipsLugarMoneda } from './lugar.js?v=0.9.12';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.12';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -44,16 +44,24 @@ const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 
  * @param {'lista'|'mapa'} vista
  */
 export function cuerpoInicio(vista) {
-  if (vista === 'mapa') return pintaMapa();
+  if (vista === 'mapa') return pintaMapa() + botonMas(); // el + del mapa abre el mismo menú que en la lista (SPEC 3.1)
   const gs = A.grupos();
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
   const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Crea el primero o únete con el enlace que te enviaron.'}</p>`}
-    <div class="botones"><button class="btn pri" data-a="nuevo-grupo">Nuevo grupo</button><button class="btn" data-a="unirme">Unirme con enlace</button></div>
+    ${gs.length ? `<div class="mas-hueco" aria-hidden="true"></div>${botonMas()}` : '<div class="botones"><button class="btn pri" data-a="nuevo-grupo">Nuevo grupo</button><button class="btn" data-a="unirme">Unirme con enlace</button></div>'}
     ${gs.length ? '' : '<button class="btn fijo" data-a="demo">Ver un grupo de ejemplo</button>'}
     ${archivados.length ? `<div class="sec">Archivados</div>${archivados.join('')}` : ''}`;
 }
+
+/** El + de Inicio, en la lista y en el mapa (SPEC 3.1): abre un menú corto con «Nuevo Triki» y «Unirme con enlace». */
+export const botonMas = () => `<div class="mas" id="mas"><button class="fab" data-a="mas" aria-label="Nuevo Triki o unirme con enlace" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
+
+/** El menú del +: crece desde el botón hacia arriba. */
+export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role="menu" aria-label="Añadir un Triki">
+  <button type="button" class="mm-fila" role="menuitem" data-a="nuevo-grupo"><span class="mm-marca" aria-hidden="true">${icono(I.mas)}</span><span class="g">Nuevo Triki</span></button>
+  <button type="button" class="mm-fila" role="menuitem" data-a="unirme"><span class="mm-marca" aria-hidden="true">${icono(I.enlace)}</span><span class="g">Unirme con enlace</span></button></div>`;
 
 /** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo. */
 export const hayMapa = () => A.grupos().some((g) => g.yo);

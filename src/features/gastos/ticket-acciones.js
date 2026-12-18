@@ -1,13 +1,13 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket } from '../../domain/ticket-lector.js?v=0.9.11';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.11';
-import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.11';
-import { usaCentimos } from '../../domain/monedas.js?v=0.9.11';
-import { leeFoto } from '../../lib/lector.js?v=0.9.11';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.11';
-import { abreVisor } from './visor.js?v=0.9.11';
-import { monedaPanel } from './hojas.js?v=0.9.11';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.11';
+import { leeTicket } from '../../domain/ticket-lector.js?v=0.9.12';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.12';
+import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.12';
+import { usaCentimos } from '../../domain/monedas.js?v=0.9.12';
+import { leeFoto } from '../../lib/lector.js?v=0.9.12';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.12';
+import { abreVisor } from './visor.js?v=0.9.12';
+import { monedaPanel } from './hojas.js?v=0.9.12';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.12';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -70,8 +70,28 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
   function cambiaMoneda() {
     const F = gasto();
     const t = F.tk;
+    if (t?.guardado) return void (F.tk = null); // recuperado al editar: sin lo leído no se puede reinterpretar (SPEC 3.30)
     if (t && t.estado !== 'leyendo' && t.dec !== (usaCentimos(monedaPanel(F)) ? 2 : 0)) reparte(t, F, F.participantes);
   }
+
+  /**
+   * Al editar un gasto que se repartió por líneas, el panel se puede volver a abrir como se dejó (SPEC 3.30, 18/12/2026).
+   * Si el reparto guardado no vale o alguien de él ya no está en el grupo, el gasto se edita como siempre.
+   */
+  function reabre(guardado) {
+    const F = gasto();
+    const r = R.desdeGuardado(guardado);
+    const ids = grupo().miembros.map((m) => m.id);
+    if (!r || !r.gente.every((id) => ids.includes(id))) return;
+    F.tk = { estado: 'listo', trozos: [], dec: usaCentimos(monedaPanel(F)) ? 2 : 0, reparto: r, abierto: false, abre: 0, edita: 0, puesto: null, guardado: true };
+    F.tk.puesto = { huella: huella(F), texto: resumenComun(r, monedaPanel(F)) };
+  }
+
+  /** Lo que guarda el gasto: las líneas, solo si el gasto sigue como lo dejó «Listo». */
+  const paraGuardar = () => {
+    const F = gasto();
+    return F.tk?.reparto && F.tk.puesto?.huella === huella(F) ? R.paraGuardar(F.tk.reparto) : null;
+  };
 
   // ---------- Pintar el panel ----------
 
@@ -132,21 +152,16 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
   // ---------- El editor de una línea o del total ----------
 
   /**
-   * Pasa lo escrito al reparto. Devuelve false, y avisa, si el importe no vale.
-   * @param {boolean} [sinMas] se va del panel: lo que no valga se deja como estaba
+   * Pasa lo escrito al reparto. Sin importe (vacío o cero), se cierra sin cambiar nada: tocar fuera
+   * o en otra cosa siempre deja salir (18/12/2026: «Escribir» el total obligaba a escribir algo).
    */
-  function cierraEditor(sinMas = false) {
+  function cierraEditor() {
     const t = tk();
     const campo = $('#tk-c');
     if (!t.edita || !campo) return (t.edita = 0), true;
     const l = t.edita === 'total' ? null : linea(t.edita);
     const cent = R.leeImporte(campo.value);
     if (!cent) {
-      if (!sinMas) {
-        aviso('Escribe un importe, por ejemplo 12,50');
-        campo.focus();
-        return false;
-      }
       if (l && !l.cent) R.quitaLinea(t.reparto, l); // recién añadida y sin importe
     } else if (l) R.corrigeLinea(t.reparto, l, { n: $('#tk-n').value, uds: parseInt($('#tk-u').value, 10), cent: l.cent < 0 ? -cent : cent });
     else R.corrigeTotal(t.reparto, cent);
@@ -182,7 +197,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     // Volver sin «Listo» no cambia el gasto; lo repartido se conserva por si se vuelve a entrar.
     'tk-atras': () => {
       const t = tk();
-      cierraEditor(true);
+      cierraEditor();
       quitaAviso();
       Object.assign(t, { abierto: false, abre: 0 });
       pintaGasto();
@@ -207,6 +222,14 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     'tk-edita': (v) => abreEditor(v),
     'tk-nombre': (v) => abreEditor(v, '#tk-n'),
     'tk-vale': () => pinta(),
+    // Deslizar una línea hacia la derecha la quita, con Deshacer (18/12/2026).
+    'tk-borra': (v) => {
+      const t = tk();
+      if (!linea(v)) return;
+      if (t.reparto.lineas.length < 2) return aviso('Tiene que quedar una línea');
+      Object.assign(t, { abre: t.abre === Number(v) ? 0 : t.abre, edita: 0 });
+      conDeshacer(`${linea(v).n === R.SIN_NOMBRE ? 'Línea' : linea(v).n} quitada`, (r) => R.quitaLinea(r, linea(v)));
+    },
     'tk-quita': (v) => {
       const t = tk();
       if (t.reparto.lineas.length < 2) return aviso('Tiene que quedar una línea');
@@ -257,5 +280,13 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     acciones[k] = (v) => (tk()?.edita && !cierraEditor() ? undefined : (quitaAviso(), hacer(v)));
   }
 
-  return { acciones, lee, pintaFila, cambiaMoneda, abierto: () => !!tk()?.abierto };
+  /** Tocar fuera del editor abierto (no en un botón, que ya lo cierra) lo cierra y guarda lo escrito. */
+  function tocaFuera(destino) {
+    const t = tk();
+    if (!t?.abierto || !t.edita || destino.closest('.tk-ed, [data-a]')) return;
+    cierraEditor();
+    pinta();
+  }
+
+  return { acciones, lee, pintaFila, cambiaMoneda, tocaFuera, reabre, paraGuardar, abierto: () => !!tk()?.abierto };
 }

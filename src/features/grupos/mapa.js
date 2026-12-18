@@ -1,13 +1,13 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.11';
-import * as A from '../../lib/almacen.js?v=0.9.11';
-import { formato } from '../../domain/dinero.js?v=0.9.11';
-import { porPais } from '../../domain/mapa.js?v=0.9.11';
-import { cambioEntre } from '../../domain/monedas.js?v=0.9.11';
-import { guardados, cambios } from '../../lib/cambio.js?v=0.9.11';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.11';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.11';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.12';
+import * as A from '../../lib/almacen.js?v=0.9.12';
+import { formato } from '../../domain/dinero.js?v=0.9.12';
+import { porPais } from '../../domain/mapa.js?v=0.9.12';
+import { cambioEntre } from '../../domain/monedas.js?v=0.9.12';
+import { guardados, cambios } from '../../lib/cambio.js?v=0.9.12';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.12';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.12';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,8 +69,7 @@ export function pintaMapa() {
         ${sinCambio.length ? `<p class="mp-nota">${cuantos(sinCambio.length, 'Triki', 'Trikis')} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.</p>` : ''}
         ${r.sinLugar.length ? `<p class="mp-nota">${cuantos(r.sinLugar.length, 'Triki', 'Trikis')} sin lugar: ${esc(r.sinLugar.map(nombre).join(', '))}</p>` : ''}</div></div>`
       : '<p class="mp-nota">Pon un lugar a un grupo y se iluminará en el mapa. Se elige al crearlo o, si lo creaste tú, en sus opciones.</p>'}</div>
-  </section>
-  <button class="fab mp-nuevo" data-a="nuevo-grupo" aria-label="Nuevo grupo">${icono(I.mas)}</button>`;
+  </section>`;
 }
 
 /** Panel de un país: sus grupos y lo gastado en cada uno. Tocar uno lo abre. */

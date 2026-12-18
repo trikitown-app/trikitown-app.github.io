@@ -39,6 +39,8 @@
   --fs-body: 16px;   --ls-body: -.31px;   /* Body */
   --fs-input: 16px;  --ls-input: -.31px;  /* los campos no bajan de 16 px: por debajo, el iPhone amplía la pantalla al escribir */
   --fs-small: 14px;  --ls-small: -.15px;  /* Subheadline: línea secundaria */
+  --fs-callout: 15px; --ls-callout: -.23px; /* Callout: nombre y precio de cada línea del ticket (17/12/2026) */
+  --fs-detalle: 13px; --ls-detalle: -.08px; /* Footnote estándar: «Entre todos, a 0,90 €» bajo cada línea del ticket */
   --fs-nota: 12px;   --ls-nota: 0px;      /* Footnote: chips, botones pequeños, control segmentado */
   --fs-caption: 11px; --ls-caption: .06px; /* Caption 1 */
   --fs-nav: 11px;    --ls-nav: .06px;     /* Caption 2: pestañas */

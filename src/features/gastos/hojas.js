@@ -1,15 +1,16 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.11';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.11';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.11';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.11';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.11';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.11';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.11';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.11';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.11';
-import { filaTicket } from './ticket.js?v=0.9.11';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.11';
+import * as A from '../../lib/almacen.js?v=0.9.12';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.12';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.12';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.12';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.12';
+import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.12';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.12';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.12';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.12';
+import { filaTicket } from './ticket.js?v=0.9.12';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.12';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.12';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -130,6 +131,8 @@ function opcionesCategoria(g, F, chip) {
 /**
  * El botón de la foto del ticket, a la derecha del de categoría (SPEC 3.3). Sin foto, una cámara que abre
  * el selector del móvil (cámara o fototeca); con ella, la miniatura, que se abre en grande, y una X para quitarla.
+ * En la app de iPhone, que lee el ticket, la cámara va en morado, algo más ancha y con la chispa de «lo hace la app»
+ * (opción «Chispa» de prototype/boton-ticket/, 17/12/2026).
  */
 export function botonFoto(F) {
   if (F.ticket || F.subiendo) {
@@ -138,7 +141,8 @@ export function botonFoto(F) {
       <button class="foto-ver" data-a="fticket-ver" aria-label="${F.subiendo ? 'Subiendo la foto del ticket' : 'Ver la foto del ticket'}">${img}</button>
       ${F.subiendo ? '' : `<button class="foto-x" data-a="fticket-quita" aria-label="Quitar la foto del ticket">${icono(I.quitar)}</button>`}</div>`;
   }
-  return `<label class="cat-btn foto-btn" id="f-ticket" style="--c:var(--mut)" aria-label="Añadir la foto del ticket">${icono(I.camara)}
+  const lee = hayLector();
+  return `<label class="cat-btn foto-btn${lee ? ' lee' : ''}" id="f-ticket" style="--c:var(${lee ? '--acc' : '--mut'})" aria-label="${lee ? 'Hacer foto al ticket para repartirlo por líneas' : 'Añadir la foto del ticket'}">${icono(I.camara)}${lee ? `<i class="foto-chispa" aria-hidden="true">${icono(I.chispa)}</i>` : ''}
     <input type="file" accept="image/*" id="f-ticket-in" class="oculto"></label>`;
 }
 
