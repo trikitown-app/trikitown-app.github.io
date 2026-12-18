@@ -2301,6 +2301,8 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('change', (ev) => {
   const el = ev.target;
   if (!(el instanceof HTMLSelectElement)) return;
+  const v = el.parentElement?.querySelector('.dd-v');
+  if (v) v.textContent = el.selectedOptions[0]?.textContent ?? '';
   if (el.id.startsWith('f-rep-') && F?.rep) {
     cambiaCada(F.rep, 'f-rep', el);
     pintaRepite();
