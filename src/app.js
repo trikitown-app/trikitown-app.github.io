@@ -37,6 +37,7 @@ import { alternaTodos } from './domain/reparto.js?v=0.9.13';
 import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.13';
 import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.13';
 import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.13';
+import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.13';
 import * as N from './lib/nube.js?v=0.9.13';
 import * as U from './lib/uso.js?v=0.9.13';
 import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.13';
@@ -713,6 +714,31 @@ function pintaAvatar() {
 
 let relojAviso;
 let fotoDeshacer = null;
+/**
+ * Carrusel de imágenes del recordatorio: primero la tarjeta del importe, después las del elefante.
+ * Al pasar la última aparece otra vez la tarjeta (es una copia al final; al llegar se salta a la de verdad).
+ * La imagen que se ve es la que se envía.
+ */
+function enciendeCarrusel(rec) {
+  const c = $('#rec-carrusel');
+  if (!c) return;
+  const total = ESCENAS.length + 1;
+  const puntos = [...document.querySelectorAll('#rec-puntos i')];
+  let reloj;
+  const marca = () => {
+    const i = Math.round(c.scrollLeft / Math.max(1, c.clientWidth));
+    if (i >= total) {
+      c.scrollTo({ left: 0, behavior: 'instant' });
+      rec.elegida = 0;
+    } else rec.elegida = i;
+    puntos.forEach((p, k) => p.classList.toggle('on', k === rec.elegida));
+  };
+  c.addEventListener('scroll', () => {
+    clearTimeout(reloj);
+    reloj = setTimeout(marca, 120);
+  }, { passive: true });
+}
+
 /** El mensaje de recordatorio con la frase elegida. */
 function textoRecordatorio(g, p, nivel, dias) {
   return recordatorio({ deudor: A.miembro(g, p.de).nombre, cobra: A.miembro(g, g.yo).nombre, importe: p.importe, grupo: g.nombre, enlace: enlaceDe(g), dias }, ultimaFrase, nivel);
@@ -1665,11 +1691,28 @@ const acciones = {
     if (!p) return;
     const { nivel, dias } = nivelDe(A.ajuste('recordados')?.[`${g.id}|${v}`], Date.now());
     ultimaFrase = otraFrase(ultimaFrase, FRASES_RECUERDA[nivel].length);
-    REC = { gid: g.id, clave: v, nivel, dias, texto: textoRecordatorio(g, p, nivel, dias), archivo: null };
+    REC = { gid: g.id, clave: v, nivel, dias, texto: textoRecordatorio(g, p, nivel, dias), archivos: [], elegida: 0 };
     abreHoja(hojaRecordar(g, p, nivel, REC.texto));
     const yo = REC;
+    const nombre = archivoRecordatorio(A.miembro(g, p.de).nombre);
+    enciendeCarrusel(yo);
     const blob = await pintaTarjeta($('#tarjeta-deuda'), g, p, nivel);
-    if (blob && REC === yo) REC.archivo = new File([blob], archivoRecordatorio(A.miembro(g, p.de).nombre), { type: 'image/png' });
+    if (!blob || REC !== yo) return;
+    yo.archivos[0] = new File([blob], nombre, { type: 'image/png' });
+    // La copia de la tarjeta al final del carrusel: al llegar a ella se salta a la primera sin que se note.
+    const vuelta = $('#tarjeta-vuelta');
+    const tarjeta = $('#tarjeta-deuda');
+    if (vuelta && tarjeta) {
+      vuelta.width = tarjeta.width;
+      vuelta.height = tarjeta.height;
+      vuelta.getContext('2d').drawImage(tarjeta, 0, 0);
+    }
+    // Las del elefante, con el mismo importe.
+    await Promise.all(ESCENAS.map(async (e, i) => {
+      const c = $(`.tarjeta-elefante[data-i="${i}"]`);
+      const b = c && (await pintaElefante(c, e, p));
+      if (b && REC === yo) yo.archivos[i + 1] = new File([b], nombre.replace(/\.png$/, `-${e.id}.jpg`), { type: 'image/jpeg' });
+    }));
   },
   'rec-otra': () => {
     const g = grupoActual();
@@ -1681,7 +1724,8 @@ const acciones = {
   },
   'rec-enviar': async () => {
     if (!REC) return;
-    const { texto, archivo } = REC;
+    const { texto } = REC;
+    const archivo = REC.archivos[REC.elegida] ?? REC.archivos[0];
     if (archivo && navigator.canShare?.({ files: [archivo], text: texto })) {
       recordado('tarjeta');
       cierraHoja();

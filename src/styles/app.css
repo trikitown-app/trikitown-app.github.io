@@ -1049,3 +1049,12 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .row.mov { text-align: left; }
 .row.mov .g > .mut { white-space: normal; }
 .row.mov > b { white-space: nowrap; }
+
+/* Recordar: carrusel de imágenes (tarjeta del importe y después las del elefante). Se envía la que se ve. */
+.carrusel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--r-card); }
+.carrusel::-webkit-scrollbar { display: none; }
+.carrusel > .lienzo { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.carrusel > .lienzo canvas { aspect-ratio: 1; background: #15171C; box-shadow: none; }
+.puntos { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
+.puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width var(--t-press) var(--ease-out), background var(--t-press); }
+.puntos i.on { width: 16px; background: var(--acc); }
