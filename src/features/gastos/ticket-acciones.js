@@ -8,6 +8,7 @@ import { hayLector } from '../../lib/plataforma.js?v=0.9.16';
 import { abreVisor } from './visor.js?v=0.9.16';
 import { monedaPanel } from './hojas.js?v=0.9.16';
 import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -202,7 +203,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       leeGasto();
       const F = gasto();
       const t = F.tk;
-      if (F.participantes.length < 2) return aviso('Elige al menos dos personas en el reparto');
+      if (F.participantes.length < 2) return aviso(txt('Elige al menos dos personas en el reparto'));
       // Si el gasto sigue como lo dejó «Listo», se conserva también a quien se quedó sin nada.
       if (t.puesto?.huella !== huella(F)) R.cambiaGente(t.reparto, grupo().miembros.map((m) => m.id).filter((id) => F.participantes.includes(id)));
       Object.assign(t, { abierto: true, abre: 0, edita: 0, sube: hoja.scrollTop });
@@ -252,26 +253,26 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     'tk-borra': (v) => {
       const t = tk();
       if (!linea(v)) return;
-      if (t.reparto.lineas.length < 2) return aviso('Tiene que quedar una línea');
+      if (t.reparto.lineas.length < 2) return aviso(txt('Tiene que quedar una línea'));
       Object.assign(t, { abre: t.abre === Number(v) ? 0 : t.abre, edita: 0 });
-      conDeshacer(`${linea(v).n === R.SIN_NOMBRE ? 'Línea' : linea(v).n} quitada`, (r) => R.quitaLinea(r, linea(v)));
+      conDeshacer(`${linea(v).n === R.SIN_NOMBRE ? txt('Línea') : linea(v).n} quitada`, (r) => R.quitaLinea(r, linea(v)));
     },
     'tk-quita': (v) => {
       const t = tk();
-      if (t.reparto.lineas.length < 2) return aviso('Tiene que quedar una línea');
+      if (t.reparto.lineas.length < 2) return aviso(txt('Tiene que quedar una línea'));
       t.edita = 0;
-      if (linea(v).cent) return conDeshacer('Línea quitada', (r) => R.quitaLinea(r, linea(v)));
+      if (linea(v).cent) return conDeshacer(txt('Línea quitada'), (r) => R.quitaLinea(r, linea(v)));
       R.quitaLinea(t.reparto, linea(v));
       pinta();
     },
-    'tk-separa': (v) => conDeshacer(`${linea(v).n}, en ${linea(v).uds} líneas`, (r) => {
+    'tk-separa': (v) => conDeshacer(txt('{n}, en {uds} líneas', { n: linea(v).n, uds: linea(v).uds }), (r) => {
       tk().abre = 0;
       R.separaLinea(r, linea(v));
     }),
     // Con importe (lo que falta), solo queda ponerle nombre; sin él, es lo primero que se escribe.
     'tk-anade': (v) => {
       const t = tk();
-      const l = R.anadeLinea(t.reparto, Number(v) ? R.SIN_NOMBRE : 'Propina', Number(v) || 0);
+      const l = R.anadeLinea(t.reparto, Number(v) ? R.SIN_NOMBRE : txt('Propina'), Number(v) || 0);
       Object.assign(t, { abre: 0, edita: l.id });
       pinta({ foco: Number(v) ? '#tk-n' : '#tk-c', elige: true });
     },
@@ -287,7 +288,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       if (!R.cuadra(r)) return caja()?.scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); // arriba del ticket está qué falla y cómo arreglarlo
       if (R.enNegativo(r)) return; // lo dice la línea roja sobre el botón
       const { importe, participantes, fijos } = R.alGasto(r);
-      if (aCentimos(aTeclado(importe)) !== importe) return aviso('El importe es demasiado grande');
+      if (aCentimos(aTeclado(importe)) !== importe) return aviso(txt('El importe es demasiado grande'));
       const varios = !!fijos && participantes.length > 1;
       Object.assign(F, {
         importe: aTeclado(importe), participantes, aMano: varios,

@@ -3,13 +3,14 @@
 // La clave de aquí es la pública: la privada, la que firma los avisos, solo está en Supabase.
 import { esApp } from './plataforma.js?v=0.9.16';
 import * as N from './nube.js?v=0.9.16';
+import { txt } from './idioma.js?v=0.9.16';
 
 const CLAVE_PUBLICA = 'BBAdVdUAkElzU4J307u5UnRcq9niw0dfY9P8C-en0BFerCFxnmuQKalCpzswbxWW7kIo5Y97t8wx7OyWg2N8ZVo';
 
 /** Formatos del aviso: [valor, nombre, explicación]. */
 export const FORMATOS = [
-  ['completa', 'Completa', 'Quién añadió qué, el importe y tu saldo en ese grupo.'],
-  ['saldo', 'Compacta', 'Una línea: el gasto, su importe y tu saldo. Solo si cambia tu saldo.'],
+  ['completa', txt('Completa'), txt('Quién añadió qué, el importe y tu saldo en ese grupo.')],
+  ['saldo', txt('Compacta'), txt('Una línea: el gasto, su importe y tu saldo. Solo si cambia tu saldo.')],
 ];
 
 // Dentro de la app de iPhone no hay Web Push: los avisos son los del sistema de Apple y se piden a la app

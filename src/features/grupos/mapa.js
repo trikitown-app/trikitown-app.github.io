@@ -8,6 +8,7 @@ import { cambioEntre } from '../../domain/monedas.js?v=0.9.16';
 import { guardados, cambios } from '../../lib/cambio.js?v=0.9.16';
 import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.16';
 import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,27 +49,27 @@ export function pintaMapa() {
   const nombre = (id) => A.grupo(id)?.nombre ?? recuerdo(id)?.nombre ?? '';
   const filas = r.paises.map((p) => `<button class="mp-pais" data-iso="${p.iso}"><em>${bandera(p.iso)}</em>
       <span class="g"><span class="t">${esc(nombrePais(p.iso))}</span>
-      <span class="mut">${cuantos(p.grupos.length, 'Triki', 'Trikis')}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
+      <span class="mut">${cuantos(p.grupos.length, txt('Triki'), txt('Trikis'))}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
       <span class="mp-barra"><i></i></span></span>
       <span class="mp-cifra">${formato(p.gastado, miMoneda())}</span></button>`).join('');
-  return `<section id="mapa" aria-label="Mapa de tus Trikis">
+  return `<section id="mapa" aria-label="${txt('Mapa de tus Trikis')}">
     <div class="mp-caja">
       <div class="mp-lienzo" id="mp-lienzo">
         <svg id="mp-svg" aria-hidden="true"><g id="mp-mundo"><g id="mp-tierra"></g><g id="mp-halo"></g><g id="mp-mios"></g></g><use id="mp-copia" href="#mp-mundo"/></svg>
         <div id="mp-marcas"></div>
       </div>
       ${r.paises.length ? `<dl class="mp-resumen">
-        <div><dt>Gastado</dt><dd>${formato(r.total, miMoneda())}</dd></div>
-        <div><dt>${r.paises.length === 1 ? 'País' : 'Países'}</dt><dd>${r.paises.length}</dd></div>
-        <div><dt>${r.ciudades === 1 ? 'Ciudad' : 'Ciudades'}</dt><dd>${r.ciudades}</dd></div></dl>` : ''}
-      <button class="round mp-todo" id="mp-todo" aria-label="Ver todos mis Trikis"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${ENCUADRA}"/></svg></button>
+        <div><dt>${txt('Gastado')}</dt><dd>${formato(r.total, miMoneda())}</dd></div>
+        <div><dt>${r.paises.length === 1 ? txt('País') : txt('Países')}</dt><dd>${r.paises.length}</dd></div>
+        <div><dt>${r.ciudades === 1 ? txt('Ciudad') : txt('Ciudades')}</dt><dd>${r.ciudades}</dd></div></dl>` : ''}
+      <button class="round mp-todo" id="mp-todo" aria-label="${txt('Ver todos mis Trikis')}"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${ENCUADRA}"/></svg></button>
     </div>
     <div class="mp-paises${E.abierto && r.paises.length ? ' abierto' : ''}" id="mp-paises">${r.paises.length
-      ? `<button class="mp-despliega" aria-expanded="${E.abierto}">Por país <small>${r.paises.length}</small><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${FLECHA}"/></svg></button>
+      ? `<button class="mp-despliega" aria-expanded="${E.abierto}">${txt('Por país')} <small>${r.paises.length}</small><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${FLECHA}"/></svg></button>
         <div class="mp-plegable"><div><div class="mp-lista">${filas}</div>
-        ${sinCambio.length ? `<p class="mp-nota">${cuantos(sinCambio.length, 'Triki', 'Trikis')} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.</p>` : ''}
-        ${r.sinLugar.length ? `<p class="mp-nota">${cuantos(r.sinLugar.length, 'Triki', 'Trikis')} sin lugar: ${esc(r.sinLugar.map(nombre).join(', '))}</p>` : ''}</div></div>`
-      : '<p class="mp-nota">Pon un lugar a un grupo y se iluminará en el mapa. Se elige al crearlo o, si lo creaste tú, en sus opciones.</p>'}</div>
+        ${sinCambio.length ? `<p class="mp-nota">${txt('{length} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.', { length: cuantos(sinCambio.length, 'Triki', 'Trikis') })}</p>` : ''}
+        ${r.sinLugar.length ? `<p class="mp-nota">${txt('{length} sin lugar: {nombre}', { length: cuantos(r.sinLugar.length, 'Triki', 'Trikis'), nombre: esc(r.sinLugar.map(nombre).join(', ')) })}</p>` : ''}</div></div>`
+      : `<p class="mp-nota">${txt('Pon un lugar a un grupo y se iluminará en el mapa. Se elige al crearlo o, si lo creaste tú, en sus opciones.')}</p>`}</div>
   </section>`;
 }
 
@@ -78,14 +79,14 @@ export function hojaPais(iso) {
   if (!p) return '';
   const todos = A.grupos();
   return `<div class="grab"></div><div class="fila"><span class="mp-bandera" aria-hidden="true">${bandera(iso)}</span><div class="g"><h1>${esc(nombrePais(iso))}</h1>
-    <p class="mut peq">${cuantos(p.grupos.length, 'Triki', 'Trikis')} · ${formato(p.gastado, miMoneda())} gastados</p></div></div>
+    <p class="mut peq">${txt('{length} · {importe} gastados', { length: cuantos(p.grupos.length, 'Triki', 'Trikis'), importe: formato(p.gastado, miMoneda()) })}</p></div></div>
     <div class="card">${p.grupos.map((id) => {
       const r = recuerdo(id);
       // Un recuerdo no se abre: el grupo ya no existe. Se puede quitar del mapa.
       if (r) return `<div class="row mp-recuerdo">${letraGrupo(r, 0)}
-        <span class="g"><span class="t">${esc(r.nombre)}</span><span class="mut"><span class="etiqueta">Eliminado</span>${r.ciudad ? esc(r.ciudad) : ''}</span></span>
+        <span class="g"><span class="t">${esc(r.nombre)}</span><span class="mut"><span class="etiqueta">${txt('Eliminado')}</span>${r.ciudad ? esc(r.ciudad) : ''}</span></span>
         <span class="r"><span class="t">${formato(r.mio, miMoneda())}</span><span class="mut">gastado</span></span>
-        <button class="round mp-quita" data-a="quitar-recuerdo" data-v="${esc(r.id)}" aria-label="Quitar «${esc(r.nombre)}» del mapa">${icono(I.quitar)}</button></div>`;
+        <button class="round mp-quita" data-a="quitar-recuerdo" data-v="${esc(r.id)}" aria-label="${txt('Quitar «{nombre}» del mapa', { nombre: esc(r.nombre) })}">${icono(I.quitar)}</button></div>`;
       const g = A.grupo(id);
       const lugar = A.lugarDe(g);
       return `<button class="row" data-a="abrir-del-mapa" data-v="${g.id}">${letraGrupo(g, todos.indexOf(g))}
@@ -159,7 +160,7 @@ export function enciendeMapa(raiz, al) {
         if (m.classList.contains('mp-rotulo')) {
           m.style.transform = `translate(${x}px, ${y}px) translate(-50%, 8px)`;
           m.classList.toggle('fuera', +m.dataset.w * cam.k < 64);
-        } else m.style.transform = `translate(${x}px, ${y}px)`;
+        } else m.style.transform = txt('translate({x}px, {y}px)', { x, y });
       }
     });
   }
@@ -308,7 +309,7 @@ export function enciendeMapa(raiz, al) {
     const iso = paisEn(p.x, p.y);
     if (!iso) return;
     if (gastado.has(iso)) al.abrePais(iso);
-    else al.avisa(`Aún no tienes Trikis en ${nombrePais(iso)}`);
+    else al.avisa(txt('Aún no tienes Trikis en {iso}', { iso: nombrePais(iso) }));
   }
   $('#mp-todo').addEventListener('click', () => encuadraTodo(700));
 
@@ -356,7 +357,7 @@ export function enciendeMapa(raiz, al) {
   const fundeMax = parseFloat(getComputedStyle(seccion).getPropertyValue('--funde-bajado')) || 0;
   const funde = () => {
     const n = Math.min(seccion.scrollTop, fundeMax);
-    const m = n > 0 ? `linear-gradient(to bottom, transparent, #000 ${n}px)` : '';
+    const m = n > 0 ? txt('linear-gradient(to bottom, transparent, #000 {n}px)', { n }) : '';
     seccion.style.webkitMaskImage = m;
     seccion.style.maskImage = m;
   };
@@ -405,7 +406,7 @@ export function enciendeMapa(raiz, al) {
   }
   const vivo = () => yo === turno && lienzo.isConnected;
   if (elMundo()) dibuja(elMundo());
-  else cargaMundo().then((m) => vivo() && dibuja(m), () => vivo() && al.avisa('No se ha podido cargar el mapa'));
+  else cargaMundo().then((m) => vivo() && dibuja(m), () => vivo() && al.avisa(txt('No se ha podido cargar el mapa')));
   cargaCiudades().then(() => { if (vivo() && elMundo() && !marcas.querySelector('.mp-ciudad')) { ponCiudades(); pinta(); } }, () => {});
 
   vigia?.disconnect();

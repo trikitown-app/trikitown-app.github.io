@@ -1,3 +1,4 @@
+import { txt } from '../lib/idioma.js?v=0.9.16';
 // Leer un ticket (SPEC 3.30): de los trozos de texto que da el lector del iPhone a líneas con su precio,
 // y las reglas que dicen si la lectura es de fiar. Puro: sin interfaz ni red. Importes en enteros:
 // céntimos o, con `dec: 0`, la unidad de las monedas que no usan céntimos.
@@ -312,7 +313,7 @@ function buscaLineas(zona, dec, hayColumna) {
   const sueltaPend = () => {
     if (!pend) return;
     if (pend.tras && !pend.tras.n && !pend.tras.dto) Object.assign(pend.tras, { n: pend.t, duda: 1 });
-    else sueltos.push({ t: pend.t, por: 'sin precio' });
+    else sueltos.push({ t: pend.t, por: txt('sin precio') });
     pend = null;
   };
 
@@ -395,7 +396,7 @@ function buscaLineas(zona, dec, hayColumna) {
       if (imp === null) {
         if (zona[k + 1]?.cifras.at(-1)?.v === calculado) espera = d;
         else if (previa && !previa.uni) ponDetalle(previa, d);
-        else sueltos.push({ t: f.t, por: 'cantidad suelta' });
+        else sueltos.push({ t: f.t, por: txt('cantidad suelta') });
         return;
       }
       pon(f, { n: antes ? '' : pend?.t ?? '', uds: entero(d.uds), uni: d.uni, q: d.uds, peso: !Number.isInteger(d.uds), calc: d.imp === null, vistas: true, cent: imp });

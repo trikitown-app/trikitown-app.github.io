@@ -5,6 +5,7 @@ import { diaLargo, diaMini, diaCorto } from '../../lib/fechas.js?v=0.9.16';
 import { formato } from '../../domain/dinero.js?v=0.9.16';
 import { serieDias } from '../../domain/dias.js?v=0.9.16';
 import { esc, icono, cuantos } from '../../ui/html.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde
@@ -21,12 +22,12 @@ function rosco(g, cats, porCat, total) {
     ido += parte;
     return arco;
   });
-  return `<div class="rosco"><svg viewBox="0 0 42 42" role="img" aria-label="Reparto del gasto por categorías">${arcos.join('')}</svg><div><span class="mut">Total</span><b>${formato(total)}</b></div></div>`;
+  return `<div class="rosco"><svg viewBox="0 0 42 42" role="img" aria-label="${txt('Reparto del gasto por categorías')}">${arcos.join('')}</svg><div><span class="mut">${txt('Total')}</span><b>${formato(total)}</b></div></div>`;
 }
 
 export function tabGraficas(g, k) {
   const n = g.miembros.length || 1;
-  const cifras = [['Total', formato(k.total)], ['Por persona', formato(Math.round(k.total / n))], ['Gastos', k.vivos.length]];
+  const cifras = [[txt('Total'), formato(k.total)], [txt('Por persona'), formato(Math.round(k.total / n))], [txt('Gastos'), k.vivos.length]];
   const mayorPago = Math.max(1, ...k.orden.map((id) => k.pagado[id]));
   const pagadores = [...k.orden].sort((a, b) => k.pagado[b] - k.pagado[a]);
 
@@ -35,16 +36,16 @@ export function tabGraficas(g, k) {
   const cats = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a]);
 
   return `<div class="kpis">${cifras.map(([t, v]) => `<div class="card kpi"><div class="mut">${t}</div><b>${v}</b></div>`).join('')}</div>
-    <div class="card aire"><div class="t">Quién ha pagado</div>
+    <div class="card aire"><div class="t">${txt('Quién ha pagado')}</div>
       ${pagadores.map((id) => `<div><div class="fila entre peq"><b>${esc(A.quien(g, id))}</b><b>${formato(k.pagado[id])} · ${pct(k.pagado[id], k.total)} %</b></div>
         <div class="track"><i style="--w:${(k.pagado[id] / mayorPago) * 100}%;--c:var(--av-${A.miembro(g, id).color})"></i></div></div>`).join('')}</div>
-    <div class="card aire"><div class="t">Gastos por categoría</div>
+    <div class="card aire"><div class="t">${txt('Gastos por categoría')}</div>
       ${cats.length ? `${rosco(g, cats, porCat, k.total)}
-      <div class="leyenda">${cats.map((c) => `<button data-a="categoria" data-v="${esc(c)}" aria-label="Ver los gastos de ${esc(catInfo(g, c).n)}"><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${pct(porCat[c], k.total)} %</span></button>`).join('')}</div>
-      <p class="mut peq">Toca una categoría para ver sus gastos.</p>` : '<p class="mut">Aún no hay gastos que repartir en categorías.</p>'}
-      <p class="mut">La IA asigna la categoría a partir de la descripción. Puedes corregirla al editar un gasto.</p></div>
-    <div class="card aire"><div class="t">Gasto por día</div>
-      ${linea(serieDias(k.vivos)) || '<p class="mut">Sin gastos todavía.</p>'}</div>`;
+      <div class="leyenda">${cats.map((c) => `<button data-a="categoria" data-v="${esc(c)}" aria-label="${txt('Ver los gastos de {nombre}', { nombre: esc(catInfo(g, c).n) })}"><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${pct(porCat[c], k.total)} %</span></button>`).join('')}</div>
+      <p class="mut peq">${txt('Toca una categoría para ver sus gastos.')}</p>` : `<p class="mut">${txt('Aún no hay gastos que repartir en categorías.')}</p>`}
+      <p class="mut">${txt('La IA asigna la categoría a partir de la descripción. Puedes corregirla al editar un gasto.')}</p></div>
+    <div class="card aire"><div class="t">${txt('Gasto por día')}</div>
+      ${linea(serieDias(k.vivos)) || `<p class="mut">${txt('Sin gastos todavía.')}</p>`}</div>`;
 }
 
 /** Desglose de una categoría (SPEC 3.8): su total, su porcentaje y sus gastos de mayor a menor. Tocar uno abre su detalle. */
@@ -53,12 +54,12 @@ export function hojaCategoria(g, k, cat) {
   const suyos = k.vivos.filter((x) => A.catDe(x) === cat).sort((a, b) => b.importe - a.importe || (a.creado < b.creado ? 1 : -1));
   const total = suyos.reduce((a, x) => a + x.importe, 0);
   return `<div class="grab"></div>
-    <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(c.n)}</h1><div class="mut">${cuantos(suyos.length, 'gasto', 'gastos')} · ${pct(total, k.total)} % del grupo</div></div><b class="t">${formato(total)}</b></div>
+    <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(c.n)}</h1><div class="mut">${txt('{length} · {total} % del grupo', { length: cuantos(suyos.length, 'gasto', 'gastos'), total: pct(total, k.total) })}</div></div><b class="t">${formato(total)}</b></div>
     <div class="card">${suyos.map((x) => `<button class="row" data-a="detalle" data-v="${x.id}">
-      <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? 'Pagaste tú' : `Pagó ${esc(A.miembro(g, x.pagador).nombre)}`} · ${diaCorto(x.fecha)}${x.categoria === 'ia' ? '' : ' · a mano'}</span></span>
+      <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? txt('Pagaste tú') : txt('Pagó {nombre}', { nombre: esc(A.miembro(g, x.pagador).nombre) })} · ${diaCorto(x.fecha)}${x.categoria === 'ia' ? '' : ` ${txt('· a mano')}`}</span></span>
       <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${pct(x.importe, total)} %</span></span></button>`).join('')}</div>
-    <p class="mut peq">Toca un gasto para verlo y, si hace falta, corregir su categoría.</p>
-    <div class="botones"><button class="btn" data-a="cerrar">Cerrar</button></div>`;
+    <p class="mut peq">${txt('Toca un gasto para verlo y, si hace falta, corregir su categoría.')}</p>
+    <div class="botones"><button class="btn" data-a="cerrar">${txt('Cerrar')}</button></div>`;
 }
 
 // ---------- Gasto por día: una línea que se recorre con el dedo (SPEC 3.8) ----------
@@ -93,7 +94,7 @@ function linea({ dias, mayor, pico }) {
   if (!n) return '';
   const camino = trazo(dias, mayor);
   const serie = esc(JSON.stringify(dias.map((d) => [d.fecha, d.total])));
-  return `<div class="linea" role="slider" tabindex="0" aria-label="Gasto por día" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${pico}" aria-valuetext="${esc(leido(dias[pico]))}" data-serie="${serie}" data-mayor="${mayor}" style="--x:${px(pico, n)}%;--y:${py(dias[pico].total, mayor)}%">
+  return `<div class="linea" role="slider" tabindex="0" aria-label="${txt('Gasto por día')}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${pico}" aria-valuetext="${esc(leido(dias[pico]))}" data-serie="${serie}" data-mayor="${mayor}" style="--x:${px(pico, n)}%;--y:${py(dias[pico].total, mayor)}%">
       <div class="linea-cab"><span class="mut peq" data-dia>${diaLargo(dias[pico].fecha)}</span><b data-total>${formato(dias[pico].total)}</b></div>
       <div class="linea-plano"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="linea-relleno" x1="0" y1="0" x2="0" y2="1"><stop class="r0" offset="0"/><stop class="r1" offset="1"/></linearGradient></defs>

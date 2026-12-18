@@ -1,3 +1,4 @@
+import { txt } from '../lib/idioma.js?v=0.9.16';
 // Saldo arriba al bajar (SPEC 3.2, variante «Viaja» de prototype/saldo-arriba/, elegida por Luis el 16/12/2026).
 // Al bajar por Gastos la cifra del saldo sube con el dedo, encoge y se posa centrada entre los botones de la cabecera;
 // el nombre del grupo, «Tu saldo» y la línea del total se desvanecen. La cabecera y la cifra son `position: sticky`,
@@ -87,7 +88,7 @@ function mide() {
   const fin = ms(sc, '--fs-saldo-arriba');
   if (M.cen) {
     const base = M.cen.querySelector('i');
-    M.cen.style.transformOrigin = `0 ${base ? base.offsetTop : M.cen.offsetHeight}px`; // los céntimos crecen sobre la línea de la cifra
+    M.cen.style.transformOrigin = txt('0 {x}px', { x: base ? base.offsetTop : M.cen.offsetHeight }); // los céntimos crecen sobre la línea de la cifra
   }
   const sFin = Math.min(fin / fs, cabe / (wE + kFin * wC));
   // Si entre la cabecera y el saldo hay algo (el aviso del grupo de ejemplo o archivado), el cristal sale
@@ -127,9 +128,9 @@ function pinta() {
     return;
   }
   const q = pose(y, m);
-  m.saldo.style.transform = `translate3d(0, ${q.dy}px, 0) scale(${q.s})`;
+  m.saldo.style.transform = txt('translate3d(0, {dy}px, 0) scale({s})', { dy: q.dy, s: q.s });
   if (m.ent) m.ent.style.transform = `translateX(${q.x}px)`;
-  if (m.cen) m.cen.style.transform = `translateX(${q.x}px) scale(${q.k})`;
+  if (m.cen) m.cen.style.transform = txt('translateX({x}px) scale({k})', { x: q.x, k: q.k });
   if (m.eti) m.eti.style.opacity = q.eti;
   if (m.sub) m.sub.style.opacity = q.sub;
   if (m.nombre) {

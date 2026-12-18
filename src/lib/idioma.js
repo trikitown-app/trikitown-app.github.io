@@ -1,17 +1,20 @@
-// Idioma de la app (español o inglés). Sin librerías: t('clave', { n: 3 }) busca el texto en el
-// diccionario del idioma activo y, si falta, cae al español para que nunca salga una clave a la vista.
-// Elige solo: ?lang=en en la dirección > lo guardado en Ajustes > idioma del móvil > español.
+// Idioma de la app: español (el de siempre) o inglés.
+// El propio texto en español es la clave: txt('Nuevo gasto') da «New expense» en inglés y, si falta
+// la traducción, el español tal cual, así nunca sale una clave rara en pantalla.
+// Quién manda: ?lang=en en la dirección > lo elegido en Ajustes > idioma del móvil > español.
+// Se decide al cargar este módulo, antes que ninguna pantalla, para que las listas fijas
+// (categorías, días de la semana…) ya nazcan en su idioma. Cambiarlo en Ajustes recarga la app.
 
-import es from '../idiomas/es.js?v=0.9.16';
 import en from '../idiomas/en.js?v=0.9.16';
 
-export const IDIOMAS = { es, en };
+export const IDIOMAS = ['es', 'en'];
+const DICCIONARIOS = { en };
 const CLAVE = 'trikitown.idioma';
 
 /** 'en-GB' → 'en'; lo que no tengamos → null. */
 export const soportado = (codigo) => {
   const base = String(codigo ?? '').toLowerCase().slice(0, 2);
-  return base in IDIOMAS ? base : null;
+  return IDIOMAS.includes(base) ? base : null;
 };
 
 /** Decide el idioma con lo que haya: la dirección, lo guardado y los idiomas del móvil, por ese orden. */
@@ -24,37 +27,41 @@ export function elige({ url = '', guardado = null, delMovil = [] } = {}) {
   return 'es';
 }
 
-let activo = 'es';
+const enNavegador = typeof window !== 'undefined' && typeof document !== 'undefined';
+const leeGuardado = () => { try { return localStorage.getItem(CLAVE); } catch { return null; } };
+
+let activo = enNavegador
+  ? elige({ url: location.search, guardado: leeGuardado(), delMovil: navigator.languages?.length ? navigator.languages : [navigator.language] })
+  : 'es'; // en las pruebas (Node), siempre español
+if (enNavegador) document.documentElement.lang = activo;
+
 export const idioma = () => activo;
+export const enIngles = () => activo === 'en';
 /** Locale para Intl: números, fechas y nombres de países. */
 export const locale = () => (activo === 'en' ? 'en-US' : 'es-ES');
 
-/** Pone el idioma (y lo recuerda si viene de Ajustes). También cambia <html lang>. */
-export function ponIdioma(codigo, { recordar = false } = {}) {
-  activo = soportado(codigo) ?? 'es';
-  if (recordar) try { localStorage.setItem(CLAVE, activo); } catch {}
-  if (typeof document !== 'undefined') document.documentElement.lang = activo;
-  return activo;
+/** Lo elegido en Ajustes: null = el del móvil. */
+export const elegido = () => soportado(leeGuardado());
+
+/** Cambia el idioma desde Ajustes (null vuelve al del móvil). Quien llama recarga la app. */
+export function eligeIdioma(codigo) {
+  try { codigo ? localStorage.setItem(CLAVE, codigo) : localStorage.removeItem(CLAVE); } catch {}
 }
 
-/** Arranque: lo llama app.js antes de pintar nada. */
-export function arranca() {
-  let guardado = null;
-  try { guardado = localStorage.getItem(CLAVE); } catch {}
-  const nav = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : [];
-  return ponIdioma(elige({ url: typeof location !== 'undefined' ? location.search : '', guardado, delMovil: nav }));
-}
+/** Solo para las pruebas: cambia el idioma sin tocar nada más. */
+export const ponIdioma = (codigo) => (activo = soportado(codigo) ?? 'es');
+
+const rellena = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 
 /**
- * Texto traducido. Admite huecos {nombre} y plurales: un valor { uno: '…', otros: '…' } elige con vars.n.
- * @param {string} clave p. ej. 'saldos.enPaz'
+ * Texto en el idioma activo. Admite huecos: txt('Debes a {nombre}', { nombre }).
+ * @param {string} es el texto en español, que es a la vez la clave
  * @param {Record<string, string|number>} [vars]
  */
-export function t(clave, vars = {}) {
-  let v = IDIOMAS[activo][clave] ?? es[clave] ?? clave;
-  if (typeof v === 'object') v = vars.n === 1 ? v.uno : v.otros;
-  return v.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+export function txt(es, vars = {}) {
+  const v = activo === 'es' ? es : DICCIONARIOS[activo][es] ?? es;
+  return rellena(v, vars);
 }
 
-/** Claves que tiene el español y le faltan a otro idioma (para el test y para saber cuánto queda). */
-export const faltan = (codigo) => Object.keys(es).filter((k) => !(k in IDIOMAS[codigo]));
+/** Singular o plural según n: txtN(n, 'Te debe 1 persona', 'Te deben {n} personas'). */
+export const txtN = (n, uno, varios, vars = {}) => txt(n === 1 ? uno : varios, { n, ...vars });

@@ -1,3 +1,4 @@
+import { txt } from '../lib/idioma.js?v=0.9.16';
 // Mensaje para invitar a un grupo por WhatsApp. Cálculo puro: sin red ni interfaz.
 // Como los recordatorios (SPEC 3.5), tiene varias frases con gracia que se pueden ir cambiando.
 // Todas en el tono «presión amistosa», el que eligió Luis el 16/12/2026.
@@ -11,12 +12,12 @@
  * (o nada), {gastos} cuántos gastos hay. `conGastos`: solo sale si el grupo ya tiene gastos.
  */
 export const FRASES = [
-  { tono: 'p-a', texto: 'Aviso de {quien}: en «{grupo}» se apunta todo. Quien no entre, paga las cañas 🍻' },
-  { tono: 'p-b', texto: '{quien} ha abierto un Triki para «{grupo}»{icono}. Regla número uno: quien no se apunte, invita a la siguiente ronda 🍻' },
-  { tono: 'p-c', texto: '📢 Comunicado oficial de {quien}: los gastos de «{grupo}» van al Triki. Quien no entre, friega los platos 🍽️' },
-  { tono: 'p-d', texto: 'Ya van {gastos} en «{grupo}» y faltas tú. {quien} dice que quien no entre, paga las cañas 🍻', conGastos: true },
-  { tono: 'p-e', texto: '{quien} avisa: en «{grupo}»{icono} cuentas claras. Quien no se apunte, paga el próximo café ☕ Se entra sin registro.' },
-  { tono: 'p-f', texto: 'Último aviso antes de que te toque pagar a ti 😏 {quien} ha montado «{grupo}» en TrikiTown. Entra y elige tu nombre.' },
+  { tono: 'p-a', texto: txt('Aviso de {quien}: en «{grupo}» se apunta todo. Quien no entre, paga las cañas 🍻') },
+  { tono: 'p-b', texto: txt('{quien} ha abierto un Triki para «{grupo}»{icono}. Regla número uno: quien no se apunte, invita a la siguiente ronda 🍻') },
+  { tono: 'p-c', texto: txt('📢 Comunicado oficial de {quien}: los gastos de «{grupo}» van al Triki. Quien no entre, friega los platos 🍽️') },
+  { tono: 'p-d', texto: txt('Ya van {gastos} en «{grupo}» y faltas tú. {quien} dice que quien no entre, paga las cañas 🍻'), conGastos: true },
+  { tono: 'p-e', texto: txt('{quien} avisa: en «{grupo}»{icono} cuentas claras. Quien no se apunte, paga el próximo café ☕ Se entra sin registro.') },
+  { tono: 'p-f', texto: txt('Último aviso antes de que te toque pagar a ti 😏 {quien} ha montado «{grupo}» en TrikiTown. Entra y elige tu nombre.') },
 ];
 
 /** Las frases que valen para un grupo con `gastos` gastos. */
@@ -33,10 +34,10 @@ export function invitacion({ quien, grupo, icono = null, gastos = 0, enlace }, i
   const n = lista.length;
   const f = lista[((Math.trunc(i) % n) + n) % n];
   const huecos = {
-    quien: String(quien ?? '').trim() || 'Alguien',
+    quien: String(quien ?? '').trim() || txt('Alguien'),
     grupo,
     icono: icono ? ` ${icono}` : '',
-    gastos: gastos === 1 ? '1 gasto' : `${gastos} gastos`,
+    gastos: gastos === 1 ? txt('1 gasto') : `${gastos} gastos`,
   };
   const frase = f.texto.replace(/\{(quien|grupo|icono|gastos)\}/g, (_, k) => huecos[k]);
   return { texto: `${frase}\n\n${enlace}`, tono: f.tono };

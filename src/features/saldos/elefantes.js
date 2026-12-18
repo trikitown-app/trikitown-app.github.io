@@ -2,6 +2,7 @@
 // les pinta encima la cantidad real. Van detrás de la tarjeta del importe en el carrusel de «Recordar».
 // Coordenadas sobre la foto de 1080 × 1080.
 import { formato } from '../../domain/dinero.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 const LADO = 1080;
 const C = { tx: '#FFFFFF', neg: '#FF6E6E', pos: '#5FD4A8', tinta: '#7A2418' };
@@ -29,7 +30,7 @@ function frase(ctx, trozos, x, y, ancho, peso, tam, familia) {
 }
 
 const SORA = 'Sora, system-ui, sans-serif';
-const SERIF = '"Rockwell", "Clarendon", Georgia, "Times New Roman", serif';
+const SERIF = txt('"Rockwell", "Clarendon", Georgia, "Times New Roman", serif');
 
 /**
  * Las escenas, en el orden del carrusel. `pinta` escribe el importe donde la foto lo dejó libre.
@@ -37,7 +38,7 @@ const SERIF = '"Rockwell", "Clarendon", Georgia, "Times New Roman", serif';
  */
 export const ESCENAS = [
   {
-    id: 'ficha', nombre: 'Ficha policial',
+    id: 'ficha', nombre: txt('Ficha policial'),
     pinta(ctx, d) {
       ctx.fillStyle = 'rgba(255,255,255,.22)';
       ctx.fillRect(330, 858, 420, 2);
@@ -45,7 +46,7 @@ export const ESCENAS = [
     },
   },
   {
-    id: 'oeste', nombre: 'Se busca',
+    id: 'oeste', nombre: txt('Se busca'),
     pinta(ctx, d) {
       ctx.save();
       ctx.globalAlpha = 0.92;
@@ -54,17 +55,17 @@ export const ESCENAS = [
     },
   },
   {
-    id: 'error404', nombre: 'Error 404',
+    id: 'error404', nombre: txt('Error 404'),
     pinta(ctx, d) {
       ctx.shadowColor = 'rgba(255,110,110,.55)';
       ctx.shadowBlur = 24;
-      frase(ctx, [['Faltan ', C.tx], [d.importe, C.neg]], 540, 150, 940, 800, 76, SORA);
+      frase(ctx, [[`${txt('Faltan')} `, C.tx], [d.importe, C.neg]], 540, 150, 940, 800, 76, SORA);
       ctx.shadowBlur = 0;
-      frase(ctx, [['para seguir en el grupo', 'rgba(255,255,255,.75)']], 540, 205, 900, 500, 34, SORA);
+      frase(ctx, [[txt('para seguir en el grupo'), 'rgba(255,255,255,.75)']], 540, 205, 900, 500, 34, SORA);
     },
   },
   {
-    id: 'noticias', nombre: 'Noticias',
+    id: 'noticias', nombre: txt('Noticias'),
     pinta(ctx, d) {
       ctx.shadowColor = 'rgba(140,158,255,.8)';
       ctx.shadowBlur = 30;
@@ -73,22 +74,22 @@ export const ESCENAS = [
     },
   },
   {
-    id: 'logro', nombre: 'Logro',
+    id: 'logro', nombre: txt('Logro'),
     pinta(ctx, d) {
       ctx.shadowColor = 'rgba(0,0,0,.6)';
       ctx.shadowBlur = 12;
-      frase(ctx, [['Para desbloquear «Pagué»: ', C.tx], [d.importe, C.pos]], 540, 372, 960, 600, 42, SORA);
+      frase(ctx, [[`${txt('Para desbloquear «Pagué»:')} `, C.tx], [d.importe, C.pos]], 540, 372, 960, 600, 42, SORA);
       ctx.shadowBlur = 0;
     },
   },
   {
-    id: 'juicio', nombre: 'Sentencia',
+    id: 'juicio', nombre: txt('Sentencia'),
     pinta(ctx, d) {
       ctx.beginPath();
       ctx.roundRect(180, 146, 720, 94, 47);
       ctx.fillStyle = 'rgba(24,16,12,.82)';
       ctx.fill();
-      frase(ctx, [['Condenado a pagar ', C.tx], [d.importe, C.pos]], 540, 207, 660, 500, 46, SORA);
+      frase(ctx, [[`${txt('Condenado a pagar')} `, C.tx], [d.importe, C.pos]], 540, 207, 660, 500, 46, SORA);
     },
   },
 ];

@@ -25,6 +25,7 @@ import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.16';
 import { grupoDemo } from './demo.js?v=0.9.16';
 import { hoy } from './fechas.js?v=0.9.16';
 import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.16';
+import { txt } from './idioma.js?v=0.9.16';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -319,9 +320,9 @@ export const grupo = (id) => E.grupos.find((g) => g.id === id) ?? null;
 export const porCodigo = (codigo) => E.grupos.find((g) => g.codigo === codigo) ?? null;
 export const ajuste = (clave) => E.ajustes[clave];
 
-export const miembro = (g, id) => g.miembros.find((m) => m.id === id) ?? { id, nombre: 'Alguien', color: 1 };
+export const miembro = (g, id) => g.miembros.find((m) => m.id === id) ?? { id, nombre: txt('Alguien'), color: 1 };
 /** Nombre para mostrar: "Tú" si soy yo. */
-export const quien = (g, id) => (id === g.yo ? 'Tú' : miembro(g, id).nombre);
+export const quien = (g, id) => (id === g.yo ? txt('Tú') : miembro(g, id).nombre);
 /** Categoría efectiva de un gasto: la elegida a mano o la asignada automáticamente. */
 // La categoría automática se calcula del concepto al mostrar (SPEC 4, regla 6): si mejoran las reglas, mejoran los gastos
 // ya apuntados. `catIA` se sigue guardando para las versiones anteriores de la app.
@@ -358,7 +359,7 @@ export function recienEliminados() {
 /** El grupo de ejemplo (el viaje a la India): vive solo en este dispositivo y nunca se sube. */
 export const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
 /** Dónde es un grupo, para el mapa (SPEC 3.21): { pais, ciudad? } o null. Un ejemplo cargado antes de que hubiera mapa sale en la India. */
-export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: 'Delhi' } : null);
+export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: txt('Delhi') } : null);
 
 // ---------- Archivados ----------
 // Archivar es una marca personal de este dispositivo (SPEC 3.11): no toca los datos del grupo.
@@ -640,7 +641,7 @@ export function renombra(gid, { nombre, icono = null, lugar, moneda }) {
  */
 async function fuera(gid, enServidor, recuerdo = false) {
   const g = grupo(gid);
-  if (!g || esEjemplo(g) || !archivado(g)) return { error: 'Archiva el grupo antes' };
+  if (!g || esEjemplo(g) || !archivado(g)) return { error: txt('Archiva el grupo antes') };
   const r = recuerdo ? recuerdoLimpio(g.id, { nombre: g.nombre, icono: g.icono, ...lugarDe(g), mio: cuentas(g).parte[g.yo] ?? 0 }) : null;
   if (enNube(g) && g.v != null) {
     if (enMarcha) await enMarcha; // que no suba cambios a un grupo que está desapareciendo
@@ -659,7 +660,7 @@ async function fuera(gid, enServidor, recuerdo = false) {
  * Falla (lanza) sin conexión, salvo que el grupo solo esté en este dispositivo.
  */
 export async function eliminaGrupo(gid, { recuerdo = false } = {}) {
-  if (!soyCreador(grupo(gid))) return { error: 'Solo quien creó el grupo puede eliminarlo' };
+  if (!soyCreador(grupo(gid))) return { error: txt('Solo quien creó el grupo puede eliminarlo') };
   return fuera(gid, async (g) => {
     try {
       // Las fotos de tickets no se pueden borrar desde la base de datos: se quitan antes, con mi permiso de miembro.

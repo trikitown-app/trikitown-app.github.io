@@ -5,6 +5,7 @@ import { diaCorto } from '../../lib/fechas.js?v=0.9.16';
 import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.16';
 import { formato, conSigno } from '../../domain/dinero.js?v=0.9.16';
 import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 /** Cuántas líneas de «gasto a gasto» se ven antes de «Ver todos». */
 const VISIBLES = 6;
@@ -17,9 +18,9 @@ const nombreA = (g, id) => (id === g.yo ? 'ti' : esc(A.miembro(g, id).nombre));
 /** Texto de un pago visto desde la persona: «Pagas 12 € a Ana», «Luis te paga 8 €». */
 function frasePago(g, id, p) {
   const yo = id === g.yo;
-  if (p.de === id) return `${yo ? 'Pagas' : 'Paga'} <b>${formato(p.importe)}</b> a ${nombreA(g, p.a)}`;
-  if (p.de === g.yo) return `Tú le pagas <b>${formato(p.importe)}</b>`;
-  return `${quien(g, p.de)} ${yo ? 'te paga' : 'le paga'} <b>${formato(p.importe)}</b>`;
+  if (p.de === id) return `${yo ? txt('Pagas') : txt('Paga')} <b>${formato(p.importe)}</b> a ${nombreA(g, p.a)}`;
+  if (p.de === g.yo) return `${txt('Tú le pagas')} <b>${formato(p.importe)}</b>`;
+  return `${quien(g, p.de)} ${yo ? txt('te paga') : txt('le paga')} <b>${formato(p.importe)}</b>`;
 }
 
 /** Una fila de «gasto a gasto»: concepto, qué pagó y su parte, y cómo mueve el saldo. */
@@ -28,11 +29,11 @@ function filaLinea(g, id, l) {
   const x = l.gasto;
   const detalle = l.saldada
     ? x.pagador === id
-      ? `${yo ? 'Pagaste' : 'Pagó'} a ${nombreA(g, x.participantes[0])}`
-      : `${yo ? 'Te pagó' : 'Le pagó'} ${quien(g, x.pagador)}`
-    : [l.pagado ? `${yo ? 'pagaste' : 'pagó'} ${formato(l.pagado)}` : '', l.parte ? `${yo ? 'tu' : 'su'} parte ${formato(l.parte)}` : '']
+      ? `${yo ? txt('Pagaste') : txt('Pagó')} a ${nombreA(g, x.participantes[0])}`
+      : `${yo ? txt('Te pagó') : txt('Le pagó')} ${quien(g, x.pagador)}`
+    : [l.pagado ? `${yo ? 'pagaste' : txt('pagó')} ${formato(l.pagado)}` : '', l.parte ? `${yo ? 'tu' : 'su'} parte ${formato(l.parte)}` : '']
         .filter(Boolean).join(' · ');
-  return `<button class="row mov" data-a="detalle" data-v="${esc(x.id)}"><span class="g"><span class="t">${esc(l.saldada ? 'Deuda saldada' : x.concepto)}</span>
+  return `<button class="row mov" data-a="detalle" data-v="${esc(x.id)}"><span class="g"><span class="t">${esc(l.saldada ? txt('Deuda saldada') : x.concepto)}</span>
     <span class="mut peq">${diaCorto(x.fecha)} · ${detalle}</span></span><b class="${cls(l.efecto)}">${conSigno(l.efecto)}</b></button>`;
 }
 
@@ -51,49 +52,49 @@ export function hojaExplica(g, id, todos = false) {
 
   // 1) La cuenta, como una suma que se lee de izquierda a derecha.
   const piezas = [
-    [yo ? 'Has pagado' : 'Ha pagado', formato(e.pagado), ''],
+    [yo ? txt('Has pagado') : txt('Ha pagado'), formato(e.pagado), ''],
     ['−', null],
-    [yo ? 'Tu parte' : 'Su parte', formato(e.parte), ''],
+    [yo ? txt('Tu parte') : txt('Su parte'), formato(e.parte), ''],
   ];
-  if (e.saldado) piezas.push([e.saldado > 0 ? '+' : '−', null], [e.saldado > 0 ? 'Ya pagado' : 'Ya cobrado', formato(Math.abs(e.saldado)), '']);
-  piezas.push(['=', null], ['Saldo', e.saldo ? conSigno(e.saldo) : '0 €', cls(e.saldo)]);
-  const cuenta = `<div class="card ecuacion" role="group" aria-label="La cuenta">${piezas
+  if (e.saldado) piezas.push([e.saldado > 0 ? '+' : '−', null], [e.saldado > 0 ? txt('Ya pagado') : txt('Ya cobrado'), formato(Math.abs(e.saldado)), '']);
+  piezas.push(['=', null], [txt('Saldo'), e.saldo ? conSigno(e.saldo) : '0 €', cls(e.saldo)]);
+  const cuenta = `<div class="card ecuacion" role="group" aria-label="${txt('La cuenta')}">${piezas
     .map(([t, v, c]) => (v === null ? `<span class="op" aria-hidden="true">${t}</span>` : `<span class="pieza"><span class="mut peq">${t}</span><b class="${c}">${v}</b></span>`))
     .join('')}</div>`;
   const resumen = !e.saldo
-    ? `${yo ? 'Estás' : 'Está'} en paz: lo que ${yo ? 'has' : 'ha'} pagado cubre justo ${yo ? 'tu' : 'su'} parte.`
+    ? txt('{x} en paz: lo que {x2} pagado cubre justo {x3} parte.', { x: yo ? 'Estás' : 'Está', x2: yo ? 'has' : 'ha', x3: yo ? 'tu' : 'su' })
     : e.saldo > 0
-      ? `${yo ? 'Has' : 'Ha'} adelantado ${formato(e.saldo)} más de lo que ${yo ? 'te' : 'le'} toca: eso es lo que ${yo ? 'te' : 'le'} devuelve el grupo.`
-      : `${yo ? 'Has' : 'Ha'} pagado ${formato(-e.saldo)} menos de lo que ${yo ? 'te' : 'le'} toca: eso es lo que ${yo ? 'debes' : 'debe'} al grupo.`;
+      ? txt('{x} adelantado {importe} más de lo que {x2} toca: eso es lo que {x3} devuelve el grupo.', { x: yo ? 'Has' : 'Ha', importe: formato(e.saldo), x2: yo ? 'te' : 'le', x3: yo ? 'te' : 'le' })
+      : txt('{x} pagado {importe} menos de lo que {x2} toca: eso es lo que {x3} al grupo.', { x: yo ? 'Has' : 'Ha', importe: formato(-e.saldo), x2: yo ? 'te' : 'le', x3: yo ? 'debes' : 'debe' });
 
   // 2) Gasto a gasto: los que más mueven el saldo, primero.
   const lineas = [...e.lineas].sort((a, b) => Math.abs(b.efecto) - Math.abs(a.efecto) || (a.gasto.fecha < b.gasto.fecha ? 1 : -1));
   const vistas = todos ? lineas : lineas.slice(0, VISIBLES);
   const gastoAGasto = lineas.length
-    ? `<div class="sec">Gasto a gasto · ${cuantos(lineas.length, 'movimiento', 'movimientos')}</div>
+    ? `<div class="sec">${txt('Gasto a gasto · {length}', { length: cuantos(lineas.length, 'movimiento', 'movimientos') })}</div>
       <div class="card">${vistas.map((l) => filaLinea(g, id, l)).join('')}
-      ${lineas.length > vistas.length ? `<button class="row enlace" data-a="explica-todos" data-v="${esc(id)}">Ver ${cuantos(lineas.length - vistas.length, 'otro', 'otros')}</button>` : ''}
-      <div class="row entre total"><span>Suma</span><b class="${cls(e.saldo)}">${e.saldo ? conSigno(e.saldo) : '0 €'}</b></div></div>`
-    : `<p class="mut peq">${yo ? 'Todavía no estás' : 'Todavía no está'} en ningún gasto.</p>`;
+      ${lineas.length > vistas.length ? `<button class="row enlace" data-a="explica-todos" data-v="${esc(id)}">${txt('Ver {cuantos}', { cuantos: cuantos(lineas.length - vistas.length, 'otro', 'otros') })}</button>` : ''}
+      <div class="row entre total"><span>${txt('Suma')}</span><b class="${cls(e.saldo)}">${e.saldo ? conSigno(e.saldo) : '0 €'}</b></div></div>`
+    : `<p class="mut peq">${yo ? txt('Todavía no estás') : txt('Todavía no está')} ${txt('en ningún gasto.')}</p>`;
 
   // 3) Por qué a esa persona: gasto a gasto le debería a varias; juntando deudas, menos pagos.
   const cambia = q.directas.length !== q.juntas.length || q.directas.some((d, i) => d.de !== q.juntas[i]?.de || d.a !== q.juntas[i]?.a || d.importe !== q.juntas[i]?.importe);
   const porque = q.juntas.length && cambia
-    ? `<div class="sec">¿Por qué a ${q.juntas.length === 1 ? (q.juntas[0].de === id ? nombreA(g, q.juntas[0].a) : quien(g, q.juntas[0].de)) : 'esas personas'}?</div>
+    ? `<div class="sec">${txt('¿Por qué a {x}?', { x: q.juntas.length === 1 ? (q.juntas[0].de === id ? nombreA(g, q.juntas[0].a) : quien(g, q.juntas[0].de)) : 'esas personas' })}</div>
       <div class="card comparo">
-        <div class="lado"><div class="mut peq">Gasto a gasto serían ${cuantos(q.directas.length, 'pago', 'pagos')}</div>
+        <div class="lado"><div class="mut peq">${txt('Gasto a gasto serían {length}', { length: cuantos(q.directas.length, 'pago', 'pagos') })}</div>
           ${q.directas.map((p) => `<div class="peq tachado">${frasePago(g, id, p)}</div>`).join('')}</div>
-        <div class="lado"><div class="mut peq">Juntando deudas, ${cuantos(q.juntas.length, 'pago', 'pagos')}</div>
+        <div class="lado"><div class="mut peq">${txt('Juntando deudas, {length}', { length: cuantos(q.juntas.length, 'pago', 'pagos') })}</div>
           ${q.juntas.map((p) => `<div class="peq">${frasePago(g, id, p)}</div>`).join('')}</div>
       </div>
-      <p class="mut peq">Lo que cuenta es ${yo ? 'tu' : 'su'} saldo con el grupo, no con cada persona. TrikiTown junta las deudas para que haya menos pagos${q.grupo.ahorro ? ` (en el grupo, ${q.grupo.juntas} en vez de ${q.grupo.directas})` : ''}. Da igual quién reciba el dinero: cuando estén hechos, todos quedan en paz.</p>`
+      <p class="mut peq">${txt('Lo que cuenta es {x} saldo con el grupo, no con cada persona. TrikiTown junta las deudas para que haya menos pagos{x2}. Da igual quién reciba el dinero: cuando estén hechos, todos quedan en paz.', { x: yo ? 'tu' : 'su', x2: q.grupo.ahorro ? ` (en el grupo, ${q.grupo.juntas} en vez de ${q.grupo.directas})` : '' })}</p>`
     : '';
 
   return `<div class="grab"></div>
-    <div class="fila">${avatar(m, 40)}<div class="g"><h1>¿De dónde sale?</h1><div class="mut">${yo ? 'Tus cuentas' : `Las cuentas de ${esc(m.nombre)}`} en ${esc(g.nombre)}</div></div></div>
+    <div class="fila">${avatar(m, 40)}<div class="g"><h1>${txt('¿De dónde sale?')}</h1><div class="mut">${yo ? txt('Tus cuentas') : txt('Las cuentas de {nombre}', { nombre: esc(m.nombre) })} en ${esc(g.nombre)}</div></div></div>
     ${cuenta}
     <p class="peq">${resumen}</p>
     ${porque}
     ${gastoAGasto}
-    <button class="btn" data-a="cerrar">Entendido</button>`;
+    <button class="btn" data-a="cerrar">${txt('Entendido')}</button>`;
 }

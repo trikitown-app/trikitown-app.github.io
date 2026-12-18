@@ -7,16 +7,17 @@ import * as A from '../../lib/almacen.js?v=0.9.16';
 import { formato } from '../../domain/dinero.js?v=0.9.16';
 import { esc } from '../../ui/html.js?v=0.9.16';
 import { ESCENAS } from './elefantes.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080
 
 /** Cómo se llama cada nivel en la hoja y en la tarjeta. */
-export const NOMBRE_NIVEL = ['Primer aviso', 'Segundo aviso', 'Se busca'];
+export const NOMBRE_NIVEL = [txt('Primer aviso'), txt('Segundo aviso'), txt('Se busca')];
 const EXPLICA = [
-  'Primer aviso: tono amable. Si vuelves a recordárselo, sube de tono.',
-  'Segundo aviso: tono pícaro. El siguiente ya será épico.',
-  'Tono épico: para compartir en el grupo. Hace gracia y presiona.',
+  txt('Primer aviso: tono amable. Si vuelves a recordárselo, sube de tono.'),
+  txt('Segundo aviso: tono pícaro. El siguiente ya será épico.'),
+  txt('Tono épico: para compartir en el grupo. Hace gracia y presiona.'),
 ];
 
 const MARCA = { bg: '#0B0C0F', card: '#15171C', tx: '#FFFFFF', mut: 'rgba(255,255,255,.62)', acc: '#8C9EFF', neg: '#FF6E6E', ambar: '#F2B279' };
@@ -34,17 +35,17 @@ export const archivoRecordatorio = (deudor) =>
  */
 export function hojaRecordar(g, p, nivel, texto) {
   const deudor = A.miembro(g, p.de).nombre;
-  return `<div class="grab"></div><h1>Recordar a ${esc(deudor)}</h1>
+  return `<div class="grab"></div><h1>${txt('Recordar a {nombre}', { nombre: esc(deudor) })}</h1>
     <p class="mut peq">${EXPLICA[nivel]}</p>
-    <div class="carrusel" id="rec-carrusel" aria-label="Imagen que se envía: desliza para elegir otra">
-      <div class="lienzo"><canvas id="tarjeta-deuda" role="img" aria-label="Tarjeta: ${esc(deudor)} debe ${esc(formato(p.importe))}"></canvas></div>
+    <div class="carrusel" id="rec-carrusel" aria-label="${txt('Imagen que se envía: desliza para elegir otra')}">
+      <div class="lienzo"><canvas id="tarjeta-deuda" role="img" aria-label="${txt('Tarjeta: {nombre} debe {nombre2}', { nombre: esc(deudor), nombre2: esc(formato(p.importe)) })}"></canvas></div>
       ${ESCENAS.map((e, i) => `<div class="lienzo"><canvas class="tarjeta-elefante" data-i="${i}" role="img" aria-label="${esc(e.nombre)}: ${esc(formato(p.importe))}"></canvas></div>`).join('')}
       <div class="lienzo" aria-hidden="true"><canvas id="tarjeta-vuelta"></canvas></div>
     </div>
     <div class="puntos" id="rec-puntos" aria-hidden="true">${['', ...ESCENAS].map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
     <div class="card mensaje" id="rec-texto">${esc(texto).replace(/\n/g, '<br>')}</div>
-    <button class="enlace" data-a="rec-otra">Otra frase</button>
-    <div class="botones"><button class="btn pri" data-a="rec-enviar">Enviar con la imagen</button><button class="btn fijo" data-a="rec-solo">Solo texto</button></div>`;
+    <button class="enlace" data-a="rec-otra">${txt('Otra frase')}</button>
+    <div class="botones"><button class="btn pri" data-a="rec-enviar">${txt('Enviar con la imagen')}</button><button class="btn fijo" data-a="rec-solo">${txt('Solo texto')}</button></div>`;
 }
 
 /** Cambia el mensaje de la hoja sin volver a dibujar la tarjeta. */
@@ -115,10 +116,10 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
   ctx.textAlign = 'left';
   ctx.font = '700 20px Sora';
   ctx.fillStyle = MARCA.tx;
-  ctx.fillText('Triki', P, P + 18);
+  ctx.fillText(txt('Triki'), P, P + 18);
   const w = ctx.measureText('Triki').width;
   ctx.fillStyle = MARCA.acc;
-  ctx.fillText('Town', P + w, P + 18);
+  ctx.fillText(txt('Town'), P + w, P + 18);
   const etiqueta = NOMBRE_NIVEL[nivel].toUpperCase();
   ctx.font = `700 11px ${SISTEMA}`;
   ctx.letterSpacing = '1px';
@@ -145,7 +146,7 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
   ctx.fillText(cabe(ctx, formato(p.importe), LADO - 2 * P), LADO / 2, 222);
   ctx.font = `500 16px ${SISTEMA}`;
   ctx.fillStyle = MARCA.tx;
-  ctx.fillText(cabe(ctx, `${deudor.nombre} debe a ${cobra.nombre}`, LADO - 2 * P), LADO / 2, 254);
+  ctx.fillText(cabe(ctx, txt('{nombre} debe a {nombre2}', { nombre: deudor.nombre, nombre2: cobra.nombre }), LADO - 2 * P), LADO / 2, 254);
   ctx.font = `400 14px ${SISTEMA}`;
   ctx.fillStyle = MARCA.mut;
   ctx.fillText(cabe(ctx, `«${g.nombre}»`, LADO - 2 * P), LADO / 2, 276);
@@ -154,7 +155,7 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
   caja(ctx, P, LADO - P - 40, LADO - 2 * P, 40, 20, MARCA.card);
   ctx.font = `600 13px ${SISTEMA}`;
   ctx.fillStyle = MARCA.acc;
-  ctx.fillText('Lo tienes en TrikiTown · enlace abajo', LADO / 2, LADO - P - 15);
+  ctx.fillText(txt('Lo tienes en TrikiTown · enlace abajo'), LADO / 2, LADO - P - 15);
   ctx.textAlign = 'left';
 
   return new Promise((ok) => lienzo.toBlob(ok, 'image/png'));

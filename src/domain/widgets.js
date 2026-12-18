@@ -2,6 +2,7 @@
 // La web lo pasa a la app (lib/widgets.js), la app lo guarda en un espacio compartido y los widgets lo pintan.
 
 import { saldos, pagosMinimos } from './saldos.js?v=0.9.16';
+import { txt } from '../lib/idioma.js?v=0.9.16';
 
 /**
  * @typedef {{ nombre: string, centimos: number }} Deudor
@@ -38,7 +39,7 @@ const iconoDe = (g) => g.icono || (String(g.nombre ?? '').trim()[0] ?? '?').toUp
  */
 export function resumenGrupo(g, i = 0) {
   const ids = (g.miembros ?? []).map((m) => m.id);
-  const nombre = (id) => (g.miembros ?? []).find((m) => m.id === id)?.nombre ?? 'Alguien';
+  const nombre = (id) => (g.miembros ?? []).find((m) => m.id === id)?.nombre ?? txt('Alguien');
   const s = saldos(ids, g.gastos ?? []);
   const pagos = pagosMinimos(s.saldo, s.orden);
   const aMiFavor = pagos.filter((p) => p.a === g.yo).sort((a, b) => b.importe - a.importe);

@@ -5,11 +5,12 @@ import { formato } from '../../domain/dinero.js?v=0.9.16';
 import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.16';
 import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.16';
 import { esc } from '../../ui/html.js?v=0.9.16';
+import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
-export const SUGERIDOS = ['Alquiler', 'Luz', 'Agua', 'Internet', 'Comunidad', 'Netflix'];
+export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), txt('Internet'), txt('Comunidad'), txt('Netflix')];
 /** Los de importe que cambia cada vez. Al sugerirlos, ya vienen como variables. */
-const VARIABLES = new Set(['Luz', 'Agua', 'Gas']);
+const VARIABLES = new Set([txt('Luz'), txt('Agua'), txt('Gas')]);
 export const esVariable = (concepto) => VARIABLES.has(concepto);
 
 const opcion = (v, texto, actual) => `<option value="${v}"${String(v) === String(actual) ? ' selected' : ''}>${texto}</option>`;
@@ -22,20 +23,20 @@ function filasCada(p, r) {
   const unidades = Object.entries(UNIDADES).map(([u, [uno, varios]]) => opcion(u, r.cada === 1 ? uno : varios, r.unidad)).join('');
   let dia = '';
   if (r.unidad === 'm') {
-    const dias = Array.from({ length: 31 }, (_, i) => opcion(i + 1, `Día ${i + 1}`, r.dia)).join('') + opcion(0, 'Último día', r.dia);
-    dia = `<div class="row aj"><span class="g">Qué día</span>${desplegable(`${p}-dia`, 'Día del mes', dias)}</div>`;
+    const dias = Array.from({ length: 31 }, (_, i) => opcion(i + 1, txt('Día {x}', { x: i + 1 }), r.dia)).join('') + opcion(0, txt('Último día'), r.dia);
+    dia = `<div class="row aj"><span class="g">${txt('Qué día')}</span>${desplegable(`${p}-dia`, txt('Día del mes'), dias)}</div>`;
   } else if (r.unidad === 's') {
     const dias = SEMANA.map((d, i) => opcion(i + 1, d[0].toUpperCase() + d.slice(1), r.dia)).join('');
-    dia = `<div class="row aj"><span class="g">Qué día</span>${desplegable(`${p}-dia`, 'Día de la semana', dias)}</div>`;
+    dia = `<div class="row aj"><span class="g">${txt('Qué día')}</span>${desplegable(`${p}-dia`, txt('Día de la semana'), dias)}</div>`;
   }
-  return `<div class="row aj"><span class="g">Cada</span><span class="dds">${desplegable(`${p}-cada`, 'Cada cuántos', numeros)}${desplegable(`${p}-unidad`, 'Días, semanas o meses', unidades)}</span></div>${dia}
-    <div class="row aj"><span class="g">Importe</span>${desplegable(`${p}-imp`, 'Importe', opcion('fijo', 'Siempre igual', r.variable ? 'variable' : 'fijo') + opcion('variable', 'Cambia cada vez', r.variable ? 'variable' : 'fijo'))}</div>`;
+  return `<div class="row aj"><span class="g">${txt('Cada')}</span><span class="dds">${desplegable(`${p}-cada`, txt('Cada cuántos'), numeros)}${desplegable(`${p}-unidad`, txt('Días, semanas o meses'), unidades)}</span></div>${dia}
+    <div class="row aj"><span class="g">${txt('Importe')}</span>${desplegable(`${p}-imp`, txt('Importe'), opcion('fijo', txt('Siempre igual'), r.variable ? 'variable' : 'fijo') + opcion('variable', txt('Cambia cada vez'), r.variable ? 'variable' : 'fijo'))}</div>`;
 }
 
 /** La frase que resume lo elegido, bajo los desplegables. */
 export function fraseRepite(r) {
-  const cuando = r.unidad === 'd' ? `${textoRegla(r)}, desde hoy` : textoRegla(r);
-  return `${cuando}. ${r.variable ? 'Ese día se pregunta cuánto ha sido.' : 'Se apunta solo.'}`;
+  const cuando = r.unidad === 'd' ? txt('{r}, desde hoy', { r: textoRegla(r) }) : textoRegla(r);
+  return `${cuando}. ${r.variable ? txt('Ese día se pregunta cuánto ha sido.') : txt('Se apunta solo.')}`;
 }
 
 /**
@@ -45,35 +46,35 @@ export function fraseRepite(r) {
 export function bloqueRepite(rep) {
   const on = !!rep;
   return `<div class="col" id="f-repite"><div class="card repite">
-    <div class="row aj"><span class="g">Se repite</span><div class="seg" data-n="2" data-i="${on ? 1 : 0}" role="group" aria-label="Se repite"><i></i>
-      <button class="${on ? '' : 'on'}" data-a="frepite" data-v="no" aria-pressed="${!on}">No</button><button class="${on ? 'on' : ''}" data-a="frepite" data-v="si" aria-pressed="${on}">Sí</button></div></div>
+    <div class="row aj"><span class="g">${txt('Se repite')}</span><div class="seg" data-n="2" data-i="${on ? 1 : 0}" role="group" aria-label="${txt('Se repite')}"><i></i>
+      <button class="${on ? '' : 'on'}" data-a="frepite" data-v="no" aria-pressed="${!on}">${txt('No')}</button><button class="${on ? 'on' : ''}" data-a="frepite" data-v="si" aria-pressed="${on}">${txt('Sí')}</button></div></div>
     ${on ? filasCada('f-rep', rep) : ''}</div>
     ${on ? `<p class="mut" id="f-rep-frase">${fraseRepite(rep)}</p>` : ''}</div>`;
 }
 
 /** Arriba en Nuevo gasto, cuando se apunta un fijo de importe variable que ha llegado. */
-export const avisoPendiente = (r, fecha) => `<p class="mut peq">${esc(r.concepto)} · ${diaLargo(fecha)}. Escribe cuánto ha sido.</p>`;
+export const avisoPendiente = (r, fecha) => `<p class="mut peq">${txt('{nombre} · {fecha}. Escribe cuánto ha sido.', { nombre: esc(r.concepto), fecha: diaLargo(fecha) })}</p>`;
 
 /** Las filas finas de los fijos, arriba en Gastos: nombre, cuándo, quién paga e importe. Los variables que han llegado piden su importe. */
 export function listaFijos(g) {
   const reglas = A.repetidos(g);
   if (!reglas.length) {
     if (g.repetidos?.length || (g.gastos ?? []).some((x) => !x.eliminado)) return '';
-    return `<div class="card aire centro fijos-vacio"><div class="t">Empieza por lo que se paga cada mes</div>
-      <p class="mut peq">Apúntalo una vez y se repite solo.</p>
+    return `<div class="card aire centro fijos-vacio"><div class="t">${txt('Empieza por lo que se paga cada mes')}</div>
+      <p class="mut peq">${txt('Apúntalo una vez y se repite solo.')}</p>
       <div class="wrap">${SUGERIDOS.map((c) => `<button class="chip" data-a="nuevo-fijo" data-v="${c}">+ ${c}</button>`).join('')}</div></div>`;
   }
   const hoyEs = hoy();
   const filas = reglas.map((r) => {
     const pendiente = A.pendienteDe(r, hoyEs);
-    const quien = r.pagador === g.yo ? 'tú' : esc(A.miembro(g, r.pagador).nombre);
-    const derecha = pendiente ? '<span class="a acc">¿Cuánto?</span>' : r.variable ? `<span class="a mut">${formato(r.importe)} aprox.</span>` : `<span class="a">${formato(r.importe)}</span>`;
+    const quien = r.pagador === g.yo ? txt('tú') : esc(A.miembro(g, r.pagador).nombre);
+    const derecha = pendiente ? `<span class="a acc">${txt('¿Cuánto?')}</span>` : r.variable ? `<span class="a mut">${formato(r.importe)} aprox.</span>` : `<span class="a">${formato(r.importe)}</span>`;
     const proximo = siguiente(r, r.hasta);
-    const etiqueta = `${r.concepto}, ${textoRegla(r)}, paga ${quien}${pendiente ? ', falta el importe' : proximo ? `, el próximo el ${diaLargo(proximo)}` : ''}`;
+    const etiqueta = txt('{concepto}, {r}, paga {quien}{x}', { concepto: r.concepto, r: textoRegla(r), quien, x: pendiente ? ', falta el importe' : proximo ? `, el próximo el ${diaLargo(proximo)}` : '' });
     return `<button class="fino" data-a="${pendiente ? 'fijo-apunta' : 'fijo'}" data-v="${r.id}" aria-label="${esc(etiqueta)}">
       <i class="${pendiente ? 'pend' : ''}"></i><span class="n">${esc(r.concepto)}</span><span class="m">${textoCorto(r)} · ${quien}</span>${derecha}</button>`;
   }).join('');
-  return `<div><div class="mut fila entre dia"><span>Gastos fijos</span><span>${reglas.length}</span></div><div class="card fijos">${filas}</div></div>`;
+  return `<div><div class="mut fila entre dia"><span>${txt('Gastos fijos')}</span><span>${reglas.length}</span></div><div class="card fijos">${filas}</div></div>`;
 }
 
 /**
@@ -85,9 +86,9 @@ export function hojaFijo(g, R) {
   return `<div class="grab"></div><h1>${esc(R.concepto)}</h1>
     <div class="card resumen" id="fj-frase">${esc(textoRegla(R))}</div>
     <div class="card">${filasCada('fj', R)}
-      ${R.variable ? '' : `<div class="row aj"><span class="g">Cuánto</span><input class="inp fino-imp" id="fj-importe" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Importe" value="${esc(R.importe)}"></div>`}
-      <div class="row aj"><span class="g">Lo paga</span>${desplegable('fj-paga', 'Lo paga', pagan)}</div></div>
-    <p class="mut">${R.variable ? 'El día que toque, se pregunta cuánto ha sido. ' : ''}Los cambios cuentan desde el próximo. Lo ya apuntado no cambia.</p>
-    <button class="btn pri alto" data-a="fijo-guardar">Guardar</button>
-    <button class="btn alto aviso" data-a="fijo-quitar">Dejar de repetir</button>`;
+      ${R.variable ? '' : `<div class="row aj"><span class="g">${txt('Cuánto')}</span><input class="inp fino-imp" id="fj-importe" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Importe')}" value="${esc(R.importe)}"></div>`}
+      <div class="row aj"><span class="g">${txt('Lo paga')}</span>${desplegable('fj-paga', txt('Lo paga'), pagan)}</div></div>
+    <p class="mut">${R.variable ? `${txt('El día que toque, se pregunta cuánto ha sido.')} ` : ''}${txt('Los cambios cuentan desde el próximo. Lo ya apuntado no cambia.')}</p>
+    <button class="btn pri alto" data-a="fijo-guardar">${txt('Guardar')}</button>
+    <button class="btn alto aviso" data-a="fijo-quitar">${txt('Dejar de repetir')}</button>`;
 }

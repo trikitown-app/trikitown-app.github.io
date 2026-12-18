@@ -1,6 +1,7 @@
+import { txt } from './idioma.js?v=0.9.16';
 // Fechas en español, sin librerías. Los días se guardan como 'AAAA-MM-DD' en hora local.
 
-const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const DIAS = [txt('Domingo'), txt('Lunes'), txt('Martes'), txt('Miércoles'), txt('Jueves'), txt('Viernes'), txt('Sábado')];
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const dos = (n) => String(n).padStart(2, '0');
 
@@ -46,6 +47,6 @@ export function rango(desde, hasta) {
 export function momento(iso, ahora = Date.now()) {
   const f = new Date(iso);
   const hace = ahora - f.getTime();
-  if (hace >= 0 && hace < 60000) return 'Ahora mismo';
+  if (hace >= 0 && hace < 60000) return txt('Ahora mismo');
   return `${DIAS[f.getDay()].slice(0, 3)} ${f.getDate()} ${MESES[f.getMonth()]} · ${dos(f.getHours())}:${dos(f.getMinutes())}`;
 }

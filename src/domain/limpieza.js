@@ -11,6 +11,7 @@ import { lugarLimpio } from './mapa.js?v=0.9.16';
 import { MONEDAS } from './monedas.js?v=0.9.16';
 import { reglaLimpia } from './repetir.js?v=0.9.16';
 import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.16';
+import { txt } from '../lib/idioma.js?v=0.9.16';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -87,7 +88,7 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
     .filter((m) => esObjeto(m) && id(m.id) && !vistos.has(m.id) && vistos.add(m.id))
     .map((m) => {
       const color = Number.isInteger(m.color) && m.color >= 1 && m.color <= COLORES ? m.color : 1;
-      const limpio = { ...m, nombre: texto(m.nombre, 40) || 'Sin nombre', color };
+      const limpio = { ...m, nombre: texto(m.nombre, 40) || txt('Sin nombre'), color };
       if (typeof m.avatar === 'string' && m.avatar.length <= 16) limpio.avatar = m.avatar;
       else delete limpio.avatar;
       if (fotoValida(m.foto)) limpio.foto = m.foto; // foto de perfil (SPEC 3.24): ruta del almacén o foto local
@@ -166,7 +167,7 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
 
   const limpio = {
     ...g,
-    nombre: texto(g.nombre, 60) || 'Grupo',
+    nombre: texto(g.nombre, 60) || txt('Grupo'),
     codigo: typeof g.codigo === 'string' && CODIGO.test(g.codigo) ? g.codigo : null,
     creador: id(g.creador),
     miembros,

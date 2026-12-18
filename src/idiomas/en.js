@@ -1,10 +1,5 @@
-// English texts. Same keys as es.js; tests/idioma.test.mjs fails if one is missing.
+// English. Each key is the Spanish text exactly as it appears in txt('…'); the value is how it reads in English.
+// tests/idioma.test.mjs fails if a txt('…') in the code has no entry here.
+// Adapted, not literal: TrikiTown's humour has to land in English too. US spelling.
 export default {
-  'saldos.enPaz': "You're all square",
-  'saldos.teDeben': { uno: '1 person owes you', otros: '{n} people owe you' },
-  'saldos.debesA': 'You owe {nombre}',
-  'gasto.nuevo': 'New expense',
-  'gasto.apuntar': 'Add expense',
-  'grupo.nuevo': 'New Triki',
-  'ajustes.idioma': 'Language',
 };
