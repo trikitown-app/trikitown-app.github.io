@@ -33,7 +33,8 @@ test('elige: la dirección manda, luego lo guardado, luego el móvil, y si no, e
   assert.equal(elige({ url: '?g=abc&lang=en', guardado: 'es', delMovil: ['es-ES'] }), 'en');
   assert.equal(elige({ guardado: 'en', delMovil: ['es-ES'] }), 'en');
   assert.equal(elige({ delMovil: ['fr-FR', 'en-GB'] }), 'en');
-  assert.equal(elige({ delMovil: ['de-DE'] }), 'es');
+  assert.equal(elige({ delMovil: ['de-DE'] }), 'en');
+  assert.equal(elige({}), 'es');
   assert.equal(soportado('EN-us'), 'en');
 });
 

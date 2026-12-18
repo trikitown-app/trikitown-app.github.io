@@ -17,14 +17,17 @@ export const soportado = (codigo) => {
   return IDIOMAS.includes(base) ? base : null;
 };
 
-/** Decide el idioma con lo que haya: la dirección, lo guardado y los idiomas del móvil, por ese orden. */
+/**
+ * Decide el idioma con lo que haya: la dirección, lo guardado y los idiomas del móvil, por ese orden.
+ * Un móvil en un idioma que no tenemos (alemán, francés…) va en inglés: lo entiende más gente que el español.
+ */
 export function elige({ url = '', guardado = null, delMovil = [] } = {}) {
   const deUrl = /[?&]lang=([a-z-]+)/i.exec(url)?.[1];
   for (const c of [deUrl, guardado, ...delMovil]) {
     const s = soportado(c);
     if (s) return s;
   }
-  return 'es';
+  return delMovil.length ? 'en' : 'es';
 }
 
 const enNavegador = typeof window !== 'undefined' && typeof document !== 'undefined';

@@ -9,7 +9,12 @@
     const caja = document.createElement('div');
     caja.className = 'fallo-carga';
     caja.setAttribute('role', 'alert');
-    caja.innerHTML = '<p><b>No se ha podido cargar TrikiTown</b></p><p>Revisa la conexión y vuelve a intentarlo.</p><button type="button">Reintentar</button>';
+    // Mismo idioma que la app (lib/idioma.js), sin poder importarlo: si la app no carga, idioma.js tampoco.
+    let guardado = null; try { guardado = localStorage.getItem('trikitown.idioma'); } catch {}
+    const en = !/^es/i.test(/[?&]lang=(\w\w)/.exec(location.search)?.[1] || guardado || navigator.language || 'es');
+    caja.innerHTML = en
+      ? '<p><b>TrikiTown couldn’t load</b></p><p>Check your connection and try again.</p><button type="button">Try again</button>'
+      : '<p><b>No se ha podido cargar TrikiTown</b></p><p>Revisa la conexión y vuelve a intentarlo.</p><button type="button">Reintentar</button>';
     caja.querySelector('button').addEventListener('click', () => location.reload());
     document.body.append(caja);
   };
