@@ -1,4 +1,4 @@
-# Traer un grupo de otra app (0.9.17)
+# Traer un grupo de otra app (0.9.18)
 
 En Inicio, el + › **Traer de otra app**. Se trae la gente, los gastos con su fecha y los pagos ya hechos. Los saldos quedan **igual, céntimo a céntimo**, que en la app de origen. En la app de origen no se borra nada.
 

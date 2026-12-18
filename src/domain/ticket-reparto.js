@@ -1,7 +1,7 @@
 // Repartir un ticket por líneas (SPEC 3.30): de quién es cada línea, cuánto toca a cada persona y si la lectura es de fiar.
 // Puro: sin interfaz ni red. Importes en céntimos enteros. Las funciones que cambian algo lo hacen sobre el reparto que reciben.
-import { aCentimos } from './dinero.js?v=0.9.17';
-import { verificaTicket } from './ticket-lector.js?v=0.9.17';
+import { aCentimos } from './dinero.js?v=0.9.18';
+import { verificaTicket } from './ticket-lector.js?v=0.9.18';
 
 /**
  * @typedef {import('./ticket-lector.js').Lectura} Lectura
@@ -16,6 +16,7 @@ import { verificaTicket } from './ticket-lector.js?v=0.9.17';
  * @property {string[]} de personas que la pagan; vacío, entre todos
  * @property {PegaLinea[]} pegas lo que hay que mirar
  * @property {boolean} tuya corregida a mano
+ * @property {boolean} [fuera] ya pagada aparte (18/12/2026): tachada, cuenta para comprobar el ticket pero no se reparte
  * @typedef {object} Reparto
  * @property {string[]} gente entre quién se reparte, en el orden del grupo
  * @property {LineaReparto[]} lineas
@@ -69,8 +70,14 @@ export function nuevoReparto(lectura, gente, factor = 1) {
 }
 
 export const lineaDe = (r, id) => r.lineas.find((l) => l.id === Number(id));
-/** Las líneas de todos. */
-export const comunes = (r) => r.lineas.filter((l) => !l.de.length);
+/** Las líneas que se reparten: todas menos las ya pagadas aparte. */
+export const dentro = (r) => r.lineas.filter((l) => !l.fuera);
+/** Las líneas de todos (sin las ya pagadas). */
+export const comunes = (r) => dentro(r).filter((l) => !l.de.length);
+/** Lo que ya se pagó aparte: las líneas tachadas. */
+export const pagadoAparte = (r) => sumaDe(r.lineas.filter((l) => l.fuera));
+/** Lo que queda por repartir: el total del ticket menos lo ya pagado; null sin total. */
+export const aRepartir = (r) => (r.total === null ? null : r.total - pagadoAparte(r));
 
 // ---------- Cuánto toca a cada persona ----------
 
@@ -91,7 +98,7 @@ export function cadaUno(r) {
   for (let i = 2n; i <= BigInt(n); i++) den = (den * i) / mcd(den, i);
   const x = new Map(gente.map((id) => [id, 0n]));
   let descuento = 0n;
-  for (const l of r.lineas) {
+  for (const l of dentro(r)) {
     if (!l.de.length && l.cent < 0) {
       descuento += BigInt(l.cent);
       continue;
@@ -108,7 +115,7 @@ export function cadaUno(r) {
 
   const suelo = partes.map((p) => (p >= 0n ? p / den : -((-p + den - 1n) / den)));
   const resto = partes.map((p, i) => p - suelo[i] * den);
-  let sobran = sumaDe(r.lineas) - Number(suelo.reduce((a, b) => a + b, 0n));
+  let sobran = sumaDe(dentro(r)) - Number(suelo.reduce((a, b) => a + b, 0n));
   const orden = gente.map((_, i) => i).sort((a, b) => (resto[a] === resto[b] ? a - b : resto[a] > resto[b] ? -1 : 1));
   const cent = suelo.map(Number);
   for (const i of orden) if (sobran-- > 0) cent[i]++;
@@ -208,6 +215,18 @@ export function ponCuenta(r, l) {
   corregido(r);
 }
 
+/**
+ * Tacha una línea ya pagada aparte, o la vuelve a meter como estaba, con sus personas. Tiene que quedar al menos una
+ * sin tachar.
+ * @returns {boolean} si ha cambiado
+ */
+export function alternaFuera(r, l) {
+  if (!l.fuera && dentro(r).length < 2) return false;
+  l.fuera = !l.fuera;
+  r.tocado = true;
+  return true;
+}
+
 export function quitaLinea(r, l) {
   r.lineas.splice(r.lineas.indexOf(l), 1);
   corregido(r);
@@ -247,15 +266,16 @@ export function cambiaGente(r, gente) {
 }
 
 /**
- * Lo que se lleva al gasto. Con todo entre todos, un reparto a partes iguales normal (`fijos` null); si no, lo de cada uno.
- * Quien no paga nada queda fuera.
+ * Lo que se lleva al gasto: lo que queda por repartir. Con todo entre todos, un reparto a partes iguales normal
+ * (`fijos` null); si no, lo de cada uno. Quien no paga nada queda fuera. Las líneas ya pagadas aparte no cuentan.
  * @param {Reparto} r
  * @returns {{ importe: number, participantes: string[], fijos: Record<string, number>|null }}
  */
 export function alGasto(r) {
-  if (comunes(r).length === r.lineas.length) return { importe: r.total, participantes: [...r.gente], fijos: null };
+  const importe = aRepartir(r);
+  if (comunes(r).length === dentro(r).length) return { importe, participantes: [...r.gente], fijos: null };
   const fijos = Object.fromEntries(Object.entries(cadaUno(r)).filter(([, c]) => c > 0));
-  return { importe: r.total, participantes: Object.keys(fijos), fijos };
+  return { importe, participantes: Object.keys(fijos), fijos };
 }
 
 // ---------- Guardar el reparto con el gasto (18/12/2026) ----------
@@ -272,7 +292,7 @@ const PEGAS = ['cuenta', 'pareja', 'sin-nombre', 'cantidad'];
 export function paraGuardar(r) {
   return {
     gente: [...r.gente], total: r.total, deTicket: r.deTicket, articulos: r.articulos, suelto: r.suelto, tocado: r.tocado, sig: r.sig,
-    lineas: r.lineas.map(({ id, n, uds, cent, uni, q, de, pegas, tuya }) => ({ id, n, uds, cent, uni, q, de: [...de], pegas: [...pegas], tuya })),
+    lineas: r.lineas.map(({ id, n, uds, cent, uni, q, de, pegas, tuya, fuera }) => ({ id, n, uds, cent, uni, q, de: [...de], pegas: [...pegas], tuya, ...(fuera ? { fuera: true } : {}) })),
   };
 }
 
@@ -305,8 +325,11 @@ export function desdeGuardado(x) {
     lineas.push({
       id: l.id, n: l.n.slice(0, MAX_NOMBRE) || SIN_NOMBRE, uds: l.uds, cent: l.cent, uni: ent(l.uni) ? l.uni : null,
       q: Number.isFinite(l.q) ? l.q : null, de: [...new Set(l.de)], pegas: Array.isArray(l.pegas) ? l.pegas.filter((p) => PEGAS.includes(p)) : [], tuya: !!l.tuya,
+      ...(l.fuera === true ? { fuera: true } : {}),
     });
   }
+  // Tiene que quedar alguna por repartir: si llegan todas tachadas, ninguna lo está.
+  if (lineas.every((l) => l.fuera)) lineas.forEach((l) => delete l.fuera);
   return {
     gente: [...new Set(x.gente)], lineas, total: ent(x.total) ? x.total : null, deTicket: !!x.deTicket,
     articulos: ent(x.articulos) ? x.articulos : null, suelto: typeof x.suelto === 'string' ? x.suelto : null, tocado: !!x.tocado,

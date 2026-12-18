@@ -1,9 +1,9 @@
 // Repartir el ticket por líneas (SPEC 3.30): la fila de «Nuevo gasto» que lo abre y su panel.
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
-import * as A from '../../lib/almacen.js?v=0.9.17';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.17';
-import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.17';
-import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.17';
+import * as A from '../../lib/almacen.js?v=0.9.18';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.18';
+import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.18';
+import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.18';
 
 /**
  * @typedef {object} TicketAbierto lo que guarda el formulario de gasto en `F.tk` mientras tiene una foto leída
@@ -31,8 +31,9 @@ export const huella = (F) => JSON.stringify([F.importe, F.aMano, F.fijos, F.part
 /** Cómo queda dicho en el gasto: «3 líneas entre todos, 42,00 €». */
 export function resumenComun(r, moneda) {
   const c = R.comunes(r);
-  if (!c.length) return 'Cada línea, de alguien';
-  return c.length === r.lineas.length ? 'Todo entre todos' : `${lineas(c.length)} entre todos, ${formato(R.sumaDe(c), moneda)}`;
+  const pagado = R.pagadoAparte(r);
+  const base = !c.length ? 'Cada línea, de alguien' : c.length === R.dentro(r).length ? 'Todo entre todos' : `${lineas(c.length)} entre todos, ${formato(R.sumaDe(c), moneda)}`;
+  return pagado ? `${base} · ${formato(pagado, moneda)} ya pagado aparte` : base;
 }
 
 /** La fila bajo el concepto de «Nuevo gasto»: leyendo, sin líneas, o el botón que abre el panel. */
@@ -74,6 +75,7 @@ export function hojaTicket(g, t, moneda, foto) {
   };
 
   const quien = (l) => {
+    if (l.fuera) return '<span class="mut-t">Ya pagado · fuera de las cuentas</span>';
     const n = l.de.length;
     if (!n) return `<span class="mut-t">Entre todos, a ${fmt(Math.round(l.cent / r.gente.length))}</span>`;
     const caras = l.de.slice(0, n > CARAS_JUNTAS ? CARAS_JUNTAS - 1 : n).map((id) => cara(id, 28)).join('');
@@ -96,21 +98,27 @@ export function hojaTicket(g, t, moneda, foto) {
     ${campo('tk-u', 'inputmode="numeric" maxlength="2" aria-label="Unidades"', l.uds, 'num')}${campo('tk-n', `maxlength="${R.MAX_NOMBRE}" aria-label="Nombre de la línea"`, l.n)}${importe(l.cent, l.cent < 0 ? 'Descuento' : 'Importe')}
     <div class="tk-ac">${chip('tk-vale', 'Hecho', '', 'acento on')}${chip('tk-quita', 'Quitar línea', l.id, 'tk-fuera')}</div></div>`);
 
-  const separa = (l) => (l.uds > 1 && l.uds <= MAX_SEPARAR && !l.pegas.length && t.edita !== l.id ? `<button class="tk-separa" data-a="tk-separa" data-v="${l.id}" aria-label="Separar ${esc(l.n)} en ${l.uds} líneas"><span>Separar</span></button>` : '');
-  const linea = (l) => `<div class="tk-ln${t.abre === l.id ? ' abre' : ''}${l.pegas.length ? ' dud' : ''}" data-l="${l.id}">
-    <div class="tk-sw"><span class="hint" aria-hidden="true">Quitar</span><div class="tk-fi" data-v="${l.id}"><button class="tk-toca" data-a="tk-toca" data-v="${l.id}" aria-pressed="${t.abre === l.id}"><span class="tk-n corta">${l.uds > 1 ? `<em>${l.uds} ×</em> ` : ''}${esc(l.n)}</span><span class="tk-quien">${quien(l)}</span></button>${separa(l)}${precio(l)}</div></div>
+  const separa = (l) => (l.uds > 1 && l.uds <= MAX_SEPARAR && !l.pegas.length && !l.fuera && t.edita !== l.id ? `<button class="tk-separa" data-a="tk-separa" data-v="${l.id}" aria-label="Separar ${esc(l.n)} en ${l.uds} líneas"><span>Separar</span></button>` : '');
+  // Deslizar a la derecha tacha lo ya pagado aparte; en una tachada, la vuelve a meter (18/12/2026).
+  const detras = (l) => (l.fuera ? `${icono(I.incluir)}Incluir otra vez` : `${icono(I.pagado)}Ya pagado`);
+  const incluir = (l) => (l.fuera ? `<button class="tk-incluir" data-a="tk-fuera" data-v="${l.id}" aria-label="Incluir otra vez ${esc(l.n)}">Incluir</button>` : '');
+  const linea = (l) => `<div class="tk-ln${t.abre === l.id ? ' abre' : ''}${l.pegas.length ? ' dud' : ''}${l.fuera ? ' fuera' : ''}" data-l="${l.id}">
+    <div class="tk-sw"><span class="hint" aria-hidden="true">${detras(l)}</span><div class="tk-fi" data-v="${l.id}"><button class="tk-toca" data-a="tk-toca" data-v="${l.id}" aria-pressed="${t.abre === l.id}"${l.fuera ? ' aria-disabled="true"' : ''}><span class="tk-n corta">${l.uds > 1 ? `<em>${l.uds} ×</em> ` : ''}${esc(l.n)}</span><span class="tk-quien">${quien(l)}</span></button>${separa(l)}${incluir(l)}${precio(l)}</div></div>
     ${editor(l)}${motivo(l)}</div>`;
 
-  const total = `<div class="tk-total"><span>Total del ticket</span><button class="tk-precio${R.cuadra(r) ? '' : ' mal'}" data-a="tk-edita" data-v="total" aria-expanded="${t.edita === 'total'}" aria-label="Corregir el total">${todoBien ? `<i class="tk-tic">${icono(I.hecho)}</i>` : ''}<span>${r.total === null ? 'Escribir' : fmt(r.total)}</span></button></div>
-    ${t.edita === 'total' ? `<div class="tk-ed tk-ed-total">${chip('tk-vale', 'Hecho', '', 'acento on')}${importe(r.total ?? 0, 'Total del ticket')}</div>` : ''}`;
+  // Con líneas ya pagadas aparte, bajo el total: lo ya pagado y lo que queda por repartir.
+  const fuera = r.lineas.filter((l) => l.fuera);
+  const aparte = !fuera.length ? '' : `<div class="tk-cuenta mut-t"><span>Ya pagado aparte · ${lineas(fuera.length)}</span><span>${fmt(-R.sumaDe(fuera))}</span></div>
+    <div class="tk-cuenta tk-queda"><span>A repartir</span><span>${r.total === null ? '—' : fmt(R.aRepartir(r))}</span></div>`;
+  const total = `<div class="tk-total${fuera.length ? ' con-aparte' : ''}"><span>Total del ticket</span><button class="tk-precio${R.cuadra(r) ? '' : ' mal'}" data-a="tk-edita" data-v="total" aria-expanded="${t.edita === 'total'}" aria-label="Corregir el total">${todoBien ? `<i class="tk-tic">${icono(I.hecho)}</i>` : ''}<span>${r.total === null ? 'Escribir' : fmt(r.total)}</span></button></div>
+    ${t.edita === 'total' ? `<div class="tk-ed tk-ed-total">${chip('tk-vale', 'Hecho', '', 'acento on')}${importe(r.total ?? 0, 'Total del ticket')}</div>` : ''}${aparte}`;
 
   // Dos bloques (SPEC 3.30, 18/12/2026, opción D de prototype/ticket-pantalla/): el ticket se desplaza por dentro
-  // y la bandeja de abajo no lo tapa nunca.
+  // y la bandeja de abajo no lo tapa nunca. El ticket va a toda la pantalla y la foto, en el botón redondo de arriba.
   return `<div class="grab"></div><div class="tk${t.edita ? ' edita' : ''}">
     <div class="tk-cab"><button class="tk-bot" data-a="tk-atras" aria-label="Volver al gasto">${icono(I.atras)}</button>
-      <div class="g"><h1>Repartir por líneas</h1>${sello(r, fmt)}</div><span class="tk-bot"></span></div>
+      <div class="g"><h1>Repartir por líneas</h1>${sello(r, fmt)}</div>${foto ? `<button class="tk-bot" data-a="tk-ver" aria-label="Ver la foto del ticket">${icono(I.ticket)}</button>` : '<span class="tk-bot"></span>'}</div>
     <section class="tk-bloque tk-ticket" aria-label="Ticket">
-      <div class="tk-bcab"><span>Toca una línea para repartirla</span>${foto ? `<button class="tk-foto" data-a="tk-ver">${icono(I.ticket)}Ver foto</button>` : ''}</div>
       <div class="tk-scroll">${todoBien ? '' : estado(r, { fmt, chip, verFoto })}
         <div class="tk-lineas">${r.lineas.map(linea).join('')}</div>
         <button class="tk-mas" data-a="tk-anade">${icono(I.mas)}Añadir línea</button>
@@ -158,19 +166,18 @@ function estado(r, { fmt, chip, verFoto }) {
 
 /**
  * La bandeja, abajo y siempre a la vista. Sin línea elegida: lo de cada persona, lo que sigue entre todos y «Listo».
- * Con una elegida: de quién es, con lo que lleva cada uno bajo su cara, y «Anterior» y «Siguiente».
+ * Con una elegida: de quién es, con lo que lleva cada uno bajo su cara, y «Hecho» para soltarla. Sin «Anterior» ni
+ * «Siguiente» (18/12/2026): se toca la línea que se quiera.
  */
 function bandeja(r, t, { fmt, cifra, nombre, cara }) {
   const l = t.abre ? R.lineaDe(r, t.abre) : null;
   const suyo = R.cadaUno(r);
   if (l) {
-    const i = r.lineas.indexOf(l);
     const c = R.comunes(r);
     const elige = (v, dibujo, texto, on, cuanto, neg = false) => `<button class="tk-cara${on ? ' on' : ''}" data-a="tk-cara" data-v="${l.id}:${v}" aria-pressed="${on}">${dibujo}<span class="corta">${texto}</span><span class="tk-lleva corta${neg ? ' neg' : ''}">${cuanto}</span></button>`;
     return `<section class="tk-bloque tk-bandeja eligiendo" aria-label="De quién es ${esc(l.n)}">
-      <div class="tk-btit"><div class="g"><b class="corta">¿De quién es ${l.uds > 1 ? `${l.uds} × ` : ''}${esc(l.n)}?</b><span>Línea ${i + 1} de ${r.lineas.length} · puedes elegir a varios</span></div><span class="tk-cuanto">${fmt(l.cent)}</span></div>
-      <div class="tk-elige" role="group" aria-label="De quién es ${esc(l.n)}">${elige('todos', `<span class="av tk-todos">${icono(I.gente)}</span>`, 'Todos', !l.de.length, cifra(R.sumaDe(c)))}${r.gente.map((id) => elige(id, cara(id, 36), nombre(id), l.de.includes(id), cifra(suyo[id]), suyo[id] < 0)).join('')}</div>
-      <div class="tk-pasos"><button class="btn" data-a="tk-paso" data-v="-1"${i ? '' : ' aria-disabled="true"'}>Anterior</button>${i === r.lineas.length - 1 ? '<button class="btn pri" data-a="tk-paso" data-v="0">Hecho</button>' : '<button class="btn pri" data-a="tk-paso" data-v="1">Siguiente</button>'}</div></section>`;
+      <div class="tk-btit"><div class="g"><b class="corta">¿De quién es ${l.uds > 1 ? `${l.uds} × ` : ''}${esc(l.n)}?</b><span>Elige a varios, o toca otra línea</span></div><span class="tk-cuanto">${fmt(l.cent)}</span><button class="tk-hecho" data-a="tk-paso" data-v="0">Hecho</button></div>
+      <div class="tk-elige" role="group" aria-label="De quién es ${esc(l.n)}">${elige('todos', `<span class="av tk-todos">${icono(I.gente)}</span>`, 'Todos', !l.de.length, cifra(R.sumaDe(c)))}${r.gente.map((id) => elige(id, cara(id, 36), nombre(id), l.de.includes(id), cifra(suyo[id]), suyo[id] < 0)).join('')}</div></section>`;
   }
   return pie(r, { fmt, nombre, cara, suyo });
 }
@@ -180,15 +187,19 @@ function pie(r, { fmt, nombre, cara, suyo }) {
   const c = R.comunes(r);
   const menos = R.enNegativo(r);
   const d = R.diferencia(r);
+  const pagado = R.pagadoAparte(r);
   // El aviso de arriba puede no estar a la vista: lo que falla se dice también aquí.
   const falla = R.cuadra(r) ? '' : `<span class="neg">${r.total === null ? 'Falta el total' : d > 0 ? `Faltan ${fmt(d)}` : `Sobran ${fmt(-d)}`}</span>`;
   const marcador = menos ? `<span class="neg">El descuento deja a ${nombre(menos)} en negativo</span>`
-    : `<span>${c.length ? `Entre todos <b>${fmt(R.sumaDe(c))}</b>` : 'Nada entre todos'}</span>${falla || `<span class="mut-t">${c.length === r.lineas.length ? 'Toca lo que no sea de todos' : lineas(c.length)}</span>`}`;
-  const boton = !R.cuadra(r) ? ['Revisa antes los importes', ' aria-disabled="true"'] : menos ? ['Revisa antes el descuento', ' aria-disabled="true"'] : ['Listo', ''];
-  // Tres por fila; con más de seis personas, dos filas que se deslizan de lado.
-  const filas = r.gente.length > 6 ? ' ancha' : '';
+    : `<span>${c.length ? `Entre todos <b>${fmt(R.sumaDe(c))}</b>` : 'Nada entre todos'}</span>${falla || `<span class="mut-t">${pagado ? `${fmt(pagado)} ya pagado` : c.length === r.lineas.length ? 'Toca lo que no sea de todos' : lineas(c.length)}</span>`}`;
+  // El total va en gris dentro de «Listo» (18/12/2026, opción 4 de prototype/ticket-total/): lo que queda por repartir,
+  // que es el del ticket si no hay nada ya pagado aparte.
+  const queda = R.aRepartir(r);
+  const boton = !R.cuadra(r) ? ['Revisa antes los importes', ' aria-disabled="true"'] : menos ? ['Revisa antes el descuento', ' aria-disabled="true"']
+    : [`Listo<span class="tk-tot"> · total ${fmt(queda)}</span>`, ` aria-label="Listo, total ${fmt(queda)}"`];
+  // Lo de cada uno, en una sola fila de pastillas pequeñas que se desliza de lado.
   return `<section class="tk-bloque tk-bandeja" aria-label="Lo que paga cada uno">
-    <div class="tk-gente${filas}">${r.gente.map((id) => `<div class="tk-per">${cara(id, 28)}<span class="g"><span class="corta">${nombre(id)}</span><b class="corta${suyo[id] < 0 ? ' neg' : ''}">${fmt(suyo[id])}</b></span></div>`).join('')}</div>
     <div class="tk-marcador">${marcador}</div>
+    <div class="tk-gente">${r.gente.map((id) => `<div class="tk-per">${cara(id, 24)}<span class="corta">${nombre(id)}</span><b${suyo[id] < 0 ? ' class="neg"' : ''}>${fmt(suyo[id])}</b></div>`).join('')}</div>
     <button class="btn pri alto" data-a="tk-listo"${boton[1]}>${boton[0]}</button></section>`;
 }
