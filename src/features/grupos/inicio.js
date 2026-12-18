@@ -1,10 +1,10 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.13';
-import { conSigno } from '../../domain/dinero.js?v=0.9.13';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.13';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.13';
-import { chipsLugarMoneda } from './lugar.js?v=0.9.13';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.13';
+import * as A from '../../lib/almacen.js?v=0.9.14';
+import { conSigno } from '../../domain/dinero.js?v=0.9.14';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.14';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.14';
+import { chipsLugarMoneda } from './lugar.js?v=0.9.14';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.14';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {

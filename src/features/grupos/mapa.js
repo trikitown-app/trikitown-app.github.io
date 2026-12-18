@@ -1,13 +1,13 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.13';
-import * as A from '../../lib/almacen.js?v=0.9.13';
-import { formato } from '../../domain/dinero.js?v=0.9.13';
-import { porPais } from '../../domain/mapa.js?v=0.9.13';
-import { cambioEntre } from '../../domain/monedas.js?v=0.9.13';
-import { guardados, cambios } from '../../lib/cambio.js?v=0.9.13';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.13';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.13';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.14';
+import * as A from '../../lib/almacen.js?v=0.9.14';
+import { formato } from '../../domain/dinero.js?v=0.9.14';
+import { porPais } from '../../domain/mapa.js?v=0.9.14';
+import { cambioEntre } from '../../domain/monedas.js?v=0.9.14';
+import { guardados, cambios } from '../../lib/cambio.js?v=0.9.14';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.14';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.14';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');

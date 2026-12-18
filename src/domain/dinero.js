@@ -2,7 +2,7 @@
 
 const ESPACIO = ' '; // espacio que no parte la línea entre la cifra y el símbolo
 
-import { simbolo, monedaValida } from './monedas.js?v=0.9.13';
+import { simbolo, monedaValida } from './monedas.js?v=0.9.14';
 
 // Moneda del grupo que se está viendo (SPEC 3.25). La pone app.js al pintar; sin grupo, el euro.
 let activa = 'EUR';
