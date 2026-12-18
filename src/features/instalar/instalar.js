@@ -44,7 +44,7 @@ const ICONOS = {
 };
 
 /** Pantalla de inicio dibujada: casillas vacías y el icono de TrikiTown que aparece. */
-const casa = () => `<div class="g-casa" aria-hidden="true">${'<i></i>'.repeat(7)}<span class="g-app"><img src="iconos/icono-192.png" alt=""><b>${txt('TrikiTown')}</b></span>${'<i></i>'.repeat(4)}</div>`;
+const casa = () => `<div class="g-casa" aria-hidden="true">${'<i></i>'.repeat(7)}<span class="g-app"><img src="iconos/icono-192.png" alt=""><b>${'TrikiTown'}</b></span>${'<i></i>'.repeat(4)}</div>`;
 
 const bienvenida = () => `<div class="g-hola" aria-hidden="true">
     <span class="g-icono"><img src="iconos/icono-192.png" alt=""></span>
@@ -59,13 +59,13 @@ const enChromeIOS = esIOS && /CriOS/.test(ua);
 export const enOtraApp = /Instagram|FBAN|FBAV|Line\/|GSA\//.test(ua);
 /** @returns {'safari'|'chrome'|'android'} */
 export const navInicial = () => (esAndroid ? 'android' : enChromeIOS ? 'chrome' : 'safari');
-const NAVS = [['safari', txt('Safari')], ['chrome', txt('Chrome')], ['android', txt('Android')]];
+const NAVS = [['safari', 'Safari'], ['chrome', 'Chrome'], ['android', 'Android']];
 
 // Dibujos pequeños de cada paso: solo la parte del navegador que hay que tocar, marcada.
 const foco = (d) => `<span class="g-foco">${icono(d)}</span>`;
 const miniBarra = (izq, der) => `<span class="g-mini"><span class="g-mbarra">${izq}${der}</span></span>`;
 const miniMenu = (otra, elige) => `<span class="g-mini"><span class="g-mmenu"><span>${otra}</span><span class="g-elige">${elige}</span></span></span>`;
-const miniConfirma = (boton) => `<span class="g-mini"><span class="g-mcab"><span>${txt('Cancelar')}</span><span class="g-elige">${boton}</span></span><span class="g-mapp"><img src="iconos/icono-192.png" alt=""><span>${txt('TrikiTown')}</span></span></span>`;
+const miniConfirma = (boton) => `<span class="g-mini"><span class="g-mcab"><span>${txt('Cancelar')}</span><span class="g-elige">${boton}</span></span><span class="g-mapp"><img src="iconos/icono-192.png" alt=""><span>${'TrikiTown'}</span></span></span>`;
 
 /** Los tres pasos de cada navegador: dibujo, título y texto. */
 const INSTRUCCIONES = {
@@ -92,7 +92,7 @@ const INSTRUCCIONES = {
  * @param {{ nav: 'safari'|'chrome'|'android' }} G
  */
 export function pintaUna(G) {
-  const fuera = G.nav === 'safari' ? txt('Safari') : txt('Chrome');
+  const fuera = G.nav === 'safari' ? 'Safari' : 'Chrome';
   return `<h1>${txt('Instálala en {length} pasos', { length: INSTRUCCIONES[G.nav].length })}</h1>
     <div class="g-navs" role="tablist" aria-label="${txt('Navegador')}">${NAVS.map(([v, n]) => `<button class="chip t44${v === G.nav ? ' on' : ''}" role="tab" aria-selected="${v === G.nav}" data-a="g-nav" data-v="${v}">${n}</button>`).join('')}</div>
     <ol class="g-lista">${INSTRUCCIONES[G.nav].map(([dibujo, t, p], i) => `<li><span class="g-num">${i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div><span aria-hidden="true">${dibujo}</span></li>`).join('')}</ol>
@@ -132,7 +132,7 @@ export const cuantosPasos = (G) => pasos(G).length;
 export function pintaGuia(G) {
   const lista = pasos(G);
   return `<div class="g-fondo" aria-hidden="true"><i></i><i></i></div>
-    <div class="g-arriba"><div class="wm" aria-hidden="true">${txt('Triki')}<span>${txt('Town')}</span></div><button class="enlace" data-a="g-cerrar">${txt('Ahora no')}</button></div>
+    <div class="g-arriba"><div class="wm" aria-hidden="true">${'Triki'}<span>${'Town'}</span></div><button class="enlace" data-a="g-cerrar">${txt('Ahora no')}</button></div>
     <div class="g-pista">${lista
       .map((p, i) => (p.una
         ? `<section class="g-paso g-una" data-i="${i}"><div class="g-una-c">${pintaUna(G)}</div></section>`
@@ -151,7 +151,7 @@ export function pieGuia(G) {
   const otra = paso > 0
     ? `<button class="enlace" data-a="g-atras">${txt('Atrás')}</button>`
     : !esIOS && puedeInstalarYa() && !G.manual ? `<button class="enlace" data-a="g-manual">${txt('Prefiero hacerlo a mano')}</button>` : '<span class="g-hueco"></span>';
-  return `<div class="g-puntos" role="img" aria-label="${txt('Paso {x} de', { x: paso + 1 })} ${lista.length}">${lista.map((_, i) => `<i class="${i === paso ? 'on' : ''}"></i>`).join('')}</div>
+  return `<div class="g-puntos" role="img" aria-label="${txt('Paso {x} de {n}', { x: paso + 1, n: lista.length })}">${lista.map((_, i) => `<i class="${i === paso ? 'on' : ''}"></i>`).join('')}</div>
       <button class="btn pri alto" data-a="${accion}">${esc(texto)}</button>
       ${otra}`;
 }

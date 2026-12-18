@@ -1,9 +1,9 @@
-import { txt } from '../lib/idioma.js?v=0.9.16';
 // Mensaje para invitar a un grupo por WhatsApp. Cálculo puro: sin red ni interfaz.
 // Como los recordatorios (SPEC 3.5), tiene varias frases con gracia que se pueden ir cambiando.
 // Todas en el tono «presión amistosa», el que eligió Luis el 16/12/2026.
 // Siempre dice quién invita y a qué grupo, y el enlace va solo en la última línea para que
 // WhatsApp lo convierta en una vista previa grande.
+import { txt, txtN } from '../lib/idioma.js?v=0.9.16';
 
 /**
  * Cada frase lleva un tono fijo (`p-a`…`p-f`; solo letras y guiones, que es lo que el servidor guarda en ese campo), que es lo que se anota en las estadísticas de uso
@@ -37,7 +37,7 @@ export function invitacion({ quien, grupo, icono = null, gastos = 0, enlace }, i
     quien: String(quien ?? '').trim() || txt('Alguien'),
     grupo,
     icono: icono ? ` ${icono}` : '',
-    gastos: gastos === 1 ? txt('1 gasto') : `${gastos} gastos`,
+    gastos: txtN(gastos, '1 gasto', '{n} gastos'),
   };
   const frase = f.texto.replace(/\{(quien|grupo|icono|gastos)\}/g, (_, k) => huecos[k]);
   return { texto: `${frase}\n\n${enlace}`, tono: f.tono };

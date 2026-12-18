@@ -2,7 +2,7 @@
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
 import * as A from '../../lib/almacen.js?v=0.9.16';
 import * as R from '../../domain/ticket-reparto.js?v=0.9.16';
-import { formato, aTeclado, conMiles } from '../../domain/dinero.js?v=0.9.16';
+import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.16';
 import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.16';
 import { txt } from '../../lib/idioma.js?v=0.9.16';
 
@@ -24,7 +24,7 @@ const CARAS_JUNTAS = 4;
 /** Una línea con más unidades no se ofrece separarla: llenaría el panel. */
 const MAX_SEPARAR = 20;
 
-const lineas = (n) => cuantos(n, txt('línea'), txt('líneas'));
+const lineas = (n) => cuantos(n, 'línea', 'líneas');
 
 /** Lo que el reparto por líneas toca del gasto: si cambia, el gasto ya no es lo que se puso. */
 export const huella = (F) => JSON.stringify([F.importe, F.aMano, F.fijos, F.participantes, F.moneda]);
@@ -92,9 +92,9 @@ export function hojaTicket(g, t, moneda, foto) {
 
   // El signo de un descuento no se escribe: el teclado numérico del móvil no tiene el menos.
   const campo = (id, extra, valor, clase = '') => `<input class="inp ${clase}" id="${id}" autocomplete="off" enterkeyhint="done" ${extra} value="${esc(valor)}">`;
-  const importe = (c, etiqueta) => campo('tk-c', txt('inputmode="decimal" maxlength="12" aria-label="{etiqueta}" placeholder="0,00"', { etiqueta }), c ? conMiles(aTeclado(c)) : '', 'num');
+  const importe = (c, etiqueta) => campo('tk-c', `inputmode="decimal" maxlength="12" aria-label="${etiqueta}" placeholder="${vacio('').trim()}"`, c ? conMiles(aTeclado(c)) : '', 'num');
   const editor = (l) => (t.edita !== l.id ? '' : `<div class="tk-ed">
-    ${campo('tk-u', 'inputmode="numeric" maxlength="2" aria-label="Unidades"', l.uds, 'num')}${campo('tk-n', txt('maxlength="{MAX_NOMBRE}" aria-label="Nombre de la línea"', { MAX_NOMBRE: R.MAX_NOMBRE }), l.n)}${importe(l.cent, l.cent < 0 ? txt('Descuento') : txt('Importe'))}
+    ${campo('tk-u', `inputmode="numeric" maxlength="2" aria-label="${txt('Unidades')}"`, l.uds, 'num')}${campo('tk-n', `maxlength="${R.MAX_NOMBRE}" aria-label="${txt('Nombre de la línea')}"`, l.n)}${importe(l.cent, l.cent < 0 ? txt('Descuento') : txt('Importe'))}
     <div class="tk-ac">${chip('tk-vale', txt('Hecho'), '', 'acento on')}${chip('tk-quita', txt('Quitar línea'), l.id, 'tk-fuera')}</div></div>`);
 
   const separa = (l) => (l.uds > 1 && l.uds <= MAX_SEPARAR && !l.pegas.length && t.edita !== l.id ? `<button class="tk-separa" data-a="tk-separa" data-v="${l.id}" aria-label="${txt('Separar {nombre} en {uds} líneas', { nombre: esc(l.n), uds: l.uds })}"><span>${txt('Separar')}</span></button>` : '');

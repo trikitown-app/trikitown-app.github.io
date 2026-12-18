@@ -88,7 +88,7 @@ export function hojaPerfil(AV) {
 }
 
 /** Ejemplo de aviso para cada formato (importes en céntimos), con el mismo texto que manda el servidor. */
-const EJEMPLO = { grupo: txt('Viaje a Lisboa'), quien: txt('Ana'), concepto: txt('Cena'), importe: 6000, saldo: -2000 };
+const EJEMPLO = { grupo: txt('Viaje a Lisboa'), quien: 'Ana', concepto: txt('Cena'), importe: 6000, saldo: -2000 };
 /** Vista previa de cómo llega el aviso en el formato elegido. */
 function vistaAviso(f) {
   const e = EJEMPLO;
@@ -137,7 +137,7 @@ export function pintaAjustes(AV) {
         ${enlace(txt('Ver el grupo de ejemplo'), 'demo')}
         <a class="row aj" href="${esApp ? WEB : ''}privacidad.html"><span class="g">${txt('Política de privacidad')}</span>${icono(I.sig)}</a>
         ${enlace(txt('Borrar los datos de este dispositivo'), 'borrar-datos', '', 'rojo')}</div></div>
-    <p class="mut centro">${txt('TrikiTown')} ${VERSION}</p></div>`;
+    <p class="mut centro">${'TrikiTown'} ${VERSION}</p></div>`;
 }
 
 /** Confirmación de borrar la cuenta (SPEC 7). */

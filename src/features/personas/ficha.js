@@ -26,10 +26,10 @@ export function pintaPersona(g, k, V) {
       ${yo ? `<button class="elige" data-a="av-ficha" aria-label="${txt('Cambiar tu avatar')}">${avatar(m, 44)}</button>` : avatar(m, 44)}
       <div class="g"><h1>${esc(yo ? txt('{nombre} (tú)', { nombre: m.nombre }) : m.nombre)}</h1><div class="mut">${esc(g.nombre)}${yo ? ` ${txt('· toca el avatar para cambiarlo')}` : ''}</div></div></div>
     <div class="kpis">${cifras.map(([t, v, c]) => `<div class="card kpi"><div class="mut">${t}</div><b class="${c}">${v}</b></div>`).join('')}</div>
-    <button class="enlace explica" data-a="explica" data-v="${esc(id)}">${txt('¿De dónde sale {x} saldo?', { x: yo ? 'tu' : 'su' })}</button>
+    <button class="enlace explica" data-a="explica" data-v="${esc(id)}">${yo ? txt('¿De dónde sale tu saldo?') : txt('¿De dónde sale su saldo?')}</button>
     <div class="sec">${yo ? txt('Has pagado') : txt('Ha pagado')} · ${cuantos(pagados.length, 'gasto', 'gastos')}</div>
     <div class="card">${pagados.map((x) => filaGasto(g, x, diaCorto(x.fecha))).join('') || `<div class="row mut">${txt('Todavía sin pagos.')}</div>`}</div>
-    <div class="sec">${yo ? txt('Tu parte') : txt('Su parte')} ${txt('en cada gasto ·')} ${suyos.length}</div>
+    <div class="sec">${yo ? txt('Tu parte en cada gasto') : txt('Su parte en cada gasto')} · ${suyos.length}</div>
     <div class="card">${suyos.map(([x, c]) => {
       const cat = catInfo(g, A.catDe(x));
       return `<button class="row" data-a="detalle" data-v="${x.id}"><span class="ic peq" style="--c:var(${cat.c})" role="img" aria-label="${esc(cat.n)}">${icono(cat.d)}</span><span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${esc(cat.n)}</span></span><b>${formato(c)}</b></button>`;

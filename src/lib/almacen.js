@@ -359,7 +359,7 @@ export function recienEliminados() {
 /** El grupo de ejemplo (el viaje a la India): vive solo en este dispositivo y nunca se sube. */
 export const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
 /** Dónde es un grupo, para el mapa (SPEC 3.21): { pais, ciudad? } o null. Un ejemplo cargado antes de que hubiera mapa sale en la India. */
-export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: txt('Delhi') } : null);
+export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: 'Delhi' } : null);
 
 // ---------- Archivados ----------
 // Archivar es una marca personal de este dispositivo (SPEC 3.11): no toca los datos del grupo.

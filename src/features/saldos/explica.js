@@ -5,7 +5,7 @@ import { diaCorto } from '../../lib/fechas.js?v=0.9.16';
 import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.16';
 import { formato, conSigno } from '../../domain/dinero.js?v=0.9.16';
 import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.16';
-import { txt } from '../../lib/idioma.js?v=0.9.16';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.16';
 
 /** Cuántas líneas de «gasto a gasto» se ven antes de «Ver todos». */
 const VISIBLES = 6;
@@ -62,10 +62,10 @@ export function hojaExplica(g, id, todos = false) {
     .map(([t, v, c]) => (v === null ? `<span class="op" aria-hidden="true">${t}</span>` : `<span class="pieza"><span class="mut peq">${t}</span><b class="${c}">${v}</b></span>`))
     .join('')}</div>`;
   const resumen = !e.saldo
-    ? txt('{x} en paz: lo que {x2} pagado cubre justo {x3} parte.', { x: yo ? 'Estás' : 'Está', x2: yo ? 'has' : 'ha', x3: yo ? 'tu' : 'su' })
+    ? txtYo(yo, 'Está en paz: lo que ha pagado cubre justo su parte.', 'Estás en paz: lo que has pagado cubre justo tu parte.')
     : e.saldo > 0
-      ? txt('{x} adelantado {importe} más de lo que {x2} toca: eso es lo que {x3} devuelve el grupo.', { x: yo ? 'Has' : 'Ha', importe: formato(e.saldo), x2: yo ? 'te' : 'le', x3: yo ? 'te' : 'le' })
-      : txt('{x} pagado {importe} menos de lo que {x2} toca: eso es lo que {x3} al grupo.', { x: yo ? 'Has' : 'Ha', importe: formato(-e.saldo), x2: yo ? 'te' : 'le', x3: yo ? 'debes' : 'debe' });
+      ? txtYo(yo, 'Ha adelantado {importe} más de lo que le toca: eso es lo que le devuelve el grupo.', 'Has adelantado {importe} más de lo que te toca: eso es lo que te devuelve el grupo.', { importe: formato(e.saldo) })
+      : txtYo(yo, 'Ha pagado {importe} menos de lo que le toca: eso es lo que debe al grupo.', 'Has pagado {importe} menos de lo que te toca: eso es lo que debes al grupo.', { importe: formato(-e.saldo) });
 
   // 2) Gasto a gasto: los que más mueven el saldo, primero.
   const lineas = [...e.lineas].sort((a, b) => Math.abs(b.efecto) - Math.abs(a.efecto) || (a.gasto.fecha < b.gasto.fecha ? 1 : -1));
@@ -75,19 +75,19 @@ export function hojaExplica(g, id, todos = false) {
       <div class="card">${vistas.map((l) => filaLinea(g, id, l)).join('')}
       ${lineas.length > vistas.length ? `<button class="row enlace" data-a="explica-todos" data-v="${esc(id)}">${txt('Ver {cuantos}', { cuantos: cuantos(lineas.length - vistas.length, 'otro', 'otros') })}</button>` : ''}
       <div class="row entre total"><span>${txt('Suma')}</span><b class="${cls(e.saldo)}">${e.saldo ? conSigno(e.saldo) : '0 €'}</b></div></div>`
-    : `<p class="mut peq">${yo ? txt('Todavía no estás') : txt('Todavía no está')} ${txt('en ningún gasto.')}</p>`;
+    : `<p class="mut peq">${txtYo(yo, 'Todavía no está en ningún gasto.', 'Todavía no estás en ningún gasto.')}</p>`;
 
   // 3) Por qué a esa persona: gasto a gasto le debería a varias; juntando deudas, menos pagos.
   const cambia = q.directas.length !== q.juntas.length || q.directas.some((d, i) => d.de !== q.juntas[i]?.de || d.a !== q.juntas[i]?.a || d.importe !== q.juntas[i]?.importe);
   const porque = q.juntas.length && cambia
-    ? `<div class="sec">${txt('¿Por qué a {x}?', { x: q.juntas.length === 1 ? (q.juntas[0].de === id ? nombreA(g, q.juntas[0].a) : quien(g, q.juntas[0].de)) : 'esas personas' })}</div>
+    ? `<div class="sec">${txt('¿Por qué a {x}?', { x: q.juntas.length === 1 ? (q.juntas[0].de === id ? nombreA(g, q.juntas[0].a) : quien(g, q.juntas[0].de)) : txt('esas personas') })}</div>
       <div class="card comparo">
         <div class="lado"><div class="mut peq">${txt('Gasto a gasto serían {length}', { length: cuantos(q.directas.length, 'pago', 'pagos') })}</div>
           ${q.directas.map((p) => `<div class="peq tachado">${frasePago(g, id, p)}</div>`).join('')}</div>
         <div class="lado"><div class="mut peq">${txt('Juntando deudas, {length}', { length: cuantos(q.juntas.length, 'pago', 'pagos') })}</div>
           ${q.juntas.map((p) => `<div class="peq">${frasePago(g, id, p)}</div>`).join('')}</div>
       </div>
-      <p class="mut peq">${txt('Lo que cuenta es {x} saldo con el grupo, no con cada persona. TrikiTown junta las deudas para que haya menos pagos{x2}. Da igual quién reciba el dinero: cuando estén hechos, todos quedan en paz.', { x: yo ? 'tu' : 'su', x2: q.grupo.ahorro ? ` (en el grupo, ${q.grupo.juntas} en vez de ${q.grupo.directas})` : '' })}</p>`
+      <p class="mut peq">${txtYo(yo, 'Lo que cuenta es su saldo con el grupo, no con cada persona. TrikiTown junta las deudas para que haya menos pagos{ahorro}. Da igual quién reciba el dinero: cuando estén hechos, todos quedan en paz.', 'Lo que cuenta es tu saldo con el grupo, no con cada persona. TrikiTown junta las deudas para que haya menos pagos{ahorro}. Da igual quién reciba el dinero: cuando estén hechos, todos quedan en paz.', { ahorro: q.grupo.ahorro ? txt(' (en el grupo, {juntas} en vez de {directas})', { juntas: q.grupo.juntas, directas: q.grupo.directas }) : '' })}</p>`
     : '';
 
   return `<div class="grab"></div>

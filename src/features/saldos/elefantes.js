@@ -30,7 +30,7 @@ function frase(ctx, trozos, x, y, ancho, peso, tam, familia) {
 }
 
 const SORA = 'Sora, system-ui, sans-serif';
-const SERIF = txt('"Rockwell", "Clarendon", Georgia, "Times New Roman", serif');
+const SERIF = '"Rockwell", "Clarendon", Georgia, "Times New Roman", serif';
 
 /**
  * Las escenas, en el orden del carrusel. `pinta` escribe el importe donde la foto lo dejó libre.

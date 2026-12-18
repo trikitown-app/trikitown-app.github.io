@@ -3,7 +3,7 @@
 import * as A from '../../lib/almacen.js?v=0.9.16';
 import { esc, icono, I } from '../../ui/html.js?v=0.9.16';
 import { esApp, WEB } from '../../lib/plataforma.js?v=0.9.16';
-import { txt } from '../../lib/idioma.js?v=0.9.16';
+import { txt, idioma } from '../../lib/idioma.js?v=0.9.16';
 
 // Dentro de la app de iPhone el acceso con Apple y con Google lo hace la propia app (ios/TrikiTown/Acceso.swift): el botón
 // de Google de la web no funciona en una vista web. La política se abre en Safari (SPEC 3.18).
@@ -58,7 +58,7 @@ export async function montaGoogle(caja, alEntrar) {
     id.initialize({ client_id: CLIENTE_GOOGLE, nonce: nonceResumido, callback: (r) => alEntrar(r.credential, nonce), ux_mode: 'popup', itp_support: true, use_fedcm_for_button: true });
     const ancho = Math.min(400, Math.max(200, Math.round(caja.getBoundingClientRect().width)));
     caja.replaceChildren();
-    id.renderButton(caja, { type: 'standard', theme: document.documentElement.dataset.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', locale: 'es', width: ancho });
+    id.renderButton(caja, { type: 'standard', theme: document.documentElement.dataset.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', locale: idioma(), width: ancho });
   } catch {
     // Sin conexión con Google o bloqueado: sigue el botón propio.
   }
@@ -70,7 +70,7 @@ export async function montaGoogle(caja, alEntrar) {
  */
 function bienvenida(C) {
   const crear = C.modo === 'crear';
-  return `<div class="scroll bienvenida"><div class="wm grande" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div>
+  return `<div class="scroll bienvenida"><div class="wm grande" aria-label="${'TrikiTown'}">${'Triki'}<span>${'Town'}</span></div>
     <div><h1 class="titulo">${txt('Entra para empezar')}</h1><p class="mut peq">${txt('Con una cuenta tienes tus grupos en cualquier móvil y no los pierdes si lo cambias.')}</p></div>
     ${BOTON_GOOGLE}<div class="o mut">${txt('o con tu correo')}</div>
     <div class="col"><input class="inp" id="ac-correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="${txt('Correo')}" placeholder="tu@correo.com" value="${esc(C.correo)}">
@@ -86,7 +86,7 @@ function bienvenida(C) {
 export function pintaAcceso(C) {
   const n = A.nube();
   if (C.primera && !(n.usuario && !n.usuario.anonimo)) return bienvenida(C);
-  const cabecera = `<div class="fila"><button class="round" data-a="atras" aria-label="${txt('Volver')}">${icono(I.atras)}</button><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div></div>`;
+  const cabecera = `<div class="fila"><button class="round" data-a="atras" aria-label="${txt('Volver')}">${icono(I.atras)}</button><div class="wm" aria-label="${'TrikiTown'}">${'Triki'}<span>${'Town'}</span></div></div>`;
   if (n.usuario && !n.usuario.anonimo) {
     return `<div class="scroll">${cabecera}
       <div><h1 class="titulo">${txt('Ya has entrado')}</h1><p class="mut peq">${txt('Tu cuenta es {nombre}. Tus grupos se guardan en ella.', { nombre: esc(n.usuario.correo ?? '') })}</p></div>

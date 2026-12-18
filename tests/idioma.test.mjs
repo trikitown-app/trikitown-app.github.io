@@ -17,10 +17,12 @@ function* ficheros(dir) {
 function claves() {
   const out = new Map();
   const lit = String.raw`'((?:[^'\\\n]|\\.)*)'`;
-  const re = new RegExp(String.raw`\btxtN?\(\s*(?:[^,'()]+,\s*)?` + lit + String.raw`(?:\s*,\s*` + lit + ')?', 'g');
+  const re = new RegExp(String.raw`\btxt(?:N|Yo)?\(\s*(?:[^,'()]+,\s*)?` + lit + String.raw`(?:\s*,\s*` + lit + ')?', 'g');
+  const reCuantos = new RegExp(String.raw`\bcuantos\([^']*?,\s*` + lit + String.raw`\s*,\s*` + lit, 'g');
   for (const ruta of ficheros(join(raiz, 'src'))) {
     if (ruta.endsWith('idioma.js') || ruta.includes('/idiomas/')) continue;
-    for (const m of readFileSync(ruta, 'utf8').matchAll(re)) {
+    const codigo = readFileSync(ruta, 'utf8');
+    for (const m of [...codigo.matchAll(re), ...codigo.matchAll(reCuantos)]) {
       for (const s of [m[1], m[2]]) if (s !== undefined) out.set(s.replace(/\\(.)/g, '$1'), ruta.slice(raiz.length));
     }
   }

@@ -8,7 +8,7 @@ import { esc } from '../../ui/html.js?v=0.9.16';
 import { txt } from '../../lib/idioma.js?v=0.9.16';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
-export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), txt('Internet'), txt('Comunidad'), txt('Netflix')];
+export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), 'Internet', txt('Comunidad'), 'Netflix'];
 /** Los de importe que cambia cada vez. Al sugerirlos, ya vienen como variables. */
 const VARIABLES = new Set([txt('Luz'), txt('Agua'), txt('Gas')]);
 export const esVariable = (concepto) => VARIABLES.has(concepto);

@@ -57,7 +57,7 @@ export function tabGastos(g, k, V) {
   const ofrecerAcceso = A.ajuste('primerGasto') && !A.ajuste('accesoVisto');
   return `${ofrecerAcceso ? `<div class="card aire"><div><div class="t">${txt('Guarda tu acceso')}</div><p class="mut peq">${txt('Entra con correo o Google para tener este grupo en cualquier dispositivo.')}</p></div><div class="botones"><button class="btn pri" data-a="acceso">${txt('Guardar acceso')}</button><button class="btn" data-a="no-acceso">${txt('Ahora no')}</button></div></div>` : ''}
     ${V.buscando || V.q ? `<div class="fila"><input class="inp" id="q" type="search" enterkeyhint="search" placeholder="${txt('Buscar gasto')}" aria-label="${txt('Buscar gastos por concepto, categoría o persona')}" value="${esc(V.q)}"></div>` : ''}
-    ${enRevision ? `<button class="row banner" data-a="pestana" data-v="actividad"><span class="g">${cuantos(enRevision, txt('gasto en revisión'), txt('gastos en revisión'))}</span><span class="neg">${txt('Ver')}</span></button>` : ''}
+    ${enRevision ? `<button class="row banner" data-a="pestana" data-v="actividad"><span class="g">${cuantos(enRevision, 'gasto en revisión', 'gastos en revisión')}</span><span class="neg">${txt('Ver')}</span></button>` : ''}
     ${A.esCasa(g) && !V.q ? listaFijos(g) : ''}
     <div id="lista" class="col" style="gap:var(--gap)">${listaGastos(g, k, V)}</div>
     ${k.vivos.length && !A.ajuste('gestoVisto') ? `<p class="mut centro">${txt('Desliza un gasto: a la izquierda para eliminarlo, a la derecha para editarlo.')}</p>` : ''}`;

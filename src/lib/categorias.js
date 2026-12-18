@@ -1,7 +1,7 @@
-import { txt } from './idioma.js?v=0.9.16';
 // Categorías de gasto y reglas de palabras clave.
 // Es el respaldo de docs/SPEC.md sección 4, regla 6: lo que se usa sin conexión o si la IA falla.
 // Mientras no exista la función de servidor (fase 5), toda la categoría "IA automática" sale de aquí.
+import { txt, enIngles } from './idioma.js?v=0.9.16';
 
 /** id → nombre, variable de color e icono de trazo (camino SVG en rejilla de 24). */
 export const CATS = {
@@ -38,17 +38,35 @@ const REGLAS = [
   ['taxi', /alquiler (de )?(coche|furgo|moto|bici|patin)|rent ?a ?car/],
   ['rest', /uber ?eats|just ?eat|glovo|deliveroo|a domicilio/],
   regla('aloj', 'apart|hotel|airbnb|hostal|casa rural|alojamiento|alquiler|albergue|camping',
-    txt('hostel, booking, habitacion, piso\\b, resort, cabana, bungalow, villa\\b, fianza, estancia, tasa turistica, pension\\b, parador')),
+    'hostel, booking, habitacion, piso\\b, resort, cabana, bungalow, villa\\b, fianza, estancia, tasa turistica, pension\\b, parador'),
   regla('rest', 'cena|comida|restaurante|pizza|almuerzo|tapas|burger|hamburg|sushi|kebab|menu|marisq|bocadillo',
-    txt('chino, japones, italiano, mexicano, indio\\b, hindu, tailandes, thai, coreano, vietnamita, peruano, argentino, turco, griego, libanes, ramen, poke\\b, wok, taco, burrito, nachos, paella, arroceria, asador, brasa, bodegon, meson, taberna, tasca, sidreria, parrilla, brunch, merienda, churro, mcdonald, kfc\\b, telepizza, domino, comer\\b, comimos, racion, pincho, pintxo, montadito, chiringuito, cafeteria, helad, postre, buffet, bufe\\b, cocido, chuleton, tortilla, croqueta, bravas, bocata, sandwich, perrito, hot ?dog, vips\\b, foster, goiko, tgb\\b, five guys, taco bell, popeyes')),
+    'chino, japones, italiano, mexicano, indio\\b, hindu, tailandes, thai, coreano, vietnamita, peruano, argentino, turco, griego, libanes, ramen, poke\\b, wok, taco, burrito, nachos, paella, arroceria, asador, brasa, bodegon, meson, taberna, tasca, sidreria, parrilla, brunch, merienda, churro, mcdonald, kfc\\b, telepizza, domino, comer\\b, comimos, racion, pincho, pintxo, montadito, chiringuito, cafeteria, helad, postre, buffet, bufe\\b, cocido, chuleton, tortilla, croqueta, bravas, bocata, sandwich, perrito, hot ?dog, vips\\b, foster, goiko, tgb\\b, five guys, taco bell, popeyes'),
   regla('sup', 'super|mercado|desayuno|compra|cafe|panader|fruter|mercadona|carrefour|lidl|dia\\b',
-    txt('merca, hiper, alcampo, aldi\\b, eroski, consum\\b, ahorramas, bonpreu, caprabo, gadis, froiz, condis, coviran, spar\\b, makro, costco, charcuter, carnicer, pescader, verduler, pasteler, bazar, ultramarinos, colmado, tienda, carnes?\\b, pollo, pavo\\b, pescado, pulpo, calamar, gamba, langostino, mejillon, cordero, ternera, cerdo, costilla, chuleta, solomillo, lomo\\b, bacon, embutido, jamon, chorizo, salchich, fuet, queso, pate\\b, fruta, verdura, limas?\\b, limon, naranja, tomate, patata, cebolla, ajos?\\b, pimiento, lechuga, ensalada, aguacate, pina\\b, melon, sandia, fresa, uvas?\\b, platano, manzana, pan\\b, panes\\b, bolleria, croissant, tarta, pastel, bizcocho, dulces, chuches, gominola, chocolate, turron, polvoron, roscon, snack, picoteo, aperitivo, aceituna, frutos secos, pipas\\b, hielo, aguas?\\b, refresco, coca ?cola, fanta, tonica, zumo, leche, huevo, arroz, pasta\\b, aceite, azucar, harina, galleta, cereal, yogur, bebida, barbacoa, bbq, carbon\\b, ingrediente, comestible, viveres, provisiones, servilleta, vasos\\b, platos\\b, cubiertos, papel higienico, bolsas de basura, limpieza, detergente, lavavajillas, fregona')),
+    'merca, hiper, alcampo, aldi\\b, eroski, consum\\b, ahorramas, bonpreu, caprabo, gadis, froiz, condis, coviran, spar\\b, makro, costco, charcuter, carnicer, pescader, verduler, pasteler, bazar, ultramarinos, colmado, tienda, carnes?\\b, pollo, pavo\\b, pescado, pulpo, calamar, gamba, langostino, mejillon, cordero, ternera, cerdo, costilla, chuleta, solomillo, lomo\\b, bacon, embutido, jamon, chorizo, salchich, fuet, queso, pate\\b, fruta, verdura, limas?\\b, limon, naranja, tomate, patata, cebolla, ajos?\\b, pimiento, lechuga, ensalada, aguacate, pina\\b, melon, sandia, fresa, uvas?\\b, platano, manzana, pan\\b, panes\\b, bolleria, croissant, tarta, pastel, bizcocho, dulces, chuches, gominola, chocolate, turron, polvoron, roscon, snack, picoteo, aperitivo, aceituna, frutos secos, pipas\\b, hielo, aguas?\\b, refresco, coca ?cola, fanta, tonica, zumo, leche, huevo, arroz, pasta\\b, aceite, azucar, harina, galleta, cereal, yogur, bebida, barbacoa, bbq, carbon\\b, ingrediente, comestible, viveres, provisiones, servilleta, vasos\\b, platos\\b, cubiertos, papel higienico, bolsas de basura, limpieza, detergente, lavavajillas, fregona'),
   regla('taxi', 'taxi|uber|cabify|bolt|metro|tren|tranv|bus|vuelo|avion|parking|gasolina|peaje|ferry|billete|traslado',
-    txt('voltio, zity, free2move, share ?now, wible, getaround, blablacar, free ?now, didi\\b, renfe, ave\\b, cercanias, ouigo, iryo, alsa\\b, ryanair, vueling, iberia, easyjet, air europa, aeropuerto, coche, furgo, moto\\b, patinete, lime\\b, bici, diesel, gasoil, combustible, repost, autopista, aparcamiento, garaje, zona azul, barco, transfer, lanzadera, transporte, trayecto, vtc\\b')),
+    'voltio, zity, free2move, share ?now, wible, getaround, blablacar, free ?now, didi\\b, renfe, ave\\b, cercanias, ouigo, iryo, alsa\\b, ryanair, vueling, iberia, easyjet, air europa, aeropuerto, coche, furgo, moto\\b, patinete, lime\\b, bici, diesel, gasoil, combustible, repost, autopista, aparcamiento, garaje, zona azul, barco, transfer, lanzadera, transporte, trayecto, vtc\\b'),
   regla('visit', 'entrada|museo|tour|visita|excursi|guia|palacio|catedral|monumento',
-    txt('cine\\b, teatro, espectaculo, musical\\b, parque, zoo\\b, acuario, escape, bolera, bolos, karting, paintball, laser ?tag, padel, forfait, esqui, ski\\b, spa\\b, balneario, termas, kayak, surf, buceo, snorkel, ruta\\b, senderismo, mirador, castillo, iglesia, alcazar, teleferico, crucero, actividad, estadio, exposicion, planetario, masaje')),
+    'cine\\b, teatro, espectaculo, musical\\b, parque, zoo\\b, acuario, escape, bolera, bolos, karting, paintball, laser ?tag, padel, forfait, esqui, ski\\b, spa\\b, balneario, termas, kayak, surf, buceo, snorkel, ruta\\b, senderismo, mirador, castillo, iglesia, alcazar, teleferico, crucero, actividad, estadio, exposicion, planetario, masaje'),
   regla('noche', 'copa|fiesta|bar\\b|discoteca|concierto|cerveza|\\bcanas?\\b|vino|coctel|pub\\b',
-    txt('cubata, chupito, gin\\b, gin ?tonic, ginebra, ron\\b, whisky, vodka, tequila, licor, alcohol, botellon, botella, cava\\b, champan, sidra, vermu, mojito, birra, tercio, disco\\b, club\\b, reservado, karaoke, after\\b, garito, festival, cotillon, nochevieja, tardeo, afterwork')),
+    'cubata, chupito, gin\\b, gin ?tonic, ginebra, ron\\b, whisky, vodka, tequila, licor, alcohol, botellon, botella, cava\\b, champan, sidra, vermu, mojito, birra, tercio, disco\\b, club\\b, reservado, karaoke, after\\b, garito, festival, cotillon, nochevieja, tardeo, afterwork'),
+];
+
+// En inglés, además, sus palabras (después de las españolas, que siguen valiendo para conceptos en español).
+// Solo con la app en inglés: «gas» en español es la bombona de casa, no gasolina.
+const REGLAS_EN = [
+  ['taxi', /car rental|rent(al)? ?a ?car/],
+  ['rest', /door ?dash|grub ?hub|uber ?eats|take ?(out|away)|delivery/],
+  regla('aloj', 'hotel|hostel|motel|airbnb|booking|lodg|cabin|guesthouse|rent\\b|deposit', 'inn, resort, b ?& ?b, room'),
+  regla('rest', 'dinner|lunch|brunch|restaurant|diner|steak|noodle|curry|dumpling|taco|burrito|pizza|burger|sushi|ramen|bistro|grill',
+    'meal, food, eat, ate, chinese, thai, indian, mexican, italian, wings, bbq, fish and chips, mcdonald, kfc, chipotle, subway, five guys'),
+  regla('sup', 'grocer|supermarket|market|breakfast|coffee|bakery|snack|walmart|target|tesco|sainsbury|aldi|lidl|costco|trader joe|whole foods|starbucks',
+    'shop, shopping, water, ice, milk, bread, fruit, veg, toiletries, toilet paper, supplies'),
+  regla('taxi', 'uber|lyft|cab\\b|taxi|train|subway|metro|tube\\b|bus\\b|flight|airport|parking|toll|fuel|petrol|gas station|ferry|transfer|shuttle',
+    'gas, car, rental car, plane, ticket to, ride, scooter, bike'),
+  regla('visit', 'museum|tour|admission|entrance|tickets?\\b|sightseeing|excursion|guide|palace|cathedral|monument|castle',
+    'show, cinema, movie, theater, theatre, park, zoo, aquarium, spa, massage, ski, surf, kayak, hike, boat trip, cruise'),
+  regla('noche', 'drinks?|beers?|pub\\b|bar\\b|club|cocktail|wine|shots?\\b|party|nightlife|karaoke',
+    'pints?, round, gin, rum, vodka, whisky, tequila, champagne, prosecco, concert, festival'),
 ];
 
 const sinTildes = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -56,5 +74,5 @@ const sinTildes = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(
 /** Categoría según palabras clave del concepto; si nada encaja, "otros". */
 export function categoriaPorReglas(concepto) {
   const t = sinTildes(concepto);
-  return REGLAS.find(([, re]) => re.test(t))?.[0] ?? 'otros';
+  return (REGLAS.find(([, re]) => re.test(t)) ?? (enIngles() ? REGLAS_EN.find(([, re]) => re.test(t)) : null))?.[0] ?? 'otros';
 }

@@ -1,4 +1,5 @@
 // Piezas base de la interfaz: texto seguro, iconos, avatares y las palabras del saldo.
+import { enIngles, txt } from '../lib/idioma.js?v=0.9.16';
 
 /** Escapa texto escrito por personas antes de meterlo en HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,11 +69,11 @@ export const letraGrupo = (g, i = 0) =>
 /** Clase de color según el signo. El signo (+ o −) va siempre escrito además del color. */
 export const cls = (c) => (c > 0 ? 'pos' : c < 0 ? 'neg' : '');
 
-/** "1 gasto", "3 gastos" */
-export const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+/** "1 gasto", "3 gastos" (en inglés, "1 expense", "3 expenses": las dos palabras pasan por txt). */
+export const cuantos = (n, uno, varios) => `${n} ${txt(n === 1 ? uno : varios)}`;
 
 /** Un importe ya formateado ("+1.234,56 €") con los céntimos y el € más pequeños. */
 export const partido = (texto) => {
-  const i = texto.indexOf(',');
+  const i = enIngles() ? texto.lastIndexOf('.') : texto.indexOf(',');
   return i < 0 ? esc(texto) : `<span>${esc(texto.slice(0, i))}</span><small>${esc(texto.slice(i))}<i></i></small>`;
 };

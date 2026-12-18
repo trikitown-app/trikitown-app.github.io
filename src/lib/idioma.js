@@ -65,3 +65,6 @@ export function txt(es, vars = {}) {
 
 /** Singular o plural según n: txtN(n, 'Te debe 1 persona', 'Te deben {n} personas'). */
 export const txtN = (n, uno, varios, vars = {}) => txt(n === 1 ? uno : varios, { n, ...vars });
+
+/** La misma frase en tercera persona o, si la hice yo, en segunda: txtYo(yo, 'añadió {c}', 'añadiste {c}', { c }). */
+export const txtYo = (yo, el, tu, vars = {}) => txt(yo ? tu : el, vars);

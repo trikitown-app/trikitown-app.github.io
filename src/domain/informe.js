@@ -2,7 +2,7 @@
 // Todo en céntimos enteros. Los empates los gana quien va antes en el orden de miembros, para que el informe no cambie solo.
 import { partesDe } from './saldos.js?v=0.9.16';
 import { formato } from './dinero.js?v=0.9.16';
-import { txt } from '../lib/idioma.js?v=0.9.16';
+import { txt, txtN } from '../lib/idioma.js?v=0.9.16';
 
 /**
  * @typedef {{ concepto: string, importe: number, pagador: string, participantes: string[], fecha: string, cat: string }} GastoInforme
@@ -130,5 +130,5 @@ export function datosDivertidos(inf, t, i = 0) {
 /** Debajo de "La cartera se quedó en el hotel": nunca pagó o pagó poco. */
 export function textoCartera(c) {
   if (!c.total) return txt('No ha sacado la tarjeta en todo el viaje');
-  return txt('Solo sacó la tarjeta {x}: {importe}', { x: c.veces === 1 ? 'una vez' : `${c.veces} veces`, importe: formato(c.total) });
+  return txt('Solo sacó la tarjeta {x}: {importe}', { x: txtN(c.veces, 'una vez', '{n} veces'), importe: formato(c.total) });
 }

@@ -1,14 +1,14 @@
-import { txt } from '../lib/idioma.js?v=0.9.16';
 // Gastos que se repiten (grupos «Casa o recurrente»). Cálculo puro: fechas, textos, limpieza y fusión de las reglas.
 // Una regla dice cada cuánto se repite un gasto: cada N días (1 a 30), semanas (1 a 4) o meses (1 a 12),
 // y qué día: el del mes (1 a 31, o 0 = el último) o el de la semana (1 = lunes … 7 = domingo).
 // Los días se guardan como 'AAAA-MM-DD'. Cada gasto que sale de una regla tiene de id `<regla>-<fecha>`:
 // si dos móviles lo apuntan a la vez, al fusionar queda uno solo.
+import { txt } from '../lib/idioma.js?v=0.9.16';
 
 /** Lo más que se puede elegir de cada unidad. */
 export const MAXIMOS = { d: 30, s: 4, m: 12 };
-export const UNIDADES = { d: [txt('día'), txt('días')], s: ['semana', 'semanas'], m: ['mes', 'meses'] };
-export const SEMANA = ['lunes', 'martes', txt('miércoles'), 'jueves', 'viernes', txt('sábado'), 'domingo'];
+export const UNIDADES = { d: [txt('día'), txt('días')], s: [txt('semana'), txt('semanas')], m: [txt('mes'), txt('meses')] };
+export const SEMANA = [txt('lunes'), txt('martes'), txt('miércoles'), txt('jueves'), txt('viernes'), txt('sábado'), txt('domingo')];
 /** Tope de gastos que se apuntan de una vez, por si una regla lleva mucho tiempo sin abrirse. */
 const TOPE = 62;
 

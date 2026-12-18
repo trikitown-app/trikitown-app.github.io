@@ -26,7 +26,7 @@ function pinta(suave = false) {
   const el = img();
   if (!el) return;
   el.classList.toggle('suave', suave);
-  el.style.transform = txt('translate({x}px, {y}px) scale({s})', { x, y, s });
+  el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
 }
 
 /** Que la foto ampliada no se salga dejando hueco. */

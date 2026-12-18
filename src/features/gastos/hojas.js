@@ -4,14 +4,14 @@ import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9
 import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.16';
 import { diaLargo } from '../../lib/fechas.js?v=0.9.16';
 import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.16';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.16';
+import { formato, aCentimos, conMiles, monedaActiva, aDentro, vacio } from '../../domain/dinero.js?v=0.9.16';
 import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.16';
 import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.16';
 import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.16';
 import { filaTicket } from './ticket.js?v=0.9.16';
 import { hayLector } from '../../lib/plataforma.js?v=0.9.16';
 import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.16';
-import { txt } from '../../lib/idioma.js?v=0.9.16';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.16';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -45,7 +45,7 @@ export function fijosDe(F) {
   const f = {};
   if (!F.aMano || F.participantes.length < 2) return f;
   for (const id of F.participantes) {
-    const t = (F.fijos[id] ?? '').trim().replace('.', ',');
+    const t = aDentro(F.fijos[id] ?? '').trim().replace('.', ',');
     if (/^\d{1,7}(,\d{0,2})?$/.test(t)) f[id] = aCentimos(t);
   }
   return f;
@@ -153,7 +153,8 @@ export const tituloReparto = (g, F) => (F.participantes.length ? txt('Se reparte
 /** El importe como un campo: "0,00 €" en gris mientras está vacío; al teclear, el número lo sustituye. El cursor solo se ve escribiendo. */
 export function importeHtml(s, moneda = monedaActiva()) {
   const sim = esc(simbolo(moneda));
-  return s ? `${esc(conMiles(s))}<span class="cursor" aria-hidden="true"></span> ${sim}` : `<span class="cursor" aria-hidden="true"></span><span class="vacio">0,00 ${sim}</span>`;
+  if (enIngles()) return s ? `${sim}${esc(conMiles(s))}<span class="cursor" aria-hidden="true"></span>` : `<span class="cursor" aria-hidden="true"></span><span class="vacio">${vacio(sim)}</span>`;
+  return s ? `${esc(conMiles(s))}<span class="cursor" aria-hidden="true"></span> ${sim}` : `<span class="cursor" aria-hidden="true"></span><span class="vacio">${vacio(sim)}</span>`;
 }
 
 /** El botón de la moneda, arriba a la derecha de la tarjeta del importe: bandera y código (SPEC 3.26). */

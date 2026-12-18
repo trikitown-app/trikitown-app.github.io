@@ -10,7 +10,7 @@ import { txt } from '../../lib/idioma.js?v=0.9.16';
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
   const claro = document.documentElement.dataset.tema === 'claro';
-  return `<button class="round tema-btn" data-a="tema" aria-label="${txt('Cambiar a modo')} ${claro ? 'oscuro' : 'claro'}">${icono(claro ? I.luna : I.sol)}</button>`;
+  return `<button class="round tema-btn" data-a="tema" aria-label="${claro ? txt('Cambiar a modo oscuro') : txt('Cambiar a modo claro')}">${icono(claro ? I.luna : I.sol)}</button>`;
 }
 
 /** Etiqueta pequeña junto al nombre del grupo: "Ejemplo" o "Saldado". */

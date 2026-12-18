@@ -221,7 +221,7 @@ function envia(grupo) {
     fetch(`${DIRECCION}/functions/v1/avisa`, {
       method: 'POST',
       keepalive,
-      headers: { Authorization: txt('Bearer {token}', { token }), apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
       body: JSON.stringify({ grupo }),
     });
   // keepalive deja terminar la llamada aunque se cierre la app; si el navegador no lo admite aquí, sin él.
@@ -327,7 +327,7 @@ async function appleCuenta(cuerpo) {
     if (!ficha) return;
     await fetch(`${DIRECCION}/functions/v1/apple-cuenta`, {
       method: 'POST',
-      headers: { Authorization: txt('Bearer {ficha}', { ficha }), apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${ficha}`, apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
       body: JSON.stringify(cuerpo),
     });
   } catch {

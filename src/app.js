@@ -1,7 +1,7 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
 import * as A from './lib/almacen.js?v=0.9.16';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.16';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva, aDentro } from './domain/dinero.js?v=0.9.16';
 import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.16';
 import { cambios, guardados } from './lib/cambio.js?v=0.9.16';
 import { esc, partido } from './ui/html.js?v=0.9.16';
@@ -340,7 +340,7 @@ function revelaAlDeslizar(raiz, anim) {
 // SPEC 3.1 y 3.4: una vez por apertura de la app, como mucho PISTAS_MAX veces, hasta que la persona hace el gesto.
 // La fila o la tarjeta se aparta solo lo justo para leer la palabra que espera detrás, y vuelve.
 const PISTAS_MAX = 3;
-const CURVA_PISTA = txt('cubic-bezier(.77, 0, .175, 1)');
+const CURVA_PISTA = 'cubic-bezier(.77, 0, .175, 1)';
 const tocaPista = (hecho, veces, enEstaApertura) => !enEstaApertura && !sinMovimiento.matches && !A.ajuste(hecho) && (A.ajuste(veces) ?? 0) < PISTAS_MAX;
 const tapada = () => document.getElementById('intro') || app.classList.contains('hoja') || GU || document.visibilityState !== 'visible';
 /** Lo que se aparta para dejar ver la palabra: desde su borde (izquierdo o derecho) hasta el final de la palabra, y un poco de aire. */
@@ -990,7 +990,7 @@ function quitaFalta(campo) {
 
 /** Limpia lo escrito en el importe: coma decimal (el punto vale), seis cifras enteras y dos decimales como máximo. */
 function limpiaImporte(crudo) {
-  const t = crudo.replace(/\./g, ',').replace(/[^\d,]/g, '');
+  const t = aDentro(crudo).replace(/\./g, ',').replace(/[^\d,]/g, '');
   const coma = t.indexOf(',');
   let enteros = (coma < 0 ? t : t.slice(0, coma)).replace(/^0+(?=\d)/, '').slice(0, 6);
   if (coma < 0) return enteros;

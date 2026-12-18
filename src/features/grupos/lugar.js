@@ -7,7 +7,7 @@ import { txt } from '../../lib/idioma.js?v=0.9.16';
 /** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
 const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];
 /** En España la lista es larga: primero las más habituales. */
-const PRIMERAS = { ES: [txt('Madrid'), txt('Barcelona'), txt('Valencia'), txt('Sevilla'), txt('Málaga'), txt('Bilbao'), txt('Zaragoza'), txt('Granada'), txt('Palma'), txt('San Sebastián'), txt('Ibiza'), txt('Santiago de Compostela')] };
+const PRIMERAS = { ES: ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao', 'Zaragoza', 'Granada', 'Palma', 'San Sebastián', 'Ibiza', 'Santiago de Compostela'] };
 const MAX_PAISES = 14;
 const MAX_CIUDADES = 40;
 

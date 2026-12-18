@@ -1,4 +1,3 @@
-import { txt } from '../../lib/idioma.js?v=0.9.16';
 // Animación de entrada (SPEC 3.13), variante A del comparador elegida por Luis:
 // "TrikiTown" se escribe centrado como en una máquina de escribir, las demás letras caen por gravedad,
 // la T y la k se aceleran y chocan con un clic, la k pasa a K y aparece detrás el cuadrado del icono.
@@ -113,7 +112,7 @@ export async function intro(el, { completa }) {
   const peso = css.getPropertyValue('--fw-intro').trim() || '800';
 
   // La medida de las letras necesita la tipografía cargada (sin esperar más de medio segundo).
-  await Promise.race([document.fonts?.load(txt('{peso} {fs}px Sora', { peso, fs })), reloj(500)]).catch(() => {});
+  await Promise.race([document.fonts?.load(`${peso} ${fs}px Sora`), reloj(500)]).catch(() => {});
   const medidor = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
   medidor.font = `${peso} ${fs}px Sora`;
   const espacio = (parseFloat(css.getPropertyValue('--ls-logo')) || 0) * fs;
@@ -143,14 +142,14 @@ export async function intro(el, { completa }) {
   const estado = { linea: 0, camX: 0, camY: 0 };
 
   const pinta = () => {
-    escena.style.transform = txt('translate({camX}px, {camY}px)', { camX: estado.camX, camY: estado.camY });
+    escena.style.transform = `translate(${estado.camX}px, ${estado.camY}px)`;
     for (const L of letras) {
       const s = 1 + L.lift * 0.22;
-      L.el.style.transform = txt('translate({x}px, {y}px) rotate({r}deg) scale({x2}, {x3})', { x: L.x + estado.linea, y: L.y, r: L.r, x2: L.sx * s, x3: L.sy * s });
+      L.el.style.transform = `translate(${L.x + estado.linea}px, ${L.y}px) rotate(${L.r}deg) scale(${L.sx * s}, ${L.sy * s})`;
       L.el.style.opacity = String(L.o);
       L.el.style.filter = `drop-shadow(0 ${1 + L.lift * 18}px ${1.5 + L.lift * 16}px rgb(0 0 0 / ${0.75 - L.lift * 0.3}))`;
     }
-    cuadro.el.style.transform = txt('translate({x}px, {y}px) scale({s})', { x: cuadro.x, y: cuadro.y, s: cuadro.s });
+    cuadro.el.style.transform = `translate(${cuadro.x}px, ${cuadro.y}px) scale(${cuadro.s})`;
     cuadro.el.style.opacity = String(cuadro.o);
   };
   const M = motor(pinta);

@@ -1,10 +1,11 @@
-import { txt } from '../lib/idioma.js?v=0.9.16';
 // Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
 // la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
 
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.16';
+
 /** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
 export const MONEDAS = {
-  EUR: ['euro', '€'],
+  EUR: [txt('euro'), '€'],
   USD: [txt('dólar estadounidense'), 'US$'],
   GBP: [txt('libra esterlina'), '£'],
   CHF: [txt('franco suizo'), 'CHF'],
@@ -84,12 +85,13 @@ export function convierte(centimos, cambio) {
 export function textoCambio(c) {
   if (!(c > 0)) return '';
   const dec = c >= 1 ? 4 : Math.min(10, 3 - Math.floor(Math.log10(c)));
-  return c.toFixed(dec).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+  const t = c.toFixed(dec).replace(/0+$/, '').replace(/\.$/, '');
+  return enIngles() ? t : t.replace('.', ',');
 }
 
 /** Lo que escribe la persona como cambio («0,93», «1.234,5») → número, o 0 si no vale. */
 export function leeCambio(texto) {
-  const t = String(texto ?? '').trim().replace(/\./g, '').replace(',', '.');
+  const t = enIngles() ? String(texto ?? '').trim().replace(/,/g, '') : String(texto ?? '').trim().replace(/\./g, '').replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(t)) return 0;
   const n = Number(t);
   return n > 0 && n < 1e7 ? n : 0;

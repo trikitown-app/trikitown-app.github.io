@@ -48,7 +48,7 @@ export function tabSaldos(g, k) {
   // El resto: los pagos que no son míos y los míos que ya están hechos (para poder desmarcarlos).
   const resto = k.pagos.filter((p) => p.hecho || (p.de !== g.yo && p.a !== g.yo));
   const avance = k.pagos.length
-    ? `<div class="fila entre base"><div class="t">${txt('Para quedar en paz')}</div><div class="mut">${hechos === k.pagos.length ? txt('Todo pagado') : `${hechos} de ${cuantos(k.pagos.length, 'pago hecho', txt('pagos hechos'))}`}</div></div>
+    ? `<div class="fila entre base"><div class="t">${txt('Para quedar en paz')}</div><div class="mut">${hechos === k.pagos.length ? txt('Todo pagado') : `${hechos} de ${cuantos(k.pagos.length, 'pago hecho', 'pagos hechos')}`}</div></div>
       <span class="track avance" role="progressbar" aria-valuemin="0" aria-valuemax="${k.pagos.length}" aria-valuenow="${hechos}" aria-label="${txt('Pagos hechos')}"><i style="--w:${Math.max(2, (hechos / k.pagos.length) * 100)}%;--c:var(--pos)"></i></span>`
     : '';
   const pendientes = resto.filter((p) => !p.hecho).length;

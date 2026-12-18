@@ -120,7 +120,7 @@ export async function pintaInforme(lienzo, g, i) {
   const SISTEMA = t.v('--font-sistema'); // la letra de la app (tokens.css)
   const inter = (peso, tam) => `${peso} ${tam}px ${SISTEMA}`; // texto
   const sora = (peso, tam) => `${peso} ${tam}px ${SISTEMA}`;  // cifras y títulos
-  const logo = (peso, tam) => txt('{peso} {tam}px Sora', { peso, tam });
+  const logo = (peso, tam) => `${peso} ${tam}px Sora`;
   const fs = { body: t.px('--fs-body'), small: t.px('--fs-small'), cap: t.px('--fs-caption'), h1: t.px('--fs-h1'), title: t.px('--fs-title'), big: t.px('--fs-big'), logo: t.px('--fs-logo') };
   const tx = t.v('--tx');
   const mut = t.v('--mut');
@@ -130,8 +130,8 @@ export async function pintaInforme(lienzo, g, i) {
   ctx.font = logo(700, fs.logo);
   ctx.letterSpacing = `${parseFloat(t.v('--ls-logo')) * fs.logo}px`;
   const anchoTriki = ctx.measureText('Triki').width;
-  texto(txt('Triki'), P, y, logo(700, fs.logo), tx);
-  texto(txt('Town'), P + anchoTriki, y, logo(700, fs.logo), t.v('--acc'));
+  texto('Triki', P, y, logo(700, fs.logo), tx);
+  texto('Town', P + anchoTriki, y, logo(700, fs.logo), t.v('--acc'));
   ctx.letterSpacing = '0px';
   derecha(txt('Informe de cierre'), ANCHO - P, y - 2, inter(600, fs.cap), mut);
 

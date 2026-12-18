@@ -49,7 +49,7 @@ export function pintaMapa() {
   const nombre = (id) => A.grupo(id)?.nombre ?? recuerdo(id)?.nombre ?? '';
   const filas = r.paises.map((p) => `<button class="mp-pais" data-iso="${p.iso}"><em>${bandera(p.iso)}</em>
       <span class="g"><span class="t">${esc(nombrePais(p.iso))}</span>
-      <span class="mut">${cuantos(p.grupos.length, txt('Triki'), txt('Trikis'))}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
+      <span class="mut">${cuantos(p.grupos.length, 'Triki', 'Trikis')}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
       <span class="mp-barra"><i></i></span></span>
       <span class="mp-cifra">${formato(p.gastado, miMoneda())}</span></button>`).join('');
   return `<section id="mapa" aria-label="${txt('Mapa de tus Trikis')}">
@@ -160,7 +160,7 @@ export function enciendeMapa(raiz, al) {
         if (m.classList.contains('mp-rotulo')) {
           m.style.transform = `translate(${x}px, ${y}px) translate(-50%, 8px)`;
           m.classList.toggle('fuera', +m.dataset.w * cam.k < 64);
-        } else m.style.transform = txt('translate({x}px, {y}px)', { x, y });
+        } else m.style.transform = `translate(${x}px, ${y}px)`;
       }
     });
   }
@@ -357,7 +357,7 @@ export function enciendeMapa(raiz, al) {
   const fundeMax = parseFloat(getComputedStyle(seccion).getPropertyValue('--funde-bajado')) || 0;
   const funde = () => {
     const n = Math.min(seccion.scrollTop, fundeMax);
-    const m = n > 0 ? txt('linear-gradient(to bottom, transparent, #000 {n}px)', { n }) : '';
+    const m = n > 0 ? `linear-gradient(to bottom, transparent, #000 ${n}px)` : '';
     seccion.style.webkitMaskImage = m;
     seccion.style.maskImage = m;
   };
