@@ -1,16 +1,16 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.12';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.12';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.12';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.12';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.12';
-import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.12';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.12';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.12';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.12';
-import { filaTicket } from './ticket.js?v=0.9.12';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.12';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.12';
+import * as A from '../../lib/almacen.js?v=0.9.13';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.13';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.13';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.13';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.13';
+import { formato, aCentimos, conMiles, monedaActiva } from '../../domain/dinero.js?v=0.9.13';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.13';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.13';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.13';
+import { filaTicket } from './ticket.js?v=0.9.13';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.13';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.13';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario

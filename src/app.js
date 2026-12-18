@@ -1,49 +1,50 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.12';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.12';
-import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.12';
-import { cambios, guardados } from './lib/cambio.js?v=0.9.12';
-import { esc, partido } from './ui/html.js?v=0.9.12';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme, menuMas } from './features/grupos/inicio.js?v=0.9.12';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.12';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.12';
-import { cargaCiudades } from './lib/lugares.js?v=0.9.12';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.12';
-import { listaGastos } from './features/gastos/lista.js?v=0.9.12';
-import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.12';
-import { hoy } from './lib/fechas.js?v=0.9.12';
-import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.12';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.12';
-import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.12';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.12';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.12';
-import { buscaOAnade } from './domain/propias.js?v=0.9.12';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.12';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.12';
-import * as T from './lib/tickets.js?v=0.9.12';
-import * as P from './lib/perfil.js?v=0.9.12';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.12';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.12';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.12';
-import { otraInvitacion } from './domain/invitacion.js?v=0.9.12';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.12';
-import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.12';
-import * as Av from './lib/avisos.js?v=0.9.12';
-import { intro } from './features/intro/intro.js?v=0.9.12';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.9.12';
-import { alternaTodos } from './domain/reparto.js?v=0.9.12';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.12';
-import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.12';
-import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.12';
-import * as N from './lib/nube.js?v=0.9.12';
-import * as U from './lib/uso.js?v=0.9.12';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.12';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.12';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.12';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.12';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.12';
-import { tipoError } from './lib/errores.js?v=0.9.12';
+import * as A from './lib/almacen.js?v=0.9.13';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.13';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.13';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.13';
+import { esc, partido } from './ui/html.js?v=0.9.13';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme, menuMas } from './features/grupos/inicio.js?v=0.9.13';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.13';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.13';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.13';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.13';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.13';
+import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.13';
+import { hoy } from './lib/fechas.js?v=0.9.13';
+import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.13';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.13';
+import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.13';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.13';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.13';
+import { buscaOAnade } from './domain/propias.js?v=0.9.13';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.13';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.13';
+import * as T from './lib/tickets.js?v=0.9.13';
+import * as P from './lib/perfil.js?v=0.9.13';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.13';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.13';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.13';
+import { otraInvitacion } from './domain/invitacion.js?v=0.9.13';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.13';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.13';
+import * as Av from './lib/avisos.js?v=0.9.13';
+import { intro } from './features/intro/intro.js?v=0.9.13';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.13';
+import { hojaExplica } from './features/saldos/explica.js?v=0.9.13';
+import { alternaTodos } from './domain/reparto.js?v=0.9.13';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.13';
+import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.13';
+import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.13';
+import * as N from './lib/nube.js?v=0.9.13';
+import * as U from './lib/uso.js?v=0.9.13';
+import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.13';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.13';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.13';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.13';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.13';
+import { tipoError } from './lib/errores.js?v=0.9.13';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -1631,6 +1632,17 @@ const acciones = {
   persona: (v) => {
     cierraHoja();
     ir({ vista: 'persona', persona: v });
+  },
+  // «¿De dónde sale?»: el saldo de una persona explicado (pagado − parte, gasto a gasto y por qué paga a quien paga).
+  explica: (v) => {
+    const g = grupoActual();
+    if (!g) return;
+    abreHoja(hojaExplica(g, v || g.yo));
+  },
+  'explica-todos': (v) => {
+    const arriba = hoja.scrollTop;
+    muestraHoja(hojaExplica(grupoActual(), v, true));
+    hoja.scrollTop = arriba;
   },
   // Marcar un pago pide confirmación; desmarcarlo no, y se puede deshacer (SPEC 3.5).
   pagar: (v) => {

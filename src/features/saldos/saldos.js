@@ -1,8 +1,8 @@
 // Pestaña Saldos (SPEC 3.5): arriba lo tuyo (lo que te toca pagar o te deben), debajo el resto de pagos
 // del grupo en un desplegable, con su avance, y al final el saldo de cada persona. Marcar un pago pide confirmación.
-import * as A from '../../lib/almacen.js?v=0.9.12';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.12';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.12';
+import * as A from '../../lib/almacen.js?v=0.9.13';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.13';
+import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.13';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);
@@ -23,13 +23,14 @@ function loTuyo(g, k) {
   const pago = k.pagos.filter((p) => !p.hecho && p.de === g.yo);
   const cobro = k.pagos.filter((p) => !p.hecho && p.a === g.yo);
   const partes = [];
+  const porQue = `<button class="enlace explica" data-a="explica" data-v="${esc(g.yo)}">¿De dónde sale?</button>`;
   if (pago.length) {
-    partes.push(`<div class="card aire tuyo"><div><div class="mut peq">Te toca pagar</div><div class="big neg" data-count="${suma(pago)}">${formato(suma(pago))}</div></div>
+    partes.push(`<div class="card aire tuyo"><div><div class="mut peq">Te toca pagar</div><div class="big neg" data-count="${suma(pago)}">${formato(suma(pago))}</div></div>${porQue}
       ${pago.map((p) => `<div class="deuda"><div class="fila">${avatar(A.miembro(g, p.a), 32)}<span class="g t">A ${nombre(g, p.a)}</span><b>${formato(p.importe)}</b></div>
         <button class="btn pri peq" data-a="pagar" data-v="${p.clave}">Ya he pagado</button></div>`).join('')}</div>`);
   }
   if (cobro.length) {
-    partes.push(`<div class="card aire tuyo"><div><div class="mut peq">Te deben</div><div class="big pos" data-count="${suma(cobro)}">${formato(suma(cobro))}</div></div>
+    partes.push(`<div class="card aire tuyo"><div><div class="mut peq">Te deben</div><div class="big pos" data-count="${suma(cobro)}">${formato(suma(cobro))}</div></div>${pago.length ? '' : porQue}
       ${cobro.map((p) => `<div class="deuda"><div class="fila">${avatar(A.miembro(g, p.de), 32)}<span class="g t">${nombre(g, p.de)}</span><b>${formato(p.importe)}</b></div>
         <div class="botones"><button class="btn peq wa" data-a="recordar" data-v="${p.clave}">${icono(I.mensaje)}Recordar por WhatsApp</button><button class="btn peq" data-a="pagar" data-v="${p.clave}">Ya me ha pagado</button></div></div>`).join('')}</div>`);
   }
@@ -61,7 +62,7 @@ export function tabSaldos(g, k) {
     <div class="card">${orden.map((id) => `<button class="row" data-a="persona" data-v="${id}">${avatar(A.miembro(g, id), 32)}
       <span class="g"><span class="fila entre"><b>${esc(A.quien(g, id))}</b><b class="${cls(k.saldo[id])}">${k.saldo[id] ? conSigno(k.saldo[id]) : 'en paz'}</b></span>
       <span class="track"><i style="--w:${Math.max(2, (Math.abs(k.saldo[id]) / mayor) * 100)}%;--c:var(${k.saldo[id] < 0 ? '--neg' : '--pos'})"></i></span></span></button>`).join('')}</div>
-    <p class="mut">El cálculo reduce los pagos al mínimo posible. Si cambia un gasto, se recalculan.</p>
+    <p class="mut">El cálculo reduce los pagos al mínimo posible. Si cambia un gasto, se recalculan. <button class="enlace en-linea" data-a="explica" data-v="${esc(g.yo)}">Ver cómo salen tus cuentas</button></p>
     ${k.vivos.length ? `<button class="btn alto cierre" data-a="informe">${icono(I.invitar)}Cerrar Triki y exportar informe</button>` : ''}`;
 }
 

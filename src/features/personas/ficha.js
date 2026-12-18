@@ -1,11 +1,11 @@
 // Ficha de persona: pagado, lo que le toca, su parte en cada gasto y pagos pendientes.
-import * as A from '../../lib/almacen.js?v=0.9.12';
-import { catInfo } from '../../lib/categorias.js?v=0.9.12';
-import { diaCorto } from '../../lib/fechas.js?v=0.9.12';
-import { partesDe } from '../../domain/saldos.js?v=0.9.12';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.12';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.12';
-import { filaGasto } from '../gastos/lista.js?v=0.9.12';
+import * as A from '../../lib/almacen.js?v=0.9.13';
+import { catInfo } from '../../lib/categorias.js?v=0.9.13';
+import { diaCorto } from '../../lib/fechas.js?v=0.9.13';
+import { partesDe } from '../../domain/saldos.js?v=0.9.13';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.13';
+import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.13';
+import { filaGasto } from '../gastos/lista.js?v=0.9.13';
 
 export function pintaPersona(g, k, V) {
   const id = V.persona;
@@ -25,6 +25,7 @@ export function pintaPersona(g, k, V) {
       ${yo ? `<button class="elige" data-a="av-ficha" aria-label="Cambiar tu avatar">${avatar(m, 44)}</button>` : avatar(m, 44)}
       <div class="g"><h1>${esc(yo ? `${m.nombre} (tú)` : m.nombre)}</h1><div class="mut">${esc(g.nombre)}${yo ? ' · toca el avatar para cambiarlo' : ''}</div></div></div>
     <div class="kpis">${cifras.map(([t, v, c]) => `<div class="card kpi"><div class="mut">${t}</div><b class="${c}">${v}</b></div>`).join('')}</div>
+    <button class="enlace explica" data-a="explica" data-v="${esc(id)}">¿De dónde sale ${yo ? 'tu' : 'su'} saldo?</button>
     <div class="sec">${yo ? 'Has pagado' : 'Ha pagado'} · ${cuantos(pagados.length, 'gasto', 'gastos')}</div>
     <div class="card">${pagados.map((x) => filaGasto(g, x, diaCorto(x.fecha))).join('') || '<div class="row mut">Todavía sin pagos.</div>'}</div>
     <div class="sec">${yo ? 'Tu parte' : 'Su parte'} en cada gasto · ${suyos.length}</div>
