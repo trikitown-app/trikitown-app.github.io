@@ -962,8 +962,8 @@ p.tk-fila:active { transform: none; }
 .mp-todo { position: absolute; top: 10px; right: var(--pad-screen); }
 /* El + de Inicio, en la lista y en el mapa (SPEC 3.1): sin barra inferior, va más abajo que el de un grupo.
    Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
-.mas { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
-.mas > .fab { position: relative; right: auto; bottom: auto; }
+.mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
+.mas-inicio > .fab { position: relative; right: auto; bottom: auto; }
 .menu-mon.menu-mas { top: auto; right: 0; bottom: calc(100% + 10px); min-width: 220px; transform-origin: bottom right; animation-name: menu-mas; }
 @keyframes menu-mas { from { opacity: 0; transform: translateY(4px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .menu-mon.menu-mas { animation-name: menu-mon-suave; } }
