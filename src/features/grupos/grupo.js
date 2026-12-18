@@ -1,16 +1,16 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.16';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.16';
-import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.16';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.16';
-import { tabGastos } from '../gastos/lista.js?v=0.9.16';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.16';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.16';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.16';
-import * as A from '../../lib/almacen.js?v=0.9.16';
-import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.16';
-import { misPaises } from './mapa.js?v=0.9.16';
-import { etiquetas } from './inicio.js?v=0.9.16';
+import { rango } from '../../lib/fechas.js?v=0.9.17';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.17';
+import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.17';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.17';
+import { tabGastos } from '../gastos/lista.js?v=0.9.17';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.17';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.17';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.17';
+import * as A from '../../lib/almacen.js?v=0.9.17';
+import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.17';
+import { misPaises } from './mapa.js?v=0.9.17';
+import { etiquetas } from './inicio.js?v=0.9.17';
 
 const PESTANAS = [
   ['gastos', 'Gastos', I.gastos, tabGastos],
@@ -55,24 +55,32 @@ function aviso(g) {
   return '';
 }
 
-/** Panel de opciones del grupo (botón ⋯). */
+/**
+ * Panel de opciones del grupo (botón ⋯). Desde el 18/12/2026, en cuadrícula: arriba los atajos con icono grande
+ * (Compartir, Editar, Excel) y debajo, en filas con su explicación, lo que cambia el estado del grupo.
+ * Sin «Cancelar»: se cierra deslizando o tocando fuera, como el resto de paneles.
+ */
 export function hojaOpciones(g) {
   const archivado = A.archivado(g);
   const ejemplo = A.esEjemplo(g);
   const mio = A.soyCreador(g);
+  const atajo = (accion, ic, texto) => `<button class="op-atajo" data-a="${accion}"><span class="op-ic">${icono(ic)}</span><span>${texto}</span></button>`;
+  const fila = (accion, ic, texto, nota, clase = '') => `<button class="op-fila ${clase}" data-a="${accion}"><span class="op-ic">${icono(ic)}</span><span class="g"><b>${texto}</b><span>${nota}</span></span>${icono(I.sig)}</button>`;
+  const atajos = [
+    atajo('invitar', I.invitar, 'Compartir'),
+    mio && !ejemplo ? atajo('editar-grupo', I.editar, 'Editar') : '',
+    A.conGastos(g) ? atajo('exportar', I.excel, 'Excel') : '',
+  ].join('');
   // Eliminar o salir, solo con el grupo archivado (SPEC 3.19): quien lo creó lo borra para todos; el resto sale.
   const fuera = !archivado || ejemplo ? '' : mio
-    ? '<button class="btn alto aviso" data-a="eliminar-grupo">Eliminar para todos</button>'
-    : '<button class="btn alto aviso" data-a="salir-grupo">Salir del grupo</button>';
-  return `<div class="grab"></div><h1>${esc(g.nombre)}</h1>
-    ${mio && !ejemplo ? '<button class="btn alto" data-a="editar-grupo">Cambiar nombre, icono y lugar</button>' : ''}
-    ${A.conGastos(g) ? '<button class="btn alto" data-a="exportar">Exportar a Excel</button>' : ''}
-    ${archivado
-      ? '<p class="mut peq">Está archivado: no cuenta en tu saldo total ni en tus deudas. Desarchívalo para que vuelva a contar.</p><button class="btn alto" data-a="desarchivar">Desarchivar</button>'
-      : '<p class="mut peq">Archivar lo da por saldado para ti: sigue en Inicio, abajo, pero deja de contar en tu saldo total y en tus deudas. No cambia nada para el resto del grupo. Si alguien apunta un gasto nuevo, vuelve solo.</p><button class="btn alto" data-a="archivar">Archivar</button>'}
-    ${ejemplo ? '<button class="btn alto aviso" data-a="quitar-ejemplo">Quitar el ejemplo</button>' : ''}
-    ${fuera}
-    <button class="btn alto" data-a="cerrar">Cancelar</button>`;
+    ? fila('eliminar-grupo', I.borrar, 'Eliminar para todos', 'Se borra el grupo y sus gastos para todo el mundo.', 'aviso')
+    : fila('salir-grupo', I.atras, 'Salir del grupo', 'Dejas de verlo; el resto sigue igual.', 'aviso');
+  return `<div class="grab"></div><h1 class="op-tit">${esc(g.nombre)}</h1>
+    <div class="op-atajos">${atajos}</div>
+    <div class="op-filas">${archivado
+      ? fila('desarchivar', I.archivar, 'Desarchivar', 'Vuelve a contar en tu saldo total y en tus deudas.')
+      : fila('archivar', I.archivar, 'Archivar', 'Saldado para ti, no para el resto. Vuelve con un gasto nuevo.')}
+    ${ejemplo ? fila('quitar-ejemplo', I.quitar, 'Quitar el ejemplo', 'Borra este grupo de prueba de tu móvil.', 'aviso') : ''}${fuera}</div>`;
 }
 
 /**

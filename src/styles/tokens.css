@@ -18,6 +18,7 @@
   --pos: #5FD4A8;         /* a favor */
   --neg: #FF6E6E;         /* en contra y avisos: rojo, pedido por Luis el 07/12/2026 (antes naranja) */
   --pos-bg: #17302A;
+  --qr-fondo: #FFFFFF; --qr-tinta: #000000; /* el código QR, igual en los dos temas: así lo leen todas las cámaras */
   --neg-bg: #2E1C1E;
 
   /* Avatares (orden fijo por miembro) */
