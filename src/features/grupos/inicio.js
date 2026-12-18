@@ -86,8 +86,8 @@ const TIPOS = [
   ['casa', 'Casa o recurrente', 'Se repite cada mes', 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
 ];
 
-/** Las dos tarjetas para elegir el tipo de Triki. */
-const tarjetasTipo = (tipo) => `<div class="tipos" role="radiogroup" aria-label="Tipo de Triki">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="ng-tipo" data-v="${id}">
+/** Las dos tarjetas para elegir el tipo de Triki. `accion`: la que se lanza al tocar una (nuevo grupo o traer de otra app). */
+export const tarjetasTipo = (tipo, accion = 'ng-tipo') => `<div class="tipos" role="radiogroup" aria-label="Tipo de Triki">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="${accion}" data-v="${id}">
     <span class="tipo-ic">${icono(ic)}</span><span class="t">${n}</span><span class="mut">${d}</span></button>`).join('')}</div>`;
 
 /** Las dos rayitas de arriba: en qué paso va. */

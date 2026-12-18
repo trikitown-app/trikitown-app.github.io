@@ -582,13 +582,13 @@ const ORIGENES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
 /**
  * Crea un Triki con un grupo traído de otra app (ver domain/importa.js), con todos sus gastos en su fecha.
- * Los saldos quedan como en la app de origen. Con `fijos`, el grupo es de tipo Casa y esos gastos se siguen
- * apuntando solos desde el último (los de importe variable, cuando alguien diga cuánto han sido).
+ * Los saldos quedan como en la app de origen. `tipo` lo elige quien importa (Viaje o Casa). En Casa, los `fijos`
+ * se siguen apuntando solos desde el último (los de importe variable, cuando alguien diga cuánto han sido).
  * @param {{ origen: string, nombre: string, moneda: string, personas: string[], gastos: any[] }} b el borrador
- * @param {{ yo: string, fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
+ * @param {{ yo: string, tipo?: 'viaje'|'casa', fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
  * @returns {string} el id del grupo
  */
-export function importaGrupo(b, { yo, fijos = [], avatar = null }) {
+export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null }) {
   const ahora = new Date().toISOString();
   const miembros = b.personas.map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: n === yo ? avatar : null }));
   const id = Object.fromEntries(miembros.map((m) => [m.nombre, m.id]));
@@ -613,7 +613,7 @@ export function importaGrupo(b, { yo, fijos = [], avatar = null }) {
     if (x.original) gasto.original = { moneda: x.original.moneda, importe: x.original.importe, cambio: x.original.cambio, fecha: null };
     g.gastos.push(gasto);
   }
-  if (fijos.length) {
+  if (tipo === 'casa' || fijos.length) {
     Object.assign(g, { tipo: 'casa', repetidos: [] });
     for (const f of fijos) {
       const participantes = Object.keys(f.partes).map((n) => id[n]);

@@ -604,7 +604,7 @@ function muestraBorrador(b) {
   const fijos = buscaFijos(b);
   const mio = (A.ajuste('miNombre') ?? '').trim().toLowerCase();
   const yo = b.personas.find((n) => mio && n.toLowerCase() === mio) ?? null;
-  pintaImportar({ paso: 'vista', borrador: b, fijos, marcados: new Set(fijos.map((_, i) => i)), yo });
+  pintaImportar({ paso: 'vista', borrador: b, fijos, marcados: new Set(fijos.map((_, i) => i)), tipo: fijos.length ? 'casa' : 'viaje', yo }); // con fijos a la vista, propone Casa
   hoja.scrollTop = 0;
 }
 
@@ -1412,6 +1412,12 @@ const acciones = {
     leeNombreImportar();
     repintaConScroll(hojaImportar(M));
   },
+  // Viaje o Casa: decide qué funciones tendrá el Triki al añadir gastos. Los fijos solo van con Casa.
+  'imp-tipo': (v) => {
+    M.tipo = v === 'casa' ? 'casa' : 'viaje';
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
   'imp-atras': () => pintaImportar({ paso: 'elige', tricount: hayTricount() }),
   // Pegar el enlace de Tricount del portapapeles y traerlo directamente.
   'imp-pegar': async () => {
@@ -1427,8 +1433,8 @@ const acciones = {
       M.falta = true;
       return repintaConScroll(hojaImportar(M));
     }
-    const fijos = M.fijos.filter((_, i) => M.marcados.has(i));
-    const gid = A.importaGrupo(M.borrador, { yo: M.yo, fijos, avatar: A.ajuste('miAvatar') ?? null });
+    const fijos = M.tipo === 'casa' ? M.fijos.filter((_, i) => M.marcados.has(i)) : [];
+    const gid = A.importaGrupo(M.borrador, { yo: M.yo, tipo: M.tipo, fijos, avatar: A.ajuste('miAvatar') ?? null });
     M = null;
     cierraHoja();
     abreGrupo(gid);

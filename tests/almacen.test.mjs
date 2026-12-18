@@ -333,4 +333,8 @@ test('importar: el Triki sale con los saldos de la app de origen, quien importa 
   // Al guardarlo y volver a leerlo (limpieza) no se pierde nada.
   const sinFijos = A.grupo(A.importaGrupo(I.deSplitwise(readFileSync(new URL('./datos/splitwise-ejemplo.csv', import.meta.url), 'utf8')), { yo: 'Carla' }));
   assert.equal(sinFijos.tipo, undefined);
+  // Casa elegido a mano, sin fijos: tipo Casa con la lista de repetidos vacía.
+  const casa = A.grupo(A.importaGrupo(I.deSplitwise(readFileSync(new URL('./datos/splitwise-ejemplo.csv', import.meta.url), 'utf8')), { yo: 'Carla', tipo: 'casa' }));
+  assert.equal(casa.tipo, 'casa');
+  assert.deepEqual(casa.repetidos, []);
 });

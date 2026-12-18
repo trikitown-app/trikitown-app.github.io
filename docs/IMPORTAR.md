@@ -24,12 +24,19 @@ Tricount no tiene una API pública. La función usa la misma que su app para abr
   - las filas de Splitwise en otra moneda, porque el CSV no trae el cambio;
   - las filas que no cambian ningún saldo.
 
+## Viaje o Casa
+
+En la vista previa se elige el tipo de Triki, con las mismas dos tarjetas que en «Nuevo grupo». Así, al añadir gastos después, el Triki tiene las funciones que tocan (en Casa, la fila «Se repite»).
+
+- Si se encuentran gastos fijos, se propone **Casa**; si no, **Viaje o plan**.
+- Los gastos fijos solo se enseñan (y se crean) con Casa. Con Viaje se avisa de que parece un piso.
+
 ## Gastos fijos
 
 `buscaFijos` busca conceptos que se repiten (sin el mes ni el año: «Alquiler marzo» = «Alquiler abril»). Hacen falta 3 o más veces, cada semana o cada mes, con regularidad.
 
 - Los que encuentra salen marcados en la vista previa.
-- Si se deja alguno marcado, el Triki es de tipo **Casa**. Las reglas empiezan a contar desde hoy, así que no se apuntan meses atrasados.
+- Con Casa elegido, los marcados se apuntan solos. Las reglas empiezan a contar desde hoy, así que no se apuntan meses atrasados.
 - Si el importe cambia más de un 3 % entre veces, el fijo se marca como **variable** (por ejemplo, la luz).
 
 ## Pruebas

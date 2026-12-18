@@ -5,11 +5,12 @@ import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.18';
 import { textoCorto } from '../../domain/repetir.js?v=0.9.18';
 import { rango } from '../../lib/fechas.js?v=0.9.18';
 import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.18';
+import { tarjetasTipo } from './inicio.js?v=0.9.18';
 
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
 /**
- * @param {{ paso: 'elige'|'leyendo'|'vista', tricount?: boolean, enlace?: string, error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, yo?: string|null, falta?: boolean }} M
+ * @param {{ paso: 'elige'|'leyendo'|'vista', tricount?: boolean, enlace?: string, error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, tipo?: 'viaje'|'casa', yo?: string|null, falta?: boolean }} M
  */
 export function hojaImportar(M) {
   if (M.paso === 'leyendo') {
@@ -64,8 +65,12 @@ function vista(M) {
       <div class="sec">Saldos, como en ${NOMBRES[b.origen] ?? 'la otra app'}</div>
       <div class="card">${saldos}</div>
 
-      ${fijos ? `<div class="sec">Parecen gastos fijos</div>
-      <p class="mut peq">Márcalos y el Triki será de tipo Casa: se apuntarán solos a partir de ahora.</p>
+      <div class="sec">¿Qué tipo de Triki es?</div>
+      ${tarjetasTipo(M.tipo, 'imp-tipo')}
+      <p class="mut peq">${M.tipo === 'casa' ? 'Para gastos que se repiten: al añadir un gasto podrás marcar que se repite cada mes.' : 'Para un viaje o un plan que se cierra al acabar.'}${(M.fijos ?? []).length ? (M.tipo === 'casa' ? '' : ' Hemos visto gastos que se repiten: si es un piso, elige Casa.') : ''}</p>
+
+      ${fijos && M.tipo === 'casa' ? `<div class="sec">Parecen gastos fijos</div>
+      <p class="mut peq">Los que marques se apuntarán solos a partir de ahora.</p>
       <div class="card fijos">${fijos}</div>` : ''}
 
       ${b.avisos.length ? `<div class="imp-avisos">${b.avisos.map((a) => `<p class="mut peq">${esc(a)}</p>`).join('')}</div>` : ''}
