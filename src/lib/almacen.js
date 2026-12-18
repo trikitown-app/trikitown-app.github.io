@@ -598,6 +598,7 @@ export function importaGrupo(b, { yo, fijos = [], avatar = null }) {
     id: nuevoId(), nombre: String(b.nombre).trim().slice(0, 60) || 'Grupo importado', codigo: codigoNuevo(), moneda: monedaValida(b.moneda),
     creado: ahora, creador: yoId, yo: yoId, miembros, gastos: [], pagados: [], historial: [],
   };
+  if (b.icono) g.icono = b.icono;
   for (const x of b.gastos) {
     const participantes = Object.keys(x.partes).map((n) => id[n]);
     if (x.tipo === 'pago') {

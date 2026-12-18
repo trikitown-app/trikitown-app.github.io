@@ -34,6 +34,7 @@ function recorta(reg: any) {
   return {
     title: reg.title ?? '',
     currency: reg.currency ?? null,
+    emoji: reg.emoji ?? null,
     memberships: (reg.memberships ?? []).map(socio),
     all_registry_entry: (reg.all_registry_entry ?? []).map((e: any) => {
       const x = e?.RegistryEntry ?? e;

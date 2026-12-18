@@ -152,7 +152,8 @@ export function deTricount(json) {
   }
   if (raros) avisos.push(raros === 1 ? '1 apunte no se pudo leer y no se trae.' : `${raros} apuntes no se pudieron leer y no se traen.`);
   if (entradas.some((x) => String(x.type_transaction).toUpperCase() === 'INCOME')) avisos.push('Los ingresos se traen como lo que cada uno adelantó a quien cobró: los saldos son los mismos.');
-  return ordena({ origen: 'tricount', nombre: nombreLimpio(reg.title) || 'Tricount', moneda, personas: nombres, gastos, avisos });
+  const icono = typeof reg.emoji === 'string' && /\p{Extended_Pictographic}/u.test(reg.emoji) ? [...reg.emoji].slice(0, 4).join('') : null;
+  return ordena({ origen: 'tricount', nombre: nombreLimpio(reg.title) || 'Tricount', moneda, personas: nombres, gastos, avisos, ...(icono ? { icono } : {}) });
 }
 
 // ---------- Splitwise ----------
