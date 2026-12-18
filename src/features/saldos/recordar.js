@@ -3,11 +3,11 @@
 // el importe bien grande, que es lo que una vista previa de enlace no puede enseñar desde GitHub Pages.
 // Lleva siempre los colores oscuros de la marca, aunque la app esté en modo claro: es una pieza de TrikiTown.
 // Detrás de la tarjeta, en un carrusel, las imágenes del elefante con el mismo importe; al acabar vuelve la primera.
-import * as A from '../../lib/almacen.js?v=0.9.18';
-import { formato } from '../../domain/dinero.js?v=0.9.18';
-import { esc } from '../../ui/html.js?v=0.9.18';
-import { ESCENAS } from './elefantes.js?v=0.9.18';
-import { txt } from '../../lib/idioma.js?v=0.9.18';
+import * as A from '../../lib/almacen.js?v=0.9.19';
+import { formato } from '../../domain/dinero.js?v=0.9.19';
+import { esc } from '../../ui/html.js?v=0.9.19';
+import { ESCENAS } from './elefantes.js?v=0.9.19';
+import { txt } from '../../lib/idioma.js?v=0.9.19';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080
