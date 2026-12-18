@@ -58,7 +58,8 @@ Deno.serve(async (req) => {
 
   const instalacion = crypto.randomUUID();
   const cabeceras: Record<string, string> = {
-    'User-Agent': 'com.bunq.tricount.android:RELEASE:7.0.7:3174:ANDROID:13:C',
+    // bunq rechaza la sesión con versiones de su app que ya no admite («Invalid client request»): si pasa, subir esta.
+    'User-Agent': 'com.bunq.tricount.android:RELEASE:14.8.1:14080100:ANDROID:14:C',
     'app-id': instalacion,
     'X-Bunq-Client-Request-Id': crypto.randomUUID(),
     'Content-Type': 'application/json',
@@ -69,10 +70,10 @@ Deno.serve(async (req) => {
       headers: cabeceras,
       body: JSON.stringify({ app_installation_uuid: instalacion, client_public_key: await clavePem(), device_description: 'Android' }),
     });
-    if (!sesion.ok) return responde({ error: 'tricount', paso: 'sesion', estado: sesion.status }, 502);
+    if (!sesion.ok) return responde({ error: 'tricount', paso: 'sesion', estado: sesion.status, detalle: (await sesion.text()).slice(0, 300) }, 502);
     const datos = (await sesion.json())?.Response ?? [];
     const token = datos.find((x: any) => x.Token)?.Token?.token;
-    const usuario = datos.find((x: any) => x.UserPerson)?.UserPerson?.id;
+    const usuario = datos.map((x: any) => (x.UserPerson ?? x.UserRegistryAnonymous ?? x.UserCompany ?? x.UserApiKey)?.id).find(Boolean);
     if (!token || !usuario) return responde({ error: 'tricount', paso: 'sesion' }, 502);
 
     const r = await fetch(`${BASE}/v1/user/${usuario}/registry?public_identifier_token=${encodeURIComponent(clave)}`, {
