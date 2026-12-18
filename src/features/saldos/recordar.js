@@ -2,9 +2,11 @@
 // La tarjeta es una imagen cuadrada que se comparte junto al texto: en WhatsApp llega como foto con
 // el importe bien grande, que es lo que una vista previa de enlace no puede enseñar desde GitHub Pages.
 // Lleva siempre los colores oscuros de la marca, aunque la app esté en modo claro: es una pieza de TrikiTown.
-import * as A from '../../lib/almacen.js?v=0.9.12';
-import { formato } from '../../domain/dinero.js?v=0.9.12';
-import { esc } from '../../ui/html.js?v=0.9.12';
+// Detrás de la tarjeta, en un carrusel, las imágenes del elefante con el mismo importe; al acabar vuelve la primera.
+import * as A from '../../lib/almacen.js?v=0.9.13';
+import { formato } from '../../domain/dinero.js?v=0.9.13';
+import { esc } from '../../ui/html.js?v=0.9.13';
+import { ESCENAS } from './elefantes.js?v=0.9.13';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080
@@ -34,10 +36,15 @@ export function hojaRecordar(g, p, nivel, texto) {
   const deudor = A.miembro(g, p.de).nombre;
   return `<div class="grab"></div><h1>Recordar a ${esc(deudor)}</h1>
     <p class="mut peq">${EXPLICA[nivel]}</p>
-    <div class="lienzo"><canvas id="tarjeta-deuda" role="img" aria-label="Tarjeta: ${esc(deudor)} debe ${esc(formato(p.importe))}"></canvas></div>
+    <div class="carrusel" id="rec-carrusel" aria-label="Imagen que se envía: desliza para elegir otra">
+      <div class="lienzo"><canvas id="tarjeta-deuda" role="img" aria-label="Tarjeta: ${esc(deudor)} debe ${esc(formato(p.importe))}"></canvas></div>
+      ${ESCENAS.map((e, i) => `<div class="lienzo"><canvas class="tarjeta-elefante" data-i="${i}" role="img" aria-label="${esc(e.nombre)}: ${esc(formato(p.importe))}"></canvas></div>`).join('')}
+      <div class="lienzo" aria-hidden="true"><canvas id="tarjeta-vuelta"></canvas></div>
+    </div>
+    <div class="puntos" id="rec-puntos" aria-hidden="true">${['', ...ESCENAS].map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
     <div class="card mensaje" id="rec-texto">${esc(texto).replace(/\n/g, '<br>')}</div>
     <button class="enlace" data-a="rec-otra">Otra frase</button>
-    <div class="botones"><button class="btn pri" data-a="rec-enviar">Enviar con la tarjeta</button><button class="btn fijo" data-a="rec-solo">Solo texto</button></div>`;
+    <div class="botones"><button class="btn pri" data-a="rec-enviar">Enviar con la imagen</button><button class="btn fijo" data-a="rec-solo">Solo texto</button></div>`;
 }
 
 /** Cambia el mensaje de la hoja sin volver a dibujar la tarjeta. */
