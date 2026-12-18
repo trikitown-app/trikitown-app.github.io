@@ -43,7 +43,7 @@ import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './fea
 import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.17';
 import * as N from './lib/nube.js?v=0.9.17';
 import * as U from './lib/uso.js?v=0.9.17';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.17';
+import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo } from './lib/plataforma.js?v=0.9.17';
 import { resumenWidgets } from './domain/widgets.js?v=0.9.17';
 import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.17';
 import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.17';
@@ -600,7 +600,7 @@ function leeNombreImportar() {
 }
 /** Enseña cómo quedará el grupo traído. Si el nombre de alguien coincide con el mío, ya sé quién soy. */
 function muestraBorrador(b) {
-  if (!b.personas.length || !b.gastos.length) return pintaImportar({ paso: 'elige', error: 'Ese grupo no tiene gastos que traer' });
+  if (!b.personas.length || !b.gastos.length) return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: 'Ese grupo no tiene gastos que traer' });
   const fijos = buscaFijos(b);
   const mio = (A.ajuste('miNombre') ?? '').trim().toLowerCase();
   const yo = b.personas.find((n) => mio && n.toLowerCase() === mio) ?? null;
@@ -1379,23 +1379,24 @@ const acciones = {
   // Traer un grupo de Tricount o Splitwise: vista previa, quién eres y fijos que parece haber.
   importar: () => {
     pintaMenuMas(false);
-    M = { paso: 'elige' };
+    M = { paso: 'elige', tricount: hayTricount() };
     abreHoja(hojaImportar(M));
   },
   'imp-tricount': async () => {
-    const clave = claveTricount($('#imp-enlace').value);
-    if (!clave) return pintaImportar({ paso: 'elige', error: 'Pega el enlace de Tricount completo (tricount.com/…)' });
+    const enlace = $('#imp-enlace').value;
+    const clave = claveTricount(enlace);
+    if (!clave) return pintaImportar({ paso: 'elige', tricount: hayTricount(), enlace, error: 'Pega el enlace de Tricount completo (tricount.com/…)' });
     pintaImportar({ paso: 'leyendo' });
-    const r = await N.leeTricount(clave);
+    const r = hayTricount() ? await leeTricountNativo(clave) : await N.leeTricount(clave);
     if (!M || M.paso !== 'leyendo') return; // cerró la hoja mientras tanto
     if (r.error) {
       const textos = { 'no-existe': 'Ese enlace de Tricount no existe o ya no está compartido', red: 'Sin conexión. Prueba otra vez cuando tengas red', tricount: 'Tricount no responde ahora. Prueba más tarde o usa Splitwise' };
-      return pintaImportar({ paso: 'elige', error: textos[r.error] ?? textos.tricount });
+      return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: textos[r.error] ?? textos.tricount });
     }
     try {
       muestraBorrador(deTricount(r));
     } catch {
-      pintaImportar({ paso: 'elige', error: 'No hemos podido leer ese grupo de Tricount' });
+      pintaImportar({ paso: 'elige', tricount: hayTricount(), error: 'No hemos podido leer ese grupo de Tricount' });
     }
   },
   'imp-yo': (v) => {
@@ -1411,7 +1412,15 @@ const acciones = {
     leeNombreImportar();
     repintaConScroll(hojaImportar(M));
   },
-  'imp-atras': () => pintaImportar({ paso: 'elige' }),
+  'imp-atras': () => pintaImportar({ paso: 'elige', tricount: hayTricount() }),
+  // Pegar el enlace de Tricount del portapapeles y traerlo directamente.
+  'imp-pegar': async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch { /* sin permiso: que lo pegue a mano */ }
+    if (!t) return $('#imp-enlace')?.focus();
+    $('#imp-enlace').value = t.trim();
+    acciones['imp-tricount']();
+  },
   'imp-crear': () => {
     leeNombreImportar();
     if (!M.yo) {
@@ -2296,11 +2305,11 @@ document.addEventListener('change', async (ev) => {
   const archivo = ev.target.files?.[0];
   ev.target.value = '';
   if (!archivo) return;
-  if (archivo.size > 5_000_000) return pintaImportar({ paso: 'elige', error: 'Ese fichero es demasiado grande' });
+  if (archivo.size > 5_000_000) return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: 'Ese fichero es demasiado grande' });
   try {
     muestraBorrador(deSplitwise(await archivo.text(), nombreDeFichero(archivo.name)));
   } catch {
-    pintaImportar({ paso: 'elige', error: 'Ese fichero no parece un CSV de Splitwise. Expórtalo desde el grupo, en Splitwise.' });
+    pintaImportar({ paso: 'elige', tricount: hayTricount(), error: 'Ese fichero no parece un CSV de Splitwise. Expórtalo desde el grupo, en Splitwise.' });
   }
 });
 

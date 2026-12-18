@@ -6,8 +6,10 @@ En Inicio, el + › **Traer de otra app**. Se trae la gente, los gastos con su f
 
 | App | Qué hace la persona | Qué se lee |
 |---|---|---|
-| **Tricount** | Grupo › Compartir › Copiar enlace, y lo pega | La función `importa-tricount` (Supabase) abre el enlace igual que la app de Tricount. Devuelve las personas, quién pagó, la parte de cada uno, la moneda original y el cambio, la categoría, los reembolsos y los ingresos |
+| **Tricount** (solo app de iPhone) | Grupo › Compartir › Copiar enlace, y lo pega | La app de iPhone (`ios/TrikiTown/Tricount.swift`, puente `tricount`) abre el enlace desde el propio móvil, igual que la app de Tricount. Devuelve las personas, quién pagó, la parte de cada uno, la moneda original y el cambio, la categoría, los reembolsos y los ingresos |
 | **Splitwise** | Grupo › Ajustes › Exportar como hoja de cálculo, y sube el CSV | Columnas `Date, Description, Category, Cost, Currency` y una por persona con lo que gana o pierde en cada fila |
+
+Tricount no deja entrar desde servidores: desde Supabase responde «Invalid client request» (probado el 18-dic-2026; desde otra máquina, el mismo código funciona). Por eso se lee desde el iPhone, y en la web y Android se ofrece Splitwise. La función `importa-tricount` se queda en `supabase/functions` por si Tricount lo abre o se usa otro intermediario.
 
 Tricount no tiene una API pública. La función usa la misma que su app para abrir un enlace compartido, con una sesión anónima y sin la cuenta de nadie. Si Tricount la cambia, la app dice «Tricount no responde» y propone Splitwise. La función no guarda nada y solo devuelve los campos que se usan.
 

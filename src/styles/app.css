@@ -1145,3 +1145,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .imp-avisos { margin-top: 8px; display: grid; gap: 4px; }
 .chip .av { margin-left: -8px; }
 .imp-origen .btn { gap: 8px; }
+
+.imp-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
+.imp-pasos li { counter-increment: paso; display: flex; gap: 10px; align-items: center; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.imp-pasos li::before { content: counter(paso); flex: none; width: 22px; height: 22px; border-radius: 11px; background: var(--chip); display: grid; place-items: center; font-weight: 700; font-size: 12px; }

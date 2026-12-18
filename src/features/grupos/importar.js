@@ -9,7 +9,7 @@ import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.17';
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
 /**
- * @param {{ paso: 'elige'|'leyendo'|'vista', error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, yo?: string|null, falta?: boolean }} M
+ * @param {{ paso: 'elige'|'leyendo'|'vista', tricount?: boolean, enlace?: string, error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, yo?: string|null, falta?: boolean }} M
  */
 export function hojaImportar(M) {
   if (M.paso === 'leyendo') {
@@ -17,16 +17,23 @@ export function hojaImportar(M) {
       <div class="card aire centro imp-leyendo" role="status"><div class="t">Leyendo el grupo…</div><p class="mut peq">Un momento: estamos trayendo la gente y los gastos.</p></div>`;
   }
   if (M.paso === 'vista') return vista(M);
+  const pasos = (lista) => `<ol class="imp-pasos">${lista.map((p) => `<li><span>${p}</span></li>`).join('')}</ol>`;
+  const tricount = M.tricount
+    ? `${pasos(['Abre el grupo en Tricount', 'Toca <b>Compartir</b> › <b>Copiar enlace</b>', 'Vuelve aquí y pégalo'])}
+      <button class="btn pri" data-a="imp-pegar">${icono(I.enlace)}Pegar el enlace y traer</button>
+      <input class="inp" id="imp-enlace" aria-label="Enlace de Tricount" placeholder="o escríbelo: tricount.com/…" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(M.enlace ?? '')}">
+      <button class="btn" data-a="imp-tricount">Traer</button>`
+    : '<p class="mut peq">Se trae desde la app de TrikiTown para iPhone: Tricount no deja leer sus grupos desde el navegador.</p>';
   return `<div class="grab"></div><h1>Traer un grupo</h1>
-    <p class="mut peq">Trae un grupo de otra app con su gente, sus gastos y sus saldos tal cual. No se borra nada allí.</p>
+    <p class="mut peq">Con su gente, sus gastos y los saldos tal cual. En la otra app no se borra nada.</p>
     <div class="card imp-origen">
-      <div class="imp-cab"><span class="imp-logo tc" aria-hidden="true">T</span><div><div class="t">Tricount</div><p class="mut peq">En Tricount: el grupo › Compartir › Copiar enlace.</p></div></div>
-      <input class="inp" id="imp-enlace" aria-label="Enlace de Tricount" placeholder="https://tricount.com/…" autocapitalize="off" autocomplete="off" spellcheck="false">
-      <button class="btn pri" data-a="imp-tricount">Traer de Tricount</button>
+      <div class="imp-cab"><span class="imp-logo tc" aria-hidden="true">T</span><div><div class="t">Tricount</div><p class="mut peq">Con el enlace del grupo</p></div></div>
+      ${tricount}
     </div>
     <div class="card imp-origen">
-      <div class="imp-cab"><span class="imp-logo sw" aria-hidden="true">S</span><div><div class="t">Splitwise</div><p class="mut peq">En Splitwise: el grupo › Ajustes › Exportar como hoja de cálculo. Te llega un fichero CSV.</p></div></div>
-      <label class="btn">${icono(I.clip)}Elegir el fichero CSV<input type="file" accept=".csv,text/csv,text/plain" id="imp-csv" class="oculto"></label>
+      <div class="imp-cab"><span class="imp-logo sw" aria-hidden="true">S</span><div><div class="t">Splitwise</div><p class="mut peq">Con el fichero que exporta</p></div></div>
+      ${pasos(['Abre el grupo en Splitwise', 'Toca <b>Ajustes</b> › <b>Exportar como hoja de cálculo</b>', 'Guárdalo en Archivos y elígelo aquí'])}
+      <label class="btn">${icono(I.clip)}Elegir el fichero<input type="file" accept=".csv,text/csv,text/plain" id="imp-csv" class="oculto"></label>
     </div>
     ${M.error ? `<p class="ng-error" role="alert">${esc(M.error)}</p>` : ''}`;
 }
