@@ -74,8 +74,13 @@ const suave = (a, b, v) => {
 };
 
 // El óvalo libre: rodea «Tu saldo», la cifra y la línea del total, medido en la pantalla (se adapta al largo del importe).
+// Al bajar, la cifra sube a la cabecera (ui/saldo-arriba.js) pero el hueco se queda donde estaba, con el cielo:
+// se mide arriba del todo y, ya bajada la lista, se reutiliza; si no hay medida, se mide sin la cifra.
+let guardado = { c: null, h: null };
 function hueco(c) {
-  const textos = c.parentElement?.querySelectorAll('.heroe > :not(.acciones)');
+  const bajada = (c.parentElement?.scrollTop ?? 0) > 1;
+  if (bajada && guardado.c === c) return guardado.h;
+  const textos = c.parentElement?.querySelectorAll(`.heroe > :not(.acciones)${bajada ? ':not(.saldo)' : ''}`);
   if (!textos?.length) return null;
   const base = c.getBoundingClientRect();
   let iz = Infinity, de = -Infinity, ar = Infinity, ab = -Infinity;
@@ -89,7 +94,9 @@ function hueco(c) {
     iz = Math.min(iz, t.left); de = Math.max(de, t.right); ar = Math.min(ar, b.top); ab = Math.max(ab, b.bottom);
   }
   if (iz === Infinity) return null;
-  return { cx: (iz + de) / 2 - base.left, cy: (ar + ab) / 2 - base.top, rx: (de - iz) / 2 + MARGEN_X, ry: (ab - ar) / 2 + MARGEN_Y };
+  const h = { cx: (iz + de) / 2 - base.left, cy: (ar + ab) / 2 - base.top, rx: (de - iz) / 2 + MARGEN_X, ry: (ab - ar) / 2 + MARGEN_Y };
+  if (!bajada) guardado = { c, h };
+  return h;
 }
 
 function pinta(t) {

@@ -74,5 +74,5 @@ export const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 /** Un importe ya formateado ("+1.234,56 €") con los céntimos y el € más pequeños. */
 export const partido = (texto) => {
   const i = texto.indexOf(',');
-  return i < 0 ? esc(texto) : `${esc(texto.slice(0, i))}<small>${esc(texto.slice(i))}</small>`;
+  return i < 0 ? esc(texto) : `<span>${esc(texto.slice(0, i))}</span><small>${esc(texto.slice(i))}<i></i></small>`;
 };

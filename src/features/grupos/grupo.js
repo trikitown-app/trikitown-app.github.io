@@ -1,16 +1,16 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.15';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.15';
-import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.15';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.15';
-import { tabGastos } from '../gastos/lista.js?v=0.9.15';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.15';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.15';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.15';
-import * as A from '../../lib/almacen.js?v=0.9.15';
-import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.15';
-import { misPaises } from './mapa.js?v=0.9.15';
-import { etiquetas } from './inicio.js?v=0.9.15';
+import { rango } from '../../lib/fechas.js?v=0.9.16';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.16';
+import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.16';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.16';
+import { tabGastos } from '../gastos/lista.js?v=0.9.16';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.16';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.16';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.16';
+import * as A from '../../lib/almacen.js?v=0.9.16';
+import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.16';
+import { misPaises } from './mapa.js?v=0.9.16';
+import { etiquetas } from './inicio.js?v=0.9.16';
 
 const PESTANAS = [
   ['gastos', 'Gastos', I.gastos, tabGastos],
@@ -27,7 +27,7 @@ export function pintaGrupo(g, k, V) {
   const pendientes = k.vivos.some((x) => x.revision);
   const cabecera = V.pestana === 'gastos'
     ? `<div class="centro heroe"><div class="peq t mut">${mio ? 'Tu saldo' : 'Estás en paz'}</div>
-        <div class="big saldo halo ${cls(mio)}" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
+        <div class="big saldo halo ${cls(mio)}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
         <div class="mut peq">Total del grupo ${formato(k.total)} · Tu parte ${formato(k.parte[g.yo] ?? 0)}</div>
         <div class="acciones">
           <button data-a="buscar" aria-expanded="${V.buscando || V.q ? 'true' : 'false'}"><span>${icono(I.buscar)}</span>Buscar</button>
@@ -35,9 +35,11 @@ export function pintaGrupo(g, k, V) {
           <button data-a="persona" data-v="${g.yo}" aria-label="Yo: mi ficha"><span>${icono(I.persona)}</span>Yo</button>
         </div></div>`
     : `<h1 class="titulo">${titulo}</h1>`;
-  return `<div class="scroll con-nav${V.pestana === 'gastos' ? ' con-cielo' : ''}">
-      ${V.pestana === 'gastos' ? '<canvas class="cielo" aria-hidden="true"></canvas>' : ''}
-      <div class="fila"><button class="round" data-a="atras" aria-label="Volver a inicio">${icono(I.atras)}</button><div class="g"><h1>${esc(g.nombre)}</h1><div class="mut">${etiquetas(g)}${sub}</div></div><button class="round" data-a="opciones" aria-label="Opciones del grupo">${icono(I.opciones)}</button><button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div>
+  const gastos = V.pestana === 'gastos';
+  // En Gastos, al bajar, la cifra del saldo sube y se posa en la cabecera (SPEC 3.2, ui/saldo-arriba.js).
+  return `<div class="scroll con-nav${gastos ? ' con-cielo con-viaja' : ''}">
+      ${gastos ? '<canvas class="cielo" aria-hidden="true"></canvas><div class="velo" aria-hidden="true"><i></i></div>' : ''}
+      <div class="fila cab"><button class="round" data-a="atras" aria-label="Volver a inicio">${icono(I.atras)}</button><div class="g"><h1>${esc(g.nombre)}</h1><div class="mut">${etiquetas(g)}${sub}</div></div>${gastos ? `<button class="saldo-mini ${cls(mio)}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" aria-label="Volver arriba" tabindex="-1">${esc(conSigno(mio))}</button>` : ''}<button class="round" data-a="opciones" aria-label="Opciones del grupo">${icono(I.opciones)}</button><button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div>
       ${V.pestana === 'gastos' ? aviso(g) : ''}
       ${cabecera}
       ${pinta(g, k, V)}

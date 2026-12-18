@@ -47,6 +47,7 @@
   --lh-body: 1.31;                        /* 21/16, el interlineado de Body en tamaño «Pequeño» */
   /* Cifras grandes: sin nivel de Apple; espaciado neutro. */
   --fs-balance: 52px; --fs-big: 44px; --ls-balance: 0px; --ls-big: 0px;
+  --fs-saldo-arriba: 19px; /* el saldo posado en la cabecera al bajar por Gastos (SPEC 3.2) */
   --fs-saldo-fino: 40px; --fs-centimos: 22px; --ls-saldo-fino: 0px; --ls-centimos: 0px; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
   --fs-logo: 19px; --ls-logo: -0.0316em; /* -0,6 px a 19 px, proporcional a otros tamaños */
 
@@ -108,6 +109,7 @@
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);  /* paneles y pantallas, curva de iOS */
   --t-tab: 320ms; --tab-shift: 22px;            /* cambio de pestaña */
   --t-menu: 180ms;                              /* menú corto que se despliega desde su botón */
+  --t-iman: 420ms; --t-arriba: 520ms; --freno-saldo: 26px; --blur-velo: 14px; /* saldo arriba al bajar (SPEC 3.2): soltar a medias, volver arriba, frenada y cristal bajo la cabecera */
   --t-press: 150ms; --t-toast: 300ms; --t-screen: 380ms; --t-pill: 400ms;
   --t-sheet: 420ms; --t-enter: 450ms; --t-count: 650ms; --t-bars: 800ms;
   --t-row: 400ms; --t-bubble: 500ms; --t-swipe: 250ms;

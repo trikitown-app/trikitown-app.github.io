@@ -385,6 +385,7 @@ p.tk-fila:active { transform: none; }
 /* La pantalla, a toda la altura y en dos bloques (SPEC 3.30, 18/12/2026, opción D de prototype/ticket-pantalla/):
    el del ticket se desplaza por dentro; la bandeja, debajo, no lo tapa nunca. El panel ya no se desplaza. */
 #hoja:has(> .tk) { height: 100%; overflow: hidden; }
+#hoja:has(> .tk) > .grab { visibility: hidden; } /* sin asa: de aquí solo se sale con la flecha */
 .tk { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .tk-sello { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 0; color: var(--c); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; }
 .tk-sello > span { display: flex; font-weight: 700; }
@@ -818,6 +819,43 @@ p.tk-fila:active { transform: none; }
 .heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 500; letter-spacing: var(--ls-saldo-fino); margin: 2px 0 4px; }
 .heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: var(--ls-centimos); font-weight: 500; }
 .acciones { display: flex; justify-content: center; gap: 28px; margin-top: 14px; }
+/* Saldo arriba al bajar (SPEC 3.2, ui/saldo-arriba.js). La cabecera y la cifra se pegan arriba con `sticky`, que mueve
+   el propio scroll del iPhone sin retraso. Para que la cifra pueda pegarse fuera de su bloque, .heroe no hace caja
+   (`contents`) y sus piezas van directamente en la lista: los márgenes devuelven las distancias que tenían dentro. */
+.con-viaja .heroe { display: contents; }
+.con-viaja .heroe > * { animation: inherit; } /* la entrada escalonada de .heroe pasa a cada pieza */
+.con-viaja .heroe > :first-child { margin-top: 4px; }
+.con-viaja .heroe .big.saldo { margin: calc(2px - var(--gap)) 0 4px; position: sticky; z-index: 4; will-change: transform; }
+.con-viaja .heroe .saldo + * { margin-top: calc(-1 * var(--gap)); }
+.con-viaja .heroe .acciones { margin-top: calc(14px - var(--gap)); }
+.con-viaja .heroe .saldo > span, .con-viaja .heroe .saldo > small { display: inline-block; will-change: transform; }
+.con-viaja .heroe .saldo > small { position: relative; }
+.saldo small > i { display: inline-block; width: 0; height: 0; } /* marca la línea de la cifra, para que los céntimos crezcan sobre ella */
+/* Solo la cifra recibe toques: su bloque ocupa todo el ancho y, de paso, no tapa los botones de la cabecera. */
+.con-viaja .heroe .saldo { pointer-events: none; }
+.con-viaja .heroe .saldo > * { pointer-events: auto; }
+.con-viaja.posado .heroe .saldo > * { cursor: pointer; }
+.con-viaja > .fila.cab { position: sticky; top: 0; z-index: 3; } /* `top` cuenta desde el relleno de la lista, que ya deja sitio a la isla */
+.con-viaja > .cab > .g { will-change: transform, opacity; }
+/* Cristal bajo la cabecera: aparece cuando la cifra llega, para que los gastos pasen por debajo sin mezclarse. */
+.con-viaja > .velo { position: sticky; top: 0; z-index: 2; height: 0; margin-bottom: calc(-1 * var(--gap)); pointer-events: none; }
+.con-viaja > .velo > i {
+  position: absolute; left: calc(-1 * var(--pad-screen)); right: calc(-1 * var(--pad-screen)); bottom: calc(-1 * var(--touch) - 34px);
+  height: 100vh; opacity: 0; /* desde muy arriba (lo que sobra queda fuera de la lista) hasta un poco por debajo de la cabecera */
+  background: linear-gradient(var(--bg) calc(100% - 34px), transparent);
+  -webkit-backdrop-filter: blur(var(--blur-velo)); backdrop-filter: blur(var(--blur-velo));
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+}
+/* Con movimiento reducido la cifra no viaja: se va con la lista y el saldo pequeño aparece en la cabecera. */
+.saldo-mini { display: none; }
+.con-viaja.quieto .heroe .big.saldo { position: static; z-index: auto; }
+.con-viaja.quieto .saldo-mini {
+  display: flex; align-items: center; position: absolute; left: 50%; top: 50%; translate: -50% -50%; min-height: var(--touch); padding: 0 8px; white-space: nowrap;
+  font-weight: 500; color: var(--c); opacity: 0; pointer-events: none; transition: opacity var(--t-press) ease;
+}
+.con-viaja.quieto > .cab > .g { transition: opacity var(--t-press) ease; }
+.con-viaja.quieto.posado .saldo-mini { opacity: 1; pointer-events: auto; }
+.con-viaja.quieto.posado > .cab > .g { opacity: 0; }
 .acciones button {
   display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: var(--accion); min-height: var(--touch);
   font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 500; transition: transform var(--t-press) var(--ease-out);
