@@ -29,3 +29,11 @@ test('todas las importaciones llevan la versión de index.html', () => {
 test('Ajustes enseña la misma versión', () => {
   assert.match(readFileSync(join(raiz, 'src/features/ajustes/ajustes.js'), 'utf8'), new RegExp(`VERSION = '${version}'`));
 });
+
+test('las páginas de privacidad piden sus estilos con la misma versión', () => {
+  for (const f of ['privacidad.html', 'privacy.html']) {
+    const v = [...readFileSync(join(raiz, f), 'utf8').matchAll(/\?v=([\d.]+)"/g)].map((m) => m[1]);
+    assert.ok(v.length, f);
+    assert.deepEqual([...new Set(v)], [version], f);
+  }
+});

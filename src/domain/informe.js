@@ -1,8 +1,8 @@
 // Informe de cierre del Triki (SPEC 3.14). Cálculo puro: sin red ni interfaz, con pruebas en tests/informe.test.mjs.
 // Todo en céntimos enteros. Los empates los gana quien va antes en el orden de miembros, para que el informe no cambie solo.
-import { partesDe } from './saldos.js?v=0.9.20';
-import { formato } from './dinero.js?v=0.9.20';
-import { txt, txtN } from '../lib/idioma.js?v=0.9.20';
+import { partesDe } from './saldos.js?v=0.9.21';
+import { formato } from './dinero.js?v=0.9.21';
+import { txt, txtN } from '../lib/idioma.js?v=0.9.21';
 
 /**
  * @typedef {{ concepto: string, importe: number, pagador: string, participantes: string[], fecha: string, cat: string }} GastoInforme

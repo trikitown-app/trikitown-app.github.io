@@ -1,12 +1,12 @@
 // Gastos fijos de los grupos «Casa o recurrente»: la fila «Se repite» de Nuevo gasto, la lista fina
 // de fijos arriba en Gastos y el panel para cambiar o dejar de repetir uno. Todo con desplegables.
-import * as A from '../../lib/almacen.js?v=0.9.20';
-import { formato } from '../../domain/dinero.js?v=0.9.20';
-import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.20';
-import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.20';
-import { esc } from '../../ui/html.js?v=0.9.20';
-import { txt } from '../../lib/idioma.js?v=0.9.20';
-import { simbolo } from '../../domain/monedas.js?v=0.9.20';
+import * as A from '../../lib/almacen.js?v=0.9.21';
+import { formato } from '../../domain/dinero.js?v=0.9.21';
+import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.21';
+import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.21';
+import { esc } from '../../ui/html.js?v=0.9.21';
+import { txt } from '../../lib/idioma.js?v=0.9.21';
+import { simbolo } from '../../domain/monedas.js?v=0.9.21';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
 export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), 'Internet', txt('Comunidad'), 'Netflix'];

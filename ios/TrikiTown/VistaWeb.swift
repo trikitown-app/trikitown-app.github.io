@@ -25,6 +25,7 @@ struct VistaWeb: UIViewRepresentable {
         let idiomas = (try? JSONSerialization.data(withJSONObject: Locale.preferredLanguages)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
         config.userContentController.addUserScript(WKUserScript(source: "window.trikiIdiomasMovil = \(idiomas);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
+        config.userContentController.add(Actualizador.comun, name: "actualizaciones") // interruptor de Ajustes (SPEC 3.33)
         #if DEBUG
         // Solo al probar: los errores de la página salen en el registro del simulador.
         let consola = """
@@ -51,6 +52,7 @@ struct VistaWeb: UIViewRepresentable {
         #endif
         Avisos.comun.web = web
         Widgets.comun.web = web
+        Actualizador.comun.web = web
         web.load(URLRequest(url: Self.inicio))
         return web
     }

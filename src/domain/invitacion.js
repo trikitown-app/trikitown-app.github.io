@@ -3,7 +3,7 @@
 // Todas en el tono «presión amistosa», el que eligió Luis el 16/12/2026.
 // Siempre dice quién invita y a qué grupo, y el enlace va solo en la última línea para que
 // WhatsApp lo convierta en una vista previa grande.
-import { txt, txtN } from '../lib/idioma.js?v=0.9.20';
+import { txt, txtN } from '../lib/idioma.js?v=0.9.21';
 
 /**
  * Cada frase lleva un tono fijo (`p-a`…`p-f`; solo letras y guiones, que es lo que el servidor guarda en ese campo), que es lo que se anota en las estadísticas de uso

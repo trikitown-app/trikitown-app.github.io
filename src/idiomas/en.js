@@ -1138,4 +1138,8 @@ export default {
   "Nuevo Triki, traer de otra app o unirme con enlace": "New Triki, bring one over from another app, or join with a link",
   "Traer de otra app": "Bring over from another app",
   "Grupo importado": "Imported group",
+  // ajustes.js: la app de iPhone se actualiza sola (SPEC 3.33)
+  "App": "App",
+  "Actualizar la app sola": "Update the app automatically",
+  "Las mejoras llegan solas al abrir la app. Las que necesitan algo nuevo del iPhone llegan con la App Store.": "Improvements arrive on their own when you open the app. The ones that need something new on the iPhone come through the App Store.",
 };
