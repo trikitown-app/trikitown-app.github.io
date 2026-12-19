@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.14';
-import { monedaValida } from '../domain/monedas.js?v=0.9.14';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION } from '../domain/saldos.js?v=0.9.14';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.14';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.22';
+import { monedaValida } from '../domain/monedas.js?v=0.9.22';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes } from '../domain/saldos.js?v=0.9.22';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.22';
 export { propuesta };
 
 /**
@@ -16,15 +16,16 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.14';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.14';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.14';
-import * as N from './nube.js?v=0.9.14';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.14';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.14';
-import { grupoDemo } from './demo.js?v=0.9.14';
-import { hoy } from './fechas.js?v=0.9.14';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.14';
+import { fusiona } from '../domain/fusion.js?v=0.9.22';
+import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.22';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.22';
+import * as N from './nube.js?v=0.9.22';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.22';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.22';
+import { grupoDemo } from './demo.js?v=0.9.22';
+import { hoy } from './fechas.js?v=0.9.22';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.22';
+import { txt } from './idioma.js?v=0.9.22';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -319,9 +320,9 @@ export const grupo = (id) => E.grupos.find((g) => g.id === id) ?? null;
 export const porCodigo = (codigo) => E.grupos.find((g) => g.codigo === codigo) ?? null;
 export const ajuste = (clave) => E.ajustes[clave];
 
-export const miembro = (g, id) => g.miembros.find((m) => m.id === id) ?? { id, nombre: 'Alguien', color: 1 };
+export const miembro = (g, id) => g.miembros.find((m) => m.id === id) ?? { id, nombre: txt('Alguien'), color: 1 };
 /** Nombre para mostrar: "Tú" si soy yo. */
-export const quien = (g, id) => (id === g.yo ? 'Tú' : miembro(g, id).nombre);
+export const quien = (g, id) => (id === g.yo ? txt('Tú') : miembro(g, id).nombre);
 /** Categoría efectiva de un gasto: la elegida a mano o la asignada automáticamente. */
 // La categoría automática se calcula del concepto al mostrar (SPEC 4, regla 6): si mejoran las reglas, mejoran los gastos
 // ya apuntados. `catIA` se sigue guardando para las versiones anteriores de la app.
@@ -578,6 +579,59 @@ export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, luga
   return g.id;
 }
 
+const ORIGENES = { tricount: 'Tricount', splitwise: 'Splitwise' };
+
+/**
+ * Crea un Triki con un grupo traído de otra app (ver domain/importa.js), con todos sus gastos en su fecha.
+ * Los saldos quedan como en la app de origen. `tipo` lo elige quien importa (Viaje o Casa). En Casa, los `fijos`
+ * se siguen apuntando solos desde el último (los de importe variable, cuando alguien diga cuánto han sido).
+ * @param {{ origen: string, nombre: string, moneda: string, personas: string[], gastos: any[] }} b el borrador
+ * @param {{ yo: string, tipo?: 'viaje'|'casa', fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
+ * @returns {string} el id del grupo
+ */
+export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null }) {
+  const ahora = new Date().toISOString();
+  const miembros = b.personas.map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: n === yo ? avatar : null }));
+  const id = Object.fromEntries(miembros.map((m) => [m.nombre, m.id]));
+  const orden = miembros.map((m) => m.id);
+  const yoId = id[yo] ?? miembros[0].id;
+  const g = {
+    id: nuevoId(), nombre: String(b.nombre).trim().slice(0, 60) || txt('Grupo importado'), codigo: codigoNuevo(), moneda: monedaValida(b.moneda),
+    creado: ahora, creador: yoId, yo: yoId, miembros, gastos: [], pagados: [], historial: [],
+  };
+  if (b.icono) g.icono = b.icono;
+  for (const x of b.gastos) {
+    const participantes = Object.keys(x.partes).map((n) => id[n]);
+    if (x.tipo === 'pago') {
+      g.gastos.push(nuevaSaldada({ id: nuevoId(), de: id[x.pagador], a: participantes[0], importe: x.importe, fecha: x.fecha, hora: ahora }));
+      continue;
+    }
+    const porId = Object.fromEntries(Object.entries(x.partes).map(([n, c]) => [id[n], c]));
+    const iguales = partes(x.importe, participantes, orden);
+    const mismas = participantes.every((p) => iguales[p] === porId[p]);
+    const gasto = { id: nuevoId(), concepto: x.concepto, importe: x.importe, pagador: id[x.pagador], participantes, fijos: mismas ? null : fijosValidos(x.importe, participantes, porId),
+      categoria: x.categoria in CATS ? x.categoria : 'otros', catIA: categoriaPorReglas(x.concepto), fecha: x.fecha, creado: ahora, modificado: ahora, editado: false, eliminado: false, revision: null };
+    if (x.original) gasto.original = { moneda: x.original.moneda, importe: x.original.importe, cambio: x.original.cambio, fecha: null };
+    g.gastos.push(gasto);
+  }
+  if (tipo === 'casa' || fijos.length) {
+    Object.assign(g, { tipo: 'casa', repetidos: [] });
+    for (const f of fijos) {
+      const participantes = Object.keys(f.partes).map((n) => id[n]);
+      const porId = Object.fromEntries(Object.entries(f.partes).map(([n, c]) => [id[n], c]));
+      const iguales = partes(f.importe, participantes, orden);
+      g.repetidos.push({ id: nuevoId(), concepto: f.concepto, importe: f.importe, variable: !!f.variable, cada: f.cada, unidad: f.unidad, dia: f.dia, desde: f.ultimo, hasta: f.ultimo > hoy() ? f.ultimo : hoy(), // solo los que lleguen a partir de hoy
+        pagador: id[f.pagador], participantes, fijos: participantes.every((p) => iguales[p] === porId[p]) ? null : fijosValidos(f.importe, participantes, porId),
+        categoria: f.categoria in CATS ? f.categoria : 'otros', activa: true, creado: ahora, modificado: ahora });
+    }
+  }
+  ponFotoEn(g);
+  anota(g, 'importado', null, null, b.gastos.length, ORIGENES[b.origen] ?? b.origen);
+  E.grupos.unshift(g);
+  guarda();
+  return g.id;
+}
+
 /** Entrar en un grupo: como un miembro que ya existe (`id`) o añadiéndose con un nombre nuevo. */
 export function unirse(gid, { id, nombre, avatar = null }) {
   const g = grupo(gid);
@@ -640,7 +694,7 @@ export function renombra(gid, { nombre, icono = null, lugar, moneda }) {
  */
 async function fuera(gid, enServidor, recuerdo = false) {
   const g = grupo(gid);
-  if (!g || esEjemplo(g) || !archivado(g)) return { error: 'Archiva el grupo antes' };
+  if (!g || esEjemplo(g) || !archivado(g)) return { error: txt('Archiva el grupo antes') };
   const r = recuerdo ? recuerdoLimpio(g.id, { nombre: g.nombre, icono: g.icono, ...lugarDe(g), mio: cuentas(g).parte[g.yo] ?? 0 }) : null;
   if (enNube(g) && g.v != null) {
     if (enMarcha) await enMarcha; // que no suba cambios a un grupo que está desapareciendo
@@ -659,7 +713,7 @@ async function fuera(gid, enServidor, recuerdo = false) {
  * Falla (lanza) sin conexión, salvo que el grupo solo esté en este dispositivo.
  */
 export async function eliminaGrupo(gid, { recuerdo = false } = {}) {
-  if (!soyCreador(grupo(gid))) return { error: 'Solo quien creó el grupo puede eliminarlo' };
+  if (!soyCreador(grupo(gid))) return { error: txt('Solo quien creó el grupo puede eliminarlo') };
   return fuera(gid, async (g) => {
     try {
       // Las fotos de tickets no se pueden borrar desde la base de datos: se quitan antes, con mi permiso de miembro.

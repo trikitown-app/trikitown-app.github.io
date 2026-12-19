@@ -1,0 +1,11 @@
+Date,Description,Category,Cost,Currency,Ana García,Bruno,Carla
+2026-01-03,Netflix,TV/Phone/Internet,17.99,EUR,11.99,-6.00,-5.99
+2026-02-03,Netflix,TV/Phone/Internet,17.99,EUR,11.99,-6.00,-5.99
+2026-03-03,Netflix,TV/Phone/Internet,17.99,EUR,11.99,-6.00,-5.99
+2026-03-10,"Cena, con vino",Dining out,90.00,EUR,-30.00,60.00,-30.00
+2026-03-11,Gasolina,Gas/fuel,60.00,EUR,20.00,20.00,-40.00
+2026-03-12,Bruno paid Ana,Payment,25.00,EUR,-25.00,25.00,0.00
+2026-03-13,Recuerdo,General,10.00,USD,5.00,-5.00,0.00
+2026-03-14,Solo Ana,General,8.00,EUR,0.00,0.00,0.00
+
+,Total balance,, ,EUR,-0.04,79.99,-87.97

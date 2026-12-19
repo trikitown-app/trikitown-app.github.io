@@ -1,7 +1,8 @@
 // Informe de cierre del Triki (SPEC 3.14). Cálculo puro: sin red ni interfaz, con pruebas en tests/informe.test.mjs.
 // Todo en céntimos enteros. Los empates los gana quien va antes en el orden de miembros, para que el informe no cambie solo.
-import { partesDe } from './saldos.js?v=0.9.14';
-import { formato } from './dinero.js?v=0.9.14';
+import { partesDe } from './saldos.js?v=0.9.22';
+import { formato } from './dinero.js?v=0.9.22';
+import { txt, txtN } from '../lib/idioma.js?v=0.9.22';
 
 /**
  * @typedef {{ concepto: string, importe: number, pagador: string, participantes: string[], fecha: string, cat: string }} GastoInforme
@@ -85,24 +86,24 @@ export function informe({ miembros, gastos }) {
 /** Variantes de cada dato con gracia. Huecos entre llaves. */
 export const FRASES = {
   estrella: [
-    '🏆 Gasto estrella: «{concepto}», {importe}. Invitó la tarjeta de {quien}.',
-    '🏆 El gasto más gordo: «{concepto}», {importe}. {quien} aún se acuerda.',
-    '🏆 «{concepto}» se llevó el oro: {importe}, cortesía de {quien}.',
+    txt('🏆 Gasto estrella: «{concepto}», {importe}. Invitó la tarjeta de {quien}.'),
+    txt('🏆 El gasto más gordo: «{concepto}», {importe}. {quien} aún se acuerda.'),
+    txt('🏆 «{concepto}» se llevó el oro: {importe}, cortesía de {quien}.'),
   ],
   dia: [
-    '🔥 El día que ardieron las tarjetas: {dia}, {importe}.',
-    '📅 El {dia} fue el día más caro: {importe}. Nadie miró los precios.',
-    '💸 Récord del viaje: {importe} en un solo día, el {dia}.',
+    txt('🔥 El día que ardieron las tarjetas: {dia}, {importe}.'),
+    txt('📅 El {dia} fue el día más caro: {importe}. Nadie miró los precios.'),
+    txt('💸 Récord del viaje: {importe} en un solo día, el {dia}.'),
   ],
   fan: [
-    '🎯 {quien} es fan de {cat}: pagó {veces} veces.',
-    '🎯 Si hay {cat}, paga {quien}. Van {veces} veces.',
-    '🎯 {quien}, patrocinio oficial de {cat} ({veces} veces).',
+    txt('🎯 {quien} es fan de {cat}: pagó {veces} veces.'),
+    txt('🎯 Si hay {cat}, paga {quien}. Van {veces} veces.'),
+    txt('🎯 {quien}, patrocinio oficial de {cat} ({veces} veces).'),
   ],
   disfruta: [
-    '😋 Quien más ha disfrutado: {quien}, {importe} en su parte.',
-    '😋 {quien} le ha sacado más jugo al viaje: {importe} de disfrute.',
-    '😋 Premio a quien más ha vivido el viaje: {quien}, {importe}.',
+    txt('😋 Quien más ha disfrutado: {quien}, {importe} en su parte.'),
+    txt('😋 {quien} le ha sacado más jugo al viaje: {importe} de disfrute.'),
+    txt('😋 Premio a quien más ha vivido el viaje: {quien}, {importe}.'),
   ],
 };
 
@@ -128,6 +129,6 @@ export function datosDivertidos(inf, t, i = 0) {
 
 /** Debajo de "La cartera se quedó en el hotel": nunca pagó o pagó poco. */
 export function textoCartera(c) {
-  if (!c.total) return 'No ha sacado la tarjeta en todo el viaje';
-  return `Solo sacó la tarjeta ${c.veces === 1 ? 'una vez' : `${c.veces} veces`}: ${formato(c.total)}`;
+  if (!c.total) return txt('No ha sacado la tarjeta en todo el viaje');
+  return txt('Solo sacó la tarjeta {x}: {importe}', { x: txtN(c.veces, 'una vez', '{n} veces'), importe: formato(c.total) });
 }

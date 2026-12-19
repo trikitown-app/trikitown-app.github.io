@@ -302,3 +302,73 @@ test('las mismas líneas con las claves en otro orden son las mismas; cambiar de
   assert.equal(R.mismasLineas(guardado, undefined), false);
   assert.equal(R.mismasLineas(undefined, null), true, 'dos gastos sin líneas');
 });
+
+// 18/12/2026: una línea ya pagada aparte se tacha. Sigue contando para comprobar el ticket, no para repartir.
+test('tachar una línea la saca del reparto y del importe, sin descuadrar el ticket', () => {
+  const r = aMano([[600], [900, ANA], [300]]);
+  assert.equal(R.alternaFuera(r, r.lineas[1]), true);
+  assert.equal(r.lineas[1].fuera, true);
+  assert.equal(R.cuadra(r), true, 'las tachadas cuentan para el total del ticket');
+  assert.equal(R.estadoDe(r), 'bien');
+  assert.equal(R.pagadoAparte(r), 900);
+  assert.equal(R.aRepartir(r), 900);
+  assert.deepEqual(R.cadaUno(r), { ana: 300, leo: 300, eva: 300 }, 'Ana ya no paga lo suyo');
+  assert.equal(total(R.cadaUno(r)), R.aRepartir(r));
+  assert.deepEqual(R.alGasto(r), { importe: 900, participantes: GENTE, fijos: null }, 'lo que queda es todo de todos');
+  assert.deepEqual(R.comunes(r).map((l) => l.id), [1, 3]);
+  assert.equal(r.tocado, true);
+});
+
+test('incluir otra vez una tachada la devuelve como estaba', () => {
+  const r = aMano([[600], [900, ANA, LEO], [300]]);
+  const antes = R.cadaUno(r);
+  R.alternaFuera(r, r.lineas[1]);
+  assert.equal(R.alternaFuera(r, r.lineas[1]), true);
+  assert.equal(r.lineas[1].fuera, false);
+  assert.deepEqual(r.lineas[1].de, [ANA, LEO], 'con las mismas personas');
+  assert.deepEqual(R.cadaUno(r), antes);
+  assert.equal(R.pagadoAparte(r), 0);
+  assert.equal(R.aRepartir(r), r.total);
+});
+
+test('tiene que quedar al menos una línea sin tachar', () => {
+  const r = aMano([[600], [300]]);
+  assert.equal(R.alternaFuera(r, r.lineas[0]), true);
+  assert.equal(R.alternaFuera(r, r.lineas[1]), false);
+  assert.equal(!!r.lineas[1].fuera, false);
+});
+
+test('con líneas de una persona y una tachada, cada uno paga lo suyo de lo que queda', () => {
+  const r = aMano([[1000, ANA], [500, LEO], [700, EVA], [300]]);
+  R.alternaFuera(r, r.lineas[2]);
+  const c = R.cadaUno(r);
+  assert.deepEqual(c, { ana: 1100, leo: 600, eva: 100 });
+  assert.deepEqual(R.alGasto(r), { importe: 1800, participantes: GENTE, fijos: c });
+});
+
+test('las tachadas se guardan y se recuperan; un reparto con todas tachadas no deja ninguna fuera', () => {
+  const r = aMano([[600], [900, ANA], [300]]);
+  R.alternaFuera(r, r.lineas[1]);
+  const g = R.paraGuardar(r);
+  assert.equal(g.lineas[1].fuera, true);
+  assert.equal('fuera' in g.lineas[0], false, 'sin tachar no se guarda nada de más');
+  const vuelta = R.desdeGuardado(JSON.parse(JSON.stringify(g)));
+  assert.deepEqual(vuelta, g);
+  assert.equal(R.aRepartir(vuelta), 900);
+  assert.equal(R.mismasLineas(g, R.paraGuardar(aMano([[600], [900, ANA], [300]]))), false, 'tachar cambia las líneas');
+  const todas = structuredClone(g);
+  todas.lineas.forEach((l) => (l.fuera = true));
+  assert.equal(R.desdeGuardado(todas).lineas.some((l) => l.fuera), false);
+  const raro = structuredClone(g);
+  raro.lineas[0].fuera = 'sí';
+  assert.equal('fuera' in R.paraGuardar(R.desdeGuardado(raro)).lineas[0], false, 'solo vale true');
+});
+
+test('separar o quitar una línea no deja todas tachadas ni cambia lo ya pagado', () => {
+  const r = aMano([[600], [900]]);
+  r.lineas[1].uds = 3;
+  R.alternaFuera(r, r.lineas[1]);
+  R.separaLinea(r, r.lineas[1]);
+  assert.equal(R.pagadoAparte(r), 900, 'sus partes siguen tachadas');
+  assert.equal(r.lineas.filter((l) => l.fuera).length, 3);
+});

@@ -4,6 +4,7 @@ import Foundation
 
 struct Resumen: Codable {
     var version: Int?
+    var idioma: String?
     var actualizado: String
     var ultimo: String?
     var grupos: [GrupoWidget]
@@ -67,9 +68,9 @@ enum Datos {
     }
 
     /// Ejemplo para la galería de widgets cuando aún no hay datos.
-    static let ejemplo = GrupoWidget(
-        id: "ejemplo", nombre: "Viaje a Lisboa", icono: "🏖️", color: 1, moneda: "EUR", saldo: 4250,
+    static var ejemplo: GrupoWidget { GrupoWidget(
+        id: "ejemplo", nombre: L("Viaje a Lisboa", "Lisbon trip"), icono: "🏖️", color: 1, moneda: "EUR", saldo: 4250,
         teDeben: [.init(nombre: "Ana", centimos: 2400), .init(nombre: "Marcos", centimos: 1250), .init(nombre: "Lucía", centimos: 600)],
         debes: nil
-    )
+    ) }
 }

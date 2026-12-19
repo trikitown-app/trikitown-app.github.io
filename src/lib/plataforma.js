@@ -1,5 +1,6 @@
 // ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
+import { txt } from './idioma.js?v=0.9.22';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
@@ -18,13 +19,13 @@ export const esApp = typeof location !== 'undefined' && esProtocoloApp(location.
  * @returns {Promise<{ cancelado: true } | { error: string } | { token: string, nonce: string, acceso?: string, nombre?: string }>}
  */
 export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.messageHandlers?.acceso) {
-  if (!puente) return { error: 'Actualiza la app para entrar así' };
+  if (!puente) return { error: txt('Actualiza la app para entrar así') };
   try {
     const r = await puente.postMessage({ proveedor });
     if (r?.cancelado) return { cancelado: true };
-    return typeof r?.token === 'string' && r.token && typeof r.nonce === 'string' ? r : { error: 'No se ha podido. Prueba otra vez' };
+    return typeof r?.token === 'string' && r.token && typeof r.nonce === 'string' ? r : { error: txt('No se ha podido. Prueba otra vez') };
   } catch {
-    return { error: 'No se ha podido. Prueba otra vez' };
+    return { error: txt('No se ha podido. Prueba otra vez') };
   }
 }
 
@@ -44,6 +45,42 @@ export async function leeTextosNativo(foto, puente = globalThis.webkit?.messageH
     return Array.isArray(r) ? r.filter((x) => typeof x?.t === 'string' && [x.tl, x.tr, x.bl, x.br].every(punto)) : [];
   } catch {
     return [];
+  }
+}
+
+/** ¿Se puede apagar que la app se actualice sola? Solo la app de iPhone que lo trae (SPEC 3.33, Actualizador.swift). */
+export const hayActualizaciones = () => !!globalThis.webkit?.messageHandlers?.actualizaciones;
+
+/**
+ * Pasa a la app de iPhone si debe actualizarse sola. La app lo guarda y lo usa desde el siguiente arranque.
+ * @param {boolean} activas
+ * @param {{ postMessage: (m: object) => unknown }} [puente] el de la app, para poder probarlo
+ */
+export function ponActualizaciones(activas, puente = globalThis.webkit?.messageHandlers?.actualizaciones) {
+  try {
+    puente?.postMessage({ activas: activas === true });
+  } catch {
+    /* app anterior, sin el puente */
+  }
+}
+
+/** ¿Puede este dispositivo traer un grupo de Tricount? Solo la app de iPhone: Tricount no deja entrar desde servidores ni navegadores. */
+export const hayTricount = () => !!globalThis.webkit?.messageHandlers?.tricount;
+
+/**
+ * Pide a la app el grupo de Tricount de una clave (ios/TrikiTown/Tricount.swift). La llamada sale del propio teléfono.
+ * @param {string} clave la del enlace (tricount.com/<clave>)
+ * @param {{ postMessage: (m: object) => Promise<any> }} [puente] el de la app, para poder probarlo
+ * @returns {Promise<{ Registry: object } | { error: 'no-existe'|'tricount'|'red'|'clave' }>}
+ */
+export async function leeTricountNativo(clave, puente = globalThis.webkit?.messageHandlers?.tricount) {
+  if (!puente) return { error: 'tricount' };
+  try {
+    const r = await puente.postMessage({ clave });
+    return r?.Registry ? r : { error: 'tricount' };
+  } catch (e) {
+    const m = String(e?.message ?? e);
+    return { error: ['no-existe', 'red', 'clave'].find((k) => m.includes(k)) ?? 'tricount' };
   }
 }
 

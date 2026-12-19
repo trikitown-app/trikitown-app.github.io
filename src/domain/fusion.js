@@ -1,8 +1,8 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { fusionaPropias } from './propias.js?v=0.9.14';
-import { fusionaRepetidos } from './repetir.js?v=0.9.14';
+import { fusionaPropias } from './propias.js?v=0.9.22';
+import { fusionaRepetidos } from './repetir.js?v=0.9.22';
 
 const fecha = (x) => x.modificado ?? x.creado ?? '';
 

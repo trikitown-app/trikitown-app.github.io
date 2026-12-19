@@ -1,0 +1,26 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To take a photo of an expense's receipt or your profile picture."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To attach a photo of an expense's receipt or choose your profile picture."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

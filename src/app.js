@@ -1,57 +1,65 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.14';
-import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.14';
-import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.14';
-import { cambios, guardados } from './lib/cambio.js?v=0.9.14';
-import { esc, partido } from './ui/html.js?v=0.9.14';
-import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme, menuMas } from './features/grupos/inicio.js?v=0.9.14';
-import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.14';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.14';
-import { cargaCiudades } from './lib/lugares.js?v=0.9.14';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.14';
-import { listaGastos } from './features/gastos/lista.js?v=0.9.14';
-import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.14';
-import { hoy } from './lib/fechas.js?v=0.9.14';
-import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.14';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.14';
-import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.14';
-import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.14';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.14';
-import { buscaOAnade } from './domain/propias.js?v=0.9.14';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.14';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.14';
-import * as T from './lib/tickets.js?v=0.9.14';
-import * as P from './lib/perfil.js?v=0.9.14';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.14';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.14';
-import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.14';
-import { otraInvitacion } from './domain/invitacion.js?v=0.9.14';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.14';
-import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.14';
-import * as Av from './lib/avisos.js?v=0.9.14';
-import { intro } from './features/intro/intro.js?v=0.9.14';
-import { hojaPagar } from './features/saldos/saldos.js?v=0.9.14';
-import { hojaExplica } from './features/saldos/explica.js?v=0.9.14';
-import { alternaTodos } from './domain/reparto.js?v=0.9.14';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.14';
-import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.14';
-import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.14';
-import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.14';
-import * as N from './lib/nube.js?v=0.9.14';
-import * as U from './lib/uso.js?v=0.9.14';
-import { pideAccesoNativo, esApp } from './lib/plataforma.js?v=0.9.14';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.14';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.14';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.14';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.14';
-import { tipoError } from './lib/errores.js?v=0.9.14';
+import * as A from './lib/almacen.js?v=0.9.22';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva, aDentro } from './domain/dinero.js?v=0.9.22';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.22';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.22';
+import { esc, partido } from './ui/html.js?v=0.9.22';
+import { hojaImportar } from './features/grupos/importar.js?v=0.9.22';
+import { deTricount, deSplitwise, claveTricount, buscaFijos, nombreDeFichero } from './domain/importa.js?v=0.9.22';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme, menuMas } from './features/grupos/inicio.js?v=0.9.22';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.22';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.22';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.22';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.22';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.22';
+import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.22';
+import { hoy } from './lib/fechas.js?v=0.9.22';
+import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.22';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.22';
+import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.22';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.22';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.22';
+import { enciendeSaldo, alPrincipio } from './ui/saldo-arriba.js?v=0.9.22';
+import { buscaOAnade } from './domain/propias.js?v=0.9.22';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.22';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.22';
+import * as T from './lib/tickets.js?v=0.9.22';
+import * as P from './lib/perfil.js?v=0.9.22';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.22';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.22';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.22';
+import { otraInvitacion } from './domain/invitacion.js?v=0.9.22';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.22';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.22';
+import * as Av from './lib/avisos.js?v=0.9.22';
+import { intro } from './features/intro/intro.js?v=0.9.22';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.22';
+import { hojaExplica } from './features/saldos/explica.js?v=0.9.22';
+import { alternaTodos } from './domain/reparto.js?v=0.9.22';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.22';
+import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.22';
+import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.22';
+import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.22';
+import * as N from './lib/nube.js?v=0.9.22';
+import * as U from './lib/uso.js?v=0.9.22';
+import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo, hayActualizaciones, ponActualizaciones } from './lib/plataforma.js?v=0.9.22';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.22';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.22';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.22';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.22';
+import { tipoError } from './lib/errores.js?v=0.9.22';
+import { txt, eligeIdioma } from './lib/idioma.js?v=0.9.22';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
 const hoja = $('#hoja');
 const avisoEl = $('#aviso');
 const guia = $('#guia');
+// Lo fijo de index.html, en su idioma (el resto se pinta ya traducido).
+$('#hoja').setAttribute('aria-label', txt('Panel'));
+$('#guia').setAttribute('aria-label', txt('Instala TrikiTown'));
+$('#visor').setAttribute('aria-label', txt('Foto del ticket'));
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
 const css = getComputedStyle(document.documentElement);
 const T_CUENTA = parseFloat(css.getPropertyValue('--t-count')) || 650;
@@ -75,6 +83,7 @@ let F = null; // formulario de gasto abierto
 let R = null; // panel de un gasto fijo abierto (grupos Casa)
 let G = null; // formulario de grupo nuevo
 let ED = null; // nombre, icono y lugar de un grupo que se están cambiando
+let M = null; // «Traer un grupo» de otra app: en qué paso va y lo leído
 let paisAbierto = null; // el país cuyo panel está abierto en el mapa
 let FG = null; // grupo que se elimina o se abandona desde su tarjeta de Inicio (si no, el abierto)
 let AV = null; // avatar que se está eligiendo: al crear un grupo, al unirse, desde la ficha o en ajustes
@@ -224,6 +233,7 @@ function refresca(anim = false) {
   if (anim) cuenta($(`#v-${V.vista}`));
   revelaAlDeslizar($(`#v-${V.vista}`), anim);
   enciendeCielo($(`#v-${V.vista}`));
+  enciendeSaldo($(`#v-${V.vista}`)); // en Gastos, el saldo sube a la cabecera al bajar (SPEC 3.2)
   U.pantalla(pantallaUso());
   ensenaPistas();
   if (V.vista === 'grupo') T.limpia(grupoActual()); // fotos de tickets que ya no usa nadie, una vez al día
@@ -493,7 +503,7 @@ guia.addEventListener('pointercancel', sueltaGuia);
 /** Un grupo archivado en el que otra persona ha cambiado algo vuelve a activos, y se avisa. */
 function revisaArchivados() {
   const vuelven = A.despiertaArchivados();
-  if (vuelven.length) aviso(`«${vuelven[0]}» vuelve a activos: hay cambios nuevos`);
+  if (vuelven.length) aviso(txt('«{x}» vuelve a activos: hay cambios nuevos', { x: vuelven[0] }));
   return vuelven.length > 0;
 }
 
@@ -502,7 +512,7 @@ function revisaEliminados() {
   const idos = A.recienEliminados();
   if (!idos.length) return;
   if ((V.vista === 'grupo' || V.vista === 'persona') && !grupoActual() && app.classList.contains('hoja')) cierraHoja();
-  aviso(`«${idos[0]}» se ha eliminado`);
+  aviso(txt('«{x}» se ha eliminado', { x: idos[0] }));
 }
 
 // ---------- Navegación ----------
@@ -580,6 +590,29 @@ async function abreCodigo(codigo) {
  * @param {string} html
  * @param {boolean} [centro] tarjeta en mitad de la pantalla con el fondo difuminado, en vez de panel que sube desde abajo (SPEC 3.16)
  */
+function pintaImportar(estado) {
+  M = estado;
+  repintaHoja(hojaImportar(M));
+}
+function repintaConScroll(html) {
+  const sc = hoja.scrollTop;
+  repintaHoja(html);
+  hoja.scrollTop = sc;
+}
+function leeNombreImportar() {
+  const n = $('#imp-nombre')?.value.trim();
+  if (n && M?.borrador) M.borrador.nombre = n;
+}
+/** Enseña cómo quedará el grupo traído. Si el nombre de alguien coincide con el mío, ya sé quién soy. */
+function muestraBorrador(b) {
+  if (!b.personas.length || !b.gastos.length) return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('Ese grupo no tiene gastos que traer') });
+  const fijos = buscaFijos(b);
+  const mio = (A.ajuste('miNombre') ?? '').trim().toLowerCase();
+  const yo = b.personas.find((n) => mio && n.toLowerCase() === mio) ?? null;
+  pintaImportar({ paso: 'vista', borrador: b, fijos, marcados: new Set(fijos.map((_, i) => i)), tipo: fijos.length ? 'casa' : 'viaje', yo }); // con fijos a la vista, propone Casa
+  hoja.scrollTop = 0;
+}
+
 function abreHoja(html, centro = false) {
   if (app.classList.contains('centro') !== centro) {
     // Cambia de sitio estando cerrado: sin animación, para que no cruce la pantalla al abrirse.
@@ -600,13 +633,15 @@ function cierraHoja() {
   $(`#v-${V.vista}`).inert = false;
   if (hoja.contains(document.activeElement)) document.activeElement.blur(); // baja el teclado
   if (F && !F.id && !F.guardado) U.anota('gasto-abandona', '', U.tramoTiempo(Date.now() - F.t0));
-  F = G = ED = null;
+  F = G = ED = M = null;
   setTimeout(ensenaPistas, 0); // si el panel tapó la ayuda del gesto, sale al cerrarlo
   if (AV?.donde !== 'quien' && AV?.donde !== 'ajustes') AV = null;
 }
 
 /** Lo que cierra la persona (fuera del panel, arrastrando o con Escape): desde el ticket por líneas se vuelve al gasto. */
 const cierraPanel = () => (lineasTicket.abierto() ? acciones['tk-atras']() : cierraHoja());
+/** «Repartir por líneas» solo se deja con su flecha: ni arrastrar ni tocar fuera lo cierran (SPEC 3.30, 18/12/2026). */
+const panelFijo = () => lineasTicket.abierto();
 
 /** Abre el panel o, si ya hay uno abierto, cambia su contenido. */
 function muestraHoja(html) {
@@ -622,7 +657,7 @@ let arrastre = null;
 let reciénArrastrado = 0;
 hoja.addEventListener('pointerdown', (ev) => {
   const asa = ev.target.closest('.grab');
-  if (!asa) return;
+  if (!asa || panelFijo()) return;
   asa.setPointerCapture(ev.pointerId);
   arrastre = { y: ev.clientY, dy: 0, t: ev.timeStamp, v: 0 };
   hoja.style.transition = 'none';
@@ -645,7 +680,7 @@ hoja.addEventListener('pointermove', (ev) => {
 let toque = null;
 hoja.addEventListener('touchstart', (ev) => {
   toque = null;
-  if (ev.touches.length > 1 || arrastre || ev.target.closest('input, textarea, select, [contenteditable], .grab')) return;
+  if (ev.touches.length > 1 || arrastre || panelFijo() || ev.target.closest('input, textarea, select, [contenteditable], .grab')) return;
   const t = ev.touches[0];
   toque = { x: t.clientX, y: t.clientY, arriba: hoja.scrollTop <= 0 };
 }, { passive: true });
@@ -695,7 +730,7 @@ function repintaHoja(html) {
   if (carril) carril.scrollLeft = lado;
 }
 
-const hojaAvatar = () => `<div class="grab"></div><h1>Tu avatar</h1>${AV.foto ? '<p class="mut">Tienes foto de perfil: es lo que se ve. Puedes cambiarla o quitarla en Ajustes.</p>' : ''}${selectorAvatar(AV)}`;
+const hojaAvatar = () => `<div class="grab"></div><h1>${txt('Tu avatar')}</h1>${AV.foto ? `<p class="mut">${txt('Tienes foto de perfil: es lo que se ve. Puedes cambiarla o quitarla en Ajustes.')}</p>` : ''}${selectorAvatar(AV)}`;
 
 /** Repinta el sitio donde se está eligiendo avatar, sin perder lo escrito. */
 function pintaAvatar() {
@@ -769,7 +804,7 @@ function guardaImagen(f) {
 /** Aviso inferior. Con `foto` (el estado anterior, o una función que lo recupera) ofrece "Deshacer" durante 4,5 s. */
 function aviso(texto, foto = null) {
   fotoDeshacer = foto;
-  avisoEl.innerHTML = `<span>${esc(texto)}</span>${foto ? '<button data-a="deshacer">Deshacer</button>' : ''}`;
+  avisoEl.innerHTML = `<span>${esc(texto)}</span>${foto ? `<button data-a="deshacer">${txt('Deshacer')}</button>` : ''}`;
   avisoEl.classList.add('ver');
   clearTimeout(relojAviso);
   relojAviso = setTimeout(() => avisoEl.classList.remove('ver'), foto ? AVISO_CON_DESHACER : AVISO_CORTO);
@@ -817,11 +852,11 @@ async function activaAvisos() {
   const r = await Av.activa(A.ajuste('formatoAvisos') ?? 'completa');
   A.ponAjuste('avisos', r === 'granted');
   if (r === 'granted') {
-    aviso('Avisos activados');
+    aviso(txt('Avisos activados'));
     U.anota('avisos-activa');
   }
-  else if (r === 'denied') aviso('Avisos bloqueados en el móvil');
-  else if (r === 'error') aviso('No se han activado. Prueba otra vez');
+  else if (r === 'denied') aviso(txt('Avisos bloqueados en el móvil'));
+  else if (r === 'error') aviso(txt('No se han activado. Prueba otra vez'));
 }
 
 /** Abre el grupo de un aviso tocado. */
@@ -909,7 +944,7 @@ function eligeTicket(archivo) {
       Object.assign(f, { subida: null, subiendo: false, ticket: null, ticketUrl: null });
       if (F !== f) return;
       repintaFoto();
-      aviso(e?.alLeer ? 'No se ha podido leer la foto' : 'No se ha podido subir la foto. Prueba otra vez');
+      aviso(e?.alLeer ? txt('No se ha podido leer la foto') : txt('No se ha podido subir la foto. Prueba otra vez'));
     },
   );
 }
@@ -923,7 +958,7 @@ function pintaMiniatura(x) {
     },
     () => {
       const b = $('#hoja .ticket-mini');
-      if (b) b.outerHTML = '<p class="mut peq centro">La foto del ticket no se puede ver ahora.</p>';
+      if (b) b.outerHTML = `<p class="mut peq centro">${txt('La foto del ticket no se puede ver ahora.')}</p>`;
     },
   );
 }
@@ -960,7 +995,7 @@ function anadePersona() {
   const nombre = $('#ng-persona')?.value.trim(); // sin el hueco abierto no hay nadie que añadir
   if (!nombre) return false;
   if ([G.yo.trim(), ...G.otros].some((n) => n.toLowerCase() === nombre.toLowerCase())) {
-    aviso('Esa persona ya está en la lista');
+    aviso(txt('Esa persona ya está en la lista'));
     return false;
   }
   G.otros.push(nombre);
@@ -985,7 +1020,7 @@ function quitaFalta(campo) {
 
 /** Limpia lo escrito en el importe: coma decimal (el punto vale), seis cifras enteras y dos decimales como máximo. */
 function limpiaImporte(crudo) {
-  const t = crudo.replace(/\./g, ',').replace(/[^\d,]/g, '');
+  const t = aDentro(crudo).replace(/\./g, ',').replace(/[^\d,]/g, '');
   const coma = t.indexOf(',');
   let enteros = (coma < 0 ? t : t.slice(0, coma)).replace(/^0+(?=\d)/, '').slice(0, 6);
   if (coma < 0) return enteros;
@@ -1098,14 +1133,14 @@ function pintaCuadre() {
  */
 async function conCuenta(hacer, despues = () => {}) {
   if (ocupado) return;
-  if (!N.activa) return aviso('No hay conexión con el servidor de cuentas');
+  if (!N.activa) return aviso(txt('No hay conexión con el servidor de cuentas'));
   ocupado = true;
   try {
     const r = (await hacer()) ?? {};
     if (r.error) aviso(r.error);
     else despues(r);
   } catch {
-    aviso('No se ha podido. Prueba otra vez');
+    aviso(txt('No se ha podido. Prueba otra vez'));
   } finally {
     ocupado = false;
   }
@@ -1149,7 +1184,7 @@ async function fueraGrupo(hacer, esperando, hecho, v) {
     aviso(hecho);
   } catch {
     if (boton?.isConnected) [boton.disabled, boton.textContent] = [false, texto];
-    aviso(navigator.onLine === false ? 'Sin conexión. Prueba cuando vuelva' : 'No se ha podido. Prueba otra vez');
+    aviso(navigator.onLine === false ? txt('Sin conexión. Prueba cuando vuelva') : txt('No se ha podido. Prueba otra vez'));
   } finally {
     ocupado = false;
   }
@@ -1324,7 +1359,7 @@ const acciones = {
     A.ponAvatar(V.gid, AV.avatar);
     cierraHoja();
     refresca(false);
-    aviso(v ? 'Avatar cambiado' : 'Avatar quitado');
+    aviso(v ? txt('Avatar cambiado') : txt('Avatar quitado'));
   },
   'av-ficha': () => {
     const g = grupoActual();
@@ -1341,13 +1376,78 @@ const acciones = {
     A.ponAjuste('miNombre', datos.yo);
     cierraHoja();
     abreGrupo(gid);
-    aviso('Grupo creado');
+    aviso(txt('Grupo creado'));
     ofreceAvisos();
   },
   unirme: () => (pintaMenuMas(false), abreHoja(hojaUnirme())),
+
+  // Traer un grupo de Tricount o Splitwise: vista previa, quién eres y fijos que parece haber.
+  importar: () => {
+    pintaMenuMas(false);
+    M = { paso: 'elige', tricount: hayTricount() };
+    abreHoja(hojaImportar(M));
+  },
+  'imp-tricount': async () => {
+    const enlace = $('#imp-enlace').value;
+    const clave = claveTricount(enlace);
+    if (!clave) return pintaImportar({ paso: 'elige', tricount: hayTricount(), enlace, error: txt('Pega el enlace de Tricount completo (tricount.com/…)') });
+    pintaImportar({ paso: 'leyendo' });
+    const r = hayTricount() ? await leeTricountNativo(clave) : await N.leeTricount(clave);
+    if (!M || M.paso !== 'leyendo') return; // cerró la hoja mientras tanto
+    if (r.error) {
+      const textos = { 'no-existe': txt('Ese enlace de Tricount no existe o ya no está compartido'), red: txt('Sin conexión. Prueba otra vez cuando tengas red'), tricount: txt('Tricount no responde ahora. Prueba más tarde o usa Splitwise') };
+      return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: textos[r.error] ?? textos.tricount });
+    }
+    try {
+      muestraBorrador(deTricount(r));
+    } catch {
+      pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('No hemos podido leer ese grupo de Tricount') });
+    }
+  },
+  'imp-yo': (v) => {
+    M.yo = M.borrador.personas[Number(v)];
+    M.falta = false;
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
+  'imp-fijo': (v) => {
+    const i = Number(v);
+    if (M.marcados.has(i)) M.marcados.delete(i);
+    else M.marcados.add(i);
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
+  // Viaje o Casa: decide qué funciones tendrá el Triki al añadir gastos. Los fijos solo van con Casa.
+  'imp-tipo': (v) => {
+    M.tipo = v === 'casa' ? 'casa' : 'viaje';
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
+  'imp-atras': () => pintaImportar({ paso: 'elige', tricount: hayTricount() }),
+  // Pegar el enlace de Tricount del portapapeles y traerlo directamente.
+  'imp-pegar': async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch { /* sin permiso: que lo pegue a mano */ }
+    if (!t) return $('#imp-enlace')?.focus();
+    $('#imp-enlace').value = t.trim();
+    acciones['imp-tricount']();
+  },
+  'imp-crear': () => {
+    leeNombreImportar();
+    if (!M.yo) {
+      M.falta = true;
+      return repintaConScroll(hojaImportar(M));
+    }
+    const fijos = M.tipo === 'casa' ? M.fijos.filter((_, i) => M.marcados.has(i)) : [];
+    const gid = A.importaGrupo(M.borrador, { yo: M.yo, tipo: M.tipo, fijos, avatar: A.ajuste('miAvatar') ?? null });
+    M = null;
+    cierraHoja();
+    abreGrupo(gid);
+    aviso(txt('Grupo traído. Comparte el enlace para que entren los demás'));
+  },
   'entrar-enlace': () => {
     const codigo = codigoDe($('#un-enlace').value);
-    if (!codigo) return aviso('Pega el enlace completo del grupo');
+    if (!codigo) return aviso(txt('Pega el enlace completo del grupo'));
     cierraHoja();
     abreCodigo(codigo);
   },
@@ -1358,18 +1458,18 @@ const acciones = {
     A.unirse(g.id, { id: v });
     U.anota('entra-enlace', '', 'elige');
     ir({ vista: 'grupo', gid: g.id, pestana: 'gastos', q: '' }, { reemplaza: true });
-    aviso('Ya estás dentro');
+    aviso(txt('Ya estás dentro'));
     ofreceAvisos();
   },
   'soy-nuevo': () => {
     const g = A.porCodigo(V.codigo);
     const nombre = $('#q-nombre').value.trim();
-    if (!nombre) return aviso('Escribe tu nombre');
-    if (A.unirse(g.id, { nombre, avatar: AV?.avatar ?? null }).error) return aviso('Ya hay alguien con ese nombre. Elígelo en la lista');
+    if (!nombre) return aviso(txt('Escribe tu nombre'));
+    if (A.unirse(g.id, { nombre, avatar: AV?.avatar ?? null }).error) return aviso(txt('Ya hay alguien con ese nombre. Elígelo en la lista'));
     AV = null;
     U.anota('entra-enlace', '', 'nuevo');
     ir({ vista: 'grupo', gid: g.id, pestana: 'gastos', q: '' }, { reemplaza: true });
-    aviso('Ya estás dentro');
+    aviso(txt('Ya estás dentro'));
     ofreceAvisos();
   },
   acceso: () => {
@@ -1395,8 +1495,8 @@ const acciones = {
   'entrar-correo': () => {
     const correo = $('#ac-correo').value.trim();
     const clave = $('#ac-clave').value;
-    if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso('Escribe tu correo');
-    if (clave.length < 8) return aviso(C.modo === 'crear' ? 'La contraseña necesita al menos 8 caracteres' : 'Escribe tu contraseña');
+    if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso(txt('Escribe tu correo'));
+    if (clave.length < 8) return aviso(C.modo === 'crear' ? txt('La contraseña necesita al menos 8 caracteres') : txt('Escribe tu contraseña'));
     C.correo = correo;
     const crear = C.modo === 'crear';
     conCuenta(() => (crear ? N.registra(correo, clave) : N.entraCorreo(correo, clave)), (r) => {
@@ -1404,17 +1504,17 @@ const acciones = {
       if (!r.confirmar) return; // con sesión abierta, el aviso de sesión nueva cierra la pantalla
       C.modo = 'entrar';
       refresca(false);
-      aviso('Te hemos enviado un correo. Ábrelo para confirmar');
+      aviso(txt('Te hemos enviado un correo. Ábrelo para confirmar'));
     });
   },
   'entrar-google': () =>
-    conCuenta(async () => ((await N.hayGoogle()) ? N.entraGoogle() : { error: 'El acceso con Google aún no está activado' })),
+    conCuenta(async () => ((await N.hayGoogle()) ? N.entraGoogle() : { error: txt('El acceso con Google aún no está activado') })),
   'entrar-apple': () => entraNativo('apple'),
   'entrar-google-app': () => entraNativo('google'),
   olvido: () => {
     const correo = $('#ac-correo').value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso('Escribe tu correo y vuelve a tocar');
-    conCuenta(() => N.olvido(correo), () => aviso('Te hemos enviado un correo para cambiarla'));
+    if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso(txt('Escribe tu correo y vuelve a tocar'));
+    conCuenta(() => N.olvido(correo), () => aviso(txt('Te hemos enviado un correo para cambiarla')));
   },
 
   // Ajustes
@@ -1428,7 +1528,7 @@ const acciones = {
     P.quitaFoto();
     AV.foto = null;
     pintaAvatar();
-    aviso('Foto quitada');
+    aviso(txt('Foto quitada'));
   },
   'aj-cuenta': () => abreHoja(hojaCuenta()),
   'aj-nombre': () => {
@@ -1436,7 +1536,7 @@ const acciones = {
     A.ponAjuste('miNombre', AV.nombre);
     cierraHoja();
     refresca(false);
-    aviso(AV.nombre ? 'Nombre guardado' : 'Nombre quitado');
+    aviso(AV.nombre ? txt('Nombre guardado') : txt('Nombre quitado'));
   },
   // Tema (SPEC 3.15): se aplica al momento; tema.js lo vuelve a poner al abrir la app.
   // Atajo de Inicio (SPEC 3.15): pasa al tema contrario del que se ve y lo deja fijo.
@@ -1463,7 +1563,7 @@ const acciones = {
       A.ponAjuste('avisos', false);
       setTimeout(repinta, T_SELECTOR);
       await Av.desactiva();
-      return aviso('Avisos apagados');
+      return aviso(txt('Avisos apagados'));
     }
     await activaAvisos();
     repinta();
@@ -1490,12 +1590,23 @@ const acciones = {
     A.ponAjuste('uso', v === 'si');
     mueveSelector('aj-uso', v);
   },
+  'aj-actualiza': (v) => {
+    A.ponAjuste('actualiza', v === 'si');
+    ponActualizaciones(v === 'si');
+    mueveSelector('aj-actualiza', v);
+  },
   'aj-moneda': () => abreHoja(hojaTuMoneda()),
   'aj-moneda-es': (v) => {
     A.ponAjuste('miMoneda', v);
     cierraHoja();
     if (V.vista === 'ajustes') refresca(false);
-    aviso(`Tu moneda: ${nombreMoneda(v)}`);
+    aviso(txt('Tu moneda: {v}', { v: nombreMoneda(v) }));
+  },
+  'aj-idioma': (v) => {
+    mueveSelector('aj-idioma', v);
+    eligeIdioma(v === 'auto' ? null : v);
+    // Las listas fijas (categorías, días…) nacen en su idioma al cargar: se vuelve a abrir la app en Ajustes.
+    setTimeout(() => location.reload(), 250);
   },
   'aj-vibra': (v) => {
     A.ponAjuste('vibra', v === 'si');
@@ -1503,18 +1614,18 @@ const acciones = {
   },
   'cambiar-clave': () => {
     const clave = $('#aj-clave').value;
-    if (clave.length < 8) return aviso('La contraseña necesita al menos 8 caracteres');
+    if (clave.length < 8) return aviso(txt('La contraseña necesita al menos 8 caracteres'));
     conCuenta(() => N.cambiaClave(clave), () => {
       $('#aj-clave').value = '';
       $('#aj-clave').blur();
-      aviso('Contraseña cambiada');
+      aviso(txt('Contraseña cambiada'));
     });
   },
   salir: () =>
     conCuenta(async () => (await A.cierraSesion(), {}), () => {
       if (app.classList.contains('hoja')) cierraHoja();
       refresca(false);
-      aviso('Sesión cerrada');
+      aviso(txt('Sesión cerrada'));
     }),
   'borrar-cuenta': () => abreHoja(hojaBorrarCuenta()),
   'borrar-cuenta-si': () =>
@@ -1524,7 +1635,7 @@ const acciones = {
       AV = null;
       window.ponTema?.();
       ir({ vista: 'inicio', gid: null, desde: null, desdeAcceso: null }, { anim: false, reemplaza: true });
-      aviso('Cuenta borrada');
+      aviso(txt('Cuenta borrada'));
     }),
   'borrar-datos': () => abreHoja(hojaBorrarDatos()),
   'borrar-si': async () => {
@@ -1534,7 +1645,7 @@ const acciones = {
     AV = null;
     window.ponTema?.();
     ir({ vista: 'inicio', gid: null, desde: null, desdeAcceso: null }, { anim: false, reemplaza: true });
-    aviso('Datos borrados');
+    aviso(txt('Datos borrados'));
   },
 
   // Guía de instalación
@@ -1564,7 +1675,7 @@ const acciones = {
     try {
       await navigator.clipboard.writeText(enlace);
       cierraGuia();
-      aviso('Enlace copiado. Pégalo al abrir la app');
+      aviso(txt('Enlace copiado. Pégalo al abrir la app'));
     } catch {
       cierraGuia();
     }
@@ -1589,15 +1700,15 @@ const acciones = {
     A.archiva(V.gid, true);
     cierraHoja();
     atras();
-    aviso('Archivado: ya no cuenta en tu saldo', foto);
+    aviso(txt('Archivado: ya no cuenta en tu saldo'), foto);
   },
-  desarchivar: () => cambia('Desarchivado', () => A.archiva(V.gid, false)),
+  desarchivar: () => cambia(txt('Desarchivado'), () => A.archiva(V.gid, false)),
   /** Desde Inicio, deslizando la tarjeta: cambia de activo a archivado o al revés. */
   'archivar-inicio': (gid) => {
     const g = A.grupo(gid);
     if (!g) return;
     const ya = A.archivado(g);
-    cambia(ya ? 'Vuelve a contar en tu saldo' : 'Ya no cuenta en tu saldo', () => A.archiva(gid, !ya), { cerrar: false });
+    cambia(ya ? txt('Vuelve a contar en tu saldo') : txt('Ya no cuenta en tu saldo'), () => A.archiva(gid, !ya), { cerrar: false });
   },
   // Nombre, icono y eliminar (SPEC 3.19)
   'editar-grupo': () => {
@@ -1618,7 +1729,7 @@ const acciones = {
   },
   'guardar-grupo': () => {
     const nombre = ($('#eg-nombre')?.value ?? ED.nombre).trim();
-    if (!nombre) return aviso('Pon un nombre al grupo');
+    if (!nombre) return aviso(txt('Pon un nombre al grupo'));
     const { icono } = ED;
     const foto = A.instantanea();
     const hay = A.renombra(V.gid, { nombre, icono, lugar: lugarDe(ED), moneda: ED.moneda });
@@ -1626,7 +1737,7 @@ const acciones = {
     cierraHoja();
     if (!hay) return;
     refresca(false);
-    aviso('Grupo cambiado', foto);
+    aviso(txt('Grupo cambiado'), foto);
   },
   'eliminar-grupo': () => ((FG = null), abreHoja(hojaEliminarGrupo(grupoActual()))),
   'salir-grupo': () => ((FG = null), abreHoja(hojaSalirGrupo(grupoActual()))),
@@ -1637,18 +1748,18 @@ const acciones = {
     FG = gid;
     abreHoja((A.soyCreador(g) ? hojaEliminarGrupo : hojaSalirGrupo)(g));
   },
-  'eliminar-grupo-si': (v) => fueraGrupo(A.eliminaGrupo, 'Eliminando…', v === 'lista' ? 'Grupo eliminado. Sigue en tu mapa' : 'Grupo eliminado', v),
-  'salir-grupo-si': (v) => fueraGrupo(A.saleGrupo, 'Saliendo…', v === 'lista' ? 'Has salido. Sigue en tu mapa' : 'Has salido del grupo', v),
+  'eliminar-grupo-si': (v) => fueraGrupo(A.eliminaGrupo, txt('Eliminando…'), v === 'lista' ? txt('Grupo eliminado. Sigue en tu mapa') : txt('Grupo eliminado'), v),
+  'salir-grupo-si': (v) => fueraGrupo(A.saleGrupo, txt('Saliendo…'), v === 'lista' ? txt('Has salido. Sigue en tu mapa') : txt('Has salido del grupo'), v),
   'quitar-recuerdo': (v) => {
     A.quitaRecuerdo(v);
     const panel = paisAbierto ? hojaPais(paisAbierto) : '';
     if (panel) repintaHoja(panel);
     else cierraHoja();
     refresca(false);
-    aviso('Quitado del mapa');
+    aviso(txt('Quitado del mapa'));
   },
-  'quitar-ejemplo': () => cambia('Ejemplo quitado', () => A.quitaEjemplo(V.gid)),
-  'quitar-ejemplo-inicio': (v) => cambia('Ejemplo quitado', () => A.quitaEjemplo(v)),
+  'quitar-ejemplo': () => cambia(txt('Ejemplo quitado'), () => A.quitaEjemplo(V.gid)),
+  'quitar-ejemplo-inicio': (v) => cambia(txt('Ejemplo quitado'), () => A.quitaEjemplo(v)),
   pestana: (v) => {
     if (v === V.pestana) return;
     const antes = PESTANAS.indexOf(V.pestana);
@@ -1675,12 +1786,12 @@ const acciones = {
     const g = grupoActual();
     const p = A.cuentas(g).pagos.find((x) => x.clave === v);
     if (!p) return;
-    if (p.hecho) return cambia('Pago desmarcado', () => A.alternaPago(V.gid, v));
+    if (p.hecho) return cambia(txt('Pago desmarcado'), () => A.alternaPago(V.gid, v));
     muestraHoja(hojaPagar(g, p));
   },
   'pagar-si': (v) => {
     U.anota('pago-marca');
-    cambia('Pago marcado', () => A.alternaPago(V.gid, v));
+    cambia(txt('Pago marcado'), () => A.alternaPago(V.gid, v));
   },
   // Recordar por WhatsApp (SPEC 3.5): sube de tono cada vez que se recuerda la misma deuda (amable, pícaro, épico).
   // La hoja enseña la tarjeta con el importe y el mensaje; se envía con la tarjeta o solo el texto.
@@ -1768,7 +1879,7 @@ const acciones = {
       return;
     }
     guardaImagen(f);
-    aviso('Imagen guardada. Adjúntala en WhatsApp');
+    aviso(txt('Imagen guardada. Adjúntala en WhatsApp'));
   },
   // Exportar los gastos a un CSV para Excel (SPEC 3.27): hoja de compartir si la hay; si no, se descarga.
   exportar: () => {
@@ -1784,14 +1895,16 @@ const acciones = {
       return;
     }
     guardaImagen(f);
-    aviso('Fichero descargado. Ábrelo con Excel');
+    aviso(txt('Fichero descargado. Ábrelo con Excel'));
   },
   'informe-guardar': () => {
     if (!informeArchivo) return;
     guardaImagen(informeArchivo);
-    aviso('Imagen guardada');
+    aviso(txt('Imagen guardada'));
   },
   // SPEC 3.2: «Buscar» enseña u oculta el campo; al ocultarlo se borra la búsqueda.
+  // SPEC 3.2: tocar el saldo posado en la cabecera vuelve arriba del todo.
+  'saldo-arriba': () => alPrincipio(),
   buscar: () => {
     V.buscando = !(V.buscando || V.q);
     V.q = '';
@@ -1809,31 +1922,40 @@ const acciones = {
     fraseInvita = otraInvitacion(fraseInvita, frasesDe(g));
     repintaHoja(hojaInvitar(g, mensajeDe(g, fraseInvita)));
   },
-  wa: async () => {
+  // Panel de compartir (SPEC 8, 18/12/2026): WhatsApp directo, código QR o el menú del sistema.
+  wa: () => {
     const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
     U.anota('invita', tono, 'whatsapp');
     cierraHoja();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  },
+  'invita-qr': () => {
+    U.anota('invita', '', 'qr');
+    repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0), 'qr'));
+  },
+  'invita-menu': () => repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0))),
+  otros: async () => {
+    const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
+    U.anota('invita', tono, 'otros');
     if (navigator.share) {
       try {
         await navigator.share({ text: texto });
+        cierraHoja();
       } catch {
-        /* la persona cerró el menú de compartir */
+        /* la persona cerró el menú de compartir: el panel sigue abierto */
       }
-    } else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-  },
-  copiar: async () => {
-    const enlace = enlaceDe(grupoActual());
-    U.anota('invita', '', 'copiar');
+      return;
+    }
     cierraHoja();
     try {
-      await navigator.clipboard.writeText(enlace);
-      aviso('Enlace copiado');
+      await navigator.clipboard.writeText(enlaceDe(grupoActual()));
+      aviso(txt('Enlace copiado'));
     } catch {
-      aviso('No se ha podido copiar. Usa "Enviar por WhatsApp"');
+      aviso(txt('No se ha podido copiar. Usa «Vía WhatsApp»'));
     }
   },
   regenerar: () => {
-    cambia('Enlace nuevo. El anterior ya no sirve', () => A.regeneraEnlace(V.gid), { cerrar: false });
+    cambia(txt('Enlace nuevo. El anterior ya no sirve'), () => A.regeneraEnlace(V.gid), { cerrar: false });
     repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0)));
   },
 
@@ -1965,8 +2087,8 @@ const acciones = {
     const fijas = Object.entries(CATS).map(([id, c]) => ({ id, n: c.n }));
     const r = buscaOAnade(propiasDe(g, F), campo?.value ?? '', A.idPropia(), fijas);
     if ('error' in r) {
-      if (r.error === 'vacio') { campo?.focus(); return aviso('Escribe el nombre de la categoría'); }
-      return aviso('El grupo ya tiene 5 categorías propias');
+      if (r.error === 'vacio') { campo?.focus(); return aviso(txt('Escribe el nombre de la categoría')); }
+      return aviso(txt('El grupo ya tiene 5 categorías propias'));
     }
     if (r.nueva) F.nueva = r.propias[r.propias.length - 1];
     Object.assign(F, { categoria: r.id, escribe: false, cat: false });
@@ -1982,7 +2104,7 @@ const acciones = {
   },
   'ver-ticket': (v) => {
     const x = grupoActual()?.gastos.find((y) => y.id === v);
-    if (x?.ticket) T.urlDe(x.ticket).then(abreVisor, () => aviso('La foto no se puede abrir ahora'));
+    if (x?.ticket) T.urlDe(x.ticket).then(abreVisor, () => aviso(txt('La foto no se puede abrir ahora')));
   },
   guardar: () => {
     leeGasto();
@@ -1990,14 +2112,14 @@ const acciones = {
     if (F.subida) {
       const f = F;
       const b = $('#hoja [data-a="guardar"]');
-      if (b) { b.disabled = true; b.textContent = 'Subiendo foto…'; }
-      f.subida.then(() => F === f && acciones.guardar(), () => { if (b?.isConnected) { b.disabled = false; b.textContent = f.id ? 'Guardar cambios' : 'Guardar gasto'; } });
+      if (b) { b.disabled = true; b.textContent = txt('Subiendo foto…'); }
+      f.subida.then(() => F === f && acciones.guardar(), () => { if (b?.isConnected) { b.disabled = false; b.textContent = f.id ? txt('Guardar cambios') : txt('Guardar gasto'); } });
       return;
     }
-    if (F.moneda && !(F.cambio > 0)) return aviso('Escribe el cambio');
+    if (F.moneda && !(F.cambio > 0)) return aviso(txt('Escribe el cambio'));
     const importe = importeDe(F);
-    if (!importe) return aviso('Pon un importe');
-    if (!F.participantes.length) return aviso('Elige al menos una persona');
+    if (!importe) return aviso(txt('Pon un importe'));
+    if (!F.participantes.length) return aviso(txt('Elige al menos una persona'));
     const c = cuadreDe(F);
     if (c.error) return aviso(textoCuadre(grupoActual(), F).texto);
     const { id, pagador, participantes, categoria } = F;
@@ -2005,7 +2127,7 @@ const acciones = {
     const aMano = Object.keys(c.fijos ?? {}).length > 0;
     const fijos = F.moneda && aMano ? convierteFijos(c.fijos, F.cambio, importe, !c.libres.length) : c.fijos;
     const original = F.moneda ? { moneda: F.moneda, importe: aCentimos(F.importe), cambio: F.cambio, fecha: F.fechaCambio === 'mano' ? null : F.fechaCambio, ...(aMano ? { fijos: c.fijos } : {}) } : null;
-    const datos = { concepto: F.concepto.trim() || 'Gasto sin nombre', importe, pagador, participantes, fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original, porLineas: F.rep ? null : lineasTicket.paraGuardar() };
+    const datos = { concepto: F.concepto.trim() || txt('Gasto sin nombre'), importe, pagador, participantes, fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original, porLineas: F.rep ? null : lineasTicket.paraGuardar() };
     if (!id) anotaUsada(V.gid, monedaPanel(F));
     // Un gasto nuevo lleva a lo alto de la lista y entra solo su fila (revelaAlDeslizar). Repetir la
     // entrada de toda la pantalla mientras se cierra el panel y baja el teclado daba tirones.
@@ -2021,7 +2143,7 @@ const acciones = {
       if (sc) sc.scrollTop = 0;
     }
     const { rep, pendiente } = F;
-    cambia(id ? 'Gasto actualizado' : rep ? 'Gasto fijo guardado' : 'Gasto guardado', () => {
+    cambia(id ? txt('Gasto actualizado') : rep ? txt('Gasto fijo guardado') : txt('Gasto guardado'), () => {
       if (!id && rep) A.creaRepetido(V.gid, datos, rep);
       else if (!id && pendiente) A.apuntaPendiente(V.gid, pendiente.regla, pendiente.fecha, datos);
       else A.guardaGasto(V.gid, datos, id);
@@ -2059,11 +2181,11 @@ const acciones = {
   'fijo-guardar': () => {
     leeFijo();
     const importe = R.variable ? 0 : aCentimos(R.importe);
-    if (!R.variable && !importe) return aviso('Pon un importe');
+    if (!R.variable && !importe) return aviso(txt('Pon un importe'));
     const { id, cada, unidad, dia, variable, pagador } = R;
-    cambia('Gasto fijo cambiado', () => A.cambiaRepetido(V.gid, id, { cada, unidad, dia, variable, pagador, ...(variable ? {} : { importe }) }));
+    cambia(txt('Gasto fijo cambiado'), () => A.cambiaRepetido(V.gid, id, { cada, unidad, dia, variable, pagador, ...(variable ? {} : { importe }) }));
   },
-  'fijo-quitar': () => cambia('Ya no se repite', () => A.quitaRepetido(V.gid, R.id)),
+  'fijo-quitar': () => cambia(txt('Ya no se repite'), () => A.quitaRepetido(V.gid, R.id)),
   // Gráficas: el desglose de una categoría (SPEC 3.8).
   categoria: (v) => {
     const g = grupoActual();
@@ -2080,43 +2202,43 @@ const acciones = {
     const g = grupoActual();
     muestraHoja(hojaEliminar(g, g.gastos.find((x) => x.id === v)));
   },
-  'eliminar-si': (v) => cambia('Gasto eliminado', () => A.eliminaGasto(V.gid, v)),
-  restaurar: (v) => cambia('Gasto restaurado', () => A.restauraGasto(V.gid, v)),
+  'eliminar-si': (v) => cambia(txt('Gasto eliminado'), () => A.eliminaGasto(V.gid, v)),
+  restaurar: (v) => cambia(txt('Gasto restaurado'), () => A.restauraGasto(V.gid, v)),
 
   // Revisiones (SPEC 3.6): una edición se aprueba o se vuelve a como estaba; las peticiones antiguas se aceptan o se dejan.
   aprobar: (v) => {
-    if (!puedeRevisar(v)) return aviso('La tiene que revisar otra persona');
+    if (!puedeRevisar(v)) return aviso(txt('La tiene que revisar otra persona'));
     U.anota('revision', '', 'aprobar');
-    cambia('Edición aprobada', () => A.apruebaEdicion(V.gid, v), { cerrar: false });
+    cambia(txt('Edición aprobada'), () => A.apruebaEdicion(V.gid, v), { cerrar: false });
   },
   'como-estaba': (v) => {
-    if (!puedeRevisar(v)) return aviso('La tiene que revisar otra persona');
+    if (!puedeRevisar(v)) return aviso(txt('La tiene que revisar otra persona'));
     U.anota('revision', '', 'como-estaba');
-    cambia('Ha vuelto a como estaba', () => A.deshaceEdicion(V.gid, v), { cerrar: false });
+    cambia(txt('Ha vuelto a como estaba'), () => A.deshaceEdicion(V.gid, v), { cerrar: false });
   },
   aceptar: (v) => {
     const x = grupoActual().gastos.find((y) => y.id === v);
-    if (x?.revision?.autor === grupoActual().yo) return aviso('La tiene que aceptar otra persona');
+    if (x?.revision?.autor === grupoActual().yo) return aviso(txt('La tiene que aceptar otra persona'));
     const iguales = x && A.propuesta(x).sinFijos; // los importes a mano ya no caben (SPEC 5, 2c)
-    cambia(iguales ? 'Cambio aplicado. Ahora se reparte a partes iguales' : 'Cambio aplicado', () => A.aceptaCambio(V.gid, v));
+    cambia(iguales ? txt('Cambio aplicado. Ahora se reparte a partes iguales') : txt('Cambio aplicado'), () => A.aceptaCambio(V.gid, v));
   },
   dejar: (v) => {
     const mia = grupoActual().gastos.find((y) => y.id === v)?.revision?.autor === grupoActual().yo;
-    cambia(mia ? 'Petición retirada' : 'Revisión cerrada', () => A.cierraRevision(V.gid, v));
+    cambia(mia ? txt('Petición retirada') : txt('Revisión cerrada'), () => A.cierraRevision(V.gid, v));
   },
 
   // Común
-  cerrar: () => cierraPanel(),
+  cerrar: () => !panelFijo() && cierraPanel(),
   deshacer: () => {
     if (!fotoDeshacer) return;
     if (typeof fotoDeshacer === 'function') {
       fotoDeshacer();
-      return aviso('Deshecho');
+      return aviso(txt('Deshecho'));
     }
     U.anota('deshacer');
     A.restaura(fotoDeshacer);
     refresca(false);
-    aviso('Deshecho');
+    aviso(txt('Deshecho'));
   },
 };
 
@@ -2173,9 +2295,9 @@ async function eligeFotoPerfil(archivo) {
   try {
     await P.ponFoto(archivo);
     perfil.foto = P.miFoto();
-    aviso('Foto puesta en todos tus Trikis');
+    aviso(txt('Foto puesta en todos tus Trikis'));
   } catch (e) {
-    aviso(e?.alLeer ? 'No se ha podido leer la foto' : 'No se ha podido subir la foto. Prueba otra vez');
+    aviso(e?.alLeer ? txt('No se ha podido leer la foto') : txt('No se ha podido subir la foto. Prueba otra vez'));
   } finally {
     perfil.subiendo = false;
     if (AV === perfil && AV.donde === 'ajustes' && app.classList.contains('hoja')) pintaAvatar();
@@ -2195,6 +2317,8 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('change', (ev) => {
   const el = ev.target;
   if (!(el instanceof HTMLSelectElement)) return;
+  const v = el.parentElement?.querySelector('.dd-v');
+  if (v) v.textContent = el.selectedOptions[0]?.textContent ?? '';
   if (el.id.startsWith('f-rep-') && F?.rep) {
     cambiaCada(F.rep, 'f-rep', el);
     pintaRepite();
@@ -2205,6 +2329,20 @@ document.addEventListener('change', (ev) => {
     const sc = hoja.scrollTop;
     repintaHoja(hojaFijo(grupoActual(), R));
     hoja.scrollTop = sc;
+  }
+});
+
+// CSV de Splitwise elegido para traer un grupo.
+document.addEventListener('change', async (ev) => {
+  if (ev.target.id !== 'imp-csv') return;
+  const archivo = ev.target.files?.[0];
+  ev.target.value = '';
+  if (!archivo) return;
+  if (archivo.size > 5_000_000) return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('Ese fichero es demasiado grande') });
+  try {
+    muestraBorrador(deSplitwise(await archivo.text(), nombreDeFichero(archivo.name)));
+  } catch {
+    pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('Ese fichero no parece un CSV de Splitwise. Expórtalo desde el grupo, en Splitwise.') });
   }
 });
 
@@ -2366,7 +2504,7 @@ function sueltaGesto() {
     fila.style.transform = `translateX(-${asoma(tarjeta.querySelector('.hint'))})`;
     return;
   }
-  if (fila.classList.contains('tk-fi')) return acciones['tk-borra'](fila.dataset.v); // línea del ticket: se quita
+  if (fila.classList.contains('tk-fi')) return acciones['tk-fuera'](fila.dataset.v); // línea del ticket: ya pagada aparte, o vuelve
   if (!A.ajuste('gestoVisto')) A.ponAjuste('gestoVisto', true);
   U.anota('desliza', '', dx < 0 ? 'eliminar' : 'editar');
   acciones[dx < 0 ? 'eliminar' : 'editar'](fila.dataset.v);
@@ -2430,6 +2568,8 @@ else if (parametros.get('abre')) abreAviso(parametros.get('abre'));
 Av.limpiaGlobo();
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && Av.limpiaGlobo());
 Av.alTocarAviso(abreAviso);
+// App de iPhone que se actualiza sola (SPEC 3.33): le recuerda lo elegido en Ajustes (por defecto, sí).
+if (hayActualizaciones()) ponActualizaciones(A.ajuste('actualiza') !== false);
 // Toque en un widget de iPhone (SPEC 3.23): 'grupo' abre el grupo, 'saldos' su pestaña Saldos y 'gasto' Nuevo gasto en él.
 alAbrirDesdeWidget((gid, accion) => {
   if (!A.grupo(gid)) return;
@@ -2449,20 +2589,21 @@ entrada.then(ofreceAvisosAlAbrir);
 A.conecta((evento) => {
   const cuenta = N.usuario() && !N.usuario().anonimo;
   // Otra sesión en este dispositivo: sus avisos pasan a la sesión nueva.
-  if (evento === 'SIGNED_IN' && A.ajuste('avisos')) Av.actualiza(A.ajuste('formatoAvisos') ?? 'completa');
+  // Y si la app cambió de idioma, los avisos también (una vez al abrir; si falla, se reintenta la próxima).
+  if (A.ajuste('avisos') && (evento === 'SIGNED_IN' || (evento === 'INITIAL_SESSION' && N.usuario() && Av.idiomaPendiente()))) Av.actualiza(A.ajuste('formatoAvisos') ?? 'completa');
   if (evento === 'PASSWORD_RECOVERY') {
     AV = null;
     ir({ vista: 'ajustes', desde: 'inicio' });
-    return aviso('Escribe tu contraseña nueva y toca Cambiar');
+    return aviso(txt('Escribe tu contraseña nueva y toca Cambiar'));
   }
   if (cuenta && !A.ajuste('accesoVisto')) A.ponAjuste('accesoVisto', true);
   if (cuenta && V.vista === 'acceso' && C.primera) {
     sigueTrasAcceso();
-    return aviso('Has entrado. Tus grupos se guardan en tu cuenta');
+    return aviso(txt('Has entrado. Tus grupos se guardan en tu cuenta'));
   }
   if (evento === 'SIGNED_IN' && cuenta && V.vista === 'acceso') {
     atras();
-    return aviso('Has entrado. Tus grupos se guardan en tu cuenta');
+    return aviso(txt('Has entrado. Tus grupos se guardan en tu cuenta'));
   }
   aWidgets();
   revisaArchivados();

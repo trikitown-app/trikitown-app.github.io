@@ -1,4 +1,4 @@
-// Importes y colores de los widgets. Dinero en español de España: 1.234,56 € (como src/domain/dinero.js).
+// Importes y colores de los widgets. Dinero como src/domain/dinero.js: 1.234,56 € en español, €1,234.56 en inglés.
 import SwiftUI
 
 enum Dinero {
@@ -20,18 +20,27 @@ enum Dinero {
 
     private static func miles(_ n: Int) -> String {
         let d = String(n)
+        let punto: Character = Idioma.ingles ? "," : "."
         var r = ""
         for (i, c) in d.enumerated() {
-            if i > 0 && (d.count - i) % 3 == 0 { r.append(".") }
+            if i > 0 && (d.count - i) % 3 == 0 { r.append(punto) }
             r.append(c)
         }
         return r
     }
 
-    /// 123456 → "1.234,56 €". Siempre en positivo.
+    /// La cifra con su símbolo: detrás en español ("12 €"), delante en inglés ("€12", "CHF 12" si el símbolo es de letras).
+    private static func conSimbolo(_ cifra: String, _ moneda: String?) -> String {
+        let s = simbolo(moneda)
+        guard Idioma.ingles else { return "\(cifra)\(espacio)\(s)" }
+        return (s.last?.isLetter ?? false) ? "\(s)\(espacio)\(cifra)" : "\(s)\(cifra)"
+    }
+
+    /// 123456 → "1.234,56 €" ("€1,234.56" en inglés). Siempre en positivo.
     static func formato(_ centimos: Int, _ moneda: String?) -> String {
         let n = abs(centimos)
-        return "\(miles(n / 100)),\(String(format: "%02d", n % 100))\(espacio)\(simbolo(moneda))"
+        let coma = Idioma.ingles ? "." : ","
+        return conSimbolo("\(miles(n / 100))\(coma)\(String(format: "%02d", n % 100))", moneda)
     }
 
     /// Con signo delante: "+5,00 €", "−5,00 €", "0,00 €".
@@ -39,29 +48,30 @@ enum Dinero {
         (centimos > 0 ? "+" : centimos < 0 ? "−" : "") + formato(centimos, moneda)
     }
 
-    /// Corto, para el widget redondo: "+42 €", "−1,2 mil €" (sin céntimos).
+    /// Corto, para el widget redondo: "+42 €", "−1,2 mil €" (sin céntimos). En inglés: "+€42", "−€1.2k".
     static func corto(_ centimos: Int, _ moneda: String?, signo: Bool = true) -> String {
         let s = signo ? (centimos > 0 ? "+" : centimos < 0 ? "−" : "") : ""
         let unidades = abs(centimos) / 100
         let cifra: String
-        if unidades >= 10_000 { cifra = "\(unidades / 1000) mil" }
-        else if unidades >= 1000 { cifra = "\(unidades / 1000),\(unidades % 1000 / 100) mil" }
+        let en = Idioma.ingles
+        if unidades >= 10_000 { cifra = en ? "\(unidades / 1000)k" : "\(unidades / 1000) mil" }
+        else if unidades >= 1000 { cifra = en ? "\(unidades / 1000).\(unidades % 1000 / 100)k" : "\(unidades / 1000),\(unidades % 1000 / 100) mil" }
         else { cifra = String(unidades) }
-        return "\(s)\(cifra)\(espacio)\(simbolo(moneda))"
+        return s + conSimbolo(cifra, moneda)
     }
 }
 
-/// «Actualizado hace 5 min». Los widgets enseñan lo último que vio la app y cuándo.
+/// «Actualizado hace 5 min» («Updated 5 min ago»). Los widgets enseñan lo último que vio la app y cuándo.
 enum Hace {
     static func texto(_ fecha: Date?, ahora: Date) -> String {
         guard let fecha else { return "" }
         let s = max(0, ahora.timeIntervalSince(fecha))
-        if s < 60 { return "Actualizado ahora" }
+        if s < 60 { return L("Actualizado ahora", "Updated just now") }
         let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "es_ES")
+        f.locale = Locale(identifier: Idioma.ingles ? "en_US" : "es_ES")
         f.unitsStyle = .short
         f.dateTimeStyle = .numeric
-        return "Actualizado \(f.localizedString(for: fecha, relativeTo: ahora))"
+        return L("Actualizado", "Updated") + " " + f.localizedString(for: fecha, relativeTo: ahora)
     }
 }
 

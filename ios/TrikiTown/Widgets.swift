@@ -31,6 +31,7 @@ final class Widgets: NSObject, WKScriptMessageHandler {
             WidgetCenter.shared.reloadAllTimelines()
         case "listo":
             lista = true
+            Actualizador.comun.arrancoBien() // la web ha arrancado: la versión descargada vale (SPEC 3.33)
             entrega()
         default:
             break

@@ -3,7 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.14';
+import { esApp, WEB } from './plataforma.js?v=0.9.22';
+import { txt } from './idioma.js?v=0.9.22';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -68,6 +69,28 @@ export function cuentaUso(lote, version) {
     headers: { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_lote: lote, p_version: version }),
   });
+}
+
+// ---------- Importar de Tricount ----------
+
+/**
+ * Pide al servidor los datos de un grupo compartido de Tricount (función `importa-tricount`).
+ * @param {string} clave la del enlace (tricount.com/<clave>)
+ * @returns {Promise<{ Registry: object } | { error: 'no-existe'|'tricount'|'red'|'clave' }>}
+ */
+export async function leeTricount(clave) {
+  try {
+    const r = await fetch(`${DIRECCION}/functions/v1/importa-tricount`, {
+      method: 'POST',
+      headers: { apikey: CLAVE_PUBLICA, ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clave }),
+    });
+    const datos = await r.json().catch(() => ({}));
+    if (r.ok && datos.Registry) return datos;
+    return { error: datos.error === 'no-existe' || datos.error === 'clave' ? datos.error : 'tricount' };
+  } catch {
+    return { error: 'red' };
+  }
 }
 
 // ---------- Grupos ----------
@@ -204,6 +227,8 @@ export async function borraPerfiles(rutas) {
 /** Guarda la suscripción de este dispositivo (endpoint y claves que da el navegador) y su formato. */
 export const guardaSuscripcion = (endpoint, p256dh, auth, formato) =>
   rpc('guarda_suscripcion', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_formato: formato });
+/** En qué idioma llegan los avisos a este dispositivo ('es' o 'en'). Va aparte de guarda_suscripcion para no cambiarla. */
+export const ponIdiomaAvisos = (endpoint, idioma) => rpc('pon_idioma_avisos', { p_endpoint: endpoint, p_idioma: idioma });
 /** Deja de enviar avisos a este dispositivo. */
 export const quitaSuscripcion = (endpoint) => rpc('quita_suscripcion', { p_endpoint: endpoint });
 
@@ -245,19 +270,19 @@ if (typeof document !== 'undefined') {
 const aqui = () => (esApp ? WEB : location.origin + location.pathname);
 
 const MENSAJES = {
-  invalid_credentials: 'Correo o contraseña incorrectos',
-  email_not_confirmed: 'Confirma antes tu correo con el enlace que te enviamos',
-  weak_password: 'La contraseña necesita al menos 8 caracteres',
-  same_password: 'Esa ya es tu contraseña',
-  user_already_exists: 'Ese correo ya tiene cuenta. Entra con tu contraseña',
-  email_exists: 'Ese correo ya tiene cuenta. Entra con tu contraseña',
-  email_address_invalid: 'Ese correo no parece válido',
-  validation_failed: 'Revisa el correo y la contraseña',
-  over_email_send_rate_limit: 'Se han enviado demasiados correos seguidos. Prueba dentro de un rato',
-  over_request_rate_limit: 'Demasiados intentos. Prueba dentro de un rato',
+  invalid_credentials: txt('Correo o contraseña incorrectos'),
+  email_not_confirmed: txt('Confirma antes tu correo con el enlace que te enviamos'),
+  weak_password: txt('La contraseña necesita al menos 8 caracteres'),
+  same_password: txt('Esa ya es tu contraseña'),
+  user_already_exists: txt('Ese correo ya tiene cuenta. Entra con tu contraseña'),
+  email_exists: txt('Ese correo ya tiene cuenta. Entra con tu contraseña'),
+  email_address_invalid: txt('Ese correo no parece válido'),
+  validation_failed: txt('Revisa el correo y la contraseña'),
+  over_email_send_rate_limit: txt('Se han enviado demasiados correos seguidos. Prueba dentro de un rato'),
+  over_request_rate_limit: txt('Demasiados intentos. Prueba dentro de un rato'),
 };
 /** Texto para la persona a partir de un error del servidor. */
-const dice = (error) => MENSAJES[error?.code] ?? (error?.name === 'AuthRetryableFetchError' || error instanceof TypeError ? 'Sin conexión. Prueba otra vez' : 'No se ha podido. Prueba otra vez');
+const dice = (error) => MENSAJES[error?.code] ?? (error?.name === 'AuthRetryableFetchError' || error instanceof TypeError ? txt('Sin conexión. Prueba otra vez') : txt('No se ha podido. Prueba otra vez'));
 
 /** Crea una cuenta con correo y contraseña. Devuelve { error } o { confirmar: true } si falta abrir el correo. */
 export async function registra(correo, clave) {
@@ -351,14 +376,14 @@ export async function borraCuenta() {
   await appleCuenta({ accion: 'retira' });
   // Mi foto de perfil se borra antes: después ya no habría sesión para hacerlo (la base de datos no borra ficheros).
   const mias = await listaMisPerfiles().catch(() => null);
-  if (!mias) return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
+  if (!mias) return { error: txt('No se ha podido borrar la cuenta. Prueba otra vez') };
   try {
     await borraPerfiles(mias.map((a) => `${actual.id}/${a.name}`));
   } catch {
-    return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
+    return { error: txt('No se ha podido borrar la cuenta. Prueba otra vez') };
   }
   const { error } = await sb.rpc('borrar_mi_cuenta');
-  if (error) return { error: 'No se ha podido borrar la cuenta. Prueba otra vez' };
+  if (error) return { error: txt('No se ha podido borrar la cuenta. Prueba otra vez') };
   await sb.auth.signOut({ scope: 'local' }).catch(() => null);
   actual = null;
   return {};

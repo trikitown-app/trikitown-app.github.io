@@ -2,7 +2,13 @@
 
 const ESPACIO = ' '; // espacio que no parte la línea entre la cifra y el símbolo
 
-import { simbolo, monedaValida } from './monedas.js?v=0.9.14';
+import { simbolo, monedaValida } from './monedas.js?v=0.9.22';
+import { enIngles } from '../lib/idioma.js?v=0.9.22';
+
+// En inglés: «€1,234.56» (símbolo delante, coma de miles y punto decimal). Por dentro, lo escrito
+// en el teclado se guarda siempre a la española («1234,56»); solo cambia lo que se enseña y se lee.
+const EN = enIngles();
+const delante = (sim, cifra) => (/[A-Za-z]$/.test(sim) ? `${sim}${ESPACIO}${cifra}` : `${sim}${cifra}`);
 
 // Moneda del grupo que se está viendo (SPEC 3.25). La pone app.js al pintar; sin grupo, el euro.
 let activa = 'EUR';
@@ -13,6 +19,7 @@ export const monedaActiva = () => activa;
 /** 123456 → "1.234,56 €" (o "1.234,56 US$" con otra moneda). Siempre en positivo: el signo lo pone conSigno. */
 export function formato(centimos, moneda = activa) {
   const n = Math.abs(Math.round(centimos));
+  if (EN) return delante(simbolo(moneda), `${String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${String(n % 100).padStart(2, '0')}`);
   const enteros = String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `${enteros},${String(n % 100).padStart(2, '0')}${ESPACIO}${simbolo(moneda)}`;
 }
@@ -39,5 +46,15 @@ export function aTeclado(centimos) {
 /** Texto del teclado con el punto de los miles, para enseñarlo mientras se escribe: "1234,5" → "1.234,5". */
 export function conMiles(texto) {
   const [ent, dec] = String(texto ?? '').split(',');
+  if (EN) return ent.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (dec === undefined ? '' : '.' + dec);
   return ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec === undefined ? '' : ',' + dec);
 }
+
+/** Lo que se ve o se escribe en pantalla → forma de dentro («1,234.5» en inglés → «1234,5»). En español no cambia nada. */
+export const aDentro = (texto) => (EN ? String(texto ?? '').replace(/,/g, '').replace('.', ',') : String(texto ?? ''));
+
+/** Separador decimal de lo que se enseña: «,» en español, «.» en inglés. */
+export const COMA = EN ? '.' : ',';
+
+/** Un importe vacío, para los huecos sin escribir: «0,00 €» o «€0.00». */
+export const vacio = (sim) => (EN ? delante(sim, '0.00') : `0,00 ${sim}`);

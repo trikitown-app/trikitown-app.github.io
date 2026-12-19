@@ -135,6 +135,8 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
   font-weight: 700; color: var(--tx-on-fill); background: var(--c);
   width: 36px; height: 36px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); line-height: 1;
 }
+.av-22 { width: 22px; height: 22px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
+.av-24 { width: 24px; height: 24px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
 .av-28 { width: 28px; height: 28px; font-size: var(--fs-nav); letter-spacing: var(--ls-nav); }
 .av-32 { width: 32px; height: 32px; }
 .av-40 { width: 40px; height: 40px; }
@@ -142,6 +144,7 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .av-64 { width: 64px; height: 64px; font-size: var(--fs-key); letter-spacing: var(--ls-key); }
 /* Avatar elegido (emoji): el color de la persona queda de fondo, suave. */
 .av.em { background: color-mix(in srgb, var(--c) 30%, var(--card)); font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 400; }
+.av-22.em, .av-24.em { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .av-28.em { font-size: var(--fs-body); letter-spacing: var(--ls-body); }
 .av-44.em { font-size: var(--fs-key); letter-spacing: var(--ls-key); }
 .av-64.em { font-size: var(--fs-big); letter-spacing: var(--ls-big); }
@@ -382,9 +385,22 @@ p.tk-fila:active { transform: none; }
 .tk-gira { width: 18px; height: 18px; margin: 0 6px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--acc) 25%, transparent); border-top-color: var(--acc); animation: gira var(--t-gira) linear infinite; }
 .tk-nada { padding: 8px 4px 4px; }
 
-/* El panel: a toda la altura, para que abrir una línea no lo haga crecer. */
-#hoja:has(> .tk) { height: 100%; }
-.tk { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; }
+/* La pantalla, a toda la altura y en dos bloques (SPEC 3.30, 18/12/2026, opción D de prototype/ticket-pantalla/):
+   el del ticket se desplaza por dentro; la bandeja, debajo, no lo tapa nunca. El panel ya no se desplaza. */
+#hoja:has(> .tk) { height: 100%; overflow: hidden; }
+#hoja:has(> .tk) > .grab { visibility: hidden; } /* sin asa: de aquí solo se sale con la flecha */
+.tk { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.tk-sello { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 0; color: var(--c); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; }
+.tk-sello > span { display: flex; font-weight: 700; }
+.tk-sello .ico { width: 13px; height: 13px; stroke-width: 2.6; }
+.tk-bloque { flex: none; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); }
+.tk-ticket { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; --tk-x: var(--pad-screen); }
+/* A toda la pantalla (18/12/2026, pedido por Luis): sin recuadro, de borde a borde, para que quepan más líneas. */
+.tk > .tk-ticket { margin: 0 calc(-1 * var(--pad-screen)); border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--line); }
+.tk-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding-bottom: 4px; }
+.tk-scroll > * { flex-shrink: 0; }
+.tk-scroll { padding-top: 8px; }
+.tk-scroll > .tk-estado { margin: 0 calc(var(--tk-x) - 6px); }
 .corta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mut-t { color: var(--mut); }
 .tk-cab { display: flex; align-items: center; margin: 0 -8px; text-align: center; }
@@ -395,23 +411,27 @@ p.tk-fila:active { transform: none; }
 .tk-ac { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 .tk-estado .tk-ac { margin-top: 10px; }
 .tk .chip { white-space: nowrap; }
-.tk-lista { border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); overflow: hidden; }
 .tk-ln { position: relative; }
-.tk-ln + .tk-ln::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--line); }
-.tk-ln.abre { background: var(--glass-line); }
+.tk-ln + .tk-ln::before { content: ""; position: absolute; left: var(--tk-x); right: var(--tk-x); top: 0; height: 1px; background: var(--line); }
+.tk-ln.abre { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.tk-ln.abre::after { content: ""; position: absolute; z-index: 2; left: 0; top: 8px; height: 40px; width: 3px; border-radius: 0 3px 3px 0; background: var(--acc); }
 .tk-ln.dud { background: color-mix(in srgb, var(--neg) 7%, transparent); }
-.tk-fi { display: flex; align-items: center; padding-right: 2px; }
-/* Deslizar una línea hacia la derecha la quita (18/12/2026). El panel es de cristal y las líneas no tapan
-   lo de debajo: «Quitar» solo se ve mientras la línea se mueve, a la izquierda, sobre rojo suave;
-   la línea que se mueve se vuelve opaca para no dejar ver la palabra a través. */
+.tk-fi { display: flex; align-items: center; padding-right: calc(var(--tk-x) - 12px); }
+/* Deslizar una línea hacia la derecha la tacha como ya pagada aparte, o la vuelve a meter (18/12/2026). Debajo se ve
+   lo que pasará al soltar solo mientras la línea se mueve: «Ya pagado» en gris, o «Incluir otra vez» en verde.
+   La línea que se mueve se vuelve opaca para no dejar ver la palabra a través. */
 .tk-sw { position: relative; overflow: hidden; }
 .tk-sw > .tk-fi { position: relative; z-index: 1; touch-action: pan-y; }
-.tk-sw.mueve { background: color-mix(in srgb, var(--neg) 16%, transparent); }
+.tk-sw.mueve { background: var(--chip); }
+.tk-ln.fuera .tk-sw.mueve { background: var(--pos-bg); }
 .tk-sw.mueve > .tk-fi { background: linear-gradient(var(--field), var(--field)), var(--bg-sheet); }
-.tk-sw .hint { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 14px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 700; opacity: 0; transition: transform var(--t-press) var(--ease-out); }
+.tk-sw .hint { position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 0 var(--tk-x); gap: 8px; color: var(--mut); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; opacity: 0; transition: transform var(--t-press) var(--ease-out); }
+.tk-sw .hint .ico { width: 18px; height: 18px; }
+.tk-sw.listo .hint { color: var(--tx); }
+.tk-ln.fuera .tk-sw .hint { color: var(--pos); }
 .tk-sw.mueve .hint { opacity: 1; }
-.tk-sw.listo .hint { transform: scale(1.12); }
-.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px 6px 14px; text-align: left; transition: background var(--t-press); }
+.tk-sw.listo .hint { transform: scale(1.06); }
+.tk-toca { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px 6px var(--tk-x); text-align: left; transition: background var(--t-press); }
 .tk-toca:active { background: var(--glass-line); }
 /* Cada línea, «un pelín» más pequeña (17/12/2026, elegido por Luis en prototype/ticket-tamano/): 56 px de alto. */
 .tk-n, .tk-fi .tk-precio { font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
@@ -426,23 +446,39 @@ p.tk-fila:active { transform: none; }
 .tk-precio > span { border-bottom: 1px dotted var(--mut); }
 .tk-precio.mal { color: var(--neg); font-weight: 600; }
 .tk-precio.mal > span { border-color: var(--neg); }
+/* Ya pagada aparte: tachada y en gris, con «Incluir» en verde para volver a meterla */
+.tk-ln.fuera .tk-n, .tk-ln.fuera .tk-fi .tk-precio { color: var(--mut); font-weight: 400; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.tk-ln.fuera .tk-precio > span { border-bottom: 0; }
+.tk-ln.fuera .tk-tic { display: none; }
+.tk-ln.fuera .tk-toca:active { background: none; }
+.tk-incluir { flex: none; position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: var(--pos-bg); color: var(--pos); font-weight: 600; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: transform var(--t-press) var(--ease-out); }
+.tk-incluir::after { content: ""; position: absolute; inset: -7px -2px; } /* zona táctil de 44 px */
+.tk-incluir:active { transform: scale(.97); }
+.tk-ln.tacha .tk-fi { animation: tk-tacha var(--t-pill) var(--ease-out); }
+.tk-ln.incluye .tk-fi { animation: tk-incluye var(--t-pill) var(--ease-out); }
+@keyframes tk-tacha { from { opacity: .4; } }
+@keyframes tk-incluye { from { background: var(--pos-bg); } }
+@media (prefers-reduced-motion: reduce) { .tk-ln.tacha .tk-fi, .tk-ln.incluye .tk-fi { animation: none; } }
 .tk-tic { display: flex; color: var(--pos); }
 .tk-tic .ico { width: 15px; height: 15px; stroke-width: 2.6; }
 .tk-tic.tuyo { color: var(--mut); }
 .tk-tic.tuyo .ico { stroke-width: 2; }
 .tk-separa { flex: none; height: var(--touch); display: grid; place-items: center; }
 .tk-separa span { padding: 5px 10px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 600; }
-/* De quién es la línea abierta. */
-.tk-elige { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); padding: 0 8px 10px; }
+/* La bandeja con una línea elegida: de quién es, con lo que lleva cada uno bajo su cara. */
+.tk-elige { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); max-height: 156px; overflow-y: auto; }
 .tk-cara { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); color: var(--mut); transition: transform var(--t-press) var(--ease-out); }
 .tk-cara:active { transform: scale(.97); }
 .tk-cara .corta { max-width: 100%; }
+.tk-lleva { margin-top: -2px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tk-cara:not(.on) .tk-lleva:not(.neg) { color: var(--mut); }
+.tk-lleva.neg { color: var(--neg); }
 .tk-cara.on { color: var(--tx); font-weight: 600; }
 .tk-cara .tk-todos { background: var(--acc-fill); }
 .tk-cara:not(.on) .av:not(.em, .foto) { background: var(--chip); color: var(--mut); }
 .tk-cara:not(.on) .av:is(.em, .foto) { opacity: .45; }
 /* Corregir una línea o el total; y por qué hay que mirarla. */
-.tk-ed { display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 8px; padding: 2px 14px 12px; }
+.tk-ed { display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 8px; padding: 2px var(--tk-x) 12px; }
 /* Al salir el teclado, la app sube el campo lo justo para verlo (ajustaAlto): con este margen se ven también «Hecho» y «Quitar línea». */
 #hoja .tk-ed .inp { height: var(--touch); padding: 0 12px; background: var(--glass-pill); scroll-margin-bottom: calc(var(--touch) + 28px); }
 #hoja .tk-ed .inp:not(:focus) { box-shadow: none; }
@@ -451,23 +487,39 @@ p.tk-fila:active { transform: none; }
 .tk-ed-total { grid-template-columns: 1fr 130px; }
 .tk-ed-total .chip { justify-self: start; }
 .tk-fuera { color: var(--neg); }
-.tk-rev { display: grid; gap: 8px; padding: 0 14px 12px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-rev { display: grid; gap: 8px; padding: 0 var(--tk-x) 12px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .tk-rev .chip:not(.on) { color: var(--tx); }
-.tk-mas { display: flex; align-items: center; gap: 10px; min-height: var(--touch); margin: -4px 0; padding: 0 6px; color: var(--acc); font-weight: 600; transition: opacity var(--t-press); }
+.tk-mas { display: flex; align-items: center; gap: 10px; min-height: var(--touch); margin: -4px 0; padding: 0 var(--tk-x); color: var(--acc); font-weight: 600; transition: opacity var(--t-press); }
 .tk-mas:active { opacity: .6; }
-.tk-total { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 2px 0 14px; font-weight: 600; }
-/* Abajo, siempre a la vista. Mientras se corrige un precio se quita: con el teclado abierto taparía el campo. */
-.tk-pie { position: sticky; z-index: 1; bottom: calc(-20px - env(safe-area-inset-bottom)); margin: auto calc(-1 * var(--pad-screen)) calc(-20px - env(safe-area-inset-bottom)); padding: 12px var(--pad-screen) calc(20px + env(safe-area-inset-bottom)); background: var(--bg-sheet); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet); }
-.tk.edita .tk-pie { display: none; }
-.tk-pie .btn { width: 100%; }
-.tk-pie .btn[aria-disabled] { background: var(--chip); color: var(--mut); box-shadow: none; opacity: 1; }
-.tk-marcador { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 20px; margin: 0 2px 8px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
-.tk-dock { gap: 0; margin-bottom: 12px; }
-.tk-per { flex: 1 0 56px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); color: var(--mut); }
-.tk-per .av { margin-bottom: 3px; }
-.tk-per .corta { max-width: 56px; }
-.tk-per b { color: var(--tx); font-weight: 600; }
+.tk-total { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 calc(var(--tk-x) - 12px) 0 var(--tk-x); font-weight: 600; border-top: 1px solid var(--line); }
+/* Con líneas ya pagadas aparte: el total del ticket pasa a gris y debajo va lo que queda por repartir */
+.tk-total.con-aparte { font-weight: 400; color: var(--mut); min-height: 48px; }
+.tk-cuenta { margin-top: -8px; display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 var(--tk-x); font-variant-numeric: tabular-nums; }
+.tk-cuenta.mut-t { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-cuenta.tk-queda { min-height: 52px; font-weight: 700; font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
+/* La bandeja, abajo y siempre a la vista. Mientras se corrige un precio se quita: con el teclado abierto quitaría sitio al campo. */
+.tk-bandeja { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.tk.edita .tk-bandeja { display: none; }
+.tk-bandeja .btn[aria-disabled] { background: var(--chip); color: var(--mut); box-shadow: none; opacity: 1; }
+.tk-marcador { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 20px; padding: 0 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+/* Lo de cada persona: una sola fila de pastillas pequeñas que se desliza de lado (18/12/2026). */
+.tk-gente { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; margin: 0 -12px; padding: 0 12px; } /* de lado y recto: ni encaja a saltos ni mueve el panel */
+.tk-gente::-webkit-scrollbar { display: none; }
+.tk-per { flex: none; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px 0 5px; border-radius: var(--r-pill); background: var(--chip); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); }
+.tk-per > .corta { max-width: 92px; color: var(--mut); }
+.tk-per b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tk-per b.neg { color: var(--neg); }
+/* El total del ticket, en gris dentro de «Listo». */
+.tk-tot { margin-left: 4px; font-weight: 500; opacity: .6; font-variant-numeric: tabular-nums; }
+.tk-btit { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+.tk-btit .g { display: flex; flex-direction: column; }
+.tk-btit b { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.tk-btit .g > span, .tk-cuanto { color: var(--mut); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
+.tk-cuanto { font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tk-btit .g { flex: 1; min-width: 0; }
+.tk-hecho { position: relative; flex: none; height: 32px; padding: 0 14px; border-radius: var(--r-pill); background: var(--relleno); color: var(--tx-on-light); font-weight: 600; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: transform var(--t-press) var(--ease-out); }
+.tk-hecho::after { content: ""; position: absolute; inset: -6px -2px; } /* zona táctil de 44 px */
+.tk-hecho:active { transform: scale(.97); }
 
 /* Visor a pantalla completa: la foto entra con un pequeño zoom y se va hacia abajo con el dedo. */
 #visor {
@@ -792,6 +844,43 @@ p.tk-fila:active { transform: none; }
 .heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 500; letter-spacing: var(--ls-saldo-fino); margin: 2px 0 4px; }
 .heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: var(--ls-centimos); font-weight: 500; }
 .acciones { display: flex; justify-content: center; gap: 28px; margin-top: 14px; }
+/* Saldo arriba al bajar (SPEC 3.2, ui/saldo-arriba.js). La cabecera y la cifra se pegan arriba con `sticky`, que mueve
+   el propio scroll del iPhone sin retraso. Para que la cifra pueda pegarse fuera de su bloque, .heroe no hace caja
+   (`contents`) y sus piezas van directamente en la lista: los márgenes devuelven las distancias que tenían dentro. */
+.con-viaja .heroe { display: contents; }
+.con-viaja .heroe > * { animation: inherit; } /* la entrada escalonada de .heroe pasa a cada pieza */
+.con-viaja .heroe > :first-child { margin-top: 4px; }
+.con-viaja .heroe .big.saldo { margin: calc(2px - var(--gap)) 0 4px; position: sticky; z-index: 4; will-change: transform; }
+.con-viaja .heroe .saldo + * { margin-top: calc(-1 * var(--gap)); }
+.con-viaja .heroe .acciones { margin-top: calc(14px - var(--gap)); }
+.con-viaja .heroe .saldo > span, .con-viaja .heroe .saldo > small { display: inline-block; will-change: transform; }
+.con-viaja .heroe .saldo > small { position: relative; }
+.saldo small > i { display: inline-block; width: 0; height: 0; } /* marca la línea de la cifra, para que los céntimos crezcan sobre ella */
+/* Solo la cifra recibe toques: su bloque ocupa todo el ancho y, de paso, no tapa los botones de la cabecera. */
+.con-viaja .heroe .saldo { pointer-events: none; }
+.con-viaja .heroe .saldo > * { pointer-events: auto; }
+.con-viaja.posado .heroe .saldo > * { cursor: pointer; }
+.con-viaja > .fila.cab { position: sticky; top: 0; z-index: 3; } /* `top` cuenta desde el relleno de la lista, que ya deja sitio a la isla */
+.con-viaja > .cab > .g { will-change: transform, opacity; }
+/* Cristal bajo la cabecera: aparece cuando la cifra llega, para que los gastos pasen por debajo sin mezclarse. */
+.con-viaja > .velo { position: sticky; top: 0; z-index: 2; height: 0; margin-bottom: calc(-1 * var(--gap)); pointer-events: none; }
+.con-viaja > .velo > i {
+  position: absolute; left: calc(-1 * var(--pad-screen)); right: calc(-1 * var(--pad-screen)); bottom: calc(-1 * var(--touch) - 34px);
+  height: 100vh; opacity: 0; /* desde muy arriba (lo que sobra queda fuera de la lista) hasta un poco por debajo de la cabecera */
+  background: linear-gradient(var(--bg) calc(100% - 34px), transparent);
+  -webkit-backdrop-filter: blur(var(--blur-velo)); backdrop-filter: blur(var(--blur-velo));
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+}
+/* Con movimiento reducido la cifra no viaja: se va con la lista y el saldo pequeño aparece en la cabecera. */
+.saldo-mini { display: none; }
+.con-viaja.quieto .heroe .big.saldo { position: static; z-index: auto; }
+.con-viaja.quieto .saldo-mini {
+  display: flex; align-items: center; position: absolute; left: 50%; top: 50%; translate: -50% -50%; min-height: var(--touch); padding: 0 8px; white-space: nowrap;
+  font-weight: 500; color: var(--c); opacity: 0; pointer-events: none; transition: opacity var(--t-press) ease;
+}
+.con-viaja.quieto > .cab > .g { transition: opacity var(--t-press) ease; }
+.con-viaja.quieto.posado .saldo-mini { opacity: 1; pointer-events: auto; }
+.con-viaja.quieto.posado > .cab > .g { opacity: 0; }
 .acciones button {
   display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: var(--accion); min-height: var(--touch);
   font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 500; transition: transform var(--t-press) var(--ease-out);
@@ -876,8 +965,8 @@ p.tk-fila:active { transform: none; }
 .mp-todo { position: absolute; top: 10px; right: var(--pad-screen); }
 /* El + de Inicio, en la lista y en el mapa (SPEC 3.1): sin barra inferior, va más abajo que el de un grupo.
    Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
-.mas { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
-.mas > .fab { position: relative; right: auto; bottom: auto; }
+.mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
+.mas-inicio > .fab { position: relative; right: auto; bottom: auto; }
 .menu-mon.menu-mas { top: auto; right: 0; bottom: calc(100% + 10px); min-width: 220px; transform-origin: bottom right; animation-name: menu-mas; }
 @keyframes menu-mas { from { opacity: 0; transform: translateY(4px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .menu-mon.menu-mas { animation-name: menu-mon-suave; } }
@@ -1015,13 +1104,17 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 
 /* Desplegables (gastos que se repiten): el selector del sistema, con forma de chip y su flecha. */
 .dds { display: inline-flex; gap: 8px; }
-.dd { position: relative; display: inline-flex; }
-.dd select { appearance: none; -webkit-appearance: none; height: 36px; padding: 0 30px 0 12px; border: 0; border-radius: 10px; background: var(--chip); color: var(--tx); font: inherit; font-size: var(--fs-input); letter-spacing: var(--ls-input); font-weight: 600; }
-.dd select:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
-.dd::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--mut); border-bottom: 1.6px solid var(--mut); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+/* Desplegable: pastilla con lo elegido a la derecha y su flecha; el select, invisible, encima. Todas iguales. */
+.dd { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; min-width: 64px; height: 36px; padding: 0 30px 0 14px; border-radius: 10px; background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); color: var(--tx); font-size: var(--fs-input); letter-spacing: var(--ls-input); font-weight: 600; white-space: nowrap; }
+.dd select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; -webkit-appearance: none; border: 0; font-size: 16px; cursor: pointer; }
+.dd:focus-within { box-shadow: 0 0 0 1.5px var(--acc); }
+.dd::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--mut); border-bottom: 1.6px solid var(--mut); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.dd.dd-imp { padding: 0 14px; }
+.dd.dd-imp::after { content: none; }
+.dd-imp input { width: 84px; height: 100%; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: right; }
+.dd-eur { margin-left: 4px; color: var(--mut); }
 .card.repite .row.aj { gap: 12px; }
 .card.resumen { padding: 16px; text-align: center; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 700; color: var(--acc); }
-.inp.fino-imp { width: 120px; height: 36px; text-align: right; }
 
 /* Gastos fijos arriba en Gastos: filas finas de una línea, para que no ocupen la pantalla. */
 .card.fijos { padding: 4px 0; }
@@ -1060,3 +1153,70 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .puntos { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
 .puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width var(--t-press) var(--ease-out), background var(--t-press); }
 .puntos i.on { width: 16px; background: var(--acc); }
+
+/* ---------- Traer un grupo de otra app (Tricount, Splitwise) ---------- */
+.imp-origen { display: grid; gap: 12px; padding: 16px; margin-top: 12px; }
+.imp-cab { display: flex; gap: 12px; align-items: flex-start; }
+.imp-cab .t { font-weight: 600; }
+.imp-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.imp-logo.tc { background: #3F7CF5; }
+.imp-logo.sw { background: #1CC29F; }
+.imp-origen .btn .ico { width: 16px; height: 16px; }
+.imp-leyendo { margin-top: 16px; }
+.imp-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
+.imp-cifras div { background: var(--chip); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+.imp-cifras b { font-size: var(--fs-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.imp-cifras span { font-size: var(--fs-small); color: var(--mut); }
+.imp-saldo .n { flex: 1; }
+.imp-fijo .caja { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.imp-fijo.on .caja { background: var(--relleno); border-color: var(--relleno); color: var(--tx-on-light); }
+.imp-fijo .caja .ico { width: 12px; height: 12px; }
+.imp-avisos { margin-top: 8px; display: grid; gap: 4px; }
+.chip:not(.con-av) .av { margin-left: -8px; } /* las de «Pagado por» ya tienen su hueco (.con-av) */
+.imp-origen .btn { gap: 8px; }
+
+.imp-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
+.imp-pasos li { counter-increment: paso; display: flex; gap: 10px; align-items: center; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.imp-pasos li::before { content: counter(paso); flex: none; width: 22px; height: 22px; border-radius: 11px; background: var(--chip); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+
+/* ---------- Compartir el grupo (SPEC 8, 18/12/2026): WhatsApp, código QR u otros ---------- */
+.comparte { display: flex; flex-direction: column; gap: 12px; }
+.comparte > h1, .comparte > p.peq { text-align: center; }
+.comparte > h1 { margin-top: -4px; }
+.comparte > p.peq { margin-top: -6px; }
+.comparte-sello { display: grid; place-items: center; width: 56px; height: 56px; margin: 6px auto 0; border-radius: 50%; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) 30%, transparent); }
+.comparte-sello .ico { width: 26px; height: 26px; }
+.comparte-filas { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.comparte-fila { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 16px 0 14px; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); font-size: var(--fs-body); letter-spacing: var(--ls-body); font-weight: 600; text-align: left; transition: transform var(--t-press) var(--ease-out); }
+.comparte-fila:active { transform: scale(.98); }
+.comparte-fila > .ico { color: var(--mut); width: 18px; height: 18px; }
+.comparte-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; flex: none; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.comparte-ic .ico { width: 22px; height: 22px; }
+.comparte > .sec { margin: 8px 0 -4px; }
+.comparte-mas { display: flex; justify-content: center; flex-wrap: wrap; margin-top: -6px; }
+.comparte-mas:empty { display: none; }
+/* El código QR, siempre negro sobre blanco aunque la app esté en oscuro: así lo leen todas las cámaras. */
+.qr-marco { align-self: center; width: min(100%, 280px); padding: 10px; border-radius: var(--r-card); background: var(--qr-fondo); box-shadow: var(--shadow-btn); }
+.qr { display: block; width: 100%; height: auto; }
+.qr-fondo { fill: var(--qr-fondo); }
+.qr-tinta { fill: var(--qr-tinta); }
+.qr-vista > .btn { margin-top: 4px; }
+
+/* ---------- Opciones del grupo (botón ⋯), en cuadrícula (18/12/2026) ---------- */
+.op-tit { margin-top: 2px; }
+.op-atajos { display: flex; gap: 10px; }
+.op-atajo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 104px; padding: 14px 6px 12px; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; transition: transform var(--t-press) var(--ease-out); }
+.op-atajo:active, .op-fila:active { transform: scale(.97); }
+.op-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; flex: none; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.op-ic .ico { width: 22px; height: 22px; }
+.op-filas { display: flex; flex-direction: column; gap: 8px; }
+.op-fila { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 16px 10px 12px; border-radius: var(--r-card); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); text-align: left; transition: transform var(--t-press) var(--ease-out); }
+.op-fila .op-ic { width: 38px; height: 38px; border-radius: 12px; color: var(--tx); background: color-mix(in srgb, var(--tx) 10%, transparent); }
+.op-fila .op-ic .ico { width: 20px; height: 20px; }
+.op-fila .g { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.op-fila b { font-size: var(--fs-body); letter-spacing: var(--ls-body); font-weight: 600; }
+.op-fila .g > span { color: var(--mut); font-size: var(--fs-detalle); letter-spacing: var(--ls-detalle); line-height: 1.35; }
+.op-fila > .ico { color: var(--mut); width: 18px; height: 18px; }
+.op-fila.aviso b, .op-fila.aviso .op-ic { color: var(--neg); }
+.op-fila.aviso .op-ic { background: var(--neg-bg); }
+@media (prefers-reduced-motion: reduce) { .op-atajo, .op-fila, .comparte-fila { transition: none; } }
