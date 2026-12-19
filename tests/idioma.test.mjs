@@ -38,6 +38,14 @@ test('elige: la dirección manda, luego lo guardado, luego el móvil, y si no, e
   assert.equal(soportado('EN-us'), 'en');
 });
 
+test('elige: un móvil solo en catalán, gallego o euskera va en español; francés sigue en inglés', () => {
+  assert.equal(elige({ delMovil: ['ca-ES'] }), 'es');
+  assert.equal(elige({ delMovil: ['gl-ES'] }), 'es');
+  assert.equal(elige({ delMovil: ['eu-ES'] }), 'es');
+  assert.equal(elige({ delMovil: ['ca-ES', 'en-GB'] }), 'es'); // manda el primero de la lista
+  assert.equal(elige({ delMovil: ['fr-FR'] }), 'en');
+});
+
 test('txt: huecos, plurales y caída al español', () => {
   ponIdioma('en');
   assert.equal(txt('Clave que no existe {x}', { x: 1 }), 'Clave que no existe 1');

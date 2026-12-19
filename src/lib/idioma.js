@@ -11,9 +11,13 @@ export const IDIOMAS = ['es', 'en'];
 const DICCIONARIOS = { en };
 const CLAVE = 'trikitown.idioma';
 
-/** 'en-GB' → 'en'; lo que no tengamos → null. */
+/** Las otras lenguas de España: quien tiene el móvil en ellas lee mejor el español que el inglés (Luis, 19/12/2026). */
+const COMO_ESPANOL = ['ca', 'gl', 'eu'];
+
+/** 'en-GB' → 'en'; catalán, gallego y euskera → 'es'; lo que no tengamos → null. */
 export const soportado = (codigo) => {
   const base = String(codigo ?? '').toLowerCase().slice(0, 2);
+  if (COMO_ESPANOL.includes(base)) return 'es';
   return IDIOMAS.includes(base) ? base : null;
 };
 
