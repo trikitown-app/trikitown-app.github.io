@@ -1,13 +1,14 @@
-// Sirve los ficheros de la web copiados dentro de la app (carpeta web/ del paquete).
+// Sirve los ficheros de la web: los copiados dentro de la app (carpeta web/ del paquete) o, si hay, la versión
+// descargada que elige el Actualizador (SPEC 3.33).
 import Foundation
 import UniformTypeIdentifiers
 import WebKit
 
 final class ArchivosWeb: NSObject, WKURLSchemeHandler {
-    private let raiz = Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true).standardizedFileURL
 
     func webView(_ web: WKWebView, start tarea: WKURLSchemeTask) {
         guard let url = tarea.request.url else { return }
+        let raiz = Actualizador.comun.raiz
         var ruta = url.path // sin la consulta: ?v=0.7.25 o ?g=código no forman parte del fichero
         if ruta.isEmpty || ruta.hasSuffix("/") { ruta += "index.html" }
         let archivo = raiz.appendingPathComponent(String(ruta.drop(while: { $0 == "/" }))).standardizedFileURL

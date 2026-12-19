@@ -1,11 +1,11 @@
 // «Traer un grupo» de otra app: Tricount (pegando su enlace) o Splitwise (subiendo su CSV).
 // Primero se enseña cómo quedará (gente, gastos, saldos y gastos fijos que parece haber) y se elige quién eres.
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.19';
-import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.19';
-import { textoCorto } from '../../domain/repetir.js?v=0.9.19';
-import { rango } from '../../lib/fechas.js?v=0.9.19';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.19';
-import { tarjetasTipo } from './inicio.js?v=0.9.19';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.20';
+import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.20';
+import { textoCorto } from '../../domain/repetir.js?v=0.9.20';
+import { rango } from '../../lib/fechas.js?v=0.9.20';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.20';
+import { tarjetasTipo } from './inicio.js?v=0.9.20';
 
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
