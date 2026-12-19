@@ -19,8 +19,8 @@ struct TuSaldo: Widget {
         AppIntentConfiguration(kind: "TuSaldo", intent: ElegirGrupo.self, provider: Proveedor()) { e in
             VistaSaldo(e: e).fondoMarca().widgetURL(Datos.enlace(e.grupo, "grupo"))
         }
-        .configurationDisplayName("Tu saldo")
-        .description("Tu saldo en un Triki y cuántos te deben.")
+        .configurationDisplayName(L("Tu saldo", "Your balance"))
+        .description(L("Tu saldo en un Triki y cuántos te deben.", "Your balance in a Triki and how many owe you."))
         .supportedFamilies(familias)
     }
 }
@@ -30,8 +30,8 @@ struct ApuntarGasto: Widget {
         AppIntentConfiguration(kind: "ApuntarGasto", intent: ElegirGrupo.self, provider: Proveedor()) { e in
             VistaApuntar(e: e).fondoMarca().widgetURL(Datos.enlace(e.grupo, "gasto"))
         }
-        .configurationDisplayName("Apuntar gasto")
-        .description("Abre Nuevo gasto en un Triki.")
+        .configurationDisplayName(L("Apuntar gasto", "Add expense"))
+        .description(L("Abre Nuevo gasto en un Triki.", "Opens New expense in a Triki."))
         .supportedFamilies(familias)
     }
 }
@@ -41,8 +41,8 @@ struct TeDeben: Widget {
         AppIntentConfiguration(kind: "TeDeben", intent: ElegirGrupo.self, provider: Proveedor()) { e in
             VistaTeDeben(e: e).fondoMarca().widgetURL(Datos.enlace(e.grupo, "saldos"))
         }
-        .configurationDisplayName("Te deben")
-        .description("Quién te debe en un Triki, y cuánto.")
+        .configurationDisplayName(L("Te deben", "Owed to you"))
+        .description(L("Quién te debe en un Triki, y cuánto.", "Who owes you in a Triki, and how much."))
         .supportedFamilies(familias)
     }
 }
@@ -98,14 +98,14 @@ private struct SinDatos: View {
                 Text("TK").font(.system(size: 16, weight: .bold))
             }
         case .accessoryRectangular:
-            Text("Abre TrikiTown para ver tus Trikis")
+            Text(L("Abre TrikiTown para ver tus Trikis", "Open TrikiTown to see your Trikis"))
                 .font(.system(size: 13, weight: .medium))
                 .frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Text("Triki").foregroundStyle(Marca.texto) + Text("Town").foregroundStyle(Marca.morado)
                 Spacer()
-                Text("Abre TrikiTown para ver tus Trikis")
+                Text(L("Abre TrikiTown para ver tus Trikis", "Open TrikiTown to see your Trikis"))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(Marca.apagado)
             }
@@ -164,7 +164,7 @@ struct VistaSaldo: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Cabecera(g: g)
                     Spacer(minLength: 4)
-                    Text("Tu saldo").font(.system(size: 11, weight: .medium)).foregroundStyle(Marca.apagado)
+                    Text(L("Tu saldo", "Your balance")).font(.system(size: 11, weight: .medium)).foregroundStyle(Marca.apagado)
                     Text(Dinero.conSigno(g.saldo, g.moneda))
                         .font(.system(size: 26, weight: .bold, design: .rounded))
                         .foregroundStyle(Marca.saldo(g.saldo))
@@ -188,9 +188,9 @@ struct VistaSaldo: View {
 
     private func resumen(_ g: GrupoWidget) -> String {
         let n = g.teDeben.count
-        if n > 0 { return n == 1 ? "Te debe 1 persona" : "Te deben \(n) personas" }
-        if let d = g.debes { return "Debes a \(d.a)" }
-        return "Estáis en paz"
+        if n > 0 { return n == 1 ? L("Te debe 1 persona", "1 person owes you") : L("Te deben \(n) personas", "\(n) people owe you") }
+        if let d = g.debes { return L("Debes a \(d.a)", "You owe \(d.a)") }
+        return L("Estáis en paz", "All settled up")
     }
 }
 
@@ -208,12 +208,12 @@ struct VistaApuntar: View {
                     AccessoryWidgetBackground()
                     Image(systemName: "plus").font(.system(size: 24, weight: .bold)).widgetAccentable()
                 }
-                .accessibilityLabel("Apuntar gasto en \(g.nombre)")
+                .accessibilityLabel(L("Apuntar gasto en \(g.nombre)", "Add expense in \(g.nombre)"))
             case .accessoryRectangular:
                 HStack(spacing: 8) {
                     Image(systemName: "plus.circle.fill").font(.system(size: 28)).widgetAccentable()
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Apuntar gasto").font(.system(size: 14, weight: .semibold))
+                        Text(L("Apuntar gasto", "Add expense")).font(.system(size: 14, weight: .semibold))
                         Text("\(g.icono) \(g.nombre)").font(.system(size: 12)).lineLimit(1)
                     }
                 }
@@ -226,7 +226,7 @@ struct VistaApuntar: View {
                         .foregroundStyle(Marca.sobreRelleno)
                         .frame(width: 72, height: 72)
                         .background(Marca.morado, in: Circle())
-                        .accessibilityLabel("Apuntar gasto")
+                        .accessibilityLabel(L("Apuntar gasto", "Add expense"))
                     Spacer(minLength: 0)
                     Text("\(g.icono) \(g.nombre)")
                         .font(.system(size: 13, weight: .semibold))
@@ -283,7 +283,7 @@ struct VistaTeDeben: View {
     private func rectangular(_ g: GrupoWidget) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if !g.teDeben.isEmpty {
-                Text("Te deben · \(g.nombre)").font(.system(size: 12, weight: .semibold)).lineLimit(1).widgetAccentable()
+                Text(L("Te deben · \(g.nombre)", "Owed to you · \(g.nombre)")).font(.system(size: 12, weight: .semibold)).lineLimit(1).widgetAccentable()
                 ForEach(g.teDeben.prefix(2), id: \.self) { d in
                     HStack {
                         Text(d.nombre).lineLimit(1)
@@ -294,11 +294,11 @@ struct VistaTeDeben: View {
                 }
             } else if let d = g.debes {
                 Text(g.nombre).font(.system(size: 12, weight: .semibold)).lineLimit(1).widgetAccentable()
-                Text("Debes \(Dinero.formato(d.centimos, g.moneda))").font(.system(size: 15, weight: .bold)).privacySensitive()
-                Text("a \(d.a)").font(.system(size: 13)).lineLimit(1)
+                Text(L("Debes \(Dinero.formato(d.centimos, g.moneda))", "You owe \(Dinero.formato(d.centimos, g.moneda))")).font(.system(size: 15, weight: .bold)).privacySensitive()
+                Text(L("a \(d.a)", "to \(d.a)")).font(.system(size: 13)).lineLimit(1)
             } else {
                 Text(g.nombre).font(.system(size: 12, weight: .semibold)).lineLimit(1).widgetAccentable()
-                Text("Estáis en paz").font(.system(size: 15, weight: .bold))
+                Text(L("Estáis en paz", "All settled up")).font(.system(size: 15, weight: .bold))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -309,7 +309,7 @@ struct VistaTeDeben: View {
             Cabecera(g: g)
             Spacer(minLength: 2)
             if !g.teDeben.isEmpty {
-                Text("Te deben").font(.system(size: 11, weight: .medium)).foregroundStyle(Marca.apagado)
+                Text(L("Te deben", "Owed to you")).font(.system(size: 11, weight: .medium)).foregroundStyle(Marca.apagado)
                 ForEach(g.teDeben.prefix(3), id: \.self) { d in
                     HStack(spacing: 4) {
                         Text(d.nombre).foregroundStyle(Marca.texto).lineLimit(1)
@@ -323,17 +323,17 @@ struct VistaTeDeben: View {
                     .minimumScaleFactor(0.7)
                 }
             } else if let d = g.debes {
-                Text("Debes").font(.system(size: 11, weight: .medium)).foregroundStyle(Marca.apagado)
+                Text(L("Debes", "You owe")).font(.system(size: 11, weight: .medium)).foregroundStyle(Marca.apagado)
                 Text(Dinero.formato(d.centimos, g.moneda))
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                     .foregroundStyle(Marca.enContra)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .privacySensitive()
-                Text("a \(d.a)").font(.system(size: 13, weight: .medium)).foregroundStyle(Marca.texto).lineLimit(1)
+                Text(L("a \(d.a)", "to \(d.a)")).font(.system(size: 13, weight: .medium)).foregroundStyle(Marca.texto).lineLimit(1)
             } else {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 26)).foregroundStyle(Marca.aFavor)
-                Text("Estáis en paz").font(.system(size: 15, weight: .bold)).foregroundStyle(Marca.texto)
+                Text(L("Estáis en paz", "All settled up")).font(.system(size: 15, weight: .bold)).foregroundStyle(Marca.texto)
             }
             Spacer(minLength: 2)
             Actualizado(e: e)

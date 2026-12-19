@@ -1,12 +1,13 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.20';
-import { catInfo } from '../../lib/categorias.js?v=0.9.20';
-import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.20';
-import { formato } from '../../domain/dinero.js?v=0.9.20';
-import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.20';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.20';
+import * as A from '../../lib/almacen.js?v=0.9.21';
+import { catInfo } from '../../lib/categorias.js?v=0.9.21';
+import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.21';
+import { formato } from '../../domain/dinero.js?v=0.9.21';
+import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.21';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.21';
+import { txt } from '../../lib/idioma.js?v=0.9.21';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
@@ -18,10 +19,10 @@ export function informeDe(g) {
 }
 
 export function hojaInforme(g) {
-  return `<div class="grab"></div><h1>Cerrar Triki</h1>
-    <p class="mut peq">El informe de «${esc(g.nombre)}». Compártelo en el grupo y dad el Triki por cerrado: en la app no cambia nada.</p>
-    <div class="lienzo"><canvas id="informe" role="img" aria-label="Informe de cierre de ${esc(g.nombre)}"></canvas></div>
-    <div class="botones"><button class="btn" data-a="informe-guardar">Guardar imagen</button><button class="btn pri" data-a="informe-compartir">Compartir</button></div>`;
+  return `<div class="grab"></div><h1>${txt('Cerrar Triki')}</h1>
+    <p class="mut peq">${txt('El informe de «{nombre}». Compártelo en el grupo y dad el Triki por cerrado: en la app no cambia nada.', { nombre: esc(g.nombre) })}</p>
+    <div class="lienzo"><canvas id="informe" role="img" aria-label="${txt('Informe de cierre de {nombre}', { nombre: esc(g.nombre) })}"></canvas></div>
+    <div class="botones"><button class="btn" data-a="informe-guardar">${txt('Guardar imagen')}</button><button class="btn pri" data-a="informe-compartir">${txt('Compartir')}</button></div>`;
 }
 
 /** Nombre del fichero: "triki-lisboa-finde.png". */
@@ -132,7 +133,7 @@ export async function pintaInforme(lienzo, g, i) {
   texto('Triki', P, y, logo(700, fs.logo), tx);
   texto('Town', P + anchoTriki, y, logo(700, fs.logo), t.v('--acc'));
   ctx.letterSpacing = '0px';
-  derecha('Informe de cierre', ANCHO - P, y - 2, inter(600, fs.cap), mut);
+  derecha(txt('Informe de cierre'), ANCHO - P, y - 2, inter(600, fs.cap), mut);
 
   // El grupo.
   y += GAP;
@@ -148,19 +149,19 @@ export async function pintaInforme(lienzo, g, i) {
   y += GAP;
   const hTotal = 126;
   caja(ctx, P, y, W, hTotal, R, t.v('--card'));
-  texto('Nos hemos gastado', P + P, y + P + fs.small, inter(400, fs.small), mut);
+  texto(txt('Nos hemos gastado'), P + P, y + P + fs.small, inter(400, fs.small), mut);
   texto(formato(inf.total), P + P, y + P + fs.small + 10 + fs.big * 0.78, sora(700, fs.big), tx);
-  texto(`${formato(inf.porPersona)} por persona`, P + P, y + hTotal - P, inter(400, fs.small), mut);
+  texto(txt('{importe} por persona', { importe: formato(inf.porPersona) }), P + P, y + hTotal - P, inter(400, fs.small), mut);
   y += hTotal;
 
   // En qué se fue: las 3 categorías principales con barra.
   y += GAP + fs.small;
-  texto('En qué se fue', P, y, inter(600, fs.small), mut);
+  texto(txt('En qué se fue'), P, y, inter(600, fs.small), mut);
   for (const c of inf.categorias) {
     const cat = catInfo(g, c.cat);
     y += 16 + fs.body;
     texto(cat.n, P, y, inter(600, fs.body), tx);
-    derecha(`${c.pct} % · ${formato(c.total)}`, ANCHO - P, y, inter(400, fs.small), mut);
+    derecha(`${txt('{x} %', { x: c.pct })} · ${formato(c.total)}`, ANCHO - P, y, inter(400, fs.small), mut);
     y += 9;
     caja(ctx, P, y, W, 6, 3, t.v('--line'));
     caja(ctx, P, y, Math.max(6, (W * c.pct) / 100), 6, 3, t.v(cat.c));
@@ -183,15 +184,15 @@ export async function pintaInforme(lienzo, g, i) {
     y += h;
   };
   y += GAP + 4;
-  persona('🏦 El banco del grupo', inf.banco.id, `Ha puesto ${formato(inf.banco.total)} en ${cuantos(inf.banco.veces, 'gasto', 'gastos')}`, t.v('--pos'));
+  persona(txt('🏦 El banco del grupo'), inf.banco.id, txt('Ha puesto {importe} en {veces}', { importe: formato(inf.banco.total), veces: cuantos(inf.banco.veces, 'gasto', 'gastos') }), t.v('--pos'));
   if (inf.cartera) {
     y += 10;
-    persona('👛 La cartera se quedó en el hotel', inf.cartera.id, textoCartera(inf.cartera), t.v('--neg'));
+    persona(txt('👛 La cartera se quedó en el hotel'), inf.cartera.id, textoCartera(inf.cartera), t.v('--neg'));
   }
 
   // Datos con gracia.
   y += GAP + fs.small + 4;
-  texto('Lo que no sale en los saldos', P, y, inter(600, fs.small), mut);
+  texto(txt('Lo que no sale en los saldos'), P, y, inter(600, fs.small), mut);
   const fuente = inter(400, fs.small + 1);
   ctx.font = fuente;
   for (const d of datosDivertidos(inf, { nombre, categoria: (c) => catInfo(g, c).n, dia: diaLargo }, i)) {
@@ -206,8 +207,8 @@ export async function pintaInforme(lienzo, g, i) {
   y += GAP + 4;
   caja(ctx, P, y, W, 1, 0, t.v('--line'));
   y += GAP + 6;
-  texto('✓ Triki cerrado', P, y, inter(600, fs.small), t.v('--pos'));
-  derecha('Hecho con TrikiTown', ANCHO - P, y, inter(400, fs.small), mut);
+  texto(txt('✓ Triki cerrado'), P, y, inter(600, fs.small), t.v('--pos'));
+  derecha(txt('Hecho con TrikiTown'), ANCHO - P, y, inter(400, fs.small), mut);
   y += P;
 
   // Fondo y recorte: el fondo va detrás de lo dibujado, con la luz ambiente de la app.

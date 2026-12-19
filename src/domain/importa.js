@@ -5,7 +5,8 @@
 //                  partes: { [nombre]: céntimos } (suman el importe), categoria, original?: { moneda, importe, cambio } }
 // Un «pago» es una deuda saldada: `pagador` paga y la única persona de `partes` cobra.
 // Los saldos del borrador son los mismos que en la app de origen, céntimo a céntimo.
-import { monedaValida, MONEDAS } from './monedas.js?v=0.9.20';
+import { monedaValida, MONEDAS } from './monedas.js?v=0.9.21';
+import { txt } from '../lib/idioma.js?v=0.9.21';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -39,7 +40,7 @@ const nombreLimpio = (n) => String(n ?? '').replace(/\s+/g, ' ').trim().slice(0,
 function unicos(nombres) {
   const vistos = new Map();
   return nombres.map((n) => {
-    const base = nombreLimpio(n) || 'Sin nombre';
+    const base = nombreLimpio(n) || txt('Sin nombre');
     const k = base.toLowerCase();
     const veces = (vistos.get(k) ?? 0) + 1;
     vistos.set(k, veces);
@@ -141,7 +142,7 @@ export function deTricount(json) {
     const tipo = String(x.type_transaction ?? 'NORMAL').toUpperCase();
     if (tipo === 'BALANCE') {
       // Un reembolso: quien lo hace paga a cada persona de su reparto.
-      for (const [a, c] of Object.entries(partes)) if (a !== pagador) gastos.push({ tipo: 'pago', concepto: 'Deuda saldada', fecha, importe: c, pagador, partes: { [a]: c }, categoria: 'otros' });
+      for (const [a, c] of Object.entries(partes)) if (a !== pagador) gastos.push({ tipo: 'pago', concepto: txt('Deuda saldada'), fecha, importe: c, pagador, partes: { [a]: c }, categoria: 'otros' });
     } else if (tipo === 'INCOME') {
       // Un ingreso (una devolución, un reembolso del hotel…): quien lo cobra guarda dinero de los demás.
       // Es lo mismo que si cada uno le hubiera adelantado su parte.
@@ -150,8 +151,8 @@ export function deTricount(json) {
       gastos.push({ tipo: 'gasto', concepto, fecha, importe, pagador, partes, categoria, ...(original ? { original } : {}) });
     }
   }
-  if (raros) avisos.push(raros === 1 ? '1 apunte no se pudo leer y no se trae.' : `${raros} apuntes no se pudieron leer y no se traen.`);
-  if (entradas.some((x) => String(x.type_transaction).toUpperCase() === 'INCOME')) avisos.push('Los ingresos se traen como lo que cada uno adelantó a quien cobró: los saldos son los mismos.');
+  if (raros) avisos.push(raros === 1 ? txt('1 apunte no se pudo leer y no se trae.') : txt('{n} apuntes no se pudieron leer y no se traen.', { n: raros }));
+  if (entradas.some((x) => String(x.type_transaction).toUpperCase() === 'INCOME')) avisos.push(txt('Los ingresos se traen como lo que cada uno adelantó a quien cobró: los saldos son los mismos.'));
   const icono = typeof reg.emoji === 'string' && /\p{Extended_Pictographic}/u.test(reg.emoji) ? [...reg.emoji].slice(0, 4).join('') : null;
   return ordena({ origen: 'tricount', nombre: nombreLimpio(reg.title) || 'Tricount', moneda, personas: nombres, gastos, avisos, ...(icono ? { icono } : {}) });
 }
@@ -220,7 +221,7 @@ export function deSplitwise(texto, nombre = 'Splitwise') {
       // Un pago entre dos: quien gana saldo es quien pagó.
       for (const [n, k] of ponen) {
         const reparto = proporcional(n, deben.map(([d]) => -d));
-        deben.forEach(([, j], i) => reparto[i] && gastos.push({ tipo: 'pago', concepto: 'Deuda saldada', fecha, importe: reparto[i], pagador: personas[k], partes: { [personas[j]]: reparto[i] }, categoria: 'otros' }));
+        deben.forEach(([, j], i) => reparto[i] && gastos.push({ tipo: 'pago', concepto: txt('Deuda saldada'), fecha, importe: reparto[i], pagador: personas[k], partes: { [personas[j]]: reparto[i] }, categoria: 'otros' }));
       }
       continue;
     }
@@ -243,8 +244,8 @@ export function deSplitwise(texto, nombre = 'Splitwise') {
       }
     }
   }
-  if (otraMoneda) avisos.push(`${otraMoneda} ${otraMoneda === 1 ? 'gasto está' : 'gastos están'} en otra moneda y no se ${otraMoneda === 1 ? 'trae' : 'traen'}: Splitwise no dice el cambio.`);
-  if (vacios) avisos.push(`${vacios} ${vacios === 1 ? 'fila no cambia' : 'filas no cambian'} ningún saldo y no se ${vacios === 1 ? 'trae' : 'traen'}.`);
+  if (otraMoneda) avisos.push(otraMoneda === 1 ? txt('1 gasto está en otra moneda y no se trae: Splitwise no dice el cambio.') : txt('{n} gastos están en otra moneda y no se traen: Splitwise no dice el cambio.', { n: otraMoneda }));
+  if (vacios) avisos.push(vacios === 1 ? txt('1 fila no cambia ningún saldo y no se trae.') : txt('{n} filas no cambian ningún saldo y no se traen.', { n: vacios }));
   return ordena({ origen: 'splitwise', nombre: nombreLimpio(nombre) || 'Splitwise', moneda, personas, gastos, avisos });
 }
 

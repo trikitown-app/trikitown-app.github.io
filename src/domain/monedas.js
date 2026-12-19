@@ -1,39 +1,41 @@
 // Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
 // la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
 
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.21';
+
 /** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
 export const MONEDAS = {
-  EUR: ['euro', '€'],
-  USD: ['dólar estadounidense', 'US$'],
-  GBP: ['libra esterlina', '£'],
-  CHF: ['franco suizo', 'CHF'],
-  MXN: ['peso mexicano', 'MX$'],
-  BRL: ['real brasileño', 'R$'],
-  JPY: ['yen japonés', '¥'],
-  CNY: ['yuan chino', '¥'],
-  CAD: ['dólar canadiense', 'C$'],
-  AUD: ['dólar australiano', 'A$'],
-  NZD: ['dólar neozelandés', 'NZD'],
-  DKK: ['corona danesa', 'DKK'],
-  SEK: ['corona sueca', 'SEK'],
-  NOK: ['corona noruega', 'NOK'],
-  ISK: ['corona islandesa', 'ISK'],
-  CZK: ['corona checa', 'CZK'],
-  PLN: ['esloti polaco', 'PLN'],
-  HUF: ['forinto húngaro', 'HUF'],
-  RON: ['leu rumano', 'RON'],
-  BGN: ['lev búlgaro', 'BGN'],
-  TRY: ['lira turca', 'TRY'],
-  ILS: ['nuevo séquel israelí', 'ILS'],
-  ZAR: ['rand sudafricano', 'ZAR'],
-  INR: ['rupia india', 'INR'],
-  IDR: ['rupia indonesia', 'IDR'],
-  THB: ['baht tailandés', 'THB'],
-  MYR: ['ringit malasio', 'MYR'],
-  PHP: ['peso filipino', 'PHP'],
-  SGD: ['dólar de Singapur', 'SGD'],
-  HKD: ['dólar de Hong Kong', 'HKD'],
-  KRW: ['won surcoreano', 'KRW'],
+  EUR: [txt('euro'), '€'],
+  USD: [txt('dólar estadounidense'), 'US$'],
+  GBP: [txt('libra esterlina'), '£'],
+  CHF: [txt('franco suizo'), 'CHF'],
+  MXN: [txt('peso mexicano'), 'MX$'],
+  BRL: [txt('real brasileño'), 'R$'],
+  JPY: [txt('yen japonés'), '¥'],
+  CNY: [txt('yuan chino'), '¥'],
+  CAD: [txt('dólar canadiense'), 'C$'],
+  AUD: [txt('dólar australiano'), 'A$'],
+  NZD: [txt('dólar neozelandés'), 'NZD'],
+  DKK: [txt('corona danesa'), 'DKK'],
+  SEK: [txt('corona sueca'), 'SEK'],
+  NOK: [txt('corona noruega'), 'NOK'],
+  ISK: [txt('corona islandesa'), 'ISK'],
+  CZK: [txt('corona checa'), 'CZK'],
+  PLN: [txt('esloti polaco'), 'PLN'],
+  HUF: [txt('forinto húngaro'), 'HUF'],
+  RON: [txt('leu rumano'), 'RON'],
+  BGN: [txt('lev búlgaro'), 'BGN'],
+  TRY: [txt('lira turca'), 'TRY'],
+  ILS: [txt('nuevo séquel israelí'), 'ILS'],
+  ZAR: [txt('rand sudafricano'), 'ZAR'],
+  INR: [txt('rupia india'), 'INR'],
+  IDR: [txt('rupia indonesia'), 'IDR'],
+  THB: [txt('baht tailandés'), 'THB'],
+  MYR: [txt('ringit malasio'), 'MYR'],
+  PHP: [txt('peso filipino'), 'PHP'],
+  SGD: [txt('dólar de Singapur'), 'SGD'],
+  HKD: [txt('dólar de Hong Kong'), 'HKD'],
+  KRW: [txt('won surcoreano'), 'KRW'],
 };
 
 /** País (ISO de dos letras) → moneda, solo para las de la lista. */
@@ -83,12 +85,13 @@ export function convierte(centimos, cambio) {
 export function textoCambio(c) {
   if (!(c > 0)) return '';
   const dec = c >= 1 ? 4 : Math.min(10, 3 - Math.floor(Math.log10(c)));
-  return c.toFixed(dec).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+  const t = c.toFixed(dec).replace(/0+$/, '').replace(/\.$/, '');
+  return enIngles() ? t : t.replace('.', ',');
 }
 
 /** Lo que escribe la persona como cambio («0,93», «1.234,5») → número, o 0 si no vale. */
 export function leeCambio(texto) {
-  const t = String(texto ?? '').trim().replace(/\./g, '').replace(',', '.');
+  const t = enIngles() ? String(texto ?? '').trim().replace(/,/g, '') : String(texto ?? '').trim().replace(/\./g, '').replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(t)) return 0;
   const n = Number(t);
   return n > 0 && n < 1e7 ? n : 0;

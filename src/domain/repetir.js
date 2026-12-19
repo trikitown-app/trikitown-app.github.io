@@ -3,11 +3,12 @@
 // y qué día: el del mes (1 a 31, o 0 = el último) o el de la semana (1 = lunes … 7 = domingo).
 // Los días se guardan como 'AAAA-MM-DD'. Cada gasto que sale de una regla tiene de id `<regla>-<fecha>`:
 // si dos móviles lo apuntan a la vez, al fusionar queda uno solo.
+import { txt } from '../lib/idioma.js?v=0.9.21';
 
 /** Lo más que se puede elegir de cada unidad. */
 export const MAXIMOS = { d: 30, s: 4, m: 12 };
-export const UNIDADES = { d: ['día', 'días'], s: ['semana', 'semanas'], m: ['mes', 'meses'] };
-export const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+export const UNIDADES = { d: [txt('día'), txt('días')], s: [txt('semana'), txt('semanas')], m: [txt('mes'), txt('meses')] };
+export const SEMANA = [txt('lunes'), txt('martes'), txt('miércoles'), txt('jueves'), txt('viernes'), txt('sábado'), txt('domingo')];
 /** Tope de gastos que se apuntan de una vez, por si una regla lleva mucho tiempo sin abrirse. */
 const TOPE = 62;
 
@@ -69,20 +70,20 @@ export function siguiente(r, despues) {
 /** «Cada mes, el día 1», «Cada 2 semanas, el lunes», «Cada 10 días». */
 export function textoRegla(r) {
   const [uno, varios] = UNIDADES[r.unidad] ?? UNIDADES.m;
-  const cada = r.cada === 1 ? `Cada ${uno}` : `Cada ${r.cada} ${varios}`;
-  if (r.unidad === 'm') return `${cada}, ${r.dia === 0 ? 'el último día' : `el día ${r.dia}`}`;
-  if (r.unidad === 's') return `${cada}, el ${SEMANA[r.dia - 1]}`;
+  const cada = r.cada === 1 ? txt('Cada {uno}', { uno }) : txt('Cada {cada} {varios}', { cada: r.cada, varios });
+  if (r.unidad === 'm') return `${cada}, ${r.dia === 0 ? txt('el último día') : txt('el día {dia}', { dia: r.dia })}`;
+  if (r.unidad === 's') return txt('{cada}, el {x}', { cada, x: SEMANA[r.dia - 1] });
   return cada;
 }
 
 /** «día 1», «lunes», «cada 10 días»: lo corto de la fila de un fijo. */
 export function textoCorto(r) {
   if (r.unidad === 'm') {
-    const dia = r.dia === 0 ? 'último día' : `día ${r.dia}`;
-    return r.cada === 1 ? dia : `${dia} · cada ${r.cada} meses`;
+    const dia = r.dia === 0 ? txt('último día') : txt('día {dia}', { dia: r.dia });
+    return r.cada === 1 ? dia : txt('{dia} · cada {cada} meses', { dia, cada: r.cada });
   }
-  if (r.unidad === 's') return r.cada === 1 ? SEMANA[r.dia - 1] : `${SEMANA[r.dia - 1]} · cada ${r.cada} semanas`;
-  return r.cada === 1 ? 'cada día' : `cada ${r.cada} días`;
+  if (r.unidad === 's') return r.cada === 1 ? SEMANA[r.dia - 1] : txt('{x} · cada {cada} semanas', { x: SEMANA[r.dia - 1], cada: r.cada });
+  return r.cada === 1 ? txt('cada día') : txt('cada {cada} días', { cada: r.cada });
 }
 
 /** ¿Cada cuánto y qué día tienen sentido juntos? */

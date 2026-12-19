@@ -1,13 +1,14 @@
 // Resumen para los widgets de iPhone (SPEC 3.23). Cálculo puro en céntimos enteros: sin interfaz, sin red.
 // La web lo pasa a la app (lib/widgets.js), la app lo guarda en un espacio compartido y los widgets lo pintan.
 
-import { saldos, pagosMinimos } from './saldos.js?v=0.9.20';
+import { saldos, pagosMinimos } from './saldos.js?v=0.9.21';
+import { txt, idioma } from '../lib/idioma.js?v=0.9.21';
 
 /**
  * @typedef {{ nombre: string, centimos: number }} Deudor
  * @typedef {{ a: string, centimos: number }} Deuda
  * @typedef {{ id: string, nombre: string, icono: string, color: number, moneda: string, saldo: number, teDeben: Deudor[], debes: Deuda|null }} GrupoWidget
- * @typedef {{ version: 1, actualizado: string, ultimo: string|null, grupos: GrupoWidget[] }} ResumenWidgets
+ * @typedef {{ version: 1, idioma: string, actualizado: string, ultimo: string|null, grupos: GrupoWidget[] }} ResumenWidgets
  */
 
 /** Como mucho tantos grupos: el resumen tiene que ser pequeño. */
@@ -38,7 +39,7 @@ const iconoDe = (g) => g.icono || (String(g.nombre ?? '').trim()[0] ?? '?').toUp
  */
 export function resumenGrupo(g, i = 0) {
   const ids = (g.miembros ?? []).map((m) => m.id);
-  const nombre = (id) => (g.miembros ?? []).find((m) => m.id === id)?.nombre ?? 'Alguien';
+  const nombre = (id) => (g.miembros ?? []).find((m) => m.id === id)?.nombre ?? txt('Alguien');
   const s = saldos(ids, g.gastos ?? []);
   const pagos = pagosMinimos(s.saldo, s.orden);
   const aMiFavor = pagos.filter((p) => p.a === g.yo).sort((a, b) => b.importe - a.importe);
@@ -71,6 +72,7 @@ export function resumenWidgets(grupos, { archivados = null, ultimo = null, ahora
   const lista = elegidos.map(([g, i]) => resumenGrupo(g, i));
   return {
     version: 1,
+    idioma: idioma(), // los widgets hablan el mismo idioma que la app, también si se eligió en Ajustes
     actualizado: ahora.toISOString(),
     ultimo: ultimo && lista.some((g) => g.id === ultimo) ? ultimo : null,
     grupos: lista,

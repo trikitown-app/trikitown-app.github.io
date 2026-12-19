@@ -1,6 +1,7 @@
 // Visor de la foto del ticket (SPEC 3.4): a pantalla completa, con zoom de dos dedos o doble toque.
 // Se cierra con la X, con Escape o deslizando hacia abajo sin zoom. Todo con transform, sin tocar el diseño.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.20';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.21';
+import { txt } from '../../lib/idioma.js?v=0.9.21';
 
 const visor = document.getElementById('visor');
 const ZOOM_MAX = 5;
@@ -46,8 +47,8 @@ export function abreVisor(url) {
   s = 1; x = 0; y = 0;
   dedos.clear();
   pinza = arrastre = null;
-  visor.innerHTML = `<img src="${esc(url)}" alt="Foto del ticket" draggable="false">
-    <button class="round visor-x" data-visor="cerrar" aria-label="Cerrar la foto">${icono(I.quitar)}</button>`;
+  visor.innerHTML = `<img src="${esc(url)}" alt="${txt('Foto del ticket')}" draggable="false">
+    <button class="round visor-x" data-visor="cerrar" aria-label="${txt('Cerrar la foto')}">${icono(I.quitar)}</button>`;
   visor.style.removeProperty('--baja');
   void visor.offsetWidth; // que la foto parta de su tamaño de entrada
   visor.classList.add('ver');

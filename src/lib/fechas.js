@@ -1,7 +1,11 @@
 // Fechas en español, sin librerías. Los días se guardan como 'AAAA-MM-DD' en hora local.
+import { txt, enIngles } from './idioma.js?v=0.9.21';
 
-const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIAS = [txt('Domingo'), txt('Lunes'), txt('Martes'), txt('Miércoles'), txt('Jueves'), txt('Viernes'), txt('Sábado')];
+const MESES = enIngles()
+  ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  : ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const EN = enIngles(); // en inglés va primero el mes: «Thu, Nov 12»
 const dos = (n) => String(n).padStart(2, '0');
 
 /** 'AAAA-MM-DD' → fecha local (sin el salto de día que da `new Date('AAAA-MM-DD')`). */
@@ -18,6 +22,7 @@ export function hoy(f = new Date()) {
 /** "Jueves 12 nov" */
 export function diaLargo(iso) {
   const f = deDia(iso);
+  if (EN) return `${DIAS[f.getDay()]}, ${MESES[f.getMonth()]} ${f.getDate()}`;
   return `${DIAS[f.getDay()]} ${f.getDate()} ${MESES[f.getMonth()]}`;
 }
 
@@ -30,13 +35,18 @@ export function diaCorto(iso) {
 /** "J 12": inicial y número, para el eje de la gráfica. Miércoles es X, como en los calendarios. */
 export function diaMini(iso) {
   const f = deDia(iso);
-  return `${'DLMXJVS'[f.getDay()]} ${f.getDate()}`;
+  return `${(EN ? 'SMTWTFS' : 'DLMXJVS')[f.getDay()]} ${f.getDate()}`;
 }
 
 /** "12 - 16 nov", "30 nov - 2 dic" o "12 nov" */
 export function rango(desde, hasta) {
   const a = deDia(desde);
   const b = deDia(hasta);
+  if (EN) {
+    if (desde === hasta) return `${MESES[a.getMonth()]} ${a.getDate()}`;
+    if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return `${MESES[a.getMonth()]} ${a.getDate()} - ${b.getDate()}`;
+    return `${MESES[a.getMonth()]} ${a.getDate()} - ${MESES[b.getMonth()]} ${b.getDate()}`;
+  }
   if (desde === hasta) return `${a.getDate()} ${MESES[a.getMonth()]}`;
   if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return `${a.getDate()} - ${b.getDate()} ${MESES[b.getMonth()]}`;
   return `${a.getDate()} ${MESES[a.getMonth()]} - ${b.getDate()} ${MESES[b.getMonth()]}`;
@@ -46,6 +56,7 @@ export function rango(desde, hasta) {
 export function momento(iso, ahora = Date.now()) {
   const f = new Date(iso);
   const hace = ahora - f.getTime();
-  if (hace >= 0 && hace < 60000) return 'Ahora mismo';
+  if (hace >= 0 && hace < 60000) return txt('Ahora mismo');
+  if (EN) return `${DIAS[f.getDay()].slice(0, 3)}, ${MESES[f.getMonth()]} ${f.getDate()} · ${dos(f.getHours())}:${dos(f.getMinutes())}`;
   return `${DIAS[f.getDay()].slice(0, 3)} ${f.getDate()} ${MESES[f.getMonth()]} · ${dos(f.getHours())}:${dos(f.getMinutes())}`;
 }

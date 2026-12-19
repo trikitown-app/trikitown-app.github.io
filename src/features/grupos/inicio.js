@@ -1,42 +1,43 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.20';
-import { conSigno } from '../../domain/dinero.js?v=0.9.20';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.20';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.20';
-import { chipsLugarMoneda } from './lugar.js?v=0.9.20';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.20';
+import * as A from '../../lib/almacen.js?v=0.9.21';
+import { conSigno } from '../../domain/dinero.js?v=0.9.21';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.21';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.21';
+import { chipsLugarMoneda } from './lugar.js?v=0.9.21';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.21';
+import { txt } from '../../lib/idioma.js?v=0.9.21';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
   const claro = document.documentElement.dataset.tema === 'claro';
-  return `<button class="round tema-btn" data-a="tema" aria-label="Cambiar a modo ${claro ? 'oscuro' : 'claro'}">${icono(claro ? I.luna : I.sol)}</button>`;
+  return `<button class="round tema-btn" data-a="tema" aria-label="${claro ? txt('Cambiar a modo oscuro') : txt('Cambiar a modo claro')}">${icono(claro ? I.luna : I.sol)}</button>`;
 }
 
 /** Etiqueta pequeña junto al nombre del grupo: "Ejemplo" o "Saldado". */
-export const etiquetas = (g) => `${A.esEjemplo(g) ? '<span class="etiqueta">Ejemplo</span>' : ''}${A.esCasa(g) ? '<span class="etiqueta">Casa</span>' : ''}${A.archivado(g) ? '<span class="etiqueta saldado">Saldado</span>' : ''}`;
+export const etiquetas = (g) => `${A.esEjemplo(g) ? `<span class="etiqueta">${txt('Ejemplo')}</span>` : ''}${A.esCasa(g) ? `<span class="etiqueta">${txt('Casa')}</span>` : ''}${A.archivado(g) ? `<span class="etiqueta saldado">${txt('Saldado')}</span>` : ''}`;
 
 function tarjeta(g, i) {
   const k = A.cuentas(g);
   const s = g.yo ? k.saldo[g.yo] ?? 0 : 0;
   const archivado = A.archivado(g);
   // El ejemplo se quita desde aquí con la X de la esquina (SPEC 3.1); un botón no puede ir dentro de otro, por eso la caja.
-  const quita = A.esEjemplo(g) ? `<button class="quita-ej" data-a="quitar-ejemplo-inicio" data-v="${g.id}" aria-label="Quitar el grupo de ejemplo"><span>${icono(I.quitar)}</span></button>` : '';
+  const quita = A.esEjemplo(g) ? `<button class="quita-ej" data-a="quitar-ejemplo-inicio" data-v="${g.id}" aria-label="${txt('Quitar el grupo de ejemplo')}"><span>${icono(I.quitar)}</span></button>` : '';
   // Deslizar a la izquierda archiva (SPEC 3.1); el texto de debajo se ve al apartar la tarjeta.
   // Una archivada se queda apartada y enseña botones: desarchivar y, con confirmación, salir o eliminar (SPEC 3.19).
-  const fuera = A.esEjemplo(g) ? '' : `<button class="acc peligro" data-a="fuera-inicio" data-v="${g.id}">${A.soyCreador(g) ? 'Eliminar' : 'Salir'}</button>`;
+  const fuera = A.esEjemplo(g) ? '' : `<button class="acc peligro" data-a="fuera-inicio" data-v="${g.id}">${A.soyCreador(g) ? txt('Eliminar') : txt('Salir')}</button>`;
   const detras = archivado
-    ? `<span class="hint hr botones-tarjeta"><button class="acc" data-a="archivar-inicio" data-v="${g.id}">Desarchivar</button>${fuera}</span>`
-    : '<span class="hint hr" aria-hidden="true">Archivar</span>';
+    ? `<span class="hint hr botones-tarjeta"><button class="acc" data-a="archivar-inicio" data-v="${g.id}">${txt('Desarchivar')}</button>${fuera}</span>`
+    : `<span class="hint hr" aria-hidden="true">${txt('Archivar')}</span>`;
   return `<div class="tarjeta desliza">${detras}<button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
       ${letraGrupo(g, i)}
       <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}</span></span>
-      <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s, A.monedaDe(g))}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? 'tu saldo' : 'en paz') : 'sin entrar'}</span></span>
+      <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s, A.monedaDe(g))}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? txt('tu saldo') : txt('en paz')) : txt('sin entrar')}</span></span>
     </button>${quita}</div>`;
 }
 
 /** «Lista | Mapa» (SPEC 3.21): la lista de siempre o el mapa del mundo con los países donde hay Trikis. */
-const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="Cómo ver tus Trikis"><i></i>
-  <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}">Lista</button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}">Mapa</button></div>`;
+const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="${txt('Cómo ver tus Trikis')}"><i></i>
+  <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}">${txt('Lista')}</button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}">${txt('Mapa')}</button></div>`;
 
 /**
  * Lo que va debajo de la cabecera: la lista de grupos o el mapa. Al cambiar de vista solo se repinta esto,
@@ -49,20 +50,20 @@ export function cuerpoInicio(vista) {
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
   const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
-  return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? 'Todos tus grupos están archivados.' : 'Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.'}</p>`}
-    ${gs.length ? '' : '<button class="btn fijo" data-a="demo">Ver un grupo de ejemplo</button>'}
+  return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
+    ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver un grupo de ejemplo')}</button>`}
     <div class="mas-hueco" aria-hidden="true"></div>
-    ${archivados.length ? `<div class="sec">Archivados</div>${archivados.join('')}` : ''}`;
+    ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}`;
 }
 
 /** El + de Inicio, en la lista y en el mapa (SPEC 3.1): abre un menú corto con «Nuevo Triki» y «Unirme con enlace». */
-export const botonMas = () => `<div class="mas-inicio" id="mas"><button class="fab" data-a="mas" aria-label="Nuevo Triki, traer de otra app o unirme con enlace" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
+export const botonMas = () => `<div class="mas-inicio" id="mas"><button class="fab" data-a="mas" aria-label="${txt('Nuevo Triki, traer de otra app o unirme con enlace')}" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
 
 /** El menú del +: crece desde el botón hacia arriba. */
-export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role="menu" aria-label="Añadir un Triki">
-  <button type="button" class="mm-fila" role="menuitem" data-a="nuevo-grupo"><span class="mm-marca" aria-hidden="true">${icono(I.mas)}</span><span class="g">Nuevo Triki</span></button>
-  <button type="button" class="mm-fila" role="menuitem" data-a="importar"><span class="mm-marca" aria-hidden="true">${icono(I.abajo)}</span><span class="g">Traer de otra app</span></button>
-  <button type="button" class="mm-fila" role="menuitem" data-a="unirme"><span class="mm-marca" aria-hidden="true">${icono(I.enlace)}</span><span class="g">Unirme con enlace</span></button></div>`;
+export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role="menu" aria-label="${txt('Añadir un Triki')}">
+  <button type="button" class="mm-fila" role="menuitem" data-a="nuevo-grupo"><span class="mm-marca" aria-hidden="true">${icono(I.mas)}</span><span class="g">${txt('Nuevo Triki')}</span></button>
+  <button type="button" class="mm-fila" role="menuitem" data-a="importar"><span class="mm-marca" aria-hidden="true">${icono(I.abajo)}</span><span class="g">${txt('Traer de otra app')}</span></button>
+  <button type="button" class="mm-fila" role="menuitem" data-a="unirme"><span class="mm-marca" aria-hidden="true">${icono(I.enlace)}</span><span class="g">${txt('Unirme con enlace')}</span></button></div>`;
 
 /** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo. */
 export const hayMapa = () => A.grupos().some((g) => g.yo);
@@ -74,24 +75,24 @@ export function pintaInicio(vista = 'lista') {
   // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
   return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
-    <div class="fila entre"><div class="wm" aria-label="TrikiTown">Triki<span>Town</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="Ajustes">${icono(I.ajustes)}</button></div></div>
-    <div class="fila entre titular"><h1 class="titulo">Tus Tri<span class="acc">kis</span></h1>${hayMapa() ? selectorVista(mapa) : ''}</div>
+    <div class="fila entre"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
+    <div class="fila entre titular"><h1 class="titulo">${txt('Tus Tri')}<span class="acc">kis</span></h1>${hayMapa() ? selectorVista(mapa) : ''}</div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
   </div>${botonMas()}`;
 }
 
 /** Los dos tipos de Triki: cómo se llaman y qué los distingue, en una línea. */
 const TIPOS = [
-  ['viaje', 'Viaje o plan', 'Se cierra al acabar', 'M4 9h16v10H4zM9 9V6h6v3M4 13h16'],
-  ['casa', 'Casa o recurrente', 'Se repite cada mes', 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
+  ['viaje', txt('Viaje o plan'), txt('Se cierra al acabar'), 'M4 9h16v10H4zM9 9V6h6v3M4 13h16'],
+  ['casa', txt('Casa o recurrente'), txt('Se repite cada mes'), 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
 ];
 
 /** Las dos tarjetas para elegir el tipo de Triki. `accion`: la que se lanza al tocar una (nuevo grupo o traer de otra app). */
-export const tarjetasTipo = (tipo, accion = 'ng-tipo') => `<div class="tipos" role="radiogroup" aria-label="Tipo de Triki">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="${accion}" data-v="${id}">
+export const tarjetasTipo = (tipo, accion = 'ng-tipo') => `<div class="tipos" role="radiogroup" aria-label="${txt('Tipo de Triki')}">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="${accion}" data-v="${id}">
     <span class="tipo-ic">${icono(ic)}</span><span class="t">${n}</span><span class="mut">${d}</span></button>`).join('')}</div>`;
 
 /** Las dos rayitas de arriba: en qué paso va. */
-const pasos = (paso) => `<div class="pasos" role="img" aria-label="Paso ${paso} de 2"><i class="on"></i><i class="${paso === 2 ? 'on' : ''}"></i></div>`;
+const pasos = (paso) => `<div class="pasos" role="img" aria-label="${txt('Paso {paso} de 2', { paso })}"><i class="on"></i><i class="${paso === 2 ? 'on' : ''}"></i></div>`;
 
 const error = (texto) => `<p class="ng-error" role="alert">${texto}</p>`;
 
@@ -113,33 +114,33 @@ export const caraTuya = (N, AV) => (AV.avatar || AV.foto || N.yo.trim()
  */
 export function hojaNuevoGrupo(N, AV) {
   if (N.paso !== 2) {
-    return `<div class="grab"></div><div class="ng-cab"><h1>Nuevo grupo</h1>${pasos(1)}</div>
+    return `<div class="grab"></div><div class="ng-cab"><h1>${txt('Nuevo grupo')}</h1>${pasos(1)}</div>
     ${tarjetasTipo(N.tipo)}
-    <div class="col"><div class="yo"><button class="elige cuadro" id="ng-cara" data-a="ng-icono-abrir" aria-label="Elegir el icono del grupo" aria-expanded="${N.iconoAbierto}">${caraGrupo(N)}</button>
-      <input class="inp${N.falta === 'nombre' ? ' falta' : ''}" id="ng-nombre" aria-label="Nombre del grupo" placeholder="Nombre del grupo" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
+    <div class="col"><div class="yo"><button class="elige cuadro" id="ng-cara" data-a="ng-icono-abrir" aria-label="${txt('Elegir el icono del grupo')}" aria-expanded="${N.iconoAbierto}">${caraGrupo(N)}</button>
+      <input class="inp${N.falta === 'nombre' ? ' falta' : ''}" id="ng-nombre" aria-label="${txt('Nombre del grupo')}" placeholder="${txt('Nombre del grupo')}" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
       ${N.falta === 'nombre' ? error('Ponle un nombre al grupo') : ''}
       ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}</div>
     ${chipsLugarMoneda(N, misPaises())}
-    <div class="ng-pie"><button class="btn pri alto" data-a="ng-siguiente">Siguiente</button></div>`;
+    <div class="ng-pie"><button class="btn pri alto" data-a="ng-siguiente">${txt('Siguiente')}</button></div>`;
   }
-  return `<div class="grab"></div><div class="ng-cab"><button class="ng-atras" data-a="ng-atras" aria-label="Volver al paso 1">${icono(I.atras)}</button><h1>${esc(N.nombre.trim())}</h1>${pasos(2)}</div>
-    <div class="col"><div class="sec ng-quien">Quién está</div>
+  return `<div class="grab"></div><div class="ng-cab"><button class="ng-atras" data-a="ng-atras" aria-label="${txt('Volver al paso 1')}">${icono(I.atras)}</button><h1>${esc(N.nombre.trim())}</h1>${pasos(2)}</div>
+    <div class="col"><div class="sec ng-quien">${txt('Quién está')}</div>
       <div class="ng-gente">
-        <div class="ng-fila"><button class="elige ng-av" id="ng-cara-yo" data-a="av-abrir" aria-label="Elegir tu avatar" aria-expanded="${AV.abierto}">${caraTuya(N, AV)}</button><input id="ng-yo" aria-label="Tu nombre" placeholder="Tu nombre" maxlength="30" autocomplete="off" value="${esc(N.yo)}"><span class="ng-tu">Tú</span></div>
+        <div class="ng-fila"><button class="elige ng-av" id="ng-cara-yo" data-a="av-abrir" aria-label="${txt('Elegir tu avatar')}" aria-expanded="${AV.abierto}">${caraTuya(N, AV)}</button><input id="ng-yo" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(N.yo)}"><span class="ng-tu">${txt('Tú')}</span></div>
         ${AV.abierto ? `<div class="ng-avatares">${selectorAvatar(AV)}</div>` : ''}
-        ${N.otros.map((n, i) => `<div class="ng-fila">${avatar({ nombre: n, color: ((i + 1) % 7) + 1 }, 28)}<span class="ng-nombre">${esc(n)}</span><button class="ng-quita" data-a="quitar-persona" data-v="${i}" aria-label="Quitar a ${esc(n)}">${icono(I.quitar)}</button></div>`).join('')}
+        ${N.otros.map((n, i) => `<div class="ng-fila">${avatar({ nombre: n, color: ((i + 1) % 7) + 1 }, 28)}<span class="ng-nombre">${esc(n)}</span><button class="ng-quita" data-a="quitar-persona" data-v="${i}" aria-label="${txt('Quitar a {nombre}', { nombre: esc(n) })}">${icono(I.quitar)}</button></div>`).join('')}
         ${N.anade
-          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" aria-label="Nombre de la persona" placeholder="Nombre" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>Añadir</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="No añadir a nadie más">${icono(I.quitar)}</button></div>`
-          : `<button class="ng-fila ng-otra" id="ng-otra" data-a="otra-persona"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><span class="ng-nombre">Añadir persona</span></button>`}
+          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" aria-label="${txt('Nombre de la persona')}" placeholder="${txt('Nombre')}" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>${txt('Añadir')}</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="${txt('No añadir a nadie más')}">${icono(I.quitar)}</button></div>`
+          : `<button class="ng-fila ng-otra" id="ng-otra" data-a="otra-persona"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><span class="ng-nombre">${txt('Añadir persona')}</span></button>`}
       </div>
       ${N.falta === 'yo' ? error('Pon tu nombre') : ''}
-      <p class="mut peq ng-nota">O que entren ellos después con el enlace.</p></div>
-    <div class="ng-pie"><button class="btn pri alto" data-a="crear-grupo">Crear grupo</button></div>`;
+      <p class="mut peq ng-nota">${txt('O que entren ellos después con el enlace.')}</p></div>
+    <div class="ng-pie"><button class="btn pri alto" data-a="crear-grupo">${txt('Crear grupo')}</button></div>`;
 }
 
 export function hojaUnirme() {
-  return `<div class="grab"></div><h1>Unirme con enlace</h1>
-    <p class="mut peq">Pega el enlace que te han enviado.</p>
-    <input class="inp" id="un-enlace" aria-label="Enlace del grupo" placeholder="Enlace del grupo" autocapitalize="off" autocomplete="off" spellcheck="false">
-    <button class="btn pri alto" data-a="entrar-enlace">Entrar</button>`;
+  return `<div class="grab"></div><h1>${txt('Unirme con enlace')}</h1>
+    <p class="mut peq">${txt('Pega el enlace que te han enviado.')}</p>
+    <input class="inp" id="un-enlace" aria-label="${txt('Enlace del grupo')}" placeholder="${txt('Enlace del grupo')}" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <button class="btn pri alto" data-a="entrar-enlace">${txt('Entrar')}</button>`;
 }

@@ -1,0 +1,26 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "Elegir Triki": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Triki"
+          }
+        }
+      }
+    },
+    "Elige qué Triki enseña el widget.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose which Triki the widget shows."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

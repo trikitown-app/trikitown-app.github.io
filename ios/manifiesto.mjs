@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Ficheros sueltos y carpetas que van dentro de la app. */
-export const SUELTOS = ['index.html', 'privacidad.html', 'manifest.webmanifest'];
+export const SUELTOS = ['index.html', 'privacidad.html', 'privacy.html', 'manifest.webmanifest'];
 export const CARPETAS = ['src', 'fuentes', 'iconos', 'vendor'];
 
 /** Rutas relativas (con /) de todo lo que va dentro de la app, ordenadas. Sin ficheros ocultos. */

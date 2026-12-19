@@ -1,5 +1,6 @@
 // ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
+import { txt } from './idioma.js?v=0.9.21';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
@@ -18,13 +19,13 @@ export const esApp = typeof location !== 'undefined' && esProtocoloApp(location.
  * @returns {Promise<{ cancelado: true } | { error: string } | { token: string, nonce: string, acceso?: string, nombre?: string }>}
  */
 export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.messageHandlers?.acceso) {
-  if (!puente) return { error: 'Actualiza la app para entrar así' };
+  if (!puente) return { error: txt('Actualiza la app para entrar así') };
   try {
     const r = await puente.postMessage({ proveedor });
     if (r?.cancelado) return { cancelado: true };
-    return typeof r?.token === 'string' && r.token && typeof r.nonce === 'string' ? r : { error: 'No se ha podido. Prueba otra vez' };
+    return typeof r?.token === 'string' && r.token && typeof r.nonce === 'string' ? r : { error: txt('No se ha podido. Prueba otra vez') };
   } catch {
-    return { error: 'No se ha podido. Prueba otra vez' };
+    return { error: txt('No se ha podido. Prueba otra vez') };
   }
 }
 
