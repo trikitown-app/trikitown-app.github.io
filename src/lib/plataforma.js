@@ -47,6 +47,22 @@ export async function leeTextosNativo(foto, puente = globalThis.webkit?.messageH
   }
 }
 
+/** ¿Se puede apagar que la app se actualice sola? Solo la app de iPhone que lo trae (SPEC 3.33, Actualizador.swift). */
+export const hayActualizaciones = () => !!globalThis.webkit?.messageHandlers?.actualizaciones;
+
+/**
+ * Pasa a la app de iPhone si debe actualizarse sola. La app lo guarda y lo usa desde el siguiente arranque.
+ * @param {boolean} activas
+ * @param {{ postMessage: (m: object) => unknown }} [puente] el de la app, para poder probarlo
+ */
+export function ponActualizaciones(activas, puente = globalThis.webkit?.messageHandlers?.actualizaciones) {
+  try {
+    puente?.postMessage({ activas: activas === true });
+  } catch {
+    /* app anterior, sin el puente */
+  }
+}
+
 /** ¿Puede este dispositivo traer un grupo de Tricount? Solo la app de iPhone: Tricount no deja entrar desde servidores ni navegadores. */
 export const hayTricount = () => !!globalThis.webkit?.messageHandlers?.tricount;
 

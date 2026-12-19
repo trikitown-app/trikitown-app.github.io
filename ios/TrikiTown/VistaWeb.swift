@@ -20,6 +20,7 @@ struct VistaWeb: UIViewRepresentable {
         config.userContentController.addScriptMessageHandler(Tricount(), contentWorld: .page, name: "tricount") // traer un grupo de Tricount
         config.userContentController.add(context.coordinator, name: "vibra") // golpes hápticos que pide la web (app.js)
         config.userContentController.add(Widgets.comun, name: "widgets") // resumen para los widgets (Widgets.swift)
+        config.userContentController.add(Actualizador.comun, name: "actualizaciones") // interruptor de Ajustes (SPEC 3.33)
         #if DEBUG
         // Solo al probar: los errores de la página salen en el registro del simulador.
         let consola = """
@@ -46,6 +47,7 @@ struct VistaWeb: UIViewRepresentable {
         #endif
         Avisos.comun.web = web
         Widgets.comun.web = web
+        Actualizador.comun.web = web
         web.load(URLRequest(url: Self.inicio))
         return web
     }
