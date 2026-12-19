@@ -225,7 +225,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n# Copia la web dentro de la app (docs/STACK.md, sección 9). Sin sw.js: dentro de la app no hay service worker.\nORIGEN=\"${PROJECT_DIR}/..\"\nDESTINO=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nrm -rf \"$DESTINO\"\nmkdir -p \"$DESTINO\"\nfor f in index.html privacidad.html privacy.html manifest.webmanifest; do cp \"$ORIGEN/$f\" \"$DESTINO/\"; done\nfor d in src fuentes iconos vendor; do cp -R \"$ORIGEN/$d\" \"$DESTINO/\"; done\n";
+			shellScript = "set -e\n# Copia la web dentro de la app (docs/STACK.md, sección 9). Sin sw.js: dentro de la app no hay service worker.\nORIGEN=\"${PROJECT_DIR}/..\"\nDESTINO=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nrm -rf \"$DESTINO\"\nmkdir -p \"$DESTINO\"\nfor f in index.html privacidad.html privacy.html manifest.webmanifest version.json; do cp \"$ORIGEN/$f\" \"$DESTINO/\"; done\nfor d in src fuentes iconos vendor; do cp -R \"$ORIGEN/$d\" \"$DESTINO/\"; done\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

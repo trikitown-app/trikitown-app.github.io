@@ -20,6 +20,7 @@ struct VistaWeb: UIViewRepresentable {
         config.userContentController.addScriptMessageHandler(Tricount(), contentWorld: .page, name: "tricount") // traer un grupo de Tricount
         config.userContentController.add(context.coordinator, name: "vibra") // golpes hápticos que pide la web (app.js)
         config.userContentController.add(Widgets.comun, name: "widgets") // resumen para los widgets (Widgets.swift)
+        config.userContentController.add(Actualizador.comun, name: "actualizaciones") // interruptor de Ajustes (SPEC 3.33)
         // Los idiomas del iPhone, tal cual (src/lib/idioma.js). navigator.languages dentro de la app solo da
         // los idiomas que trae la app, y con un iPhone en alemán diría español: así la web elige como en Safari.
         let idiomas = (try? JSONSerialization.data(withJSONObject: Locale.preferredLanguages)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
@@ -51,6 +52,7 @@ struct VistaWeb: UIViewRepresentable {
         #endif
         Avisos.comun.web = web
         Widgets.comun.web = web
+        Actualizador.comun.web = web
         web.load(URLRequest(url: Self.inicio))
         return web
     }

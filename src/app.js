@@ -43,7 +43,7 @@ import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './fea
 import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.20';
 import * as N from './lib/nube.js?v=0.9.20';
 import * as U from './lib/uso.js?v=0.9.20';
-import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo } from './lib/plataforma.js?v=0.9.20';
+import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo, hayActualizaciones, ponActualizaciones } from './lib/plataforma.js?v=0.9.20';
 import { resumenWidgets } from './domain/widgets.js?v=0.9.20';
 import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.20';
 import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.20';
@@ -1590,6 +1590,11 @@ const acciones = {
     A.ponAjuste('uso', v === 'si');
     mueveSelector('aj-uso', v);
   },
+  'aj-actualiza': (v) => {
+    A.ponAjuste('actualiza', v === 'si');
+    ponActualizaciones(v === 'si');
+    mueveSelector('aj-actualiza', v);
+  },
   'aj-moneda': () => abreHoja(hojaTuMoneda()),
   'aj-moneda-es': (v) => {
     A.ponAjuste('miMoneda', v);
@@ -2563,6 +2568,8 @@ else if (parametros.get('abre')) abreAviso(parametros.get('abre'));
 Av.limpiaGlobo();
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && Av.limpiaGlobo());
 Av.alTocarAviso(abreAviso);
+// App de iPhone que se actualiza sola (SPEC 3.33): le recuerda lo elegido en Ajustes (por defecto, sí).
+if (hayActualizaciones()) ponActualizaciones(A.ajuste('actualiza') !== false);
 // Toque en un widget de iPhone (SPEC 3.23): 'grupo' abre el grupo, 'saldos' su pestaña Saldos y 'gasto' Nuevo gasto en él.
 alAbrirDesdeWidget((gid, accion) => {
   if (!A.grupo(gid)) return;
