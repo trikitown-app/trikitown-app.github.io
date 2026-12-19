@@ -69,7 +69,7 @@
   "src/features/saldos/informe.js": "0234de7e7a15480ffa75dba29c27ab1ab32e1fd33df01027cb543f035733bebb",
   "src/features/saldos/recordar.js": "00a9f5e8928916314667fb75561e3c7e62736ca0aa14814da8883391d9454a24",
   "src/features/saldos/saldos.js": "95b59e8b32f9782ad5001c813e0554f39dd8ce3659e154412ec49641e3904177",
-  "src/idiomas/en.js": "84a3418ac53771cd12aefe9b83a934637d7761d4a5c7075ee58414d9f0a02f94",
+  "src/idiomas/en.js": "029ce99f9c64cdae54b8442a0b4f8ca439cbff10b2c13be7b7f336216739abf6",
   "src/lib/almacen.js": "7c1141b56d9643c658e204644ea55bce7638e1658c02fa6fc5bf8bb0d93d9137",
   "src/lib/avatares.js": "b023e8ccef62b8bd7509b10c7143c3864218125f64a7048fd2df79509b3198cf",
   "src/lib/avisos.js": "e3bda559bc280e825abb66bd6431e5d68511c2149835bf8554292be75c94f051",
@@ -97,7 +97,7 @@
   "src/ui/html.js": "d8a40268062498d59dd9eb3021e015fc7ed855cb139aea5abeadead748f446ea",
   "src/ui/monedas.js": "836dc80da91793b44831212bbe64f0f8451724ebf34914328fe809dcb372d303",
   "src/ui/saldo-arriba.js": "99c6e1681f1c8653da19b03e69a9cd1b87595afa97f527d89d6082873a2d38e1",
-  "src/vigia.js": "7b54cf49136ec73e9e2d871d0cc6dbf76f417d82f3cfeab3350c29e491395a42",
+  "src/vigia.js": "393f9a779a822b247c371f032ad69e1465541b0c0675b8350036eb095b60ce01",
   "vendor/ciudades.js": "0a61ebdc59f7f3acdb587308642384a608147e16e34a978699f3c03637b03695",
   "vendor/mundo.js": "6ab187fc0ae075cce0c7b7b137d1806d2dd25c9c143c2d11592a53facf195c94",
   "vendor/supabase.js": "41d8bb734a812c41b876a55beb410fe817b5f3910effa2c0cae5199efdd1e474"

@@ -8,7 +8,7 @@ enum Idioma {
         if let i = Datos.lee()?.idioma { return i == "en" }
         for c in Locale.preferredLanguages {
             switch c.prefix(2).lowercased() {
-            case "es": return false
+            case "es", "ca", "gl", "eu": return false // las otras lenguas de España, en español
             case "en": return true
             default: continue
             }
