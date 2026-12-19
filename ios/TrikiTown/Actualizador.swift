@@ -13,7 +13,7 @@ final class Actualizador: NSObject, WKScriptMessageHandler {
     static let comun = Actualizador()
     /// Lo que esta app ofrece a la web. Súbelo cuando la web empiece a necesitar algo nuevo de este Swift:
     /// una web con un `nativo` mayor no se descarga en una app que no lo tiene.
-    static let nivelNativo = 1
+    nonisolated static let nivelNativo = 1
 
     weak var web: WKWebView?
     /// Carpeta desde la que ArchivosWeb sirve la web ahora.
@@ -208,18 +208,18 @@ final class Actualizador: NSObject, WKScriptMessageHandler {
 
     // MARK: Utilidades
 
-    private static func huellaDe(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+    nonisolated private static func huellaDe(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
 
     /// Solo rutas relativas sencillas dentro de la web: nada de «..», barras al principio ni caracteres raros.
-    private static func rutaValida(_ r: String) -> Bool {
+    nonisolated private static func rutaValida(_ r: String) -> Bool {
         guard r != "version.json", r.range(of: "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$", options: .regularExpression) != nil else { return false }
         return !r.split(separator: "/").contains { $0 == "." || $0 == ".." }
     }
 
-    private static func esVersion(_ v: String) -> Bool { v.range(of: "^[0-9]+\\.[0-9]+\\.[0-9]+$", options: .regularExpression) != nil }
+    nonisolated private static func esVersion(_ v: String) -> Bool { v.range(of: "^[0-9]+\\.[0-9]+\\.[0-9]+$", options: .regularExpression) != nil }
 
     /// ¿Es `a` más nueva que `b`? (0.9.20 > 0.9.9)
-    static func mayor(_ a: String, que b: String) -> Bool {
+    nonisolated static func mayor(_ a: String, que b: String) -> Bool {
         let x = a.split(separator: ".").map { Int($0) ?? 0 }, y = b.split(separator: ".").map { Int($0) ?? 0 }
         for i in 0..<max(x.count, y.count) {
             let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0

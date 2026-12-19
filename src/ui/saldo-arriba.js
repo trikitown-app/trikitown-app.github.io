@@ -15,7 +15,8 @@ const REPOSO = 130; // ms sin moverse (y sin dedo) para dar el scroll por termin
  * @param {number} y lo bajado
  * @param {{ posa: number, freno: number, sFin: number, kFin: number, wC: number }} m medidas en reposo:
  *   `posa` lo que hay que bajar para que la cifra llegue a la cabecera, `freno` los px en los que frena antes y después,
- *   `sFin` su tamaño final, `kFin` cuánto crecen los céntimos para quedar igual que los euros y `wC` el ancho de los céntimos
+ *   `sFin` su tamaño final, `kFin` cuánto crecen los céntimos para quedar igual que los euros y `wC` el ancho de los céntimos;
+ *   `wM` el del símbolo pequeño que va delante en inglés («+€287.39»), que crece igual (0 en español)
  */
 export function pose(y, m) {
   const falta = m.posa - y;
@@ -24,13 +25,16 @@ export function pose(y, m) {
   const p = lim(y / (m.posa + m.freno));
   const e = suave(p);
   const k = mezcla(1, m.kFin, e);
+  const wM = m.wM ?? 0;
+  const x = (m.wC + wM - k * (m.wC + wM)) / 2; // lo pequeño crece y todo se corre para seguir centrado
   const quita = lim((p - 0.25) / 0.4);
   return {
     p,
     dy: queda - Math.max(falta, 0),
     s: y < 0 ? 1 + Math.min(0.1, -y / 900) : mezcla(1, m.sFin, e), // al estirar arriba del todo crece un poco
     k,
-    x: (m.wC - k * m.wC) / 2, // los céntimos crecen y todo se corre para seguir centrado
+    x,
+    xd: x + (k - 1) * wM, // los euros y los céntimos, detrás del símbolo que ha crecido
     eti: 1 - lim(y / (m.posa * 0.45)),
     sub: 1 - lim((y - m.posa * 0.5) / (m.posa * 0.6)),
     nombre: 1 - quita,
@@ -58,7 +62,7 @@ function mide() {
   const sc = M?.sc;
   if (!sc?.isConnected) return (M = null);
   const { fila, nombre, saldo, eti, sub, velo, mini } = M;
-  for (const el of [saldo, eti, sub, nombre, velo, M.ent, M.cen]) {
+  for (const el of [saldo, eti, sub, nombre, velo, M.ent, M.cen, M.pre, M.mon]) {
     if (!el) continue;
     el.style.transform = '';
     el.style.opacity = '';
@@ -79,17 +83,19 @@ function mide() {
   const fs = parseFloat(getComputedStyle(saldo).fontSize) || 1;
   const fsC = M.cen ? parseFloat(getComputedStyle(M.cen).fontSize) || fs : fs;
   const kFin = fs / fsC;
-  const wE = M.ent?.offsetWidth ?? saldo.offsetWidth;
+  const wE = (M.ent?.offsetWidth ?? saldo.offsetWidth) + (M.pre?.offsetWidth ?? 0);
   const wC = M.cen?.offsetWidth ?? 0;
+  const wM = M.mon?.offsetWidth ?? 0;
   // Cabe entre los botones: a cada lado, como en el lado con dos botones redondos, para que quede centrada.
   const toque = ms(sc, '--touch');
   const cabe = sc.clientWidth - 2 * (ms(sc, '--pad-screen') + 2 * toque + 12 + 8);
   const fin = ms(sc, '--fs-saldo-arriba');
-  if (M.cen) {
-    const base = M.cen.querySelector('i');
-    M.cen.style.transformOrigin = `0 ${base ? base.offsetTop : M.cen.offsetHeight}px`; // los céntimos crecen sobre la línea de la cifra
+  for (const el of [M.cen, M.mon]) {
+    if (!el) continue;
+    const base = el.querySelector('i');
+    el.style.transformOrigin = `0 ${base ? base.offsetTop : el.offsetHeight}px`; // crecen sobre la línea de la cifra
   }
-  const sFin = Math.min(fin / fs, cabe / (wE + kFin * wC));
+  const sFin = Math.min(fin / fs, cabe / (wE + kFin * (wC + wM)));
   // Si entre la cabecera y el saldo hay algo (el aviso del grupo de ejemplo o archivado), el cristal sale
   // en cuanto ese algo pasa por debajo de la cabecera, para que no se mezcle con el nombre del grupo.
   // Con movimiento reducido nada se desvanece: el cristal sale en cuanto lo primero que haya llega a la cabecera.
@@ -106,6 +112,7 @@ function mide() {
     sFin,
     kFin,
     wC,
+    wM,
     iman: ms(sc, '--t-iman'),
     alPrincipio: ms(sc, '--t-arriba'),
   });
@@ -128,8 +135,10 @@ function pinta() {
   }
   const q = pose(y, m);
   m.saldo.style.transform = `translate3d(0, ${q.dy}px, 0) scale(${q.s})`;
-  if (m.ent) m.ent.style.transform = `translateX(${q.x}px)`;
-  if (m.cen) m.cen.style.transform = `translateX(${q.x}px) scale(${q.k})`;
+  if (m.pre) m.pre.style.transform = `translateX(${q.x}px)`;
+  if (m.mon) m.mon.style.transform = `translateX(${q.x}px) scale(${q.k})`;
+  if (m.ent) m.ent.style.transform = `translateX(${q.xd}px)`;
+  if (m.cen) m.cen.style.transform = `translateX(${q.xd}px) scale(${q.k})`;
   if (m.eti) m.eti.style.opacity = q.eti;
   if (m.sub) m.sub.style.opacity = q.sub;
   if (m.nombre) {
@@ -194,8 +203,10 @@ export function enciendeSaldo(raiz) {
     sub: saldo.nextElementSibling,
     velo: sc.querySelector(':scope > .velo > i'),
     mini: sc.querySelector('.saldo-mini'),
-    get ent() { return saldo.querySelector(':scope > span'); },
-    get cen() { return saldo.querySelector(':scope > small'); },
+    get ent() { return saldo.querySelector(':scope > span:not(.pre)'); },
+    get cen() { return saldo.querySelector(':scope > small:not(.mon)'); },
+    get pre() { return saldo.querySelector(':scope > .pre'); }, // en inglés: el signo
+    get mon() { return saldo.querySelector(':scope > .mon'); }, // en inglés: el símbolo pequeño, delante
   };
   vigila(sc);
   mide();

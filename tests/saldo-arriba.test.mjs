@@ -67,3 +67,13 @@ test('si se suelta a medias, termina de subir o vuelve a su sitio', () => {
   assert.equal(destino(20, fin), 0);
   assert.equal(destino(fin * 0.6, fin), fin);
 });
+
+test('en inglés el símbolo pequeño de delante crece igual y los euros se corren detrás de él', () => {
+  const C = { ...M, wM: 30 };
+  const q = pose(C.posa + C.freno, C);
+  assert.ok(cerca(q.k, C.kFin));
+  assert.ok(cerca(q.x, (C.wC + C.wM - C.kFin * (C.wC + C.wM)) / 2)); // crece todo lo pequeño y sigue centrada
+  assert.ok(cerca(q.xd - q.x, (C.kFin - 1) * C.wM)); // los euros dejan sitio al símbolo
+  const s = pose(C.posa + C.freno, M); // sin símbolo delante (español) no cambia nada
+  assert.equal(s.xd, s.x);
+});

@@ -135,6 +135,8 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
   font-weight: 700; color: var(--tx-on-fill); background: var(--c);
   width: 36px; height: 36px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); line-height: 1;
 }
+.av-22 { width: 22px; height: 22px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
+.av-24 { width: 24px; height: 24px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); }
 .av-28 { width: 28px; height: 28px; font-size: var(--fs-nav); letter-spacing: var(--ls-nav); }
 .av-32 { width: 32px; height: 32px; }
 .av-40 { width: 40px; height: 40px; }
@@ -142,6 +144,7 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .av-64 { width: 64px; height: 64px; font-size: var(--fs-key); letter-spacing: var(--ls-key); }
 /* Avatar elegido (emoji): el color de la persona queda de fondo, suave. */
 .av.em { background: color-mix(in srgb, var(--c) 30%, var(--card)); font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 400; }
+.av-22.em, .av-24.em { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .av-28.em { font-size: var(--fs-body); letter-spacing: var(--ls-body); }
 .av-44.em { font-size: var(--fs-key); letter-spacing: var(--ls-key); }
 .av-64.em { font-size: var(--fs-big); letter-spacing: var(--ls-big); }
@@ -500,9 +503,9 @@ p.tk-fila:active { transform: none; }
 .tk-bandeja .btn[aria-disabled] { background: var(--chip); color: var(--mut); box-shadow: none; opacity: 1; }
 .tk-marcador { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 20px; padding: 0 2px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 /* Lo de cada persona: una sola fila de pastillas pequeñas que se desliza de lado (18/12/2026). */
-.tk-gente { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -12px; padding: 0 12px; scroll-padding: 0 12px; scroll-snap-type: x proximity; }
+.tk-gente { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; margin: 0 -12px; padding: 0 12px; } /* de lado y recto: ni encaja a saltos ni mueve el panel */
 .tk-gente::-webkit-scrollbar { display: none; }
-.tk-per { flex: none; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px 0 5px; border-radius: var(--r-pill); background: var(--chip); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); scroll-snap-align: start; }
+.tk-per { flex: none; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px 0 5px; border-radius: var(--r-pill); background: var(--chip); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); }
 .tk-per > .corta { max-width: 92px; color: var(--mut); }
 .tk-per b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tk-per b.neg { color: var(--neg); }
@@ -1169,7 +1172,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .imp-fijo.on .caja { background: var(--relleno); border-color: var(--relleno); color: var(--tx-on-light); }
 .imp-fijo .caja .ico { width: 12px; height: 12px; }
 .imp-avisos { margin-top: 8px; display: grid; gap: 4px; }
-.chip .av { margin-left: -8px; }
+.chip:not(.con-av) .av { margin-left: -8px; } /* las de «Pagado por» ya tienen su hueco (.con-av) */
 .imp-origen .btn { gap: 8px; }
 
 .imp-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
