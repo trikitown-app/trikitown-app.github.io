@@ -188,7 +188,7 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .fuera-opciones { gap: 8px; }
 .fuera-opciones > p { margin: -2px 0 6px; }
 div.btn { transition: none; }
-.chip { height: 40px; padding: 0 15px; border-radius: 20px; background: var(--chip); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; flex: none; display: inline-flex; align-items: center; gap: 6px; transition: background var(--t-press), color var(--t-press), transform var(--t-press) var(--ease-out); }
+.chip { height: var(--touch); padding: 0 15px; border-radius: 20px; background: var(--chip); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; flex: none; display: inline-flex; align-items: center; gap: 6px; transition: background var(--t-press), color var(--t-press), transform var(--t-press) var(--ease-out); }
 .chip.on { background: var(--relleno); color: var(--tx-on-light); }
 .chip.t44 { height: var(--touch); }
 .chip.hecho { background: none; box-shadow: inset 0 0 0 1px var(--pos); color: var(--pos); }
@@ -913,7 +913,7 @@ p.tk-fila:active { transform: none; }
 .seg[data-i="1"] { --sel: 1; }
 .seg[data-i="2"] { --sel: 2; }
 .seg > i { position: absolute; top: var(--seg-pad); bottom: var(--seg-pad); left: var(--seg-pad); width: calc((100% - 2 * var(--seg-pad)) / var(--n)); border-radius: calc(var(--r-seg) - var(--seg-pad)); background: var(--acc-fill); transform: translateX(calc(100% * var(--sel))); transition: transform var(--t-tab) var(--ease-drawer); }
-.seg button { position: relative; height: calc(var(--seg) - 2 * var(--seg-pad)); padding: 0 var(--seg-lado); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; color: var(--mut); text-align: center; white-space: nowrap; transition: color var(--t-press) var(--ease-out); }
+.seg button { position: relative; min-width: var(--touch); height: calc(var(--seg) - 2 * var(--seg-pad)); padding: 0 var(--seg-lado); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; color: var(--mut); text-align: center; white-space: nowrap; transition: color var(--t-press) var(--ease-out); }
 .seg button::after { content: ""; position: absolute; inset: calc((var(--seg) - var(--touch)) / 2 - var(--seg-pad)) 0; } /* zona táctil de 44 px */
 .seg button.on { color: var(--tx-on-fill); }
 
@@ -1135,7 +1135,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .fijos-vacio .wrap { justify-content: center; gap: 8px; margin-top: 12px; }
 
 /* «¿De dónde sale?»: la cuenta del saldo como una suma, y gasto a gasto frente a deudas juntadas. */
-.enlace.explica { align-self: flex-start; padding: 0; min-height: 36px; }
+.enlace.explica { align-self: flex-start; padding: 0; min-height: var(--touch); }
 .enlace.en-linea { display: inline; min-height: 0; padding: 0; }
 .ecuacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 14px 12px; }
 .ecuacion .pieza { display: flex; flex-direction: column; align-items: center; gap: 2px; }

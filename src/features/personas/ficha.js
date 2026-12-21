@@ -1,12 +1,12 @@
 // Ficha de persona: pagado, lo que le toca, su parte en cada gasto y pagos pendientes.
-import * as A from '../../lib/almacen.js?v=0.9.26';
-import { catInfo } from '../../lib/categorias.js?v=0.9.26';
-import { diaCorto } from '../../lib/fechas.js?v=0.9.26';
-import { partesDe } from '../../domain/saldos.js?v=0.9.26';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.26';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.26';
-import { filaGasto } from '../gastos/lista.js?v=0.9.26';
-import { txt } from '../../lib/idioma.js?v=0.9.26';
+import * as A from '../../lib/almacen.js?v=0.9.27';
+import { catInfo } from '../../lib/categorias.js?v=0.9.27';
+import { diaCorto } from '../../lib/fechas.js?v=0.9.27';
+import { partesDe } from '../../domain/saldos.js?v=0.9.27';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.27';
+import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.27';
+import { filaGasto } from '../gastos/lista.js?v=0.9.27';
+import { txt } from '../../lib/idioma.js?v=0.9.27';
 
 export function pintaPersona(g, k, V) {
   const id = V.persona;
