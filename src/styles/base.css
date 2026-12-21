@@ -45,6 +45,12 @@ html, body { overflow: hidden; overscroll-behavior: none; }
 }
 button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { -webkit-user-select: none; user-select: none; }
+/* En la app la pantalla es fija (la clase la pone app.js): sin zoom de dos dedos ni de doble toque en ningún sitio,
+   y sin seleccionar texto ni el menú de copiar al dejar el dedo, salvo en los campos donde se escribe.
+   El mapa y la foto del ticket siguen ampliándose: hacen su propio zoom dentro (touch-action: none). */
+.fija { touch-action: pan-x pan-y; }
+.fija body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fija :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
 /* Logotipo: "Triki" en texto principal y "Town" en el color de marca. */
 .wm {
