@@ -1,0 +1,86 @@
+/* TrikiTown - estilos base. Los valores salen de tokens.css. */
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 500 800; /* solo el logotipo y su animación de entrada (800) */
+  font-display: swap;
+  src: url("../../fuentes/sora-latin.woff2") format("woff2");
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font-body);
+  font-size: var(--fs-body); letter-spacing: var(--ls-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; color: inherit; }
+/* text-align: start y no inherit (18/12/2026): el motor del iPhone a veces no aplica inherit en los botones
+   y deja el texto centrado, como hace por defecto (filas de gastos, avisos). Donde se quiere centrado se dice. */
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: start; }
+.centro button { text-align: center; }
+
+/* La app ocupa el ancho del móvil; en escritorio queda centrada. */
+/* Va fija y con el alto de lo que se ve de verdad (--alto lo pone app.js): así, al salir el teclado
+   del iPhone, la app encoge en vez de desplazarse bajo la barra de estado. */
+html, body { overflow: hidden; overscroll-behavior: none; }
+#app {
+  position: fixed;
+  top: var(--arriba, 0px);
+  left: 50%;
+  width: min(100%, var(--w-app));
+  height: var(--alto, 100dvh);
+  transform: translateX(-50%);
+  background: var(--bg);
+  overflow: hidden;
+  /* clip: con hidden, enfocar algo de una pantalla fuera de vista desplaza la app de lado y la deja cortada. */
+  overflow: clip;
+}
+button, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { -webkit-user-select: none; user-select: none; }
+
+/* Logotipo: "Triki" en texto principal y "Town" en el color de marca. */
+.wm {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-weight: 600;
+  font-size: var(--fs-logo);
+  letter-spacing: var(--ls-logo);
+  color: var(--tx);
+}
+.wm span { color: var(--acc); }
+
+/* Pantalla de arranque */
+.arranque {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--pad-screen);
+}
+.arranque .wm {
+  font-size: var(--fs-big); letter-spacing: var(--ls-big);
+  animation: arranque-entra var(--t-enter) var(--ease-out) both;
+}
+@keyframes arranque-entra {
+  from { opacity: 0; transform: translateY(var(--sube-y)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Aviso si la app no llega a arrancar (vigia.js). */
+.fallo-carga {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 24px; text-align: center; background: var(--bg); color: var(--tx); font: 400 var(--fs-body)/1.4 var(--font-body); letter-spacing: var(--ls-body);
+}
+.fallo-carga p { margin: 0; }
+.fallo-carga p + p { color: var(--mut); }
+.fallo-carga button {
+  margin-top: 16px; min-height: var(--touch); padding: 0 28px; border: 0; border-radius: var(--r-button);
+  background: var(--relleno); color: var(--bg); font: inherit; font-weight: 600;
+}

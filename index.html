@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.frankfurter.dev https://eyirpckaxfkzmxlgarvt.supabase.co wss://eyirpckaxfkzmxlgarvt.supabase.co https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TrikiTown</title>
+  <meta name="description" content="Reparte gastos entre amigos. Apuntar un gasto son tres pasos.">
+  <meta name="theme-color" content="#0B0C0F">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- default y no black-translucent: con la web instalada, iOS 26 no dibuja los últimos 62 pt de abajo (DECISIONS 15/12/2026). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TrikiTown">
+  <meta name="format-detection" content="telephone=no">
+  <!-- Vista previa del enlace (WhatsApp y redes). Sirve igual para la portada y para un enlace de invitación (?g=).
+       Imagen de menos de 300 KB, con lo importante en el centro porque WhatsApp a veces la recorta en cuadrado.
+       WhatsApp guarda la vista previa en caché: si se cambia la imagen, cambiarle también el nombre al fichero. -->
+  <meta property="og:title" content="TrikiTown · Quién paga qué, sin dramas">
+  <meta property="og:site_name" content="TrikiTown">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:description" content="Apunta los gastos del grupo y la app hace las cuentas. Entras con el enlace, sin registro.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trikitown-app.github.io/">
+  <meta property="og:image" content="https://trikitown-app.github.io/iconos/compartir.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TrikiTown: quién paga qué, sin dramas">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <link rel="preload" href="fuentes/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="src/styles/tokens.css?v=0.9.24">
+  <link rel="stylesheet" href="src/styles/base.css?v=0.9.24">
+  <link rel="stylesheet" href="src/styles/app.css?v=0.9.24">
+  <script src="src/traspaso.js?v=0.9.24"></script>
+  <script src="src/tema.js?v=0.9.24"></script>
+  <script src="src/vigia.js?v=0.9.24"></script>
+</head>
+<body>
+  <div id="app">
+    <section class="view on" id="v-inicio"><main class="arranque"><h1 class="wm" aria-label="TrikiTown">Triki<span>Town</span></h1></main></section>
+    <section class="view" id="v-grupo"></section>
+    <section class="view" id="v-acceso"></section>
+    <section class="view" id="v-quien"></section>
+    <section class="view" id="v-persona"></section>
+    <section class="view" id="v-ajustes"></section>
+    <div id="sombra" data-a="cerrar"></div>
+    <div id="hoja" role="dialog" aria-modal="true" aria-label="Panel" tabindex="-1"></div>
+    <div id="guia" role="dialog" aria-modal="true" aria-label="Instala TrikiTown" tabindex="-1"></div>
+    <div id="visor" role="dialog" aria-modal="true" aria-label="Foto del ticket" tabindex="-1"></div>
+    <div id="aviso" role="status" aria-live="polite"></div>
+    <div id="intro" aria-hidden="true"></div>
+  </div>
+  <noscript><p style="padding:2rem;font-family:system-ui">TrikiTown necesita JavaScript para funcionar.</p></noscript>
+  <script defer src="vendor/supabase.js?v=0.9.24"></script>
+  <script type="module" src="src/app.js?v=0.9.24"></script>
+</body>
+</html>

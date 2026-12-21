@@ -1,0 +1,189 @@
+/* TrikiTown - variables de diseño. Única fuente de colores, tipos, radios y tiempos. */
+:root {
+  /* Color */
+  --bg: #0B0C0F;          /* fondo */
+  --bg-nav: #12151A;      /* barra inferior */
+  --bg-sheet: #14171D;    /* paneles inferiores */
+  --card: #15171C;        /* tarjetas */
+  --line: #23262E;        /* líneas y pista de barras */
+  --chip: #1D2027;        /* botón secundario, chips */
+  --tx: #FFFFFF;          /* texto principal: blanco puro, solo las letras (15/12/2026) */
+  --relleno: #F2F1EC;     /* botón principal, chip elegido, botón + y puntos: el crema de marca */
+  --tx-on-light: #0B0C0F; /* texto sobre botón principal */
+  --mut: #8E94A0;         /* texto secundario */
+  --acc: #8C9EFF;         /* azul violáceo de marca: enlaces, detalles, "Town" */
+  --acc-on-light: #5B6FE6;/* acento sobre una superficie invertida (el aviso inferior) */
+  --acc-fill: #8C9EFF;    /* morado de marca como relleno: casillas, "Todos", "IA automática". Igual en los dos temas */
+  --tx-on-fill: #0B0C0F;  /* texto sobre rellenos de color (morado, avatares). Igual en los dos temas */
+  --pos: #5FD4A8;         /* a favor */
+  --neg: #FF6E6E;         /* en contra y avisos: rojo, pedido por Luis el 07/12/2026 (antes naranja) */
+  --pos-bg: #17302A;
+  --qr-fondo: #FFFFFF; --qr-tinta: #000000; /* el código QR, igual en los dos temas: así lo leen todas las cámaras */
+  --neg-bg: #2E1C1E;
+
+  /* Avatares (orden fijo por miembro) */
+  --av-1: #6E8BFF; --av-2: #F2B279; --av-3: #5CC8E0; --av-4: #C59BFF;
+  --av-5: #8FD694; --av-6: #FF8FB1; --av-7: #FFD98A;
+
+  /* Tipografía */
+  /* Letra del sistema en toda la app (15/12/2026): San Francisco en el iPhone. Sora queda solo para la marca. */
+  --font-sistema: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sistema); /* cifras y títulos */
+  --font-body: var(--font-sistema);
+  --font-logo: "Sora", var(--font-sistema); /* logotipo «TrikiTown» y su animación de entrada */
+  /* Niveles de texto de Apple, tamaño «Pequeño» del iPhone: un punto menos que el estándar (15/12/2026, DESIGN_SYSTEM.md).
+     Tamaño y su espaciado (--ls-*) van juntos; el espaciado es el de la tabla de San Francisco para cada tamaño. */
+  --fs-title: 27px;  --ls-title: .29px;   /* Title 1: título de pantalla */
+  --fs-key: 21px;    --ls-key: -.36px;    /* Title 2: avatar con letra, teclas */
+  --fs-h1: 19px;     --ls-h1: -.45px;     /* Title 3: título de panel y cabecera */
+  --fs-bubble: 16px; --ls-bubble: -.31px; /* Headline */
+  --fs-body: 16px;   --ls-body: -.31px;   /* Body */
+  --fs-input: 16px;  --ls-input: -.31px;  /* los campos no bajan de 16 px: por debajo, el iPhone amplía la pantalla al escribir */
+  --fs-small: 14px;  --ls-small: -.15px;  /* Subheadline: línea secundaria */
+  --fs-callout: 15px; --ls-callout: -.23px; /* Callout: nombre y precio de cada línea del ticket (17/12/2026) */
+  --fs-detalle: 13px; --ls-detalle: -.08px; /* Footnote estándar: «Entre todos, a 0,90 €» bajo cada línea del ticket */
+  --fs-nota: 12px;   --ls-nota: 0px;      /* Footnote: chips, botones pequeños, control segmentado */
+  --fs-caption: 11px; --ls-caption: .06px; /* Caption 1 */
+  --fs-nav: 11px;    --ls-nav: .06px;     /* Caption 2: pestañas */
+  --lh-body: 1.31;                        /* 21/16, el interlineado de Body en tamaño «Pequeño» */
+  /* Cifras grandes: sin nivel de Apple; espaciado neutro. */
+  --fs-balance: 52px; --fs-big: 44px; --ls-balance: 0px; --ls-big: 0px;
+  --fs-saldo-arriba: 19px; /* el saldo posado en la cabecera al bajar por Gastos (SPEC 3.2) */
+  --fs-saldo-fino: 40px; --fs-centimos: 22px; --ls-saldo-fino: 0px; --ls-centimos: 0px; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
+  --fs-logo: 19px; --ls-logo: -0.0316em; /* -0,6 px a 19 px, proporcional a otros tamaños */
+
+  /* Forma */
+  --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px;
+  /* Mapa de Trikis (15/12/2026, SPEC 3.21): mar, tierra apagada, países con Trikis y su halo */
+  --mar: var(--cielo-a);
+  --tierra: color-mix(in srgb, var(--tx) 9%, var(--bg)); --costa: color-mix(in srgb, var(--tx) 16%, var(--bg));
+  --mio: var(--acc-fill); --mio-costa: color-mix(in srgb, var(--acc-fill) 70%, var(--tx)); --mio-halo: color-mix(in srgb, var(--acc-fill) 26%, transparent);
+  --mio-toca: color-mix(in srgb, var(--acc-fill) 78%, var(--tx));
+  --h-por-pais: 66px;     /* lo que asoma de «Por país» bajo el mapa */
+  --funde-bajado: 48px;   /* fundido bajo la cabecera al bajar hacia «Por país» */
+  --funde-arriba: 96px; --funde-abajo: 56px; /* el mapa se funde con el fondo por arriba y por abajo */
+  /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
+  --estrella: #E9EEFF; --cielo-a: #141B3F; --cielo-b: #0D1230; --h-cielo: 420px; --accion: 48px;
+  /* Nieve de Navidad en tema claro (14/12/2026, SPEC 3.2) */
+  --copo: #FFFFFF; --copo-sombra: rgb(70 95 140 / .45); --nieve-a: #D6E4F5; --nieve-b: #EAF0F8;
+  /* Bola de nieve contra el cristal (14/12/2026, SPEC 3.2): cara iluminada, borde en sombra y sombra que deja en la pantalla */
+  --bola-luz: #F4F8FD; --bola-sombra: #C9D8EC; --bola-suelo: rgb(70 95 140 / .25);
+  --t-golpe: 260ms; --golpe: .985;  /* la pantalla cede con el golpe de la bola */
+  --touch: 44px; --hueco-hoja: 60px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
+  --w-app: 440px;         /* ancho máximo de la app en escritorio; 440 es el iPhone más ancho (Pro Max), para que llegue a los bordes */
+  --h-nav: 66px;          /* barra inferior */
+  --shadow-fab: 0 10px 28px rgb(0 0 0 / .6);
+  --shade: .6;            /* oscurecido detrás de un panel inferior */
+
+  /* Material: cristal translúcido. Las superficies grandes son más densas que las pequeñas. */
+  --glass: rgb(26 29 38 / .6);            /* barra de pestañas */
+  --glass-sheet: rgb(19 22 28 / .84);     /* paneles inferiores */
+  --glass-edge: rgb(255 255 255 / .1);    /* canto superior: la luz en el borde */
+  --glass-line: rgb(255 255 255 / .06);   /* contorno */
+  --glass-pill: rgb(255 255 255 / .08);   /* indicador de la pestaña activa */
+  --field: rgb(255 255 255 / .055);       /* campos y teclas sobre cristal */
+  --card-top: rgb(255 255 255 / .04);     /* brillo superior de las tarjetas */
+  --blur: 24px; --blur-sheet: 40px; --sat: 170%;
+  --r-nav: 30px; --r-pill: 23px; --r-back: 28px;
+  /* Ajustes en filas (SPEC 3.20): fila y selector fino */
+  --fila-aj: 48px; --seg: 28px; --seg-pad: 2px; --r-seg: 14px; --seg-lado: 11px;
+  --seg-grande: 44px; --seg-pad-grande: 3px; --seg-lado-grande: 18px; /* «Lista | Mapa» de Inicio (SPEC 3.22) */
+  --nav-abajo: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); /* como Stormy: la barra se apoya en la zona del indicador de inicio */
+  --inset-nav: 12px;                      /* separación de la barra flotante */
+  --back-scale: .955;                     /* la pantalla se retira detrás de un panel */
+
+  /* Sombras */
+  --shadow-card: inset 0 1px 0 var(--card-top), 0 10px 28px rgb(0 0 0 / .26);
+  --shadow-float: inset 0 1px 0 var(--glass-edge), 0 14px 40px rgb(0 0 0 / .55);
+  --shadow-sheet: inset 0 1px 0 var(--glass-edge), 0 -18px 50px rgb(0 0 0 / .55);
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / .7), 0 8px 22px rgb(0 0 0 / .35);
+
+  /* Halo de color: tiene que notarse apenas */
+  --glow: 16%;                            /* cuánto color lleva el halo */
+  --glow-r: 26px;                         /* radio del halo */
+  --ambient-a: rgb(140 158 255 / .085);   /* luz ambiente arriba a la izquierda */
+  --ambient-b: rgb(95 212 168 / .04);     /* y arriba a la derecha */
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);     /* entradas y salidas */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);  /* paneles y pantallas, curva de iOS */
+  --t-tab: 220ms; --tab-shift: 22px;            /* cambio de pestaña */
+  --t-menu: 180ms;                              /* menú corto que se despliega desde su botón */
+  --t-iman: 420ms; --t-arriba: 520ms; --freno-saldo: 26px; --blur-velo: 14px; /* saldo arriba al bajar (SPEC 3.2): soltar a medias, volver arriba, frenada y cristal bajo la cabecera */
+  --t-press: 150ms; --t-toast: 300ms; --t-screen: 380ms; --t-pill: 250ms;
+  --t-sheet: 420ms; --t-enter: 250ms; --t-count: 650ms; --t-bars: 500ms;
+  --t-row: 250ms; --t-bubble: 250ms; --t-swipe: 250ms;
+  --stagger-block: 30ms; --stagger-row: 40ms;
+  --sube-y: 8px;                                /* lo que entra al navegar sube solo esto */
+  --pulsa-redondo: .95;                         /* lo más que encoge un botón al pulsarlo (círculos y avatares) */
+  --t-suave: 200ms;                             /* con «reducir movimiento», lo que entra o sale solo se funde */
+  --t-revela: 280ms; --stagger-revela: 45ms; --revela-y: 14px; /* filas que aparecen al deslizar */
+  --borde-arriba: 14px;                           /* fundido al final de la barra de estado, sin bajar de ella */
+  /* Muelle con un poco de rebote: solo para momentos que se ven una vez (la guía de instalación). */
+  --ease-spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.09 30.4%, 1.035 36.5%, 1.003 41.4%, .987 44.8%, .98 48.2%, .983 53.2%, 1.001 64.3%, 1.005 71.4%, 1);
+  --t-spring: 900ms; --t-guia: 520ms; --t-pulso: 1800ms; --t-deriva: 22s;
+  --graf-alto: 150px; --graf-margen: 12px;      /* línea de gasto por día: alto del lienzo y aire a los lados */
+  --graf-trazo: 2.5px; --graf-punto: 12px; --graf-relleno: .3;
+  --nav-compacta: .86;                          /* la barra inferior encoge al bajar por la pantalla */
+  --t-pista: 1100ms;                            /* la fila de ejemplo se desliza sola para enseñar el gesto */
+  --t-campana: 900ms;                           /* la campana del panel de avisos suena una vez al abrirse */
+  --t-gira: 800ms;                              /* vuelta del círculo de «subiendo foto» */
+  --ticket-mini: 140px;                         /* alto de la miniatura del ticket en el detalle del gasto */
+  --visor-fondo: rgb(0 0 0 / .94);              /* detrás de la foto del ticket a pantalla completa, igual en los dos temas */
+  --visor-entra: .94;                           /* la foto entra desde un poco más pequeña */
+  /* Animación de entrada (SPEC 3.13): unos 3 s la primera vez, menos de 1 s después.
+     Escritura, caída y choque se mueven con muelles y gravedad (intro.js); estos son los tiempos entre fases. */
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1); /* algo que se mueve por la pantalla: arranca y frena */
+  --t-intro-inicio: 150ms;  --t-intro-tecla: 62ms;   /* entre tecla y tecla, con ±11 ms al azar */
+  --t-intro-pausa: 150ms;   --t-intro-junta: 170ms;  /* palabra escrita → caen las letras → vuelan la T y la k */
+  --t-intro-vuelo: 230ms;   --t-intro-quieto: 650ms; /* la T y la k se aceleran hasta chocar; logotipo quieto */
+  --t-intro-sale: 300ms;    --t-intro-corta: 280ms;  /* fundido final; aparición del icono en la versión corta */
+  --t-intro-arranque: 1450ms;                   /* vuelo de la T y la K hasta el logotipo de Inicio (B4) */
+  --t-intro-deshace: 520ms;  --t-intro-aterriza: 380ms; /* el icono se deshace; «riki» y «own» salen de su letra */
+  --t-intro-escalon: 28ms;                      /* entre letra y letra al aterrizar */
+  --fw-intro: 800;
+  --t-cursor: 1s;                               /* parpadeo del cursor en el importe del gasto */
+  --t-intro-seguro: 6s;                         /* si algo falla, la capa se quita sola */
+  --fs-intro: 46px;
+}
+body { font-variant-numeric: tabular-nums; }
+/* Con «reducir movimiento» nada se desplaza: lo que entra o sale se funde, sin escalonar.
+   Las reglas de cada pieza están al final de app.css (DESIGN_SYSTEM, Animación). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-enter: var(--t-suave); --t-row: var(--t-suave); --t-tab: var(--t-suave); --t-bubble: var(--t-suave);
+    --t-screen: var(--t-suave); --t-sheet: var(--t-suave); --t-toast: var(--t-suave); --t-guia: var(--t-suave); --t-revela: var(--t-suave); --t-bars: var(--t-suave);
+    --stagger-block: 0ms; --stagger-row: 0ms; --stagger-revela: 0ms;
+  }
+}
+/* Modo claro (SPEC 3.15): el crema de la marca es el fondo y el negro de marca, el texto y el botón principal.
+   El morado se queda en los rellenos; como texto fino sobre crema va un punto más profundo para leerse (4,5:1). */
+:root[data-tema="claro"] {
+  --mar: var(--nieve-a);
+  --tierra: color-mix(in srgb, var(--tx) 8%, var(--card)); --costa: color-mix(in srgb, var(--tx) 18%, var(--card));
+  color-scheme: light;
+  --bg: #F2F1EC; --bg-nav: #F8F7F3; --bg-sheet: #F7F6F2;
+  --card: #FDFCF9; --line: #E3E1D8; --chip: #E8E6DE;
+  --tx: #0B0C0F; --relleno: #0B0C0F; --tx-on-light: #F2F1EC; --mut: #60656E;
+  --acc: #4F62DB; --acc-on-light: #8C9EFF;
+  --pos: #0F7A53; --neg: #C93535; --pos-bg: #DCEFE6; --neg-bg: #F6E0DE;
+  --shadow-fab: 0 10px 26px rgb(40 34 12 / .22);
+  --shade: .28;
+  --glass: rgb(253 252 249 / .72);
+  --glass-sheet: rgb(247 246 242 / .9);
+  --glass-edge: rgb(255 255 255 / .95);
+  --glass-line: rgb(11 12 15 / .07);
+  --glass-pill: rgb(11 12 15 / .06);
+  --field: rgb(255 255 255 / .78);       /* en claro, los campos del panel son casi blancos: más nítidos sobre el crema */
+  --card-top: rgb(255 255 255 / .9);
+  --shadow-card: inset 0 1px 0 var(--card-top), 0 1px 2px rgb(40 34 12 / .06), 0 10px 26px rgb(40 34 12 / .07);
+  --shadow-float: inset 0 1px 0 var(--glass-edge), 0 0 0 1px var(--glass-line), 0 14px 36px rgb(40 34 12 / .14);
+  --shadow-sheet: inset 0 1px 0 var(--glass-edge), 0 -16px 44px rgb(40 34 12 / .14);
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 20px rgb(11 12 15 / .2);
+  --ambient-a: rgb(140 158 255 / .16);
+  --ambient-b: rgb(95 212 168 / .08);
+}
+/* Quien pide menos transparencia o más contraste ve superficies opacas. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass: var(--bg-nav); --glass-sheet: var(--bg-sheet); --blur: 0px; --blur-sheet: 0px; --ambient-a: transparent; --ambient-b: transparent; }
+}

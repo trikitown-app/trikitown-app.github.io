@@ -1,0 +1,2641 @@
+// TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
+// Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
+import * as A from './lib/almacen.js?v=0.9.24';
+import { formato, aCentimos, aTeclado, ponMoneda, monedaActiva, aDentro } from './domain/dinero.js?v=0.9.24';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.24';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.24';
+import { esc, partido } from './ui/html.js?v=0.9.24';
+import { hojaImportar } from './features/grupos/importar.js?v=0.9.24';
+import { deTricount, deSplitwise, claveTricount, buscaFijos, nombreDeFichero } from './domain/importa.js?v=0.9.24';
+import { pintaInicio, cuerpoInicio, botonTema, hojaNuevoGrupo, caraGrupo, caraTuya, hojaUnirme, menuMas } from './features/grupos/inicio.js?v=0.9.24';
+import { hojaPais, enciendeMapa, reencuadraMapa, misPaises } from './features/grupos/mapa.js?v=0.9.24';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo } from './features/grupos/lugar.js?v=0.9.24';
+import { cargaCiudades } from './lib/lugares.js?v=0.9.24';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.24';
+import { listaGastos } from './features/gastos/lista.js?v=0.9.24';
+import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.24';
+import { hoy } from './lib/fechas.js?v=0.9.24';
+import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.24';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.24';
+import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.24';
+import { hojaCategoria } from './features/graficas/graficas.js?v=0.9.24';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.24';
+import { enciendeSaldo, alPrincipio } from './ui/saldo-arriba.js?v=0.9.24';
+import { buscaOAnade } from './domain/propias.js?v=0.9.24';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.24';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.24';
+import * as T from './lib/tickets.js?v=0.9.24';
+import * as P from './lib/perfil.js?v=0.9.24';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.24';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.24';
+import { hojaInvitar, pintaQuien, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.24';
+import { otraInvitacion } from './domain/invitacion.js?v=0.9.24';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.24';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.24';
+import * as Av from './lib/avisos.js?v=0.9.24';
+import { intro } from './features/intro/intro.js?v=0.9.24';
+import { hojaPagar } from './features/saldos/saldos.js?v=0.9.24';
+import { hojaExplica } from './features/saldos/explica.js?v=0.9.24';
+import { alternaTodos } from './domain/reparto.js?v=0.9.24';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.24';
+import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.24';
+import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.24';
+import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.24';
+import * as N from './lib/nube.js?v=0.9.24';
+import * as U from './lib/uso.js?v=0.9.24';
+import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo, hayActualizaciones, ponActualizaciones } from './lib/plataforma.js?v=0.9.24';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.24';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.24';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.24';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, instalada } from './features/instalar/instalar.js?v=0.9.24';
+import { tipoError } from './lib/errores.js?v=0.9.24';
+import { txt, eligeIdioma } from './lib/idioma.js?v=0.9.24';
+
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+const hoja = $('#hoja');
+const avisoEl = $('#aviso');
+const guia = $('#guia');
+// Lo fijo de index.html, en su idioma (el resto se pinta ya traducido).
+$('#hoja').setAttribute('aria-label', txt('Panel'));
+$('#guia').setAttribute('aria-label', txt('Instala TrikiTown'));
+$('#visor').setAttribute('aria-label', txt('Foto del ticket'));
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+const css = getComputedStyle(document.documentElement);
+const T_CUENTA = parseFloat(css.getPropertyValue('--t-count')) || 650;
+const T_PISTA = parseFloat(css.getPropertyValue('--t-pista')) || 1100;
+const AVISO_CON_DESHACER = 4500;
+const AVISO_CORTO = 1900;
+const UMBRAL_GESTO = 80;
+const TOPE_GESTO = 110; // a partir de aquí la fila cede cada vez menos
+const PESTANAS = ['gastos', 'saldos', 'graficas', 'actividad'];
+
+// Dónde está la persona. Niveles: Inicio (0) → Grupo, Acceso o ¿Quién eres? (1) → Ficha de persona (2).
+const V = { vista: 'inicio', gid: null, pestana: 'gastos', q: '', persona: null, codigo: null };
+/** Cómo se ve Inicio: 'lista' o 'mapa' (SPEC 3.21). Va aparte de V para que volver atrás no lo cambie. */
+let vistaInicio = 'lista';
+const NIVEL = { inicio: 0, grupo: 1, acceso: 1, quien: 1, persona: 2, ajustes: 3 };
+/** Qué pantalla queda detrás de la actual. A Ajustes se llega desde Inicio o desde un grupo; a Acceso, desde Inicio, un grupo o Ajustes. */
+const padre = () => ({ grupo: 'inicio', quien: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio', acceso: V.desdeAcceso ?? 'inicio' }[V.vista] ?? null);
+let profundidad = 0; // pasos hacia delante en el historial del navegador, para saber si "volver" puede usarlo
+
+let F = null; // formulario de gasto abierto
+let R = null; // panel de un gasto fijo abierto (grupos Casa)
+let G = null; // formulario de grupo nuevo
+let ED = null; // nombre, icono y lugar de un grupo que se están cambiando
+let M = null; // «Traer un grupo» de otra app: en qué paso va y lo leído
+let paisAbierto = null; // el país cuyo panel está abierto en el mapa
+let FG = null; // grupo que se elimina o se abandona desde su tarjeta de Inicio (si no, el abierto)
+let AV = null; // avatar que se está eligiendo: al crear un grupo, al unirse, desde la ficha o en ajustes
+/** Pantalla de acceso. `primera`: la de bienvenida, la primera vez (SPEC 7); `despues`: enlace de invitación al que seguir. */
+let C = { modo: 'entrar', correo: '', primera: false, despues: null };
+let buscando = null; // código de enlace que se está pidiendo al servidor
+let ocupado = false; // hay una petición de cuenta en curso: no se lanza otra
+let GU = null; // guía de instalación abierta: { paso, codigo, manual, hecha }
+let ultimaFrase = null; // frase del último recordatorio por WhatsApp, para no repetirla
+let REC = null; // recordatorio abierto: { gid, clave, nivel, dias, texto, archivo }
+let fraseInvita = null; // frase de invitación que se está enseñando (cambia con «Otra frase»)
+let vecesInforme = Math.floor(Math.random() * 3); // cada vez que se abre el informe salen otras frases (SPEC 3.14)
+/** @type {File|null} la imagen del informe abierto, lista antes del toque para que compartir no pierda el gesto en iOS */
+let informeArchivo = null;
+const avatarNuevo = (donde, avatar = null) => ({ donde, avatar, cat: categoriaDe(avatar), abierto: donde === 'ficha', nombre: '', foto: P.miFoto() });
+
+const grupoActual = () => (V.gid ? A.grupo(V.gid) : null);
+const enEjemplo = () => (V.vista === 'grupo' || V.vista === 'persona') && A.esEjemplo(grupoActual());
+// Nombre de la pantalla para las estadísticas de uso. Una pantalla del grupo de ejemplo no se cuenta: queda sin nombre.
+const pantallaUso = () => (enEjemplo() ? '' : V.vista === 'grupo' ? V.pestana : V.vista === 'persona' ? 'ficha' : V.vista);
+
+// ---------- Respuesta háptica ----------
+
+// Android vibra con la API estándar. Safari en iPhone no la tiene, pero da un toque háptico al
+// cambiar un interruptor (<input type="checkbox" switch>): se pulsa uno invisible.
+// La app de iPhone tiene su propio motor (VistaWeb.swift): ahí el golpe se nota de verdad.
+function haptico(fuerte = false) {
+  if (A.ajuste('vibra') === false) return;
+  if (navigator.userActivation && !navigator.userActivation.isActive) return; // solo tras un toque real
+  const nativo = globalThis.webkit?.messageHandlers?.vibra;
+  if (nativo) return void nativo.postMessage(fuerte ? 'fuerte' : 'suave');
+  if (navigator.vibrate) return void navigator.vibrate(fuerte ? 30 : 8);
+  const etiqueta = document.createElement('label');
+  etiqueta.hidden = true;
+  const interruptor = document.createElement('input');
+  interruptor.type = 'checkbox';
+  interruptor.setAttribute('switch', '');
+  etiqueta.append(interruptor);
+  document.head.append(etiqueta);
+  etiqueta.click();
+  etiqueta.remove();
+}
+
+// La bola de nieve del cielo claro (cielo.js) avisa al reventar contra la pantalla: el móvil da un golpe (SPEC 3.2).
+document.addEventListener('bola-golpe', () => haptico(true));
+
+// ---------- Alto visible ----------
+
+// Con el teclado del iPhone abierto, la app ocupa solo lo que se ve: los paneles quedan encima
+// del teclado en vez de irse bajo la barra de estado.
+const vista = window.visualViewport;
+function ajustaAlto() {
+  if (vista.scale > 1.01) return; // con zoom de pellizco no se toca nada
+  // Sin un campo activo, nada justifica que la página siga desplazada. El teclado la sube y, en la app
+  // instalada, iOS a veces no la devuelve: la cabecera se queda bajo la barra de estado y los toques caen
+  // más abajo de donde se ve cada cosa.
+  const enCampo = document.activeElement?.matches?.('input, textarea, select, [contenteditable]');
+  if (!enCampo && (scrollY || vista.offsetTop)) scrollTo(0, 0);
+  const raiz = document.documentElement.style;
+  // Solo se encoge mientras se escribe. Sin teclado la app ocupa la pantalla entera (100dvh en base.css):
+  // en el iPhone, el alto visible a veces llega sin las zonas de la hora y del indicador de inicio, y la
+  // barra de pestañas se quedaba flotando sobre una franja vacía (14/12/2026).
+  if (!enCampo) {
+    raiz.removeProperty('--alto');
+    raiz.removeProperty('--arriba');
+    return;
+  }
+  raiz.setProperty('--alto', `${vista.height}px`);
+  raiz.setProperty('--arriba', `${vista.offsetTop}px`);
+  if (document.activeElement?.matches?.('input')) document.activeElement.scrollIntoView({ block: 'nearest' });
+}
+if (vista) {
+  vista.addEventListener('resize', ajustaAlto);
+  vista.addEventListener('scroll', ajustaAlto);
+  // Al cerrar el teclado o volver a la app, se recoloca cuando iOS ha terminado de mover la vista.
+  addEventListener('focusout', () => setTimeout(ajustaAlto, 80));
+  // Escribiendo en el buscador, la barra de pestañas y el «+» se apartan: con el teclado abierto
+  // tapaban el campo, que desde el 14/12/2026 está bajo los botones del saldo (SPEC 3.2).
+  addEventListener('focusin', (ev) => {
+    // Buscando moneda, el buscador y su lista suben a lo alto del panel: así el teclado no tapa los resultados.
+    if (ev.target.id === 'f-qmon' || ev.target.id === 'aj-qmon') {
+      setTimeout(() => ev.target.closest('.monedas')?.scrollIntoView({ block: 'start', behavior: sinMovimiento.matches ? 'auto' : 'smooth' }), 300);
+      return;
+    }
+    if (ev.target.id !== 'q') return;
+    app.classList.add('escribe');
+    setTimeout(() => ev.target.scrollIntoView({ block: 'center', behavior: sinMovimiento.matches ? 'auto' : 'smooth' }), 300);
+  });
+  addEventListener('focusout', (ev) => { if (ev.target.id === 'q') app.classList.remove('escribe'); });
+  addEventListener('pageshow', ajustaAlto);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ajustaAlto(); });
+  ajustaAlto();
+}
+
+// ---------- Pintar ----------
+
+function pinta(nombre) {
+  const g = grupoActual();
+  ponMoneda(nombre === 'inicio' ? 'EUR' : A.monedaDe(g)); // SPEC 3.25: los importes del grupo, en su moneda
+  if (nombre === 'inicio') return pintaInicio(vistaInicio);
+  if (nombre === 'acceso') return pintaAcceso(C);
+  if (nombre === 'ajustes') {
+    if (AV?.donde !== 'ajustes') AV = { ...avatarNuevo('ajustes', A.ajuste('miAvatar') ?? null), nombre: A.ajuste('miNombre') ?? '' };
+    return pintaAjustes(AV);
+  }
+  if (nombre === 'quien') {
+    if (AV?.donde !== 'quien') AV = { ...avatarNuevo('quien', A.ajuste('miAvatar') ?? null), nombre: A.ajuste('miNombre') ?? '' };
+    return pintaQuien(V.codigo ? A.porCodigo(V.codigo) : null, AV, buscando === V.codigo);
+  }
+  if (!g) return '';
+  const k = A.cuentas(g);
+  return nombre === 'grupo' ? pintaGrupo(g, k, V) : pintaPersona(g, k, V);
+}
+
+/** Repinta la pantalla actual (y la que queda detrás). Con `anim`, lanza las animaciones de entrada. */
+function refresca(anim = false) {
+  const g = grupoActual();
+  if ((V.vista === 'grupo' || V.vista === 'persona') && (!g || !g.yo)) V.vista = 'inicio';
+  if (padre() === 'grupo' && !g?.yo) V.desde = V.desdeAcceso = null;
+  // Detrás quedan la pantalla de la que se viene y las anteriores a esa.
+  const detrasDe = new Set();
+  for (let p = padre(), vista = V.vista; p; ) {
+    detrasDe.add(p);
+    vista = p;
+    p = { grupo: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio' }[vista] ?? null;
+  }
+  for (const nombre of Object.keys(NIVEL)) {
+    const el = $(`#v-${nombre}`);
+    const actual = nombre === V.vista;
+    const detras = !actual && detrasDe.has(nombre);
+    if (actual || detras) {
+      const arriba = el.querySelector('.scroll')?.scrollTop ?? 0;
+      if (nombre === 'inicio') {
+        if (pintaInicioEn(el, anim && actual)) enciendeMapa(el, { abrePais: (iso) => ((paisAbierto = iso), abreHoja(hojaPais(iso))), avisa: aviso });
+      } else el.innerHTML = pinta(nombre);
+      const sc = el.querySelector('.scroll');
+      if (sc && !(anim && actual)) sc.scrollTop = arriba;
+    }
+    // `anim` puede ser 'der' o 'izq': cambio de pestaña, el contenido entra desde ese lado.
+    el.className = `view${actual ? ' on' : detras ? ' back' : ''}${anim && actual ? ` enter${typeof anim === 'string' ? ` cambio ${anim}` : ''}` : ''}`;
+    el.inert = !actual || app.classList.contains('hoja');
+  }
+  if (anim) {
+    app.classList.remove('nav-compacta'); // al navegar o cambiar de pestaña, la barra vuelve a su tamaño
+    ultimoScroll = 0;
+  }
+  if (anim) cuenta($(`#v-${V.vista}`));
+  revelaAlDeslizar($(`#v-${V.vista}`), anim);
+  enciendeCielo($(`#v-${V.vista}`));
+  enciendeSaldo($(`#v-${V.vista}`)); // en Gastos, el saldo sube a la cabecera al bajar (SPEC 3.2)
+  U.pantalla(pantallaUso());
+  ensenaPistas();
+  if (V.vista === 'grupo') T.limpia(grupoActual()); // fotos de tickets que ya no usa nadie, una vez al día
+  if (V.vista === 'acceso') montaGoogle($('#g-boton'), (token, nonce) => conCuenta(() => N.entraGoogleToken(token, nonce), () => U.anota('cuenta', '', 'google')));
+  aWidgets();
+}
+
+/** Pasa a los widgets de iPhone el resumen de los grupos (SPEC 3.23). Fuera de la app no hace nada. */
+const aWidgets = () => esApp && publica(resumenWidgets(A.grupos(), { archivados: A.ajuste('archivados'), ultimo: A.ajuste('ultimoGrupo') ?? null }));
+
+/**
+ * Inicio se repinta tras cada sincronización. Si la cabecera no ha cambiado se deja como está, y el cuerpo
+ * solo se cambia si es distinto: así un toque en el selector o en una tarjeta no se pierde porque el botón
+ * se sustituya entre que se pulsa y se suelta. Devuelve si el cuerpo se ha pintado de nuevo.
+ */
+let cuerpoPintado = '';
+
+/** Abre o cierra el menú del + de Inicio, sin repintar el botón (SPEC 3.1). */
+function pintaMenuMas(abre) {
+  const mas = document.querySelector('#mas');
+  if (!mas) return;
+  mas.querySelector('#menu-mas')?.remove();
+  mas.querySelector('.fab').setAttribute('aria-expanded', String(abre));
+  if (abre) mas.insertAdjacentHTML('beforeend', menuMas());
+}
+function pintaInicioEn(el, desdeCero) {
+  const html = pinta('inicio');
+  const viejo = el.querySelector('.inicio');
+  if (!desdeCero && viejo) {
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    const nuevo = t.content.querySelector('.inicio');
+    const cuerpo = nuevo.querySelector('#inicio-cuerpo').innerHTML;
+    if (nuevo.className === viejo.className && [0, 1].every((i) => nuevo.children[i].outerHTML === viejo.children[i]?.outerHTML)) {
+      if (cuerpo === cuerpoPintado) return false;
+      viejo.querySelector('#inicio-cuerpo').innerHTML = cuerpoPintado = cuerpo;
+      return true;
+    }
+  }
+  el.innerHTML = html;
+  cuerpoPintado = el.querySelector('#inicio-cuerpo')?.innerHTML ?? '';
+  return true;
+}
+
+/** Última cifra que se vio de cada cifra principal en esta apertura de la app (pantalla y orden → importe y signo). */
+const cifrasVistas = new Map();
+
+/**
+ * La cifra principal cuenta desde cero la primera vez que se ve en cada apertura de la app. Después, solo si ha
+ * cambiado, desde la cifra que se vio la última vez: así la cuenta avisa de un cambio de verdad. Si no ha cambiado,
+ * se queda quieta (la pantalla ya la pinta con su valor final).
+ */
+function cuenta(raiz) {
+  const pantalla = `${V.vista}/${V.gid}/${V.pestana}/${V.persona ?? ''}`;
+  raiz.querySelectorAll('[data-count]').forEach((el, i) => {
+    const fin = Number(el.dataset.count);
+    const signo = el.dataset.signo ?? '';
+    const clave = `${pantalla}#${i}`;
+    const antes = cifrasVistas.get(clave);
+    cifrasVistas.set(clave, { fin, signo });
+    if (sinMovimiento.matches || (antes && antes.fin === fin && antes.signo === signo)) return;
+    const desde = antes && antes.signo === signo ? antes.fin : 0;
+    const t0 = performance.now();
+    const paso = (t) => {
+      if (!el.isConnected) return; // la pantalla se ha vuelto a pintar: la cifra nueva ya tiene su valor
+      const q = Math.min(1, Math.max(0, (t - t0) / T_CUENTA));
+      const texto = signo + formato(Math.round(desde + (fin - desde) * (1 - (1 - q) ** 3)));
+      if ('partido' in el.dataset) el.innerHTML = partido(texto);
+      else el.textContent = texto;
+      if (q < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  });
+}
+
+/** Prueba (SPEC 3.16): las filas de gastos y las barras que no se ven al entrar aparecen al llegar
+ *  a la pantalla, una sola vez. Las que ya se ven entran con la animación de siempre. */
+let observaRevela = null;
+let revelados = new Set(); // filas y barras que ya han aparecido en esta visita a la pantalla
+let pantallaRevela = '';
+function revelaAlDeslizar(raiz, anim) {
+  observaRevela?.disconnect();
+  const pantalla = `${V.vista}/${V.gid}/${V.pestana}/${V.persona ?? ''}`;
+  // Al llegar a una pantalla se empieza de cero. Un repintado sin navegar (sincronización, guardar,
+  // deshacer) conserva lo ya visto: si no, las filas de más abajo dejarían de aparecer al deslizar.
+  const nueva = Boolean(anim) || pantalla !== pantallaRevela;
+  if (nueva) revelados = new Set();
+  pantallaRevela = pantalla;
+  if (sinMovimiento.matches || !('IntersectionObserver' in window)) return;
+  const sc = raiz.querySelector('.scroll');
+  if (!sc) return;
+  // Por encima de la barra de pestañas, que flota sobre la lista: lo que aparece detrás de ella no se ve.
+  const fondo = sc.getBoundingClientRect().bottom; // el borde de la lista, no el de la ventana: Safari mide distinto
+  const barra = raiz.querySelector('.nav')?.getBoundingClientRect();
+  const abajo = barra?.height ? Math.min(fondo, barra.top) : fondo;
+  const piezas = [];
+  sc.querySelectorAll('.card > .sw, .track').forEach((el, i) => {
+    const clave = el.querySelector('[data-v]')?.dataset.v ?? `#${i}`;
+    el.dataset.clave = clave;
+    if (revelados.has(clave)) return;
+    if (el.getBoundingClientRect().top > abajo) return piezas.push(el);
+    revelados.add(clave);
+    // Aparece a la vista sin haber navegado: es un gasto nuevo (tuyo o de otra persona). Entra igual.
+    if (!nueva) el.classList.add('visto');
+  });
+  if (!piezas.length) return;
+  observaRevela = new IntersectionObserver((entradas) => {
+    let n = 0;
+    for (const e of entradas) {
+      if (!e.isIntersecting) continue;
+      observaRevela.unobserve(e.target);
+      revelados.add(e.target.dataset.clave);
+      e.target.style.setProperty('--orden', String(n++)); // las que llegan juntas, una detrás de otra
+      e.target.classList.replace('por-ver', 'visto');
+    }
+  }, { root: sc, rootMargin: `0px 0px -${Math.round(fondo - abajo + 12)}px 0px` });
+  for (const el of piezas) {
+    el.classList.add('por-ver');
+    observaRevela.observe(el);
+  }
+}
+
+// ---------- Pistas de los gestos de deslizar ----------
+
+// SPEC 3.1 y 3.4: una vez por apertura de la app, como mucho PISTAS_MAX veces, hasta que la persona hace el gesto.
+// La fila o la tarjeta se aparta solo lo justo para leer la palabra que espera detrás, y vuelve.
+const PISTAS_MAX = 3;
+const CURVA_PISTA = 'cubic-bezier(.77, 0, .175, 1)';
+const tocaPista = (hecho, veces, enEstaApertura) => !enEstaApertura && !sinMovimiento.matches && !A.ajuste(hecho) && (A.ajuste(veces) ?? 0) < PISTAS_MAX;
+const tapada = () => document.getElementById('intro') || app.classList.contains('hoja') || GU || document.visibilityState !== 'visible';
+/** Lo que se aparta para dejar ver la palabra: desde su borde (izquierdo o derecho) hasta el final de la palabra, y un poco de aire. */
+function asoma(hint) {
+  if (!hint) return '60px';
+  const c = hint.parentElement.getBoundingClientRect();
+  const h = hint.getBoundingClientRect();
+  return `${Math.round((hint.classList.contains('hl') ? h.right - c.left : c.right - h.left) + 10)}px`;
+}
+
+/** La ayuda del gesto de la pantalla que se ve, si toca. Se llama al pintar y al quitarse lo que la tapaba. */
+function ensenaPistas() {
+  if (V.vista === 'inicio') ensenaArchivar();
+  else if (V.vista === 'grupo' && V.pestana === 'gastos') ensenaGesto();
+}
+
+let pista = null;
+let pistaGastosVista = false;
+function ensenaGesto() {
+  if (pista || !tocaPista('gestoVisto', 'pistasGesto', pistaGastosVista)) return;
+  pista = setTimeout(() => {
+    const fila = $('#v-grupo.on .sw .row');
+    if (!fila || tapada()) return void (pista = null);
+    const sw = fila.parentElement;
+    const ida = (dx) => ({ transform: `translateX(${dx})`, easing: CURVA_PISTA });
+    const vuelta = { transform: 'translateX(0)', easing: CURVA_PISTA };
+    const izq = ida(`-${asoma(sw.querySelector('.hr'))}`); // enseña "Eliminar"
+    const der = ida(asoma(sw.querySelector('.hl'))); // enseña "Editar"
+    const a = fila.animate([vuelta, { ...izq, offset: 0.22 }, { ...izq, offset: 0.36 }, { ...vuelta, offset: 0.5 }, { ...der, offset: 0.72 }, { ...der, offset: 0.86 }, vuelta], { duration: 2 * T_PISTA });
+    const corta = () => a.cancel();
+    document.addEventListener('pointerdown', corta, { once: true });
+    a.onfinish = () => {
+      document.removeEventListener('pointerdown', corta);
+      pistaGastosVista = true;
+      pista = null;
+      A.ponAjuste('pistasGesto', (A.ajuste('pistasGesto') ?? 0) + 1);
+    };
+    a.oncancel = () => (pista = null);
+  }, T_CUENTA);
+}
+
+// En Inicio, la primera tarjeta activa enseña "Archivar" y, si hay archivados, la primera archivada enseña "Desarchivar".
+let pistaInicio = null;
+let pistaInicioVista = false;
+function ensenaArchivar() {
+  if (pistaInicio || !tocaPista('archivarHecho', 'pistasArchivar', pistaInicioVista)) return;
+  const primeras = () => [
+    document.querySelector('#v-inicio.on .tarjeta.desliza > .grupo:not(.archivado)'),
+    document.querySelector('#v-inicio.on .tarjeta.desliza > .grupo.archivado'),
+  ].filter(Boolean);
+  if (!primeras().length) return;
+  pistaInicio = setTimeout(() => {
+    const tarjetas = primeras();
+    // Si algo las tapa (la animación de entrada, un panel, la guía), se deja para cuando se vean.
+    if (!tarjetas.length || tapada()) return void (pistaInicio = null);
+    const quieta = { transform: 'translateX(0)', easing: CURVA_PISTA };
+    const anims = tarjetas.map((tarjeta, i) => {
+      tarjeta.parentElement.classList.add('mueve');
+      const fuera = { transform: `translateX(-${asoma(tarjeta.parentElement.querySelector('.hint'))})`, easing: CURVA_PISTA };
+      return tarjeta.animate([quieta, { ...fuera, offset: 0.4 }, { ...fuera, offset: 0.65 }, quieta], { duration: T_PISTA, delay: i * T_PISTA * 0.2 });
+    });
+    const fin = () => tarjetas.forEach((t) => t.parentElement?.classList.remove('mueve'));
+    const corta = () => anims.forEach((a) => a.cancel());
+    document.addEventListener('pointerdown', corta, { once: true });
+    Promise.all(anims.map((a) => a.finished)).then(() => {
+      fin();
+      document.removeEventListener('pointerdown', corta);
+      pistaInicioVista = true;
+      pistaInicio = null;
+      A.ponAjuste('pistasArchivar', (A.ajuste('pistasArchivar') ?? 0) + 1);
+    }, () => {
+      fin();
+      pistaInicio = null;
+    });
+  }, T_CUENTA);
+}
+
+// ---------- Guía de instalación ----------
+
+function abreGuia(codigo = null) {
+  GU = { paso: 0, codigo, manual: false, hecha: false, nav: navInicial() };
+  pintaLaGuia();
+  guia.classList.add('ver');
+  guia.focus({ preventScroll: true });
+}
+
+function pintaLaGuia() {
+  guia.innerHTML = pintaGuia(GU);
+  ponPasoGuia();
+}
+
+/** Cambia de paso sin repintar: la pista se desliza y los dibujos del paso nuevo arrancan. */
+function ponPasoGuia() {
+  GU.paso = Math.max(0, Math.min(GU.paso, cuantosPasos(GU) - 1));
+  guia.querySelector('.g-pista').style.setProperty('--p', GU.paso);
+  for (const s of guia.querySelectorAll('.g-paso')) {
+    const on = Number(s.dataset.i) === GU.paso;
+    s.classList.toggle('on', on);
+    s.inert = !on;
+    s.setAttribute('aria-hidden', String(!on));
+  }
+  guia.querySelector('.g-pie').innerHTML = pieGuia(GU);
+}
+
+function cierraGuia() {
+  A.ponAjuste('guiaVista', true);
+  guia.classList.remove('ver');
+  GU = null;
+  ensenaPistas(); // la guía tapaba la pantalla: la ayuda del gesto sale ahora
+}
+
+// Deslizar la guía con el dedo: sigue 1:1, cede en los extremos y al soltar decide por distancia o velocidad.
+let arrastreGuia = null;
+guia.addEventListener('pointerdown', (ev) => {
+  if (!GU || !ev.target.closest('.g-pista')) return;
+  arrastreGuia = { x: ev.clientX, y: ev.clientY, dx: 0, t: ev.timeStamp, v: 0, activo: false };
+});
+guia.addEventListener('pointermove', (ev) => {
+  const d = arrastreGuia;
+  if (!d) return;
+  const dx = ev.clientX - d.x;
+  if (!d.activo) {
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(ev.clientY - d.y)) d.activo = true;
+    else return;
+  }
+  const fin = (dx > 0 && GU.paso === 0) || (dx < 0 && GU.paso === cuantosPasos(GU) - 1);
+  const mueve = fin ? dx / 3 : dx;
+  const dt = ev.timeStamp - d.t;
+  if (dt > 0) d.v = (mueve - d.dx) / dt;
+  d.dx = mueve;
+  d.t = ev.timeStamp;
+  const pista = guia.querySelector('.g-pista');
+  pista.style.transition = 'none';
+  pista.style.transform = `translateX(calc(-100% * ${GU.paso} + ${mueve}px))`;
+});
+function sueltaGuia() {
+  const d = arrastreGuia;
+  arrastreGuia = null;
+  if (!d?.activo || !GU) return;
+  reciénDeslizado = true;
+  setTimeout(() => (reciénDeslizado = false), 60);
+  const pista = guia.querySelector('.g-pista');
+  pista.style.transition = '';
+  pista.style.transform = '';
+  const ancho = guia.offsetWidth;
+  if (d.dx < -ancho * 0.22 || d.v < -0.45) GU.paso++;
+  else if (d.dx > ancho * 0.22 || d.v > 0.45) GU.paso--;
+  ponPasoGuia();
+}
+guia.addEventListener('pointerup', sueltaGuia);
+guia.addEventListener('pointercancel', sueltaGuia);
+
+/** Un grupo archivado en el que otra persona ha cambiado algo vuelve a activos, y se avisa. */
+function revisaArchivados() {
+  const vuelven = A.despiertaArchivados();
+  if (vuelven.length) aviso(txt('«{x}» vuelve a activos: hay cambios nuevos', { x: vuelven[0] }));
+  return vuelven.length > 0;
+}
+
+/** Un grupo que otra persona ha eliminado desaparece de aquí al sincronizar (SPEC 3.19): se avisa y, si estaba abierto, se vuelve a Inicio. */
+function revisaEliminados() {
+  const idos = A.recienEliminados();
+  if (!idos.length) return;
+  if ((V.vista === 'grupo' || V.vista === 'persona') && !grupoActual() && app.classList.contains('hoja')) cierraHoja();
+  aviso(txt('«{x}» se ha eliminado', { x: idos[0] }));
+}
+
+// ---------- Navegación ----------
+
+function ir(cambios, { anim = true, reemplaza = false } = {}) {
+  Object.assign(V, cambios);
+  if (reemplaza) history.replaceState({ ...V }, '');
+  else {
+    history.pushState({ ...V }, '');
+    profundidad++;
+  }
+  refresca(anim);
+}
+
+function atras() {
+  if (profundidad > 0) history.back();
+  else ir({ vista: padre() ?? 'inicio' }, { anim: false, reemplaza: true });
+}
+
+// Gesto de volver del navegador (deslizar desde el borde izquierdo en iPhone): el navegador ya anima el
+// cambio con su captura de la pantalla, así que la app cambia sin su propia transición. Si no, se ve doble.
+let bordeTocado = 0;
+addEventListener('touchstart', (ev) => {
+  if (ev.touches[0]?.clientX < 30) bordeTocado = performance.now();
+}, { passive: true, capture: true });
+const gestoDelNavegador = (ev) => ev.hasUAVisualTransition || performance.now() - bordeTocado < 1500;
+
+/** Cambia de pantalla sin transiciones y las devuelve en el siguiente fotograma. */
+function sinTransicion(cambio) {
+  app.classList.add('quieto');
+  cambio();
+  void app.offsetWidth; // aplica el estado nuevo antes de volver a activar las transiciones
+  requestAnimationFrame(() => app.classList.remove('quieto'));
+}
+
+addEventListener('popstate', (ev) => {
+  if (app.classList.contains('hoja')) {
+    // El gesto de volver con un panel abierto solo cierra el panel.
+    cierraHoja();
+    history.pushState({ ...V }, '');
+    return;
+  }
+  profundidad = Math.max(0, profundidad - 1);
+  if (ev.state) Object.assign(V, ev.state);
+  if (gestoDelNavegador(ev)) sinTransicion(() => refresca(false));
+  else refresca(false);
+});
+
+function abreGrupo(gid, pestana = 'gastos') {
+  const g = A.grupo(gid);
+  if (!g) return;
+  if (!g.yo) return ir({ vista: 'quien', codigo: g.codigo });
+  A.apuntaRepetidos(); // los gastos fijos que han llegado se apuntan solos (grupos Casa)
+  A.ponAjuste('ultimoGrupo', gid); // por defecto, los widgets enseñan el último grupo usado (SPEC 3.23)
+  ir({ vista: 'grupo', gid, pestana, q: '' });
+}
+
+async function abreCodigo(codigo) {
+  const g = A.porCodigo(codigo);
+  if (g?.yo) return abreGrupo(g.id);
+  if (g) return ir({ vista: 'quien', codigo });
+  // Este dispositivo no conoce el grupo: se pide al servidor con el código del enlace.
+  buscando = codigo;
+  ir({ vista: 'quien', codigo });
+  const encontrado = await A.traePorCodigo(codigo).catch(() => null);
+  buscando = null;
+  if (V.vista !== 'quien' || V.codigo !== codigo) return;
+  if (encontrado?.yo) ir({ vista: 'grupo', gid: encontrado.id, pestana: 'gastos', q: '' }, { reemplaza: true });
+  else refresca(false);
+}
+
+// ---------- Panel inferior y aviso ----------
+
+/**
+ * @param {string} html
+ * @param {boolean} [centro] tarjeta en mitad de la pantalla con el fondo difuminado, en vez de panel que sube desde abajo (SPEC 3.16)
+ */
+function pintaImportar(estado) {
+  M = estado;
+  repintaHoja(hojaImportar(M));
+}
+function repintaConScroll(html) {
+  const sc = hoja.scrollTop;
+  repintaHoja(html);
+  hoja.scrollTop = sc;
+}
+function leeNombreImportar() {
+  const n = $('#imp-nombre')?.value.trim();
+  if (n && M?.borrador) M.borrador.nombre = n;
+}
+/** Enseña cómo quedará el grupo traído. Si el nombre de alguien coincide con el mío, ya sé quién soy. */
+function muestraBorrador(b) {
+  if (!b.personas.length || !b.gastos.length) return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('Ese grupo no tiene gastos que traer') });
+  const fijos = buscaFijos(b);
+  const mio = (A.ajuste('miNombre') ?? '').trim().toLowerCase();
+  const yo = b.personas.find((n) => mio && n.toLowerCase() === mio) ?? null;
+  pintaImportar({ paso: 'vista', borrador: b, fijos, marcados: new Set(fijos.map((_, i) => i)), tipo: fijos.length ? 'casa' : 'viaje', yo }); // con fijos a la vista, propone Casa
+  hoja.scrollTop = 0;
+}
+
+function abreHoja(html, centro = false) {
+  if (app.classList.contains('centro') !== centro) {
+    // Cambia de sitio estando cerrado: sin animación, para que no cruce la pantalla al abrirse.
+    hoja.style.transition = 'none';
+    app.classList.toggle('centro', centro);
+    hoja.getBoundingClientRect();
+    hoja.style.transition = '';
+  }
+  hoja.innerHTML = html;
+  hoja.scrollTop = 0;
+  app.classList.add('hoja');
+  $(`#v-${V.vista}`).inert = true;
+  hoja.focus({ preventScroll: true });
+}
+
+function cierraHoja() {
+  app.classList.remove('hoja');
+  $(`#v-${V.vista}`).inert = false;
+  if (hoja.contains(document.activeElement)) document.activeElement.blur(); // baja el teclado
+  if (F && !F.id && !F.guardado) U.anota('gasto-abandona', '', U.tramoTiempo(Date.now() - F.t0));
+  F = G = ED = M = null;
+  setTimeout(ensenaPistas, 0); // si el panel tapó la ayuda del gesto, sale al cerrarlo
+  if (AV?.donde !== 'quien' && AV?.donde !== 'ajustes') AV = null;
+}
+
+/** Lo que cierra la persona (fuera del panel, arrastrando o con Escape): desde el ticket por líneas se vuelve al gasto. */
+const cierraPanel = () => (lineasTicket.abierto() ? acciones['tk-atras']() : cierraHoja());
+/** «Repartir por líneas» solo se deja con su flecha: ni arrastrar ni tocar fuera lo cierran (SPEC 3.30, 18/12/2026). */
+const panelFijo = () => lineasTicket.abierto();
+
+/** Abre el panel o, si ya hay uno abierto, cambia su contenido. */
+function muestraHoja(html) {
+  if (!app.classList.contains('hoja')) return abreHoja(html);
+  hoja.innerHTML = html;
+  hoja.scrollTop = 0;
+}
+
+// Arrastrar el panel: sigue al dedo y, al soltar, se cierra si iba hacia abajo con ganas
+// o ha bajado unos 80 pt (un cuarto si el panel es pequeño); si no, vuelve a su sitio (SPEC 3.16).
+// Con el ratón se coge por el asa; con el dedo, desde cualquier parte si el panel está arriba del todo.
+let arrastre = null;
+let reciénArrastrado = 0;
+hoja.addEventListener('pointerdown', (ev) => {
+  const asa = ev.target.closest('.grab');
+  if (!asa || panelFijo()) return;
+  asa.setPointerCapture(ev.pointerId);
+  arrastre = { y: ev.clientY, dy: 0, t: ev.timeStamp, v: 0 };
+  hoja.style.transition = 'none';
+});
+function mueveHoja(y, t) {
+  const crudo = y - arrastre.y;
+  const dy = crudo > 0 ? crudo : crudo / 6; // hacia arriba apenas cede
+  const dt = t - arrastre.t;
+  if (dt > 0) arrastre.v = (dy - arrastre.dy) / dt;
+  arrastre.dy = dy;
+  arrastre.t = t;
+  hoja.style.transform = `translateY(${dy}px)`;
+}
+hoja.addEventListener('pointermove', (ev) => {
+  if (arrastre && !toque) mueveHoja(ev.clientY, ev.timeStamp);
+});
+
+// Con el dedo: el gesto pasa a ser arrastre si baja más de lo que se mueve de lado y el panel
+// estaba arriba del todo; si sube o va de lado, es scroll normal. Los campos de texto no arrastran.
+let toque = null;
+hoja.addEventListener('touchstart', (ev) => {
+  toque = null;
+  if (ev.touches.length > 1 || arrastre || panelFijo() || ev.target.closest('input, textarea, select, [contenteditable], .grab')) return;
+  const t = ev.touches[0];
+  toque = { x: t.clientX, y: t.clientY, arriba: hoja.scrollTop <= 0 };
+}, { passive: true });
+hoja.addEventListener('touchmove', (ev) => {
+  if (!toque) return;
+  const t = ev.touches[0];
+  if (!arrastre) {
+    const dx = t.clientX - toque.x;
+    const dy = t.clientY - toque.y;
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (!toque.arriba || hoja.scrollTop > 0 || dy <= Math.abs(dx)) return void (toque = null);
+    arrastre = { y: toque.y, dy: 0, t: ev.timeStamp, v: 0 }; // desde donde se tocó: va pegado al dedo
+    hoja.style.transition = 'none';
+  }
+  ev.preventDefault(); // el panel sigue al dedo en vez de hacer scroll
+  mueveHoja(t.clientY, ev.timeStamp);
+}, { passive: false });
+const sueltaToque = () => {
+  if (!toque) return;
+  toque = null;
+  if (arrastre) sueltaHoja();
+};
+hoja.addEventListener('touchend', sueltaToque);
+hoja.addEventListener('touchcancel', sueltaToque);
+function sueltaHoja() {
+  if (!arrastre) return;
+  const { dy, v } = arrastre;
+  arrastre = null;
+  if (dy > 8) reciénArrastrado = performance.now(); // el toque que arrastró no pulsa el botón de debajo
+  hoja.style.transition = '';
+  hoja.style.transform = '';
+  if (v > 0.3 || (v >= 0 && dy > Math.min(80, hoja.offsetHeight / 4))) {
+    haptico();
+    cierraPanel();
+  }
+}
+// El arrastre con el dedo lo cierran touchend y touchcancel; estos, el del ratón y el del asa.
+hoja.addEventListener('pointerup', () => !toque && sueltaHoja());
+hoja.addEventListener('pointercancel', () => !toque && sueltaHoja());
+
+function repintaHoja(html) {
+  const arriba = hoja.scrollTop;
+  const lado = $('#hoja .carril')?.scrollLeft ?? 0; // la fila de quién paga no vuelve al principio
+  hoja.innerHTML = html;
+  hoja.scrollTop = arriba;
+  const carril = $('#hoja .carril');
+  if (carril) carril.scrollLeft = lado;
+}
+
+const hojaAvatar = () => `<div class="grab"></div><h1>${txt('Tu avatar')}</h1>${AV.foto ? `<p class="mut">${txt('Tienes foto de perfil: es lo que se ve. Puedes cambiarla o quitarla en Ajustes.')}</p>` : ''}${selectorAvatar(AV)}`;
+
+/** Repinta el sitio donde se está eligiendo avatar, sin perder lo escrito. */
+function pintaAvatar() {
+  if (AV.donde === 'grupo') {
+    leeGrupoNuevo();
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  } else if (AV.donde === 'ajustes') {
+    AV.nombre = $('#aj-nombre')?.value ?? AV.nombre;
+    repintaHoja(hojaPerfil(AV));
+    refresca(false);
+  } else if (AV.donde === 'quien') {
+    AV.nombre = $('#q-nombre')?.value ?? AV.nombre;
+    refresca(false);
+  } else repintaHoja(hojaAvatar());
+}
+
+let relojAviso;
+let fotoDeshacer = null;
+/**
+ * Carrusel de imágenes del recordatorio: primero la tarjeta del importe, después las del elefante.
+ * Al pasar la última aparece otra vez la tarjeta (es una copia al final; al llegar se salta a la de verdad).
+ * La imagen que se ve es la que se envía.
+ */
+function enciendeCarrusel(rec) {
+  const c = $('#rec-carrusel');
+  if (!c) return;
+  const total = ESCENAS.length + 1;
+  const puntos = [...document.querySelectorAll('#rec-puntos i')];
+  let reloj;
+  const marca = () => {
+    const i = Math.round(c.scrollLeft / Math.max(1, c.clientWidth));
+    if (i >= total) {
+      c.scrollTo({ left: 0, behavior: 'instant' });
+      rec.elegida = 0;
+    } else rec.elegida = i;
+    puntos.forEach((p, k) => p.classList.toggle('on', k === rec.elegida));
+  };
+  c.addEventListener('scroll', () => {
+    clearTimeout(reloj);
+    reloj = setTimeout(marca, 120);
+  }, { passive: true });
+}
+
+/** El mensaje de recordatorio con la frase elegida. */
+function textoRecordatorio(g, p, nivel, dias) {
+  return recordatorio({ deudor: A.miembro(g, p.de).nombre, cobra: A.miembro(g, g.yo).nombre, importe: p.importe, grupo: g.nombre, enlace: enlaceDe(g), dias }, ultimaFrase, nivel);
+}
+
+/** Apunta que se ha enviado el recordatorio abierto: sube el tono del siguiente y lo cuenta en las estadísticas. */
+function recordado(como) {
+  const ahora = Date.now();
+  const clave = `${REC.gid}|${REC.clave}`;
+  const todos = { ...(A.ajuste('recordados') ?? {}) };
+  for (const [k, h] of Object.entries(todos)) if (ahora - h.ultimo > OLVIDO) delete todos[k];
+  todos[clave] = anotaEnvio(todos[clave], ahora);
+  A.ponAjuste('recordados', todos);
+  U.anota('recuerda', NIVELES[REC.nivel], como);
+  REC = null;
+}
+
+/** Descarga un fichero generado en el dispositivo (la imagen del informe). */
+function guardaImagen(f) {
+  const url = URL.createObjectURL(f);
+  const a = Object.assign(document.createElement('a'), { href: url, download: f.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/** Aviso inferior. Con `foto` (el estado anterior, o una función que lo recupera) ofrece "Deshacer" durante 4,5 s. */
+function aviso(texto, foto = null) {
+  fotoDeshacer = foto;
+  avisoEl.innerHTML = `<span>${esc(texto)}</span>${foto ? `<button data-a="deshacer">${txt('Deshacer')}</button>` : ''}`;
+  avisoEl.classList.add('ver');
+  clearTimeout(relojAviso);
+  relojAviso = setTimeout(() => avisoEl.classList.remove('ver'), foto ? AVISO_CON_DESHACER : AVISO_CORTO);
+}
+
+// ---------- Avisos al móvil (SPEC 3.12) ----------
+
+// El panel espera a que se vaya el aviso de "Grupo creado" o "Ya estás dentro": encima del cristal se transparenta.
+const ESPERA_OFRECER_AVISOS = AVISO_CORTO + 400;
+
+/** Tras crear o unirse a un grupo, una sola vez: panel propio antes de la ventana del sistema. */
+function ofreceAvisos() {
+  if (!Av.hay || Av.permiso() !== 'default' || A.ajuste('avisosPreguntado') || A.ajuste('avisos')) return;
+  setTimeout(() => {
+    if (app.classList.contains('hoja') || GU) return;
+    abreHoja(hojaAvisos());
+  }, ESPERA_OFRECER_AVISOS);
+}
+
+// Primera vez que se llega a Inicio en la app de iPhone o en la web instalada (SPEC 3.20): el mismo panel, sin esperar a un grupo.
+const ESPERA_PRIMER_AVISO = 600;
+function ofreceAvisosAlAbrir() {
+  if (!(esApp || instalada()) || !Av.hay || Av.permiso() !== 'default' || A.ajuste('avisosPreguntado') || A.ajuste('avisos')) return;
+  setTimeout(() => {
+    if (V.vista !== 'inicio' || app.classList.contains('hoja') || GU || A.ajuste('avisosPreguntado')) return;
+    abreHoja(hojaAvisos());
+  }, ESPERA_PRIMER_AVISO);
+}
+
+/** Mueve el relleno de un selector de Ajustes a la opción tocada, sin repintar: así se ve deslizarse. */
+function mueveSelector(accion, v) {
+  const b = $(`.seg [data-a="${accion}"][data-v="${v}"]`);
+  if (!b) return;
+  const botones = [...b.parentNode.querySelectorAll('button')];
+  for (const x of botones) {
+    x.classList.toggle('on', x === b);
+    x.setAttribute('aria-pressed', String(x === b));
+  }
+  b.parentNode.dataset.i = String(botones.indexOf(b));
+}
+// Lo que tarda el relleno en llegar (--t-tab): la pantalla se repinta después.
+const T_SELECTOR = parseFloat(css.getPropertyValue('--t-tab')) || 220;
+
+async function activaAvisos() {
+  const r = await Av.activa(A.ajuste('formatoAvisos') ?? 'completa');
+  A.ponAjuste('avisos', r === 'granted');
+  if (r === 'granted') {
+    aviso(txt('Avisos activados'));
+    U.anota('avisos-activa');
+  }
+  else if (r === 'denied') aviso(txt('Avisos bloqueados en el móvil'));
+  else if (r === 'error') aviso(txt('No se han activado. Prueba otra vez'));
+}
+
+/** Abre el grupo de un aviso tocado. */
+function abreAviso(gid) {
+  if (!A.grupo(gid)) return;
+  cierraHoja();
+  abreGrupo(gid);
+}
+
+// ---------- Formularios ----------
+
+/** Repinta solo la fila «Se repite» de Nuevo gasto, sin perder lo escrito. */
+function pintaRepite() {
+  const el = $('#f-repite');
+  if (el && F) el.outerHTML = bloqueRepite(F.rep ?? null);
+}
+
+/** Lo escrito en el panel de un fijo. */
+function leeFijo() {
+  const i = $('#fj-importe');
+  if (R && i) R.importe = i.value;
+}
+
+/**
+ * Un desplegable de cada cuánto o qué día ha cambiado (`p`: f-rep en Nuevo gasto, fj en el panel de un fijo).
+ * Al cambiar de unidad, el número no pasa del máximo y el día pasa a ser del mes, de la semana o ninguno.
+ */
+function cambiaCada(r, p, el) {
+  const n = Number(el.value);
+  if (el.id === `${p}-cada`) r.cada = n;
+  else if (el.id === `${p}-dia`) r.dia = n;
+  else if (el.id === `${p}-imp`) r.variable = el.value === 'variable';
+  else if (el.id === `${p}-paga`) r.pagador = el.value;
+  else if (el.id === `${p}-unidad` && el.value in MAXIMOS) {
+    r.unidad = el.value;
+    r.cada = Math.min(r.cada, MAXIMOS[r.unidad]);
+    r.dia = diaPara(r.unidad, hoy());
+  }
+}
+
+function leeGasto() {
+  const c = $('#f-concepto');
+  if (F && c) F.concepto = c.value;
+}
+
+/** Cambia solo el botón de la foto del ticket, sin repintar el panel (no se pierde lo que se está escribiendo). */
+function repintaFoto() {
+  const el = $('#f-ticket');
+  if (el && F) el.outerHTML = botonFoto(F);
+}
+
+/**
+ * La foto elegida (SPEC 3.3): se reduce y empieza a subirse ya; el gasto se puede seguir rellenando.
+ * Si falla, se avisa y el gasto se guarda sin ella.
+ */
+function eligeTicket(archivo) {
+  const f = F;
+  const g = grupoActual();
+  if (!f || !g) return;
+  Object.assign(f, { subiendo: true, ticket: null, ticketUrl: null });
+  // Todo el trabajo (reducir y subir) es una promesa: Guardar la espera entera.
+  const trabajo = (async () => {
+    let r;
+    try {
+      r = await T.prepara(g, archivo);
+    } catch (e) {
+      throw Object.assign(e ?? new Error('foto'), { alLeer: true });
+    }
+    if (f.subida !== trabajo || F !== f) return; // se quitó la foto o se cerró el panel sin guardar
+    Object.assign(f, { ticket: r.ticket, ticketUrl: r.url });
+    repintaFoto();
+    await r.subida;
+  })();
+  f.subida = trabajo;
+  repintaFoto();
+  lineasTicket.lee(archivo);
+  trabajo.then(
+    () => {
+      if (f.subida !== trabajo) return;
+      Object.assign(f, { subida: null, subiendo: false });
+      if (F === f) repintaFoto();
+    },
+    (e) => {
+      if (f.subida !== trabajo) return;
+      Object.assign(f, { subida: null, subiendo: false, ticket: null, ticketUrl: null });
+      if (F !== f) return;
+      repintaFoto();
+      aviso(e?.alLeer ? txt('No se ha podido leer la foto') : txt('No se ha podido subir la foto. Prueba otra vez'));
+    },
+  );
+}
+
+/** La miniatura del ticket en el detalle del gasto, cuando llega; si la foto ya no está, se dice (SPEC 3.4). */
+function pintaMiniatura(x) {
+  T.urlDe(x.ticket).then(
+    (u) => {
+      const b = $('#hoja .ticket-mini');
+      if (b) b.innerHTML = `<img src="${esc(u)}" alt="">`;
+    },
+    () => {
+      const b = $('#hoja .ticket-mini');
+      if (b) b.outerHTML = `<p class="mut peq centro">${txt('La foto del ticket no se puede ver ahora.')}</p>`;
+    },
+  );
+}
+
+function leeGrupoNuevo() {
+  if (!G) return;
+  G.nombre = $('#ng-nombre')?.value ?? G.nombre;
+  G.yo = $('#ng-yo')?.value ?? G.yo;
+}
+
+// «¿Dónde?» (SPEC 3.21): el mismo selector al crear un grupo (G) y al cambiarlo (ED).
+const dondeNuevo = (lugar = null) => ({ pais: lugar?.pais ?? '', ciudad: lugar?.ciudad ?? '', donde: false, qPais: '' });
+const lugarDe = (L) => (L.pais ? { pais: L.pais, ciudad: L.ciudad } : null);
+function repintaLugar() {
+  if (G) {
+    leeGrupoNuevo();
+    repintaHoja(hojaNuevoGrupo(G, AV));
+    if (G.donde || G.monAbierta) $('#hoja .ng-extra').scrollIntoView({ block: 'start' }); // con el teclado abierto, que se vea la lista
+  } else if (ED) {
+    ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
+    repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
+  }
+}
+
+/** Falta un dato en «Nuevo grupo»: el aviso sale junto al campo y el cursor se pone en él. */
+function faltaEnGrupo(falta, campo) {
+  G.falta = falta;
+  repintaHoja(hojaNuevoGrupo(G, AV));
+  $(campo).focus();
+}
+
+function anadePersona() {
+  leeGrupoNuevo();
+  const nombre = $('#ng-persona')?.value.trim(); // sin el hueco abierto no hay nadie que añadir
+  if (!nombre) return false;
+  if ([G.yo.trim(), ...G.otros].some((n) => n.toLowerCase() === nombre.toLowerCase())) {
+    aviso(txt('Esa persona ya está en la lista'));
+    return false;
+  }
+  G.otros.push(nombre);
+  G.anade = false;
+  return true;
+}
+
+/** «Añadir persona» vuelve a ser un botón: el hueco para escribir solo se abre al tocarlo. */
+function cierraHueco() {
+  leeGrupoNuevo();
+  G.anade = false;
+  repintaHoja(hojaNuevoGrupo(G, AV));
+}
+
+/** Al escribir en el campo que faltaba, se va su aviso. */
+function quitaFalta(campo) {
+  if (!G.falta) return;
+  G.falta = '';
+  campo.classList.remove('falta');
+  $('#hoja .ng-error')?.remove();
+}
+
+/** Limpia lo escrito en el importe: coma decimal (el punto vale), seis cifras enteras y dos decimales como máximo. */
+function limpiaImporte(crudo) {
+  const t = aDentro(crudo).replace(/\./g, ',').replace(/[^\d,]/g, '');
+  const coma = t.indexOf(',');
+  let enteros = (coma < 0 ? t : t.slice(0, coma)).replace(/^0+(?=\d)/, '').slice(0, 6);
+  if (coma < 0) return enteros;
+  return `${enteros || '0'},${t.slice(coma + 1).replace(/,/g, '').slice(0, 2)}`;
+}
+
+/** Mientras se escribe el importe: el número grande, lo que toca a cada uno y, con importes a mano, lo que queda. */
+function escribeImporte(campo) {
+  const s = limpiaImporte(campo.value);
+  if (campo.value !== s) campo.value = s;
+  F.importe = s;
+  $('#f-importe').innerHTML = importeHtml(s, F.moneda ?? monedaActiva());
+  pintaTrasImporte();
+}
+
+/** Tras cambiar el importe o el cambio: lo que toca a cada uno, lo que queda con importes a mano y la línea del cambio. */
+function pintaTrasImporte() {
+  if (F.aMano) pintaCuadre();
+  else $('#f-reparto').textContent = repartoTexto(F);
+  pintaPartes();
+  const l = $('#f-cambio');
+  if (l && l.tagName === 'BUTTON') l.outerHTML = lineaCambio(F);
+  lineasTicket.pintaFila();
+}
+
+/** Elige la moneda del gasto (SPEC 3.26) y trae el cambio del BCE del día. */
+function eligeMoneda(m) {
+  leeGasto();
+  const g = grupoActual();
+  const delGrupo = A.monedaDe(g);
+  F.monedas = false;
+  F.buscaMon = false;
+  F.menuMon = false;
+  F.qMon = '';
+  F.editaCambio = false;
+  if (m === delGrupo) {
+    Object.assign(F, { moneda: null, cambio: 0, fechaCambio: null, trayendo: false });
+    lineasTicket.cambiaMoneda();
+    repintaHoja(hojaGasto(g, F));
+    return;
+  }
+  Object.assign(F, { moneda: m, cambio: 0, fechaCambio: null, trayendo: true });
+  lineasTicket.cambiaMoneda();
+  repintaHoja(hojaGasto(g, F));
+  const f = F;
+  cambios().then((c) => {
+    if (F !== f || f.moneda !== m) return;
+    f.trayendo = false;
+    const x = c ? cambioEntre(m, delGrupo, c.tabla) : 0;
+    if (x > 0) Object.assign(f, { cambio: x, fechaCambio: c.fecha });
+    if (lineasTicket.abierto()) return; // el formulario se pinta al volver
+    repintaHoja(hojaGasto(grupoActual(), f));
+    if (!(f.cambio > 0)) $('#f-cambio-in')?.focus();
+    else $('#f-importe-in')?.focus({ preventScroll: true });
+  });
+}
+
+/** Las monedas usadas hace poco en un grupo, en este dispositivo: la primera es con la que se abre el gasto (SPEC 3.26). */
+const usadasEn = (gid) => (A.ajuste('monedasUsadas') ?? {})[gid] ?? [];
+function anotaUsada(gid, m) {
+  const u = A.ajuste('monedasUsadas') ?? {};
+  A.ponAjuste('monedasUsadas', { ...u, [gid]: [m, ...(u[gid] ?? []).filter((x) => x !== m)].slice(0, 6) });
+}
+
+/** Abre o cierra el menú corto de monedas sin repintar el panel. */
+function pintaMenuMoneda() {
+  $('#f-menu-mon')?.remove();
+  const b = $('#hoja .chip-mon');
+  if (!b || !F) return;
+  b.setAttribute('aria-expanded', String(!!F.menuMon));
+  if (F.menuMon) b.insertAdjacentHTML('afterend', menuMoneda(grupoActual(), F, usadasEn(V.gid)));
+}
+
+/** Con un gasto abierto en otra moneda, trae el cambio de hoy y cambia solo su línea. */
+function refrescaCambio(f) {
+  const m = f.moneda;
+  cambios().then((c) => {
+    if (F !== f || f.moneda !== m || f.fechaCambio === 'mano' || f.editaCambio) return;
+    const x = c ? cambioEntre(m, A.monedaDe(grupoActual()), c.tabla) : 0;
+    f.trayendo = false;
+    if (x > 0) Object.assign(f, { cambio: x, fechaCambio: c.fecha });
+    const l = $('#f-cambio');
+    if (l) l.outerHTML = lineaCambio(f);
+  });
+}
+
+/** Lo que toca a cada uno en la lista del reparto, sin repintar el panel. */
+function pintaPartes() {
+  const parte = partesTexto(grupoActual(), F);
+  for (const e of document.querySelectorAll('[data-parte]')) e.textContent = parte(e.dataset.parte);
+}
+
+/** Mientras se escriben importes a mano: el gris de cada casilla, la línea de lo que queda y el resumen, sin repintar el panel. */
+function pintaCuadre() {
+  const g = grupoActual();
+  const auto = autoDe(g, F);
+  for (const i of document.querySelectorAll('[data-fijo]')) i.placeholder = auto(i.dataset.fijo);
+  const c = textoCuadre(g, F);
+  const linea = $('#f-cuadre');
+  linea.textContent = c.texto;
+  linea.classList.toggle('neg', c.mal);
+  linea.classList.toggle('mut', !c.mal);
+  $('#f-reparto').textContent = repartoTexto(F);
+}
+
+
+/**
+ * Lanza una petición de cuenta (entrar, crear, cambiar contraseña…) sin dejar que se repita mientras dura.
+ * `hacer` devuelve `{ error }` con el texto para la persona o el resultado; con éxito se llama a `despues`.
+ */
+async function conCuenta(hacer, despues = () => {}) {
+  if (ocupado) return;
+  if (!N.activa) return aviso(txt('No hay conexión con el servidor de cuentas'));
+  ocupado = true;
+  try {
+    const r = (await hacer()) ?? {};
+    if (r.error) aviso(r.error);
+    else despues(r);
+  } catch {
+    aviso(txt('No se ha podido. Prueba otra vez'));
+  } finally {
+    ocupado = false;
+  }
+}
+
+/** En la app de iPhone: la app consigue el comprobante de Apple o Google y aquí se entrega al servidor. Cancelar no avisa. */
+function entraNativo(proveedor) {
+  return conCuenta(async () => {
+    const c = await pideAccesoNativo(proveedor);
+    if ('cancelado' in c) return { cancelado: true };
+    return 'error' in c ? c : N.entraNativo(proveedor, c);
+  }, (r) => r.cancelado || U.anota('cuenta', '', proveedor));
+}
+
+/** Tras la bienvenida (con cuenta o como invitado): a Inicio y, si se llegó por un enlace, a ese grupo. */
+function sigueTrasAcceso() {
+  const codigo = C.despues;
+  C = { modo: 'entrar', correo: '', primera: false, despues: null };
+  ir({ vista: 'inicio', desdeAcceso: null }, { reemplaza: true });
+  if (codigo) abreCodigo(codigo);
+  else ofreceAvisosAlAbrir();
+}
+
+/**
+ * Elimina el grupo abierto o sale de él (SPEC 3.19) y vuelve a Inicio. Va al servidor, así que el botón espera
+ * y no se puede repetir. No ofrece Deshacer.
+ */
+async function fueraGrupo(hacer, esperando, hecho, v) {
+  if (ocupado) return;
+  ocupado = true;
+  const boton = hoja.querySelector(`.btn[data-v="${v}"]`) ?? hoja.querySelector('.btn.peligro');
+  const texto = boton?.textContent;
+  if (boton) [boton.disabled, boton.textContent] = [true, esperando];
+  try {
+    // «lista»: se quita solo de la lista y el viaje queda en mi mapa (SPEC 3.22).
+    const r = await hacer(FG ?? V.gid, { recuerdo: v === 'lista' });
+    if (r.error) return aviso(r.error);
+    cierraHoja();
+    if (FG) refresca(false);
+    else atras();
+    aviso(hecho);
+  } catch {
+    if (boton?.isConnected) [boton.disabled, boton.textContent] = [false, texto];
+    aviso(navigator.onLine === false ? txt('Sin conexión. Prueba cuando vuelva') : txt('No se ha podido. Prueba otra vez'));
+  } finally {
+    ocupado = false;
+  }
+}
+
+/** Hace un cambio en los datos, repinta y ofrece deshacerlo. */
+function cambia(texto, hacer, { cerrar = true, anim = false } = {}) {
+  const foto = A.instantanea();
+  hacer();
+  if (cerrar) cierraHoja();
+  refresca(anim);
+  aviso(texto, foto);
+}
+
+// ---------- Acciones ----------
+
+const acciones = {
+  // Inicio
+  abrir: (v) => abreGrupo(v),
+  demo: () => {
+    V.desde = V.desdeAcceso = null;
+    abreGrupo(A.cargaDemo());
+  },
+  // El + de Inicio (SPEC 3.1): abre o cierra el menú con «Nuevo Triki» y «Unirme con enlace».
+  mas: () => pintaMenuMas(!document.querySelector('#menu-mas')),
+  'nuevo-grupo': () => {
+    pintaMenuMas(false);
+    G = { paso: 1, tipo: 'viaje', nombre: '', yo: A.ajuste('miNombre') ?? '', otros: [], icono: null, iconoAbierto: false, ...dondeNuevo(), moneda: miMoneda() };
+    AV = avatarNuevo('grupo', A.ajuste('miAvatar') ?? null);
+    abreHoja(hojaNuevoGrupo(G, AV), true);
+  },
+  // Tipo de Triki (paso 1): Viaje o plan, o Casa o recurrente.
+  'ng-tipo': (v) => {
+    leeGrupoNuevo();
+    G.tipo = v === 'casa' ? 'casa' : 'viaje';
+    if (G.tipo === 'casa') G.donde = false; // en casa no se pregunta el lugar
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  'ng-siguiente': () => {
+    leeGrupoNuevo();
+    if (!G.nombre.trim()) return faltaEnGrupo('nombre', '#ng-nombre');
+    Object.assign(G, { paso: 2, falta: '', iconoAbierto: false, donde: false, monAbierta: false });
+    repintaHoja(hojaNuevoGrupo(G, AV));
+    hoja.scrollTop = 0;
+  },
+  'ng-atras': () => {
+    leeGrupoNuevo();
+    Object.assign(G, { paso: 1, falta: '', anade: false });
+    AV.abierto = false;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+    hoja.scrollTop = 0;
+  },
+  'anadir-persona': () => {
+    // Con el hueco vacío, la tecla de aceptar lo cierra: nadie se queda atascado con el teclado abierto.
+    if ($('#ng-persona').value.trim() && !anadePersona()) return;
+    cierraHueco();
+  },
+  'otra-persona': () => {
+    leeGrupoNuevo();
+    G.anade = true;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+    $('#ng-persona').focus();
+  },
+  'cerrar-persona': () => cierraHueco(),
+  'ng-icono-abrir': () => {
+    leeGrupoNuevo();
+    G.iconoAbierto = !G.iconoAbierto;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  'ng-icono-cat': (v) => {
+    leeGrupoNuevo();
+    G.iconoCat = v;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  'ng-icono': (v) => {
+    leeGrupoNuevo();
+    G.icono = v || null;
+    G.iconoAbierto = false;
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+  // Lugar del grupo (SPEC 3.21)
+  'lugar-abrir': () => {
+    const L = G ?? ED;
+    if (!L) return;
+    L.donde = !L.donde;
+    if (G) G.monAbierta = false; // de uno en uno
+    repintaLugar();
+    if (L.donde && !L.pais) $('#lg-pais')?.focus({ preventScroll: true });
+    cargaCiudades().then(() => (G ?? ED) === L && L.pais && $('#lg-ciudades') && ($('#lg-ciudades').innerHTML = chipsCiudades(L)), () => {});
+  },
+  'lugar-pais': (v) => {
+    const L = G ?? ED;
+    if (!L) return;
+    Object.assign(L, { pais: v, ciudad: '', qPais: '' });
+    repintaLugar();
+  },
+  'lugar-ciudad': (v) => {
+    const L = G ?? ED;
+    if (!L) return;
+    L.ciudad = v;
+    repintaLugar();
+  },
+  'lugar-quitar': () => {
+    const L = G ?? ED;
+    if (!L) return;
+    Object.assign(L, dondeNuevo());
+    repintaLugar();
+  },
+  // Moneda del grupo (SPEC 3.25), al crearlo o, sin gastos, al cambiarlo.
+  'moneda-abrir': () => {
+    const L = G ?? ED;
+    if (!L) return;
+    L.monAbierta = !L.monAbierta;
+    L.qMonG = '';
+    if (G) G.donde = false;
+    repintaLugar();
+    if (L.monAbierta) $('#gm-q')?.focus({ preventScroll: true });
+  },
+  'moneda-es': (v) => {
+    const L = G ?? ED;
+    if (!L) return;
+    Object.assign(L, { moneda: v, monElegida: true, monAbierta: false, qMonG: '' });
+    repintaLugar();
+  },
+  // «Lista | Mapa» (SPEC 3.22): el selector no se repinta, su relleno se desliza; solo cambia lo de debajo.
+  'vista-inicio': (v) => {
+    const nueva = v === 'mapa' ? 'mapa' : 'lista';
+    if (vistaInicio === nueva) return;
+    vistaInicio = nueva;
+    const el = $('#v-inicio');
+    const sc = el.querySelector('.inicio');
+    const cuerpo = el.querySelector('#inicio-cuerpo');
+    if (!sc || !cuerpo) return refresca();
+    mueveSelector('vista-inicio', nueva);
+    sc.classList.toggle('en-mapa', nueva === 'mapa');
+    sc.scrollTop = 0;
+    cuerpo.innerHTML = cuerpoInicio(nueva);
+    cuerpoPintado = cuerpo.innerHTML; // antes de que el mapa dibuje dentro
+    cuerpo.classList.remove('cambia', 'der', 'izq');
+    void cuerpo.offsetWidth; // para que la entrada vuelva a empezar si se cambia rápido
+    cuerpo.classList.add('cambia', nueva === 'mapa' ? 'der' : 'izq');
+    enciendeMapa(el, { abrePais: (iso) => ((paisAbierto = iso), abreHoja(hojaPais(iso))), avisa: aviso });
+    revelaAlDeslizar(el, false);
+    ensenaPistas();
+  },
+  'abrir-del-mapa': (v) => {
+    cierraHoja();
+    abreGrupo(v);
+  },
+  'quitar-persona': (v) => {
+    leeGrupoNuevo();
+    G.otros.splice(Number(v), 1);
+    repintaHoja(hojaNuevoGrupo(G, AV));
+  },
+
+  // Avatar: al crear un grupo, al unirse por enlace o desde la ficha propia
+  'av-abrir': () => {
+    AV.abierto = !AV.abierto;
+    pintaAvatar();
+  },
+  'av-cat': (v) => {
+    AV.cat = v;
+    pintaAvatar();
+  },
+  'av-elige': (v) => {
+    AV.avatar = v || null;
+    A.ponAjuste('miAvatar', AV.avatar);
+    if (AV.donde !== 'ficha') {
+      AV.abierto = false;
+      return pintaAvatar();
+    }
+    A.ponAvatar(V.gid, AV.avatar);
+    cierraHoja();
+    refresca(false);
+    aviso(v ? txt('Avatar cambiado') : txt('Avatar quitado'));
+  },
+  'av-ficha': () => {
+    const g = grupoActual();
+    AV = avatarNuevo('ficha', A.miembro(g, g.yo).avatar ?? null);
+    abreHoja(hojaAvatar());
+  },
+  'crear-grupo': () => {
+    anadePersona();
+    if (!G.yo.trim()) return faltaEnGrupo('yo', '#ng-yo');
+    const datos = { nombre: G.nombre.trim(), yo: G.yo.trim(), otros: [...G.otros], avatar: AV.avatar, icono: G.icono, lugar: G.tipo === 'casa' ? null : lugarDe(G), moneda: G.moneda, tipo: G.tipo };
+    const gid = A.creaGrupo(datos);
+    if (datos.lugar) reencuadraMapa();
+    U.anota('grupo-crea');
+    A.ponAjuste('miNombre', datos.yo);
+    cierraHoja();
+    abreGrupo(gid);
+    aviso(txt('Grupo creado'));
+    ofreceAvisos();
+  },
+  unirme: () => (pintaMenuMas(false), abreHoja(hojaUnirme())),
+
+  // Traer un grupo de Tricount o Splitwise: vista previa, quién eres y fijos que parece haber.
+  importar: () => {
+    pintaMenuMas(false);
+    M = { paso: 'elige', tricount: hayTricount() };
+    abreHoja(hojaImportar(M));
+  },
+  'imp-tricount': async () => {
+    const enlace = $('#imp-enlace').value;
+    const clave = claveTricount(enlace);
+    if (!clave) return pintaImportar({ paso: 'elige', tricount: hayTricount(), enlace, error: txt('Pega el enlace de Tricount completo (tricount.com/…)') });
+    pintaImportar({ paso: 'leyendo' });
+    const r = hayTricount() ? await leeTricountNativo(clave) : await N.leeTricount(clave);
+    if (!M || M.paso !== 'leyendo') return; // cerró la hoja mientras tanto
+    if (r.error) {
+      const textos = { 'no-existe': txt('Ese enlace de Tricount no existe o ya no está compartido'), red: txt('Sin conexión. Prueba otra vez cuando tengas red'), tricount: txt('Tricount no responde ahora. Prueba más tarde o usa Splitwise') };
+      return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: textos[r.error] ?? textos.tricount });
+    }
+    try {
+      muestraBorrador(deTricount(r));
+    } catch {
+      pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('No hemos podido leer ese grupo de Tricount') });
+    }
+  },
+  'imp-yo': (v) => {
+    M.yo = M.borrador.personas[Number(v)];
+    M.falta = false;
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
+  'imp-fijo': (v) => {
+    const i = Number(v);
+    if (M.marcados.has(i)) M.marcados.delete(i);
+    else M.marcados.add(i);
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
+  // Viaje o Casa: decide qué funciones tendrá el Triki al añadir gastos. Los fijos solo van con Casa.
+  'imp-tipo': (v) => {
+    M.tipo = v === 'casa' ? 'casa' : 'viaje';
+    leeNombreImportar();
+    repintaConScroll(hojaImportar(M));
+  },
+  'imp-atras': () => pintaImportar({ paso: 'elige', tricount: hayTricount() }),
+  // Pegar el enlace de Tricount del portapapeles y traerlo directamente.
+  'imp-pegar': async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch { /* sin permiso: que lo pegue a mano */ }
+    if (!t) return $('#imp-enlace')?.focus();
+    $('#imp-enlace').value = t.trim();
+    acciones['imp-tricount']();
+  },
+  'imp-crear': () => {
+    leeNombreImportar();
+    if (!M.yo) {
+      M.falta = true;
+      return repintaConScroll(hojaImportar(M));
+    }
+    const fijos = M.tipo === 'casa' ? M.fijos.filter((_, i) => M.marcados.has(i)) : [];
+    const gid = A.importaGrupo(M.borrador, { yo: M.yo, tipo: M.tipo, fijos, avatar: A.ajuste('miAvatar') ?? null });
+    M = null;
+    cierraHoja();
+    abreGrupo(gid);
+    aviso(txt('Grupo traído. Comparte el enlace para que entren los demás'));
+  },
+  'entrar-enlace': () => {
+    const codigo = codigoDe($('#un-enlace').value);
+    if (!codigo) return aviso(txt('Pega el enlace completo del grupo'));
+    cierraHoja();
+    abreCodigo(codigo);
+  },
+
+  // ¿Quién eres? y acceso
+  soy: (v) => {
+    const g = A.porCodigo(V.codigo);
+    A.unirse(g.id, { id: v });
+    U.anota('entra-enlace', '', 'elige');
+    ir({ vista: 'grupo', gid: g.id, pestana: 'gastos', q: '' }, { reemplaza: true });
+    aviso(txt('Ya estás dentro'));
+    ofreceAvisos();
+  },
+  'soy-nuevo': () => {
+    const g = A.porCodigo(V.codigo);
+    const nombre = $('#q-nombre').value.trim();
+    if (!nombre) return aviso(txt('Escribe tu nombre'));
+    if (A.unirse(g.id, { nombre, avatar: AV?.avatar ?? null }).error) return aviso(txt('Ya hay alguien con ese nombre. Elígelo en la lista'));
+    AV = null;
+    U.anota('entra-enlace', '', 'nuevo');
+    ir({ vista: 'grupo', gid: g.id, pestana: 'gastos', q: '' }, { reemplaza: true });
+    aviso(txt('Ya estás dentro'));
+    ofreceAvisos();
+  },
+  acceso: () => {
+    if (app.classList.contains('hoja')) cierraHoja();
+    A.ponAjuste('accesoVisto', true);
+    C = { modo: 'entrar', correo: '' };
+    ir({ vista: 'acceso', desdeAcceso: V.vista });
+  },
+  'ac-modo': () => {
+    C = { ...C, modo: C.modo === 'crear' ? 'entrar' : 'crear', correo: $('#ac-correo')?.value ?? '' };
+    refresca(false);
+  },
+  // Bienvenida: seguir sin cuenta. Se puede entrar después desde Ajustes.
+  invitado: () => {
+    A.ponAjuste('accesoVisto', true);
+    U.anota('cuenta', '', 'invitado');
+    sigueTrasAcceso();
+  },
+  'no-acceso': () => {
+    A.ponAjuste('accesoVisto', true);
+    refresca(false);
+  },
+  'entrar-correo': () => {
+    const correo = $('#ac-correo').value.trim();
+    const clave = $('#ac-clave').value;
+    if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso(txt('Escribe tu correo'));
+    if (clave.length < 8) return aviso(C.modo === 'crear' ? txt('La contraseña necesita al menos 8 caracteres') : txt('Escribe tu contraseña'));
+    C.correo = correo;
+    const crear = C.modo === 'crear';
+    conCuenta(() => (crear ? N.registra(correo, clave) : N.entraCorreo(correo, clave)), (r) => {
+      if (crear) U.anota('cuenta', '', 'correo');
+      if (!r.confirmar) return; // con sesión abierta, el aviso de sesión nueva cierra la pantalla
+      C.modo = 'entrar';
+      refresca(false);
+      aviso(txt('Te hemos enviado un correo. Ábrelo para confirmar'));
+    });
+  },
+  'entrar-google': () =>
+    conCuenta(async () => ((await N.hayGoogle()) ? N.entraGoogle() : { error: txt('El acceso con Google aún no está activado') })),
+  'entrar-apple': () => entraNativo('apple'),
+  'entrar-google-app': () => entraNativo('google'),
+  olvido: () => {
+    const correo = $('#ac-correo').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(correo)) return aviso(txt('Escribe tu correo y vuelve a tocar'));
+    conCuenta(() => N.olvido(correo), () => aviso(txt('Te hemos enviado un correo para cambiarla')));
+  },
+
+  // Ajustes
+  ajustes: () => {
+    AV = null;
+    ir({ vista: 'ajustes', desde: V.vista === 'grupo' ? 'grupo' : 'inicio' });
+  },
+  'aj-perfil': () => abreHoja(hojaPerfil(AV)),
+  // Foto de perfil (SPEC 3.24): «Quitar foto» vuelve al avatar o a la inicial en todos los grupos.
+  'aj-foto-quita': () => {
+    P.quitaFoto();
+    AV.foto = null;
+    pintaAvatar();
+    aviso(txt('Foto quitada'));
+  },
+  'aj-cuenta': () => abreHoja(hojaCuenta()),
+  'aj-nombre': () => {
+    AV.nombre = $('#aj-nombre').value.trim();
+    A.ponAjuste('miNombre', AV.nombre);
+    cierraHoja();
+    refresca(false);
+    aviso(AV.nombre ? txt('Nombre guardado') : txt('Nombre quitado'));
+  },
+  // Tema (SPEC 3.15): se aplica al momento; tema.js lo vuelve a poner al abrir la app.
+  // Atajo de Inicio (SPEC 3.15): pasa al tema contrario del que se ve y lo deja fijo.
+  tema: () => {
+    const v = document.documentElement.dataset.tema === 'claro' ? 'oscuro' : 'claro';
+    A.ponAjuste('tema', v);
+    U.anota('tema', '', v);
+    window.ponTema?.(v);
+    const b = $('.view.on .tema-btn');
+    if (!b) return;
+    b.outerHTML = botonTema();
+    $('.view.on .tema-btn')?.classList.add('gira'); // solo al tocar, no cada vez que se pinta Inicio
+  },
+  'aj-tema': (v) => {
+    A.ponAjuste('tema', v);
+    U.anota('tema', '', v);
+    window.ponTema?.(v);
+    mueveSelector('aj-tema', v);
+  },
+  'aj-avisos': async (v) => {
+    mueveSelector('aj-avisos', v);
+    const repinta = () => V.vista === 'ajustes' && refresca(false);
+    if (v === 'no') {
+      A.ponAjuste('avisos', false);
+      setTimeout(repinta, T_SELECTOR);
+      await Av.desactiva();
+      return aviso(txt('Avisos apagados'));
+    }
+    await activaAvisos();
+    repinta();
+  },
+  'aj-formato': (v) => {
+    A.ponAjuste('formatoAvisos', v);
+    mueveSelector('aj-formato', v);
+    const vista = $('#aj-vista');
+    if (vista) vista.innerHTML = vistaFormato(v);
+    $('#aj-vista .noti')?.classList.add('cambia');
+    Av.actualiza(v);
+  },
+  'avisos-si': async () => {
+    A.ponAjuste('avisosPreguntado', true);
+    cierraHoja();
+    await activaAvisos();
+  },
+  'avisos-no': () => {
+    A.ponAjuste('avisosPreguntado', true);
+    cierraHoja();
+  },
+  'aj-uso': (v) => {
+    if (v === 'no') U.vacia(); // lo ya sumado se envía; desde ahora no se cuenta nada
+    A.ponAjuste('uso', v === 'si');
+    mueveSelector('aj-uso', v);
+  },
+  'aj-actualiza': (v) => {
+    A.ponAjuste('actualiza', v === 'si');
+    ponActualizaciones(v === 'si');
+    mueveSelector('aj-actualiza', v);
+  },
+  'aj-moneda': () => abreHoja(hojaTuMoneda()),
+  'aj-moneda-es': (v) => {
+    A.ponAjuste('miMoneda', v);
+    cierraHoja();
+    if (V.vista === 'ajustes') refresca(false);
+    aviso(txt('Tu moneda: {v}', { v: nombreMoneda(v) }));
+  },
+  'aj-idioma': (v) => {
+    mueveSelector('aj-idioma', v);
+    eligeIdioma(v === 'auto' ? null : v);
+    // Las listas fijas (categorías, días…) nacen en su idioma al cargar: se vuelve a abrir la app en Ajustes.
+    setTimeout(() => location.reload(), 250);
+  },
+  'aj-vibra': (v) => {
+    A.ponAjuste('vibra', v === 'si');
+    mueveSelector('aj-vibra', v);
+  },
+  'cambiar-clave': () => {
+    const clave = $('#aj-clave').value;
+    if (clave.length < 8) return aviso(txt('La contraseña necesita al menos 8 caracteres'));
+    conCuenta(() => N.cambiaClave(clave), () => {
+      $('#aj-clave').value = '';
+      $('#aj-clave').blur();
+      aviso(txt('Contraseña cambiada'));
+    });
+  },
+  salir: () =>
+    conCuenta(async () => (await A.cierraSesion(), {}), () => {
+      if (app.classList.contains('hoja')) cierraHoja();
+      refresca(false);
+      aviso(txt('Sesión cerrada'));
+    }),
+  'borrar-cuenta': () => abreHoja(hojaBorrarCuenta()),
+  'borrar-cuenta-si': () =>
+    conCuenta(() => A.borraCuenta(), () => {
+      cierraHoja();
+      A.borraTodo();
+      AV = null;
+      window.ponTema?.();
+      ir({ vista: 'inicio', gid: null, desde: null, desdeAcceso: null }, { anim: false, reemplaza: true });
+      aviso(txt('Cuenta borrada'));
+    }),
+  'borrar-datos': () => abreHoja(hojaBorrarDatos()),
+  'borrar-si': async () => {
+    cierraHoja();
+    await A.cierraSesion().catch(() => null);
+    A.borraTodo();
+    AV = null;
+    window.ponTema?.();
+    ir({ vista: 'inicio', gid: null, desde: null, desdeAcceso: null }, { anim: false, reemplaza: true });
+    aviso(txt('Datos borrados'));
+  },
+
+  // Guía de instalación
+  guia: () => abreGuia(null),
+  'g-sigue': () => {
+    GU.paso++;
+    ponPasoGuia();
+  },
+  'g-atras': () => {
+    GU.paso--;
+    ponPasoGuia();
+  },
+  'g-manual': () => {
+    GU.manual = true;
+    GU.paso = 1;
+    pintaLaGuia();
+  },
+  'g-instalar': async () => {
+    const hecha = await instalaYa();
+    if (!GU) return;
+    if (hecha) Object.assign(GU, { hecha: true, paso: 1 });
+    else Object.assign(GU, { manual: true, paso: 0 });
+    pintaLaGuia();
+  },
+  'g-copiar': async () => {
+    const enlace = `${location.origin}${location.pathname}?g=${encodeURIComponent(GU.codigo)}`;
+    try {
+      await navigator.clipboard.writeText(enlace);
+      cierraGuia();
+      aviso(txt('Enlace copiado. Pégalo al abrir la app'));
+    } catch {
+      cierraGuia();
+    }
+  },
+  'g-nav': (v) => {
+    if (!GU || GU.nav === v) return;
+    GU.nav = v;
+    const c = guia.querySelector('.g-una-c');
+    c.innerHTML = pintaUna(GU);
+    c.classList.remove('cambia');
+    void c.offsetWidth; // vuelve a lanzar la entrada de los pasos
+    c.classList.add('cambia');
+    c.querySelector(`[data-v="${v}"]`)?.focus({ preventScroll: true });
+  },
+  'g-fin': cierraGuia,
+  'g-cerrar': cierraGuia,
+  // Grupo
+  atras,
+  opciones: () => abreHoja(hojaOpciones(grupoActual())),
+  archivar: () => {
+    const foto = A.instantanea();
+    A.archiva(V.gid, true);
+    cierraHoja();
+    atras();
+    aviso(txt('Archivado: ya no cuenta en tu saldo'), foto);
+  },
+  desarchivar: () => cambia(txt('Desarchivado'), () => A.archiva(V.gid, false)),
+  /** Desde Inicio, deslizando la tarjeta: cambia de activo a archivado o al revés. */
+  'archivar-inicio': (gid) => {
+    const g = A.grupo(gid);
+    if (!g) return;
+    const ya = A.archivado(g);
+    cambia(ya ? txt('Vuelve a contar en tu saldo') : txt('Ya no cuenta en tu saldo'), () => A.archiva(gid, !ya), { cerrar: false });
+  },
+  // Nombre, icono y eliminar (SPEC 3.19)
+  'editar-grupo': () => {
+    const g = grupoActual();
+    ED = { nombre: g.nombre, icono: g.icono ?? null, ...dondeNuevo(g.lugar), donde: !g.lugar, moneda: A.monedaDe(g), monElegida: true, monFija: A.conGastos(g) };
+    if (ED.donde) cargaCiudades().catch(() => {});
+    abreHoja(hojaEditarGrupo(ED, A.grupos().indexOf(g)));
+  },
+  'eg-icono-cat': (v) => {
+    ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
+    ED.iconoCat = v;
+    repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
+  },
+  'eg-icono': (v) => {
+    ED.nombre = $('#eg-nombre')?.value ?? ED.nombre;
+    ED.icono = v || null;
+    repintaHoja(hojaEditarGrupo(ED, A.grupos().indexOf(grupoActual())));
+  },
+  'guardar-grupo': () => {
+    const nombre = ($('#eg-nombre')?.value ?? ED.nombre).trim();
+    if (!nombre) return aviso(txt('Pon un nombre al grupo'));
+    const { icono } = ED;
+    const foto = A.instantanea();
+    const hay = A.renombra(V.gid, { nombre, icono, lugar: lugarDe(ED), moneda: ED.moneda });
+    if (hay) reencuadraMapa();
+    cierraHoja();
+    if (!hay) return;
+    refresca(false);
+    aviso(txt('Grupo cambiado'), foto);
+  },
+  'eliminar-grupo': () => ((FG = null), abreHoja(hojaEliminarGrupo(grupoActual()))),
+  'salir-grupo': () => ((FG = null), abreHoja(hojaSalirGrupo(grupoActual()))),
+  /** Desde Inicio, con el botón rojo de una tarjeta archivada: la misma confirmación (SPEC 3.1 y 3.19). */
+  'fuera-inicio': (gid) => {
+    const g = A.grupo(gid);
+    if (!g || !A.archivado(g) || A.esEjemplo(g)) return;
+    FG = gid;
+    abreHoja((A.soyCreador(g) ? hojaEliminarGrupo : hojaSalirGrupo)(g));
+  },
+  'eliminar-grupo-si': (v) => fueraGrupo(A.eliminaGrupo, txt('Eliminando…'), v === 'lista' ? txt('Grupo eliminado. Sigue en tu mapa') : txt('Grupo eliminado'), v),
+  'salir-grupo-si': (v) => fueraGrupo(A.saleGrupo, txt('Saliendo…'), v === 'lista' ? txt('Has salido. Sigue en tu mapa') : txt('Has salido del grupo'), v),
+  'quitar-recuerdo': (v) => {
+    A.quitaRecuerdo(v);
+    const panel = paisAbierto ? hojaPais(paisAbierto) : '';
+    if (panel) repintaHoja(panel);
+    else cierraHoja();
+    refresca(false);
+    aviso(txt('Quitado del mapa'));
+  },
+  'quitar-ejemplo': () => cambia(txt('Ejemplo quitado'), () => A.quitaEjemplo(V.gid)),
+  'quitar-ejemplo-inicio': (v) => cambia(txt('Ejemplo quitado'), () => A.quitaEjemplo(v)),
+  pestana: (v) => {
+    if (v === V.pestana) return;
+    const antes = PESTANAS.indexOf(V.pestana);
+    ir({ pestana: v, antes: V.pestana }, { anim: PESTANAS.indexOf(v) > antes ? 'der' : 'izq', reemplaza: true });
+    V.antes = null; // el indicador solo se desliza una vez
+  },
+  persona: (v) => {
+    cierraHoja();
+    ir({ vista: 'persona', persona: v });
+  },
+  // «¿De dónde sale?»: el saldo de una persona explicado (pagado − parte, gasto a gasto y por qué paga a quien paga).
+  explica: (v) => {
+    const g = grupoActual();
+    if (!g) return;
+    abreHoja(hojaExplica(g, v || g.yo));
+  },
+  'explica-todos': (v) => {
+    const arriba = hoja.scrollTop;
+    muestraHoja(hojaExplica(grupoActual(), v, true));
+    hoja.scrollTop = arriba;
+  },
+  // Marcar un pago pide confirmación; desmarcarlo no, y se puede deshacer (SPEC 3.5).
+  pagar: (v) => {
+    const g = grupoActual();
+    const p = A.cuentas(g).pagos.find((x) => x.clave === v);
+    if (!p) return;
+    if (p.hecho) return cambia(txt('Pago desmarcado'), () => A.alternaPago(V.gid, v));
+    muestraHoja(hojaPagar(g, p));
+  },
+  'pagar-si': (v) => {
+    U.anota('pago-marca');
+    cambia(txt('Pago marcado'), () => A.alternaPago(V.gid, v));
+  },
+  // Recordar por WhatsApp (SPEC 3.5): sube de tono cada vez que se recuerda la misma deuda (amable, pícaro, épico).
+  // La hoja enseña la tarjeta con el importe y el mensaje; se envía con la tarjeta o solo el texto.
+  // La app no tiene teléfonos: el chat se elige en WhatsApp.
+  recordar: async (v) => {
+    const g = grupoActual();
+    const p = A.cuentas(g).pagos.find((x) => x.clave === v);
+    if (!p) return;
+    const { nivel, dias } = nivelDe(A.ajuste('recordados')?.[`${g.id}|${v}`], Date.now());
+    ultimaFrase = otraFrase(ultimaFrase, FRASES_RECUERDA[nivel].length);
+    REC = { gid: g.id, clave: v, nivel, dias, texto: textoRecordatorio(g, p, nivel, dias), archivos: [], elegida: 0 };
+    abreHoja(hojaRecordar(g, p, nivel, REC.texto));
+    const yo = REC;
+    const nombre = archivoRecordatorio(A.miembro(g, p.de).nombre);
+    enciendeCarrusel(yo);
+    const blob = await pintaTarjeta($('#tarjeta-deuda'), g, p, nivel);
+    if (!blob || REC !== yo) return;
+    yo.archivos[0] = new File([blob], nombre, { type: 'image/png' });
+    // La copia de la tarjeta al final del carrusel: al llegar a ella se salta a la primera sin que se note.
+    const vuelta = $('#tarjeta-vuelta');
+    const tarjeta = $('#tarjeta-deuda');
+    if (vuelta && tarjeta) {
+      vuelta.width = tarjeta.width;
+      vuelta.height = tarjeta.height;
+      vuelta.getContext('2d').drawImage(tarjeta, 0, 0);
+    }
+    // Las del elefante, con el mismo importe.
+    await Promise.all(ESCENAS.map(async (e, i) => {
+      const c = $(`.tarjeta-elefante[data-i="${i}"]`);
+      const b = c && (await pintaElefante(c, e, p));
+      if (b && REC === yo) yo.archivos[i + 1] = new File([b], nombre.replace(/\.png$/, `-${e.id}.jpg`), { type: 'image/jpeg' });
+    }));
+  },
+  'rec-otra': () => {
+    const g = grupoActual();
+    const p = REC && A.cuentas(g).pagos.find((x) => x.clave === REC.clave);
+    if (!p) return;
+    ultimaFrase = otraFrase(ultimaFrase, FRASES_RECUERDA[REC.nivel].length);
+    REC.texto = textoRecordatorio(g, p, REC.nivel, REC.dias);
+    ponTexto($('#rec-texto'), REC.texto);
+  },
+  'rec-enviar': async () => {
+    if (!REC) return;
+    const { texto } = REC;
+    const archivo = REC.archivos[REC.elegida] ?? REC.archivos[0];
+    if (archivo && navigator.canShare?.({ files: [archivo], text: texto })) {
+      recordado('tarjeta');
+      cierraHoja();
+      try {
+        await navigator.share({ files: [archivo], text: texto });
+      } catch {
+        /* la persona cerró el menú de compartir */
+      }
+      return;
+    }
+    // Sin compartir fotos (ordenador, navegador viejo): va el texto y la tarjeta se puede guardar aparte.
+    recordado('texto');
+    cierraHoja();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  },
+  'rec-solo': () => {
+    if (!REC) return;
+    const { texto } = REC;
+    recordado('texto');
+    cierraHoja();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  },
+  // Cerrar Triki (SPEC 3.14): simbólico, no cambia datos. Se dibuja la imagen y se deja lista para compartir.
+  informe: async () => {
+    const g = grupoActual();
+    informeArchivo = null;
+    U.anota('informe');
+    abreHoja(hojaInforme(g));
+    const blob = await pintaInforme($('#informe'), g, vecesInforme++);
+    if (blob) informeArchivo = new File([blob], archivoDe(g), { type: 'image/png' });
+  },
+  'informe-compartir': () => {
+    const f = informeArchivo;
+    if (!f) return;
+    U.anota('informe', '', 'comparte');
+    if (navigator.canShare?.({ files: [f] })) {
+      navigator.share({ files: [f] }).catch(() => {
+        /* la persona cerró el menú de compartir */
+      });
+      return;
+    }
+    guardaImagen(f);
+    aviso(txt('Imagen guardada. Adjúntala en WhatsApp'));
+  },
+  // Exportar los gastos a un CSV para Excel (SPEC 3.27): hoja de compartir si la hay; si no, se descarga.
+  exportar: () => {
+    const g = grupoActual();
+    if (!g) return;
+    const texto = csvGastos(g, A.cuentas(g), (x) => catInfo(g, A.catDe(x)).n);
+    const f = new File([texto], nombreCsv(g, new Date().toISOString().slice(0, 10)), { type: 'text/csv' });
+    cierraHoja();
+    if (navigator.canShare?.({ files: [f] })) {
+      navigator.share({ files: [f] }).catch(() => {
+        /* la persona cerró el menú de compartir */
+      });
+      return;
+    }
+    guardaImagen(f);
+    aviso(txt('Fichero descargado. Ábrelo con Excel'));
+  },
+  'informe-guardar': () => {
+    if (!informeArchivo) return;
+    guardaImagen(informeArchivo);
+    aviso(txt('Imagen guardada'));
+  },
+  // SPEC 3.2: «Buscar» enseña u oculta el campo; al ocultarlo se borra la búsqueda.
+  // SPEC 3.2: tocar el saldo posado en la cabecera vuelve arriba del todo.
+  'saldo-arriba': () => alPrincipio(),
+  buscar: () => {
+    V.buscando = !(V.buscando || V.q);
+    V.q = '';
+    refresca(false);
+    if (V.buscando) $('#q')?.focus();
+  },
+  // Invitar: cada vez que se abre sale una frase al azar; «Otra frase» la cambia. Se anota el tono enviado.
+  invitar: () => {
+    const g = grupoActual();
+    fraseInvita = otraInvitacion(null, frasesDe(g));
+    abreHoja(hojaInvitar(g, mensajeDe(g, fraseInvita)));
+  },
+  'otra-invita': () => {
+    const g = grupoActual();
+    fraseInvita = otraInvitacion(fraseInvita, frasesDe(g));
+    repintaHoja(hojaInvitar(g, mensajeDe(g, fraseInvita)));
+  },
+  // Panel de compartir (SPEC 8, 18/12/2026): WhatsApp directo, código QR o el menú del sistema.
+  wa: () => {
+    const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
+    U.anota('invita', tono, 'whatsapp');
+    cierraHoja();
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  },
+  'invita-qr': () => {
+    U.anota('invita', '', 'qr');
+    repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0), 'qr'));
+  },
+  'invita-menu': () => repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0))),
+  otros: async () => {
+    const { texto, tono } = mensajeDe(grupoActual(), fraseInvita ?? 0);
+    U.anota('invita', tono, 'otros');
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: texto });
+        cierraHoja();
+      } catch {
+        /* la persona cerró el menú de compartir: el panel sigue abierto */
+      }
+      return;
+    }
+    cierraHoja();
+    try {
+      await navigator.clipboard.writeText(enlaceDe(grupoActual()));
+      aviso(txt('Enlace copiado'));
+    } catch {
+      aviso(txt('No se ha podido copiar. Usa «Vía WhatsApp»'));
+    }
+  },
+  regenerar: () => {
+    cambia(txt('Enlace nuevo. El anterior ya no sirve'), () => A.regeneraEnlace(V.gid), { cerrar: false });
+    repintaHoja(hojaInvitar(grupoActual(), mensajeDe(grupoActual(), fraseInvita ?? 0)));
+  },
+
+  // Gasto: nuevo, editar, detalle
+  nuevo: () => {
+    const g = grupoActual();
+    F = { id: null, importe: '', concepto: '', pagador: g.yo, participantes: g.miembros.map((m) => m.id), categoria: 'ia', cat: false, aMano: false, fijos: {}, ticket: null, ticketUrl: null, t0: Date.now(), moneda: null, cambio: 0, fechaCambio: null };
+    // Se abre en la última moneda usada en el grupo (SPEC 3.26), con el cambio guardado mientras llega el de hoy.
+    const ultima = usadasEn(g.id)[0];
+    if (ultima && ultima !== A.monedaDe(g) && MONEDAS[ultima]) {
+      const t = guardados();
+      const x = t ? cambioEntre(ultima, A.monedaDe(g), t.tabla) : 0;
+      Object.assign(F, { moneda: ultima, cambio: x > 0 ? x : 0, fechaCambio: x > 0 ? t.fecha : null, trayendo: !(x > 0) });
+    }
+    U.anota('gasto-abre');
+    abreHoja(hojaGasto(g, F));
+    $('#f-importe-in').focus({ preventScroll: true }); // dentro del toque en "+": así el móvil saca el teclado numérico
+    if (F.moneda) refrescaCambio(F);
+  },
+  editar: (v) => {
+    const g = grupoActual();
+    const x = g.gastos.find((y) => y.id === v);
+    const o = x.original; // pagado en otra moneda (SPEC 3.26): se edita lo escrito, en su moneda, y se conserva el cambio
+    // Los importes a mano, como se escribieron; en gastos de antes de guardarlos, se pasan de vuelta al cambio.
+    const enSuMoneda = o ? o.fijos ?? Object.fromEntries(Object.entries(x.fijos ?? {}).map(([id, c]) => [id, Math.round(c / o.cambio)])) : x.fijos ?? {};
+    const fijos = Object.fromEntries(Object.entries(enSuMoneda).map(([id, c]) => [id, aTeclado(c)]));
+    F = { id: x.id, importe: aTeclado(o ? o.importe : x.importe), concepto: x.concepto, pagador: x.pagador, participantes: [...x.participantes], categoria: x.categoria, cat: false, aMano: !!x.fijos, fijos, ticket: x.ticket ?? null, ticketUrl: null, moneda: o?.moneda ?? null, cambio: o?.cambio ?? 0, fechaCambio: o ? o.fecha ?? 'mano' : null };
+    if (x.porLineas) lineasTicket.reabre(x.porLineas); // «Repartido por líneas · Cambiar» (SPEC 3.30)
+    muestraHoja(hojaGasto(g, F)); // desde el detalle o al deslizar la fila a la derecha (SPEC 3.4)
+    if (F.ticket) {
+      const f = F;
+      T.urlDe(f.ticket).then((u) => { if (F === f && f.ticket) { f.ticketUrl = u; repintaFoto(); } }, () => {});
+    }
+  },
+  // El botón junto al concepto despliega las categorías debajo (SPEC 3.3).
+  fcatabre: () => {
+    leeGasto();
+    F.cat = !F.cat;
+    F.escribe = false;
+    repintaHoja(hojaGasto(grupoActual(), F));
+  },
+  'a-concepto': () => $('#f-concepto')?.focus(),
+  // Moneda del gasto (SPEC 3.26): el chip abre la lista; elegir una trae el cambio; tocar el cambio deja escribirlo.
+  fmoneda: () => {
+    F.menuMon = !F.menuMon;
+    if (F.menuMon) document.activeElement?.blur?.(); // con el teclado abierto, el menú quedaba debajo
+    if (F.menuMon && F.monedas) {
+      leeGasto();
+      F.monedas = false;
+      repintaHoja(hojaGasto(grupoActual(), F));
+    }
+    pintaMenuMoneda();
+  },
+  'fmoneda-todas': () => {
+    leeGasto();
+    // Sin teclado: la lista se ve entera y sube a lo alto del panel. El buscador, solo si se toca (SPEC 3.26).
+    document.activeElement?.blur?.();
+    Object.assign(F, { menuMon: false, monedas: true, buscaMon: false, qMon: '' });
+    repintaHoja(hojaGasto(grupoActual(), F));
+    $('#f-monedas')?.scrollIntoView({ block: 'nearest', behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+  },
+  // La lupa abre el buscador y saca el teclado, dentro del mismo toque (si no, el iPhone no lo saca). La X lo cierra.
+  'f-mon-busca': () => {
+    Object.assign(F, { buscaMon: true, qMon: '' });
+    $('#f-monedas').outerHTML = listaMonedas(grupoActual(), F);
+    $('#f-qmon')?.focus();
+  },
+  'f-mon-cierra': () => {
+    Object.assign(F, { buscaMon: false, qMon: '' });
+    $('#f-monedas').outerHTML = listaMonedas(grupoActual(), F);
+  },
+  'aj-mon-busca': () => {
+    $('#aj-monedas').outerHTML = cajaTuMoneda(true);
+    $('#aj-qmon')?.focus();
+  },
+  'aj-mon-cierra': () => { $('#aj-monedas').outerHTML = cajaTuMoneda(false); },
+  'fmoneda-es': (v) => eligeMoneda(v),
+  fcambio: () => {
+    leeGasto();
+    F.editaCambio = true;
+    repintaHoja(hojaGasto(grupoActual(), F));
+    const i = $('#f-cambio-in');
+    if (i) { i.focus(); i.select(); }
+  },
+  fpaga: (v) => {
+    leeGasto();
+    F.pagador = v;
+    repintaHoja(hojaGasto(grupoActual(), F));
+  },
+  // Cada persona se quita o se pone; "Todos" desmarca a todos si lo estaban y, si no, los marca (SPEC 3.3).
+  fparte: (v) => {
+    leeGasto();
+    const g = grupoActual();
+    const ids = g.miembros.map((m) => m.id);
+    if (v === 'todos') F.participantes = alternaTodos(ids, F.participantes);
+    else {
+      const dentro = F.participantes.includes(v);
+      F.participantes = ids.filter((id) => (id === v ? !dentro : F.participantes.includes(id)));
+    }
+    for (const id of Object.keys(F.fijos)) if (!F.participantes.includes(id)) delete F.fijos[id]; // quien sale pierde lo escrito
+    repintaHoja(hojaGasto(g, F));
+  },
+  // Importes a mano (SPEC 3.3): abre una casilla por persona; al cerrarlo se borra lo escrito.
+  fmano: () => {
+    leeGasto();
+    F.aMano = !F.aMano;
+    if (!F.aMano) F.fijos = {};
+    repintaHoja(hojaGasto(grupoActual(), F));
+    // Sin teclado (SPEC 3.3): se ven todas las casillas y el teclado sale al tocar la de la persona que se quiere cambiar.
+    if (document.activeElement instanceof HTMLElement && hoja.contains(document.activeElement)) document.activeElement.blur();
+  },
+  fcat: (v) => {
+    leeGasto();
+    F.categoria = v;
+    F.escribe = false;
+    repintaHoja(hojaGasto(grupoActual(), F));
+  },
+  // Escribir una categoría a mano (SPEC 3.3): abre el campo; "Añadir" la elige y la guarda en el grupo al guardar el gasto.
+  'fcat-escribe': () => {
+    leeGasto();
+    F.escribe = true;
+    repintaHoja(hojaGasto(grupoActual(), F));
+    $('#f-cat-nueva')?.focus({ preventScroll: true });
+  },
+  'fcat-anade': () => {
+    leeGasto();
+    const campo = $('#f-cat-nueva');
+    const g = grupoActual();
+    const fijas = Object.entries(CATS).map(([id, c]) => ({ id, n: c.n }));
+    const r = buscaOAnade(propiasDe(g, F), campo?.value ?? '', A.idPropia(), fijas);
+    if ('error' in r) {
+      if (r.error === 'vacio') { campo?.focus(); return aviso(txt('Escribe el nombre de la categoría')); }
+      return aviso(txt('El grupo ya tiene 5 categorías propias'));
+    }
+    if (r.nueva) F.nueva = r.propias[r.propias.length - 1];
+    Object.assign(F, { categoria: r.id, escribe: false, cat: false });
+    repintaHoja(hojaGasto(g, F));
+  },
+  // Foto del ticket (SPEC 3.3): verla en grande o quitarla. Elegirla va por el evento `change` del selector.
+  'fticket-ver': () => F?.ticketUrl && abreVisor(F.ticketUrl),
+  'fticket-quita': () => {
+    if (!F) return;
+    Object.assign(F, { ticket: null, ticketUrl: null, subiendo: false, subida: null, tk: null });
+    repintaFoto();
+    lineasTicket.pintaFila();
+  },
+  'ver-ticket': (v) => {
+    const x = grupoActual()?.gastos.find((y) => y.id === v);
+    if (x?.ticket) T.urlDe(x.ticket).then(abreVisor, () => aviso(txt('La foto no se puede abrir ahora')));
+  },
+  guardar: () => {
+    leeGasto();
+    // Si la foto aún se está subiendo, se espera y se guarda después (SPEC 3.3).
+    if (F.subida) {
+      const f = F;
+      const b = $('#hoja [data-a="guardar"]');
+      if (b) { b.disabled = true; b.textContent = txt('Subiendo foto…'); }
+      f.subida.then(() => F === f && acciones.guardar(), () => { if (b?.isConnected) { b.disabled = false; b.textContent = f.id ? txt('Guardar cambios') : txt('Guardar gasto'); } });
+      return;
+    }
+    if (F.moneda && !(F.cambio > 0)) return aviso(txt('Escribe el cambio'));
+    const importe = importeDe(F);
+    if (!importe) return aviso(txt('Pon un importe'));
+    if (!F.participantes.length) return aviso(txt('Elige al menos una persona'));
+    const c = cuadreDe(F);
+    if (c.error) return aviso(textoCuadre(grupoActual(), F).texto);
+    const { id, pagador, participantes, categoria } = F;
+    // En otra moneda, lo escrito a mano se pasa a la del grupo sin perder céntimos; el original se guarda tal cual (SPEC 3.26).
+    const aMano = Object.keys(c.fijos ?? {}).length > 0;
+    const fijos = F.moneda && aMano ? convierteFijos(c.fijos, F.cambio, importe, !c.libres.length) : c.fijos;
+    const original = F.moneda ? { moneda: F.moneda, importe: aCentimos(F.importe), cambio: F.cambio, fecha: F.fechaCambio === 'mano' ? null : F.fechaCambio, ...(aMano ? { fijos: c.fijos } : {}) } : null;
+    const datos = { concepto: F.concepto.trim() || txt('Gasto sin nombre'), importe, pagador, participantes, fijos, categoria, ticket: F.ticket ?? null, nueva: F.nueva ?? null, original, porLineas: F.rep ? null : lineasTicket.paraGuardar() };
+    if (!id) anotaUsada(V.gid, monedaPanel(F));
+    // Un gasto nuevo lleva a lo alto de la lista y entra solo su fila (revelaAlDeslizar). Repetir la
+    // entrada de toda la pantalla mientras se cierra el panel y baja el teclado daba tirones.
+    const otraPestana = !id && V.pestana !== 'gastos';
+    F.guardado = true;
+    if (id) U.anota('gasto-edita');
+    else U.anota('gasto-guarda', '', U.tramoTiempo(Date.now() - F.t0));
+    if (Object.keys(c.fijos ?? {}).length) U.anota('importes-mano');
+    if (!id && categoria !== 'ia') U.anota('categoria-cambia');
+    if (!id) {
+      Object.assign(V, { pestana: 'gastos', q: '' });
+      const sc = $(`#v-${V.vista} .scroll`);
+      if (sc) sc.scrollTop = 0;
+    }
+    const { rep, pendiente } = F;
+    cambia(id ? txt('Gasto actualizado') : rep ? txt('Gasto fijo guardado') : txt('Gasto guardado'), () => {
+      if (!id && rep) A.creaRepetido(V.gid, datos, rep);
+      else if (!id && pendiente) A.apuntaPendiente(V.gid, pendiente.regla, pendiente.fecha, datos);
+      else A.guardaGasto(V.gid, datos, id);
+      if (!id && !A.ajuste('primerGasto')) A.ponAjuste('primerGasto', true);
+    }, { anim: otraPestana });
+  },
+  // Gastos que se repiten (grupos Casa): la fila «Se repite» de Nuevo gasto y los fijos de arriba.
+  frepite: (v) => {
+    leeGasto();
+    F.rep = v === 'si' ? { ...reglaPorDefecto(hoy()), variable: esVariable(F.concepto.trim()) } : null;
+    pintaRepite();
+  },
+  'nuevo-fijo': (v) => {
+    acciones.nuevo();
+    Object.assign(F, { concepto: v, rep: { ...reglaPorDefecto(hoy()), variable: esVariable(v) } });
+    repintaHoja(hojaGasto(grupoActual(), F));
+    $('#f-importe-in')?.focus({ preventScroll: true });
+  },
+  'fijo-apunta': (v) => {
+    const r = grupoActual().repetidos?.find((x) => x.id === v);
+    const fecha = r && A.pendienteDe(r);
+    if (!fecha) return;
+    acciones.nuevo();
+    Object.assign(F, { concepto: r.concepto, pagador: r.pagador, participantes: [...r.participantes], categoria: r.categoria, pendiente: { regla: r.id, fecha } });
+    repintaHoja(hojaGasto(grupoActual(), F));
+    $('#f-importe-in')?.focus({ preventScroll: true });
+  },
+  fijo: (v) => {
+    const g = grupoActual();
+    const r = g.repetidos?.find((x) => x.id === v);
+    if (!r) return;
+    R = { id: r.id, concepto: r.concepto, cada: r.cada, unidad: r.unidad, dia: r.dia, variable: r.variable, importe: r.importe ? aTeclado(r.importe) : '', pagador: r.pagador };
+    abreHoja(hojaFijo(g, R));
+  },
+  'fijo-guardar': () => {
+    leeFijo();
+    const importe = R.variable ? 0 : aCentimos(R.importe);
+    if (!R.variable && !importe) return aviso(txt('Pon un importe'));
+    const { id, cada, unidad, dia, variable, pagador } = R;
+    cambia(txt('Gasto fijo cambiado'), () => A.cambiaRepetido(V.gid, id, { cada, unidad, dia, variable, pagador, ...(variable ? {} : { importe }) }));
+  },
+  'fijo-quitar': () => cambia(txt('Ya no se repite'), () => A.quitaRepetido(V.gid, R.id)),
+  // Gráficas: el desglose de una categoría (SPEC 3.8).
+  categoria: (v) => {
+    const g = grupoActual();
+    abreHoja(hojaCategoria(g, A.cuentas(g), v));
+  },
+  detalle: (v) => {
+    const g = grupoActual();
+    const x = g.gastos.find((y) => y.id === v);
+    abreHoja(hojaDetalle(g, A.cuentas(g), x));
+    if (x.ticket) pintaMiniatura(x);
+  },
+  // Eliminar pide una segunda comprobación; después sigue pudiéndose deshacer.
+  eliminar: (v) => {
+    const g = grupoActual();
+    muestraHoja(hojaEliminar(g, g.gastos.find((x) => x.id === v)));
+  },
+  'eliminar-si': (v) => cambia(txt('Gasto eliminado'), () => A.eliminaGasto(V.gid, v)),
+  restaurar: (v) => cambia(txt('Gasto restaurado'), () => A.restauraGasto(V.gid, v)),
+
+  // Revisiones (SPEC 3.6): una edición se aprueba o se vuelve a como estaba; las peticiones antiguas se aceptan o se dejan.
+  aprobar: (v) => {
+    if (!puedeRevisar(v)) return aviso(txt('La tiene que revisar otra persona'));
+    U.anota('revision', '', 'aprobar');
+    cambia(txt('Edición aprobada'), () => A.apruebaEdicion(V.gid, v), { cerrar: false });
+  },
+  'como-estaba': (v) => {
+    if (!puedeRevisar(v)) return aviso(txt('La tiene que revisar otra persona'));
+    U.anota('revision', '', 'como-estaba');
+    cambia(txt('Ha vuelto a como estaba'), () => A.deshaceEdicion(V.gid, v), { cerrar: false });
+  },
+  aceptar: (v) => {
+    const x = grupoActual().gastos.find((y) => y.id === v);
+    if (x?.revision?.autor === grupoActual().yo) return aviso(txt('La tiene que aceptar otra persona'));
+    const iguales = x && A.propuesta(x).sinFijos; // los importes a mano ya no caben (SPEC 5, 2c)
+    cambia(iguales ? txt('Cambio aplicado. Ahora se reparte a partes iguales') : txt('Cambio aplicado'), () => A.aceptaCambio(V.gid, v));
+  },
+  dejar: (v) => {
+    const mia = grupoActual().gastos.find((y) => y.id === v)?.revision?.autor === grupoActual().yo;
+    cambia(mia ? txt('Petición retirada') : txt('Revisión cerrada'), () => A.cierraRevision(V.gid, v));
+  },
+
+  // Común
+  cerrar: () => !panelFijo() && cierraPanel(),
+  deshacer: () => {
+    if (!fotoDeshacer) return;
+    if (typeof fotoDeshacer === 'function') {
+      fotoDeshacer();
+      return aviso(txt('Deshecho'));
+    }
+    U.anota('deshacer');
+    A.restaura(fotoDeshacer);
+    refresca(false);
+    aviso(txt('Deshecho'));
+  },
+};
+
+// Repartir el ticket por líneas (SPEC 3.30).
+const lineasTicket = ticketPorLineas({
+  gasto: () => F, grupo: grupoActual, hoja, leeGasto, aviso,
+  pintaGasto: () => (hoja.innerHTML = hojaGasto(grupoActual(), F)),
+  quitaAviso: () => avisoEl.classList.remove('ver'),
+  quieto: () => sinMovimiento.matches,
+});
+Object.assign(acciones, lineasTicket.acciones);
+
+/** Una edición en revisión la revisa cualquiera menos quien la hizo (SPEC 3.6). */
+function puedeRevisar(id) {
+  const g = grupoActual();
+  const r = g?.gastos.find((y) => y.id === id)?.revision;
+  return r?.tipo === 'edicion' && r.autor !== g.yo;
+}
+
+// ---------- Eventos ----------
+
+let gesto = null;
+let reciénDeslizado = false;
+
+document.addEventListener('click', (ev) => {
+  if (reciénDeslizado || performance.now() - reciénArrastrado < 400) return;
+  if (cierraSinAbrir) return void (cierraSinAbrir = false);
+  const b = ev.target.closest?.('[data-a]');
+  if (!b || !acciones[b.dataset.a]) return;
+  haptico();
+  acciones[b.dataset.a](b.dataset.v);
+});
+
+// La barra inferior encoge al bajar por la pantalla y vuelve al subir o al llegar arriba (DESIGN_SYSTEM, Nav).
+// El scroll no burbujea: se escucha en captura. Un margen evita que baile con movimientos mínimos.
+let ultimoScroll = 0;
+document.addEventListener('scroll', (ev) => {
+  const sc = ev.target;
+  if (!sc.classList?.contains('con-nav')) return;
+  const y = sc.scrollTop, d = y - ultimoScroll;
+  if (Math.abs(d) < 6 && y > 24) return;
+  ultimoScroll = y;
+  const alFinal = y + sc.clientHeight >= sc.scrollHeight - 2; // el rebote del final no cuenta como subir
+  if (y <= 24 || (d < 0 && !alFinal)) app.classList.remove('nav-compacta');
+  else if (d > 0) app.classList.add('nav-compacta');
+}, { capture: true, passive: true });
+
+/** La foto de perfil elegida en Ajustes (SPEC 3.24): se recorta, se sube y se pone en todos los grupos. */
+async function eligeFotoPerfil(archivo) {
+  const perfil = AV;
+  if (!perfil) return;
+  perfil.subiendo = true;
+  pintaAvatar();
+  try {
+    await P.ponFoto(archivo);
+    perfil.foto = P.miFoto();
+    aviso(txt('Foto puesta en todos tus Trikis'));
+  } catch (e) {
+    aviso(e?.alLeer ? txt('No se ha podido leer la foto') : txt('No se ha podido subir la foto. Prueba otra vez'));
+  } finally {
+    perfil.subiendo = false;
+    if (AV === perfil && AV.donde === 'ajustes' && app.classList.contains('hoja')) pintaAvatar();
+    else refresca(false);
+  }
+}
+
+// Foto de perfil elegida en el selector del móvil (SPEC 3.24).
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'aj-foto-in') return;
+  const archivo = ev.target.files?.[0];
+  ev.target.value = '';
+  if (archivo) eligeFotoPerfil(archivo);
+});
+
+// Desplegables de los gastos que se repiten (grupos Casa).
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (!(el instanceof HTMLSelectElement)) return;
+  const v = el.parentElement?.querySelector('.dd-v');
+  if (v) v.textContent = el.selectedOptions[0]?.textContent ?? '';
+  if (el.id.startsWith('f-rep-') && F?.rep) {
+    cambiaCada(F.rep, 'f-rep', el);
+    pintaRepite();
+    $(`#${el.id}`)?.focus({ preventScroll: true });
+  } else if (el.id.startsWith('fj-') && R) {
+    leeFijo();
+    cambiaCada(R, 'fj', el);
+    const sc = hoja.scrollTop;
+    repintaHoja(hojaFijo(grupoActual(), R));
+    hoja.scrollTop = sc;
+  }
+});
+
+// CSV de Splitwise elegido para traer un grupo.
+document.addEventListener('change', async (ev) => {
+  if (ev.target.id !== 'imp-csv') return;
+  const archivo = ev.target.files?.[0];
+  ev.target.value = '';
+  if (!archivo) return;
+  if (archivo.size > 5_000_000) return pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('Ese fichero es demasiado grande') });
+  try {
+    muestraBorrador(deSplitwise(await archivo.text(), nombreDeFichero(archivo.name)));
+  } catch {
+    pintaImportar({ paso: 'elige', tricount: hayTricount(), error: txt('Ese fichero no parece un CSV de Splitwise. Expórtalo desde el grupo, en Splitwise.') });
+  }
+});
+
+// Foto del ticket elegida en el selector del móvil (SPEC 3.3).
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'f-ticket-in') return;
+  const archivo = ev.target.files?.[0];
+  ev.target.value = '';
+  if (archivo) eligeTicket(archivo);
+});
+
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'q') {
+    if (!V.q && ev.target.value) U.anota('busca'); // una vez por búsqueda, no por letra
+    V.q = ev.target.value;
+    const g = grupoActual();
+    $('#lista').innerHTML = listaGastos(g, A.cuentas(g), V);
+  } else if (ev.target.id === 'ng-nombre' && G) {
+    leeGrupoNuevo();
+    $('#ng-cara').innerHTML = caraGrupo(G);
+    quitaFalta(ev.target);
+  } else if (ev.target.id === 'ng-yo' && G) {
+    leeGrupoNuevo();
+    $('#ng-cara-yo').innerHTML = caraTuya(G, AV);
+    quitaFalta(ev.target);
+  } else if (ev.target.id === 'ng-persona') {
+    const vacio = !ev.target.value.trim();
+    $('#ng-anade').hidden = vacio;
+    $('#ng-cierra').hidden = !vacio;
+  } else if (ev.target.id === 'gm-q' && (G ?? ED)) {
+    const L = G ?? ED;
+    L.qMonG = ev.target.value;
+    const l = $('#gm-lista');
+    if (l) l.innerHTML = chipsMonedaGrupo(L);
+  } else if (ev.target.id === 'lg-pais' && (G ?? ED)) {
+    // Al escribir se busca otro país: el elegido y su ciudad dejan de valer hasta tocar uno de la lista.
+    Object.assign(G ?? ED, { pais: '', ciudad: '', qPais: ev.target.value });
+    $('#lg-resto').innerHTML = restoLugar(G ?? ED, misPaises());
+  } else if (ev.target.id === 'lg-ciudad' && (G ?? ED)) {
+    (G ?? ED).ciudad = ev.target.value;
+    $('#lg-ciudades').innerHTML = chipsCiudades(G ?? ED);
+  } else if (ev.target.id === 'f-concepto') {
+    F.concepto = ev.target.value;
+    if (F.categoria === 'ia') $('#f-cat').outerHTML = botonCategoria(grupoActual(), F);
+  } else if (ev.target.id === 'f-importe-in' && F) {
+    escribeImporte(ev.target);
+  } else if (ev.target.id === 'f-qmon' && F) {
+    F.qMon = ev.target.value;
+    const l = $('#f-monedas .mon-lista');
+    if (l) l.innerHTML = filasMonedas(grupoActual(), F);
+  } else if (ev.target.id === 'aj-qmon') {
+    const l = $('#aj-monedas .mon-lista');
+    if (l) l.innerHTML = listaTuMoneda(ev.target.value);
+  } else if (ev.target.id === 'f-cambio-in' && F) {
+    F.cambio = leeCambio(ev.target.value);
+    F.fechaCambio = 'mano';
+    pintaTrasImporte();
+  } else if (ev.target.dataset.fijo && F) {
+    F.fijos[ev.target.dataset.fijo] = ev.target.value;
+    pintaCuadre();
+    lineasTicket.pintaFila();
+  }
+});
+
+const AL_PULSAR_INTRO = { 'tk-u': 'tk-vale', 'tk-n': 'tk-vale', 'tk-c': 'tk-vale', 'f-cat-nueva': 'fcat-anade', 'f-importe-in': 'a-concepto', 'f-cambio-in': 'a-concepto', 'f-concepto': 'guardar', 'ng-persona': 'anadir-persona', 'ng-nombre': 'ng-siguiente', 'eg-nombre': 'guardar-grupo', 'un-enlace': 'entrar-enlace', 'q-nombre': 'soy-nuevo', 'ac-correo': 'entrar-correo', 'ac-clave': 'entrar-correo', 'aj-nombre': 'aj-nombre', 'aj-clave': 'cambiar-clave' };
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && visorAbierto()) return cierraVisor();
+  if (ev.key === 'Escape' && GU) return cierraGuia();
+  if (ev.key === 'Escape' && document.querySelector('#menu-mas')) return pintaMenuMas(false);
+  if (ev.key === 'Escape' && F?.menuMon) return void ((F.menuMon = false), pintaMenuMoneda());
+  if (ev.key === 'Escape' && app.classList.contains('hoja')) return cierraPanel();
+  if (ev.key !== 'Enter' || ev.isComposing) return;
+  if (ev.target.id === 'q') return ev.target.blur();
+  const accion = AL_PULSAR_INTRO[ev.target.id];
+  if (accion) {
+    ev.preventDefault();
+    acciones[accion]();
+  }
+});
+
+// Deslizar una fila de gasto: a la izquierda elimina, a la derecha edita.
+// Deslizar una tarjeta de grupo en Inicio: solo a la izquierda, archiva o desarchiva (SPEC 3.1).
+document.addEventListener('pointerdown', (ev) => {
+  // El menú del + de Inicio se cierra al tocar fuera de él (SPEC 3.1).
+  if (document.querySelector('#menu-mas') && !ev.target.closest('#mas')) pintaMenuMas(false);
+  // El menú de monedas se cierra al tocar fuera de él (SPEC 3.26).
+  if (F?.menuMon && !ev.target.closest('#f-menu-mon, .chip-mon')) {
+    F.menuMon = false;
+    pintaMenuMoneda();
+  }
+  // Una tarjeta archivada que estaba apartada se cierra al tocar en cualquier sitio que no sean sus botones.
+  const abierta = document.querySelector('.tarjeta.abierta');
+  cierraSinAbrir = false;
+  if (abierta && !ev.target.closest('.botones-tarjeta')) {
+    cierraTarjeta(abierta);
+    if (abierta.contains(ev.target)) return void (cierraSinAbrir = true); // tocarla la cierra, no abre el grupo
+  }
+  // Con el editor de una línea del ticket abierto, tocar fuera lo cierra (SPEC 3.30).
+  if (lineasTicket.abierto() && hoja.contains(ev.target)) lineasTicket.tocaFuera(ev.target);
+  const fila = ev.target.closest('.sw .row, .tarjeta.desliza > .grupo, .tk-sw > .tk-fi');
+  if (fila) gesto = { fila, grupo: fila.classList.contains('grupo'), linea: fila.classList.contains('tk-fi'), x: ev.clientX, y: ev.clientY, dx: 0, activo: false };
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!gesto) return;
+  // Las tarjetas de grupo solo van a la izquierda; las líneas del ticket, solo a la derecha (SPEC 3.1 y 3.30).
+  const dx = gesto.grupo ? Math.min(ev.clientX - gesto.x, 0) : gesto.linea ? Math.max(ev.clientX - gesto.x, 0) : ev.clientX - gesto.x;
+  const dy = ev.clientY - gesto.y;
+  if (!gesto.activo) {
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      gesto.activo = true;
+      gesto.fila.parentElement.classList.add('mueve');
+    }
+    else {
+      if (Math.abs(dy) > 10) gesto = null;
+      return;
+    }
+  }
+  // Sigue al dedo; pasado el tope cede cada vez menos, como una goma.
+  const lejos = Math.abs(dx);
+  const exceso = lejos - TOPE_GESTO;
+  gesto.dx = Math.sign(dx) * (exceso > 0 ? TOPE_GESTO + (exceso * 0.55 * TOPE_GESTO) / (TOPE_GESTO + 0.55 * exceso) : lejos);
+  gesto.fila.style.transition = 'none';
+  gesto.fila.style.transform = `translateX(${gesto.dx}px)`;
+  const listo = lejos > UMBRAL_GESTO;
+  if (listo !== gesto.listo) {
+    gesto.listo = listo;
+    gesto.fila.parentElement.classList.toggle('listo', listo);
+    if (listo) haptico();
+  }
+});
+const esTarjetaGrupo = (fila) => fila.classList.contains('grupo');
+let cierraSinAbrir = false;
+/** Devuelve a su sitio una tarjeta archivada que se había quedado apartada enseñando sus botones. */
+function cierraTarjeta(tarjeta) {
+  const fila = tarjeta.querySelector('.grupo');
+  tarjeta.classList.remove('abierta');
+  fila.style.transition = 'transform var(--t-swipe) var(--ease-out)';
+  fila.style.transform = '';
+  fila.addEventListener('transitionend', () => tarjeta.classList.remove('mueve'), { once: true });
+}
+function sueltaGesto() {
+  if (!gesto) return;
+  const { fila, dx, activo } = gesto;
+  gesto = null;
+  if (!activo) return;
+  reciénDeslizado = true;
+  setTimeout(() => (reciénDeslizado = false), 60);
+  fila.style.transition = 'transform var(--t-swipe) var(--ease-out)';
+  fila.style.transform = '';
+  fila.parentElement.classList.remove('listo');
+  if (esTarjetaGrupo(fila) || fila.classList.contains('tk-fi')) fila.addEventListener('transitionend', () => fila.parentElement?.classList.remove('mueve'), { once: true });
+  if (Math.abs(dx) <= UMBRAL_GESTO) return;
+  if (esTarjetaGrupo(fila)) {
+    if (!A.ajuste('archivarHecho')) A.ponAjuste('archivarHecho', true);
+    if (!fila.classList.contains('archivado')) return acciones['archivar-inicio'](fila.dataset.v);
+    // Archivada: se queda apartada lo justo para enseñar sus botones (SPEC 3.1).
+    const tarjeta = fila.parentElement;
+    tarjeta.classList.add('abierta', 'mueve');
+    fila.style.transform = `translateX(-${asoma(tarjeta.querySelector('.hint'))})`;
+    return;
+  }
+  if (fila.classList.contains('tk-fi')) return acciones['tk-fuera'](fila.dataset.v); // línea del ticket: ya pagada aparte, o vuelve
+  if (!A.ajuste('gestoVisto')) A.ponAjuste('gestoVisto', true);
+  U.anota('desliza', '', dx < 0 ? 'eliminar' : 'editar');
+  acciones[dx < 0 ? 'eliminar' : 'editar'](fila.dataset.v);
+}
+document.addEventListener('pointerup', sueltaGesto);
+document.addEventListener('pointercancel', sueltaGesto);
+
+// ---------- Arranque ----------
+
+// Parámetros de prueba: ?demo=1 carga el grupo de ejemplo, ?demo=invitado lo abre como quien llega
+// por enlace, ?reiniciar=1 borra todo. ?g=<código> es el enlace de invitación.
+const parametros = new URLSearchParams(location.search);
+// Borrar todo solo funciona en local: un enlace publicado no puede vaciar los datos de nadie.
+const enLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+if (enLocal && parametros.has('reiniciar')) A.borraTodo();
+const demo = parametros.has('demo') ? A.cargaDemo({ invitado: parametros.get('demo') === 'invitado' }) : null;
+// Quien tenía el ejemplo antiguo (Lisboa) pasa al nuevo (India): son datos inventados, no se pierde nada.
+if (!demo && A.grupos().some((g) => g.id === 'demo-lisboa')) A.cargaDemo();
+const codigo = parametros.get('g');
+// Estadísticas de uso anónimas (SPEC 3.17): sin quién ni grupo, y nada guardado en el dispositivo.
+// No cuentan el grupo de ejemplo ni la app en local (salvo ?uso=1, para probarlo).
+const cuentaEnLocal = enLocal && parametros.has('uso');
+U.configura({
+  envia: (lote) => N.cuentaUso(lote, VERSION),
+  puede: () => N.activa && A.ajuste('uso') !== false && (!enLocal || cuentaEnLocal) && !enEjemplo(),
+});
+U.anota('abre', '', instalada() ? 'instalada' : 'navegador');
+document.addEventListener('visibilitychange', () => (document.hidden ? U.pausa() : U.sigue()));
+addEventListener('pagehide', () => U.pausa());
+setInterval(U.vacia, 30_000);
+// Cada error se cuenta con su tipo (una palabra de una lista fija, nunca el mensaje) y la pantalla en la que pasó.
+const anotaError = (e) => {
+  let donde = '';
+  try {
+    donde = pantallaUso();
+  } catch {
+    // si falla al saber la pantalla, se cuenta sin ella
+  }
+  U.anota('error', donde, tipoError(e));
+};
+addEventListener('error', (ev) => anotaError(ev.error ?? ev.message));
+addEventListener('unhandledrejection', (ev) => anotaError(ev.reason));
+// Al volver de Google o de un enlace de correo, la sesión llega en la dirección: no se limpia hasta que la nube la ha leído.
+const vuelveDeCuenta = /access_token=|error_description=|[?&#]code=/.test(location.href);
+if (!vuelveDeCuenta) history.replaceState({ ...V }, '', location.pathname);
+// Primera vez en el dispositivo (SPEC 7): bienvenida con Google, correo o invitado. No a quien ya tiene grupos ni en las pruebas.
+const primeraVez = !A.ajuste('accesoVisto') && !demo && !vuelveDeCuenta && !A.grupos().some((g) => !A.esEjemplo(g));
+if (primeraVez) {
+  C = { modo: 'entrar', correo: '', primera: true, despues: codigo };
+  V.vista = 'acceso';
+}
+// Animación de entrada (SPEC 3.13): completa la primera vez en este dispositivo, corta las demás.
+const entrada = intro(document.getElementById('intro'), { completa: !A.ajuste('introVista') });
+A.ponAjuste('introVista', true);
+refresca(true);
+if (primeraVez) history.replaceState({ ...V }, '');
+else if (codigo) abreCodigo(codigo);
+else if (demo) abreGrupo(demo);
+else if (parametros.get('abre')) abreAviso(parametros.get('abre'));
+// Avisos: el globo se quita al abrir la app; si el permiso se retiró desde el sistema, se apagan.
+Av.limpiaGlobo();
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && Av.limpiaGlobo());
+Av.alTocarAviso(abreAviso);
+// App de iPhone que se actualiza sola (SPEC 3.33): le recuerda lo elegido en Ajustes (por defecto, sí).
+if (hayActualizaciones()) ponActualizaciones(A.ajuste('actualiza') !== false);
+// Toque en un widget de iPhone (SPEC 3.23): 'grupo' abre el grupo, 'saldos' su pestaña Saldos y 'gasto' Nuevo gasto en él.
+alAbrirDesdeWidget((gid, accion) => {
+  if (!A.grupo(gid)) return;
+  cierraHoja();
+  abreGrupo(gid, accion === 'saldos' ? 'saldos' : 'gastos');
+  if (accion === 'gasto' && V.vista === 'grupo' && V.gid === gid) acciones.nuevo();
+});
+if (A.ajuste('avisos') && Av.permiso() !== 'granted') A.ponAjuste('avisos', false);
+revisaArchivados();
+// Primera vez en el navegador de un móvil: guía de instalación. Con un enlace de invitación sale antes de entrar (opción A).
+if (parametros.has('guia') || (enMovil && !instalada() && !A.ajuste('guiaVista'))) entrada.then(() => abreGuia(codigo));
+// Al acabar la animación de entrada, la ayuda del gesto de archivar (si la guía no la tapa).
+entrada.then(() => { if (!GU) ensenaPistas(); });
+entrada.then(ofreceAvisosAlAbrir);
+
+// La nube: recupera la sesión, trae los grupos y avisa de los cambios de cuenta.
+A.conecta((evento) => {
+  const cuenta = N.usuario() && !N.usuario().anonimo;
+  // Otra sesión en este dispositivo: sus avisos pasan a la sesión nueva.
+  // Y si la app cambió de idioma, los avisos también (una vez al abrir; si falla, se reintenta la próxima).
+  if (A.ajuste('avisos') && (evento === 'SIGNED_IN' || (evento === 'INITIAL_SESSION' && N.usuario() && Av.idiomaPendiente()))) Av.actualiza(A.ajuste('formatoAvisos') ?? 'completa');
+  if (evento === 'PASSWORD_RECOVERY') {
+    AV = null;
+    ir({ vista: 'ajustes', desde: 'inicio' });
+    return aviso(txt('Escribe tu contraseña nueva y toca Cambiar'));
+  }
+  if (cuenta && !A.ajuste('accesoVisto')) A.ponAjuste('accesoVisto', true);
+  if (cuenta && V.vista === 'acceso' && C.primera) {
+    sigueTrasAcceso();
+    return aviso(txt('Has entrado. Tus grupos se guardan en tu cuenta'));
+  }
+  if (evento === 'SIGNED_IN' && cuenta && V.vista === 'acceso') {
+    atras();
+    return aviso(txt('Has entrado. Tus grupos se guardan en tu cuenta'));
+  }
+  aWidgets();
+  revisaArchivados();
+  if (!app.classList.contains('hoja')) refresca(false);
+}).finally(() => {
+  if (vuelveDeCuenta) history.replaceState({ ...V }, '', location.pathname);
+});
+
+// La app ha arrancado: el vigía de carga (vigia.js) ya no tiene que avisar.
+window.trikiArrancada = true;
+document.querySelector('.fallo-carga')?.remove();
+
+// Otra pestaña ha cambiado los datos: se repinta sin animación.
+A.suscribe(() => {
+  A.apuntaRepetidos();
+  aWidgets();
+  P.revisa(); // mi foto de perfil al día con la sesión y con lo puesto en otro móvil (SPEC 3.24)
+  revisaArchivados();
+  revisaEliminados();
+  if (!app.classList.contains('hoja')) refresca(false);
+});
