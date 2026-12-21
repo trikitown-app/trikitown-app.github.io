@@ -267,9 +267,9 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 #app.hoja #hoja { transform: none; visibility: visible; transition-delay: 0s; }
 /* Panel centrado (Nuevo grupo, SPEC 3.16): una tarjeta en mitad de la pantalla y lo de detrás, difuminado.
    Con el teclado abierto la app ocupa solo lo que se ve, así que la tarjeta queda centrada encima de él. */
-#app.centro #sombra { background: rgb(0 0 0 / var(--shade)); -webkit-backdrop-filter: blur(calc(var(--blur) / 2)); backdrop-filter: blur(calc(var(--blur) / 2)); }
-#app.centro.hoja #sombra { opacity: 1; }
-#app.centro #hoja {
+#app.hoja-centro #sombra { background: rgb(0 0 0 / var(--shade)); -webkit-backdrop-filter: blur(calc(var(--blur) / 2)); backdrop-filter: blur(calc(var(--blur) / 2)); }
+#app.hoja-centro.hoja #sombra { opacity: 1; }
+#app.hoja-centro #hoja {
   left: var(--pad-screen); right: var(--pad-screen); top: env(safe-area-inset-top); bottom: 0; margin: auto;
   height: -webkit-fit-content; height: fit-content; max-height: calc(100% - env(safe-area-inset-top) - 2 * var(--pad-screen));
   background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; /* opaca: el botón se queda fijo abajo y no debe notarse su fondo */
@@ -277,8 +277,8 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   transform: scale(.96); opacity: 0;
   transition: transform var(--t-sheet) var(--ease-drawer), opacity var(--t-tab) var(--ease-out), visibility 0s linear var(--t-sheet);
 }
-#app.centro.hoja #hoja { transform: none; opacity: 1; transition-delay: 0s; }
-#app.centro .grab { display: none; }
+#app.hoja-centro.hoja #hoja { transform: none; opacity: 1; transition-delay: 0s; }
+#app.hoja-centro .grab { display: none; }
 /* El asa ocupa una franja táctil entera: de ahí se arrastra el panel para cerrarlo. */
 .grab { height: 26px; margin: 0 calc(-1 * var(--pad-screen)) -12px; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; }
 .grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--glass-edge); }
@@ -1261,8 +1261,8 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
   .view.back { opacity: 0; }
   #app.hoja .view.on { border-radius: 0; }
   /* Paneles, aviso, guía y visor: solo fundido. */
-  #hoja, #app.centro #hoja { transform: none; opacity: 0; transition: opacity var(--t-sheet) var(--ease-out), visibility 0s linear var(--t-sheet); }
-  #app.hoja #hoja, #app.centro.hoja #hoja { opacity: 1; }
+  #hoja, #app.hoja-centro #hoja { transform: none; opacity: 0; transition: opacity var(--t-sheet) var(--ease-out), visibility 0s linear var(--t-sheet); }
+  #app.hoja #hoja, #app.hoja-centro.hoja #hoja { opacity: 1; }
   #aviso, #app.hoja #aviso:not(.ver) { transform: none; }
   #guia { transform: none; }
   .g-pista { transition: none; }

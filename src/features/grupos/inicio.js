@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.24';
-import { conSigno } from '../../domain/dinero.js?v=0.9.24';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.24';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.24';
-import { chipsLugarMoneda } from './lugar.js?v=0.9.24';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.24';
-import { txt } from '../../lib/idioma.js?v=0.9.24';
+import * as A from '../../lib/almacen.js?v=0.9.25';
+import { conSigno } from '../../domain/dinero.js?v=0.9.25';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.25';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.25';
+import { chipsLugarMoneda } from './lugar.js?v=0.9.25';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.25';
+import { txt } from '../../lib/idioma.js?v=0.9.25';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -52,8 +52,8 @@ export function cuerpoInicio(vista) {
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
     ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver un grupo de ejemplo')}</button>`}
-    <div class="mas-hueco" aria-hidden="true"></div>
-    ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}`;
+    ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}
+    <div class="mas-hueco" aria-hidden="true"></div>`; // al final de todo, también de los archivados: el + no tapa sus botones
 }
 
 /** El + de Inicio, en la lista y en el mapa (SPEC 3.1): abre un menú corto con «Nuevo Triki» y «Unirme con enlace». */
