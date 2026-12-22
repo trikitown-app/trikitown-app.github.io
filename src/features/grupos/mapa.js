@@ -1,19 +1,19 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.38';
-import * as A from '../../lib/almacen.js?v=0.9.38';
-import { formato } from '../../domain/dinero.js?v=0.9.38';
-import { porPais, piezasDe, cajaDePuntos, sitiosDelRecuerdo, paisTocado } from '../../domain/mapa.js?v=0.9.38';
-import { nombresPorZoom, cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.38';
-import { partesDe } from '../../domain/saldos.js?v=0.9.38';
-import { cambioEntre } from '../../domain/monedas.js?v=0.9.38';
-import { guardados, cambios } from '../../lib/cambio.js?v=0.9.38';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.38';
-import { preparaMundo, pintaMundo, pintaCaminos, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.38';
-import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, aLat, aY, RAD } from '../../ui/globo.js?v=0.9.38';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.38';
-import { txt } from '../../lib/idioma.js?v=0.9.38';
-import { mapaDeEjemplo } from './mapa-ejemplo.js?v=0.9.38';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.39';
+import * as A from '../../lib/almacen.js?v=0.9.39';
+import { formato } from '../../domain/dinero.js?v=0.9.39';
+import { porPais, piezasDe, cajaDePuntos, sitiosDelRecuerdo, paisTocado } from '../../domain/mapa.js?v=0.9.39';
+import { nombresPorZoom, cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.39';
+import { partesDe } from '../../domain/saldos.js?v=0.9.39';
+import { cambioEntre } from '../../domain/monedas.js?v=0.9.39';
+import { guardados, cambios } from '../../lib/cambio.js?v=0.9.39';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.39';
+import { preparaMundo, pintaMundo, pintaCaminos, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.39';
+import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, aLat, aY, RAD } from '../../ui/globo.js?v=0.9.39';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.39';
+import { txt } from '../../lib/idioma.js?v=0.9.39';
+import { mapaDeEjemplo } from './mapa-ejemplo.js?v=0.9.39';
 
 /** Las partes de cada país (islas, exclaves), leídas de su dibujo una sola vez. */
 const partes = new Map();
@@ -682,7 +682,7 @@ export function enciendeMapa(raiz, al) {
       if (!vivo()) return;
       cambiaDatos(aEjemplo);
       inicio?.classList.toggle('mapa-entero', enMapaEntero());
-      if (!aEjemplo && !A.grupos().some((g) => g.yo)) return al.aLista(); // sin Trikis no hay un «mío» al que volver (SPEC 3.38)
+      if (!aEjemplo && !A.grupos().some((g) => g.yo && !A.esEjemplo(g))) return al.aLista(); // sin Trikis no hay un «mío» al que volver (SPEC 3.38)
       seccion.outerHTML = pintaMapa();
       enciendeMapa(raiz, al);
     });

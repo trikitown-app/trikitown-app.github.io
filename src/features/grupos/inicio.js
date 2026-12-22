@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.38';
-import { conSigno } from '../../domain/dinero.js?v=0.9.38';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.38';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.38';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.38';
-import { pintaMapa, misPaises, enMapaDeEjemplo, enMapaEntero } from './mapa.js?v=0.9.38';
-import { txt } from '../../lib/idioma.js?v=0.9.38';
+import * as A from '../../lib/almacen.js?v=0.9.39';
+import { conSigno } from '../../domain/dinero.js?v=0.9.39';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.39';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.39';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.39';
+import { pintaMapa, misPaises, enMapaDeEjemplo, enMapaEntero } from './mapa.js?v=0.9.39';
+import { txt } from '../../lib/idioma.js?v=0.9.39';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -13,15 +13,16 @@ export function botonTema() {
   return `<button class="round tema-btn" data-a="tema" aria-label="${claro ? txt('Cambiar a modo oscuro') : txt('Cambiar a modo claro')}">${icono(claro ? I.luna : I.sol)}</button>`;
 }
 
-/** Etiqueta pequeña junto al nombre del grupo: "Ejemplo" o "Saldado". */
-export const etiquetas = (g) => `${A.esEjemplo(g) ? `<span class="etiqueta">${txt('Ejemplo')}</span>` : ''}${A.esCasa(g) ? `<span class="etiqueta">${txt('Casa')}</span>` : ''}${A.archivado(g) ? `<span class="etiqueta saldado">${txt('Saldado')}</span>` : ''}`;
+const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
+/** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
+export const etiquetas = (g) => A.esEjemplo(g) ? `<span class="etiqueta">${DE_EJEMPLO[A.modoDe(g)]}</span>` : `${A.esCasa(g) ? `<span class="etiqueta">${txt('Casa')}</span>` : ''}${A.archivado(g) ? `<span class="etiqueta saldado">${txt('Saldado')}</span>` : ''}`;
 
 function tarjeta(g, i) {
   const k = A.cuentas(g);
   const s = g.yo ? k.saldo[g.yo] ?? 0 : 0;
   const archivado = A.archivado(g);
   // El ejemplo se quita desde aquí con la X de la esquina (SPEC 3.1); un botón no puede ir dentro de otro, por eso la caja.
-  const quita = A.esEjemplo(g) ? `<button class="quita-ej" data-a="quitar-ejemplo-inicio" data-v="${g.id}" aria-label="${txt('Quitar el grupo de ejemplo')}"><span>${icono(I.quitar)}</span></button>` : '';
+  const quita = A.esEjemplo(g) ? `<button class="quita-ej" data-a="quitar-ejemplo-inicio" data-v="${g.id}" aria-label="${txt('Quitar el ejemplo {nombre}', { nombre: esc(g.nombre) })}"><span>${icono(I.quitar)}</span></button>` : '';
   // Deslizar a la izquierda archiva (SPEC 3.1); el texto de debajo se ve al apartar la tarjeta.
   // Una archivada se queda apartada y enseña botones: desarchivar y, con confirmación, salir o eliminar (SPEC 3.19).
   const fuera = A.esEjemplo(g) ? '' : `<button class="acc peligro" data-a="fuera-inicio" data-v="${g.id}">${A.soyCreador(g) ? txt('Eliminar') : txt('Salir')}</button>`;
@@ -30,7 +31,7 @@ function tarjeta(g, i) {
     : `<span class="hint hr" aria-hidden="true">${txt('Archivar')}</span>`;
   return `<div class="tarjeta desliza">${detras}<button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
       ${letraGrupo(g, i)}
-      <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}</span></span>
+      <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${A.esEjemplo(g) ? '' : `${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}`}</span></span>
       <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s, A.monedaDe(g))}</span><span class="mut">${archivado ? txt('archivado') : g.yo ? (s ? txt('tu saldo') : txt('en paz')) : txt('sin entrar')}</span></span>
     </button>${quita}</div>`;
 }
@@ -48,17 +49,21 @@ export function cuerpoInicio(vista) {
   if (vista === 'mapa') return pintaMapa();
   const gs = A.grupos();
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
-  const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
-  const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
-  return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
-    ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver un grupo de ejemplo')}</button>
-    <button class="enlace ver-mapa-ej" data-a="mapa-ejemplo">${txt('Ver un mapa de ejemplo')}</button>`}
-    ${gs.length === 1 && A.esEjemplo(gs[0]) ? soloEjemplo() : ''}
+  const enLista = gs.map((g, i) => [g, i]);
+  const activos = enLista.filter(([g]) => !A.archivado(g));
+  const tarjetas = activos.map(([g, i]) => tarjeta(g, i));
+  // Los ejemplos archivados van detrás de los Trikis de verdad (SPEC 3.41).
+  const archivados = enLista.filter(([g]) => A.archivado(g)).sort(([a], [b]) => A.esEjemplo(a) - A.esEjemplo(b)).map(([g, i]) => tarjeta(g, i));
+  const sinPropios = !gs.some((g) => !A.esEjemplo(g));
+  return `${tarjetas.join('') || `<p class="mut peq">${!sinPropios ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
+    ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver los ejemplos')}</button>`}
+    ${sinPropios && activos.length === 1 ? soloEjemplo() : ''}
+    ${sinPropios ? `<button class="enlace ver-mapa-ej" data-a="mapa-ejemplo">${txt('Ver un mapa de ejemplo')}</button>` : ''}
     ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}
     <div class="mas-hueco" aria-hidden="true"></div>`; // al final de todo, también de los archivados: el + no tapa sus botones
 }
 
-/** Con el Triki de ejemplo y nada más (SPEC 3.1): para qué sirve y cómo empezar el propio. */
+/** Con un Triki de ejemplo activo y nada más (SPEC 3.1): para qué sirve y cómo empezar el propio. */
 const soloEjemplo = () => `<div class="solo-ej"><h2>${txt('Este Triki es de ejemplo')}</h2>
     <p class="mut">${txt('Tócalo, cambia lo que quieras y, cuando te apetezca, crea el tuyo.')}</p>
     <button class="btn pri" data-a="nuevo-grupo">${txt('Nuevo Triki')}</button></div>`;
@@ -72,8 +77,8 @@ export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role=
   <button type="button" class="mm-fila" role="menuitem" data-a="importar"><span class="mm-marca" aria-hidden="true">${icono(I.abajo)}</span><span class="g">${txt('Traer de otra app')}</span></button>
   <button type="button" class="mm-fila" role="menuitem" data-a="unirme"><span class="mm-marca" aria-hidden="true">${icono(I.enlace)}</span><span class="g">${txt('Unirme con enlace')}</span></button></div>`;
 
-/** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo. */
-export const hayMapa = () => A.grupos().some((g) => g.yo);
+/** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo de verdad: los ejemplos no salen en el mapa. */
+export const hayMapa = () => A.grupos().some((g) => g.yo && !A.esEjemplo(g));
 
 /** @param {'lista'|'mapa'} [vista] */
 export function pintaInicio(vista = 'lista') {

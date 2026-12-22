@@ -1,7 +1,7 @@
 // Visor de la foto del ticket (SPEC 3.4): a pantalla completa, con zoom de dos dedos o doble toque.
 // Se cierra con la X, con Escape o deslizando hacia abajo sin zoom. Todo con transform, sin tocar el diseño.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.38';
-import { txt } from '../../lib/idioma.js?v=0.9.38';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.39';
+import { txt } from '../../lib/idioma.js?v=0.9.39';
 
 const visor = document.getElementById('visor');
 const ZOOM_MAX = 5;

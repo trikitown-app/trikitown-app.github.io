@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.38';
-import { monedaValida } from '../domain/monedas.js?v=0.9.38';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.38';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.38';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.39';
+import { monedaValida } from '../domain/monedas.js?v=0.9.39';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.39';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.39';
 export { propuesta };
 
 /**
@@ -16,18 +16,19 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.38';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.38';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.38';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.38';
-import * as N from './nube.js?v=0.9.38';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.38';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.38';
-import { grupoDemo } from './demo.js?v=0.9.38';
-import { hoy } from './fechas.js?v=0.9.38';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.38';
-import { txt } from './idioma.js?v=0.9.38';
-import { ISOS } from './lugares.js?v=0.9.38';
+import { fusiona } from '../domain/fusion.js?v=0.9.39';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.39';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.39';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.39';
+import * as N from './nube.js?v=0.9.39';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.39';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.39';
+import { grupoDemo } from './demo.js?v=0.9.39';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.39';
+import { hoy } from './fechas.js?v=0.9.39';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.39';
+import { txt } from './idioma.js?v=0.9.39';
+import { ISOS } from './lugares.js?v=0.9.39';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -393,10 +394,10 @@ export function recienEliminados() {
   return nombres;
 }
 
-/** El grupo de ejemplo (el viaje a la India): vive solo en este dispositivo y nunca se sube. */
+/** Un Triki de ejemplo (SPEC 3.41: el viaje a la India, el piso o el cumpleaños): vive solo en este dispositivo y nunca se sube. */
 export const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
-/** Dónde es un grupo, para el mapa (SPEC 3.21): { pais, ciudad? } o null. Un ejemplo cargado antes de que hubiera mapa sale en la India. */
-export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: 'Delhi' } : null);
+/** Dónde es un grupo, para el mapa (SPEC 3.21): { pais, ciudad? } o null. El viaje de ejemplo cargado antes de que hubiera mapa sale en la India. */
+export const lugarDe = (g) => g?.lugar ?? (g?.id === 'demo-india' ? { pais: 'IN', ciudad: 'Delhi' } : null);
 /** El modo del Triki (SPEC 3.37): 'viaje', 'plan' o 'casa'. Los de antes, sin tipo, son viajes. */
 export const modoDe = (g) => (g?.tipo === 'casa' || g?.tipo === 'plan' ? g.tipo : 'viaje');
 /** Destinos limpios y que existen: un código inventado que llegue de otro móvil no sale en el mapa ni en las listas. */
@@ -460,6 +461,7 @@ export function despiertaArchivados() {
   const vuelven = [];
   for (const [gid, hora] of Object.entries(a)) {
     const g = grupo(gid);
+    if (esEjemplo(g)) continue; // en un ejemplo no hay nadie más: sus gastos fijos se apuntan solos y no lo sacan de ahí
     if (g?.historial?.some((h) => h.hora > hora && h.autor !== g.yo && CAMBIOS_DE_GASTO.has(h.tipo))) {
       delete a[gid];
       vuelven.push(g.nombre);
@@ -520,7 +522,7 @@ export function archiva(gid, si) {
   guardaLocal();
 }
 
-/** Quita el grupo de ejemplo de este dispositivo. Solo el de ejemplo: los compartidos no se borran desde aquí. */
+/** Quita un Triki de ejemplo de este dispositivo. Solo los de ejemplo: los compartidos no se borran desde aquí. */
 export function quitaEjemplo(gid) {
   if (!esEjemplo(grupo(gid))) return;
   E.grupos = E.grupos.filter((g) => g.id !== gid);
@@ -619,15 +621,44 @@ export function renuevaEjemplo() {
   return true;
 }
 
-/** Carga (o recarga) el grupo de ejemplo. Con `invitado`, sin elegir todavía quién soy. */
+const EL_VIAJE = ['demo-india', 'demo-lisboa']; // el de Lisboa es el primer ejemplo que hubo
+function preparado(g) {
+  for (const x of g.gastos) x.catIA = categoriaPorReglas(x.concepto);
+  if (g.yo) ponFotoEn(g); // mi foto de perfil va dentro de los ejemplos (SPEC 3.24)
+  return g;
+}
+
+/** Carga (o recarga) el viaje de ejemplo, activo. Con `invitado`, sin elegir todavía quién soy. */
 export function cargaDemo({ invitado = false } = {}) {
   const g = grupoDemo();
-  for (const x of g.gastos) x.catIA = categoriaPorReglas(x.concepto);
   if (invitado) g.yo = null;
-  else ponFotoEn(g); // mi foto de perfil va dentro del grupo de ejemplo (SPEC 3.24)
-  E.grupos = [g, ...E.grupos.filter((x) => !esEjemplo(x))]; // también quita un ejemplo anterior (el de Lisboa)
+  E.grupos = [preparado(g), ...E.grupos.filter((x) => !EL_VIAJE.includes(x.id))];
   guarda();
   return g.id;
+}
+
+/**
+ * Carga los tres ejemplos, viaje, casa y plan, archivados (SPEC 3.41). Los que ya estuvieran se cambian por uno nuevo,
+ * salvo con `faltan`, que los deja como están.
+ */
+export function cargaEjemplos({ faltan = false } = {}) {
+  const nuevos = [grupoDemo(), grupoCasa(), grupoPlan()].filter((g) => !faltan || !grupo(g.id));
+  const ids = new Set(nuevos.map((g) => g.id));
+  E.grupos = [...E.grupos.filter((x) => !ids.has(x.id)), ...nuevos.map(preparado)];
+  const ahora = new Date().toISOString();
+  E.ajustes.archivados = { ...(E.ajustes.archivados ?? {}), ...Object.fromEntries([...ids].map((id) => [id, ahora])) };
+  guarda();
+}
+
+/**
+ * Los ejemplos de quien entra por primera vez: una sola vez por dispositivo, y solo si no trae ya Trikis en su cuenta.
+ * @param {string|null} [enlace] código del enlace con el que llega: ese Triki no cuenta como traído
+ */
+export function estrenaEjemplos(enlace = null) {
+  const trae = E.grupos.some((g) => !esEjemplo(g) && g.codigo !== enlace);
+  E.ajustes.ejemplos = trae ? 'no' : 'si';
+  if (trae) guarda(false);
+  else cargaEjemplos({ faltan: true });
 }
 
 /** Quien usa este dispositivo cambia su avatar en un grupo. Vacío vuelve a la inicial. */
@@ -1018,7 +1049,7 @@ export function apuntaPendiente(gid, rid, fecha, datos) {
 export function apuntaRepetidos(dia = hoy()) {
   let n = 0;
   for (const g of E.grupos) {
-    if (!esCasa(g) || !g.yo || esEjemplo(g)) continue;
+    if (!esCasa(g) || !g.yo) continue;
     let antes = n;
     for (const r of repetidos(g)) {
       if (r.variable || !g.miembros.some((m) => m.id === r.pagador)) continue;

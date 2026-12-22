@@ -1,14 +1,14 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.38';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.38';
-import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.38';
-import { usaCentimos } from '../../domain/monedas.js?v=0.9.38';
-import { leeFoto } from '../../lib/lector.js?v=0.9.38';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.38';
-import { abreVisor } from './visor.js?v=0.9.38';
-import { monedaPanel } from './hojas.js?v=0.9.38';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.38';
-import { txt } from '../../lib/idioma.js?v=0.9.38';
+import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.39';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.39';
+import { aTeclado, aCasilla, aCentimos } from '../../domain/dinero.js?v=0.9.39';
+import { usaCentimos } from '../../domain/monedas.js?v=0.9.39';
+import { leeFoto } from '../../lib/lector.js?v=0.9.39';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.39';
+import { abreVisor } from './visor.js?v=0.9.39';
+import { monedaPanel } from './hojas.js?v=0.9.39';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.39';
+import { txt } from '../../lib/idioma.js?v=0.9.39';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -297,7 +297,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       const varios = !!fijos && participantes.length > 1;
       Object.assign(F, {
         importe: aTeclado(importe), participantes, aMano: varios,
-        fijos: varios ? Object.fromEntries(Object.entries(fijos).map(([id, c]) => [id, aTeclado(c)])) : {},
+        fijos: varios ? Object.fromEntries(Object.entries(fijos).map(([id, c]) => [id, aCasilla(c)])) : {},
       });
       F.tk.puesto = { huella: huella(F), texto: resumenComun(r, monedaPanel(F)) };
       F.tk.sube = 0; // que se vea el importe puesto
