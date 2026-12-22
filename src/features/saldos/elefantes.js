@@ -1,8 +1,8 @@
 // Imágenes del elefante para recordar una deuda: fotos de la mascota (hechas sin importe) a las que se
 // les pinta encima la cantidad real. Van detrás de la tarjeta del importe en el carrusel de «Recordar».
 // Coordenadas sobre la foto de 1080 × 1080.
-import { formato } from '../../domain/dinero.js?v=0.9.39';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.39';
+import { formato } from '../../domain/dinero.js?v=0.9.40';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.40';
 
 const LADO = 1080;
 const C = { tx: '#FFFFFF', neg: '#FF6E6E', pos: '#5FD4A8', tinta: '#7A2418' };

@@ -1,9 +1,9 @@
 // Repartir un ticket por líneas (SPEC 3.30): de quién es cada línea, cuánto toca a cada persona y si la lectura es de fiar.
 // Puro: sin interfaz ni red. Importes en céntimos enteros. Las funciones que cambian algo lo hacen sobre el reparto que reciben.
-import { aCentimos } from './dinero.js?v=0.9.39';
-import { importeEscrito } from './importe.js?v=0.9.39';
-import { verificaTicket } from './ticket-lector.js?v=0.9.39';
-import { txt } from '../lib/idioma.js?v=0.9.39';
+import { aCentimos } from './dinero.js?v=0.9.40';
+import { importeEscrito } from './importe.js?v=0.9.40';
+import { verificaTicket } from './ticket-lector.js?v=0.9.40';
+import { txt } from '../lib/idioma.js?v=0.9.40';
 
 /**
  * @typedef {import('./ticket-lector.js').Lectura} Lectura

@@ -1130,12 +1130,11 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 @keyframes menu-mas { from { opacity: 0; transform: translateY(4px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .menu-mon.menu-mas { animation-name: menu-mon-suave; } }
 .mas-hueco { flex: none; height: var(--fab); } /* que la última tarjeta no quede debajo del + */
-/* Inicio con el Triki de ejemplo y nada más (SPEC 3.1), y el enlace al mapa de ejemplo sin ningún Triki (SPEC 3.38). */
+/* Inicio con el Triki de ejemplo y nada más (SPEC 3.1). */
 .solo-ej { margin: 56px 18px 0; text-align: center; }
 .solo-ej h2 { margin: 0 0 6px; font: 400 var(--fs-body)/1.2 var(--font-display); letter-spacing: var(--ls-body); }
 .solo-ej p { margin: 0 0 18px; font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.45; text-wrap: balance; }
 .solo-ej .btn { width: auto; padding: 0 28px; display: inline-flex; }
-.ver-mapa-ej { align-self: center; }
 
 /* «Por país» va recogido: el mapa ocupa la pantalla y la lista se despliega al tocar. */
 .mp-paises { padding: 0 var(--pad-screen); }

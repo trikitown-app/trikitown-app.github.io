@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.39';
-import { conSigno } from '../../domain/dinero.js?v=0.9.39';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.39';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.39';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.39';
-import { pintaMapa, misPaises, enMapaDeEjemplo, enMapaEntero } from './mapa.js?v=0.9.39';
-import { txt } from '../../lib/idioma.js?v=0.9.39';
+import * as A from '../../lib/almacen.js?v=0.9.40';
+import { conSigno } from '../../domain/dinero.js?v=0.9.40';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.40';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.40';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.40';
+import { pintaMapa, misPaises, enMapaEntero } from './mapa.js?v=0.9.40';
+import { txt } from '../../lib/idioma.js?v=0.9.40';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -36,7 +36,7 @@ function tarjeta(g, i) {
     </button>${quita}</div>`;
 }
 
-/** «Lista | Mapa» (SPEC 3.21): la lista de siempre o el mapa del mundo con los países donde hay Trikis. */
+/** «Lista | Mapa» (SPEC 3.21): la lista de siempre o el mapa del mundo con los países donde hay Trikis. Sale siempre, también sin Trikis (SPEC 3.1). */
 const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="${txt('Cómo ver tus Trikis')}"><i></i>
   <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}">${txt('Lista')}</button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}">${txt('Mapa')}</button></div>`;
 
@@ -58,7 +58,6 @@ export function cuerpoInicio(vista) {
   return `${tarjetas.join('') || `<p class="mut peq">${!sinPropios ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
     ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver los ejemplos')}</button>`}
     ${sinPropios && activos.length === 1 ? soloEjemplo() : ''}
-    ${sinPropios ? `<button class="enlace ver-mapa-ej" data-a="mapa-ejemplo">${txt('Ver un mapa de ejemplo')}</button>` : ''}
     ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}
     <div class="mas-hueco" aria-hidden="true"></div>`; // al final de todo, también de los archivados: el + no tapa sus botones
 }
@@ -77,18 +76,18 @@ export const menuMas = () => `<div class="menu-mon menu-mas" id="menu-mas" role=
   <button type="button" class="mm-fila" role="menuitem" data-a="importar"><span class="mm-marca" aria-hidden="true">${icono(I.abajo)}</span><span class="g">${txt('Traer de otra app')}</span></button>
   <button type="button" class="mm-fila" role="menuitem" data-a="unirme"><span class="mm-marca" aria-hidden="true">${icono(I.enlace)}</span><span class="g">${txt('Unirme con enlace')}</span></button></div>`;
 
-/** ¿Hay mapa que enseñar? Hace falta haber entrado en algún grupo de verdad: los ejemplos no salen en el mapa. */
-export const hayMapa = () => A.grupos().some((g) => g.yo && !A.esEjemplo(g));
+/** ¿He entrado ya en algún Triki de verdad? Los ejemplos no cuentan. */
+export const tengoTrikis = () => A.grupos().some((g) => g.yo && !A.esEjemplo(g));
 
 /** @param {'lista'|'mapa'} [vista] */
 export function pintaInicio(vista = 'lista') {
-  const mapa = vista === 'mapa' && (hayMapa() || enMapaDeEjemplo()); // sin Trikis, solo el de ejemplo (SPEC 3.38)
+  const mapa = vista === 'mapa';
   // El + (SPEC 3.1), en la lista y en el mapa, con grupos o sin ellos, va fuera de lo que se desplaza: el cuerpo se anima al entrar
   // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
   return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}${mapa && enMapaEntero() ? ' mapa-entero' : ''}">
     <div class="fila entre"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
-    <div class="fila entre titular"><h1 class="titulo">${txt('Tus Tri')}<span class="acc">kis</span></h1>${hayMapa() ? selectorVista(mapa) : ''}</div>
+    <div class="fila entre titular"><h1 class="titulo">${txt('Tus Tri')}<span class="acc">kis</span></h1>${selectorVista(mapa)}</div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
   </div>${botonMas()}`;
 }

@@ -1,10 +1,10 @@
 // Guía de instalación: la primera vez que se abre la app en el navegador de un móvil enseña a
 // ponerla en la pantalla de inicio (SPEC 3.10). En Android usa la ventana de instalar del sistema
 // si el navegador la ofrece; en iPhone solo se puede desde el menú Compartir de Safari.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.39';
-import { esApp } from '../../lib/plataforma.js?v=0.9.39';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.39';
-import { txt } from '../../lib/idioma.js?v=0.9.39';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.40';
+import { esApp } from '../../lib/plataforma.js?v=0.9.40';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.40';
+import { txt } from '../../lib/idioma.js?v=0.9.40';
 
 const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 export const esAndroid = /Android/.test(ua);

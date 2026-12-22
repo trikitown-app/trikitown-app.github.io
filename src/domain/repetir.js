@@ -3,7 +3,7 @@
 // y qué día: el del mes (1 a 31, o 0 = el último) o el de la semana (1 = lunes … 7 = domingo).
 // Los días se guardan como 'AAAA-MM-DD'. Cada gasto que sale de una regla tiene de id `<regla>-<fecha>`:
 // si dos móviles lo apuntan a la vez, al fusionar queda uno solo.
-import { txt } from '../lib/idioma.js?v=0.9.39';
+import { txt } from '../lib/idioma.js?v=0.9.40';
 
 /** Lo más que se puede elegir de cada unidad. */
 export const MAXIMOS = { d: 30, s: 4, m: 12 };

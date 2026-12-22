@@ -1,19 +1,19 @@
 // Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
 // El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.39';
-import * as A from '../../lib/almacen.js?v=0.9.39';
-import { formato } from '../../domain/dinero.js?v=0.9.39';
-import { porPais, piezasDe, cajaDePuntos, sitiosDelRecuerdo, paisTocado } from '../../domain/mapa.js?v=0.9.39';
-import { nombresPorZoom, cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.39';
-import { partesDe } from '../../domain/saldos.js?v=0.9.39';
-import { cambioEntre } from '../../domain/monedas.js?v=0.9.39';
-import { guardados, cambios } from '../../lib/cambio.js?v=0.9.39';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.39';
-import { preparaMundo, pintaMundo, pintaCaminos, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.39';
-import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, aLat, aY, RAD } from '../../ui/globo.js?v=0.9.39';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.39';
-import { txt } from '../../lib/idioma.js?v=0.9.39';
-import { mapaDeEjemplo } from './mapa-ejemplo.js?v=0.9.39';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.40';
+import * as A from '../../lib/almacen.js?v=0.9.40';
+import { formato } from '../../domain/dinero.js?v=0.9.40';
+import { porPais, piezasDe, cajaDePuntos, sitiosDelRecuerdo, paisTocado } from '../../domain/mapa.js?v=0.9.40';
+import { nombresPorZoom, cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.40';
+import { partesDe } from '../../domain/saldos.js?v=0.9.40';
+import { cambioEntre } from '../../domain/monedas.js?v=0.9.40';
+import { guardados, cambios } from '../../lib/cambio.js?v=0.9.40';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.40';
+import { preparaMundo, pintaMundo, pintaCaminos, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.40';
+import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, aLat, aY, RAD } from '../../ui/globo.js?v=0.9.40';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.40';
+import { txt } from '../../lib/idioma.js?v=0.9.40';
+import { mapaDeEjemplo } from './mapa-ejemplo.js?v=0.9.40';
 
 /** Las partes de cada país (islas, exclaves), leídas de su dibujo una sola vez. */
 const partes = new Map();
@@ -125,6 +125,7 @@ export function pintaMapa() {
       <span class="mp-cifra">${formato(v.gastado, miMoneda())}</span></button>`).join('');
   const verEjemplo = `<button class="enlace mp-ver-ejemplo" id="mp-ver-ejemplo">${txt('Ver un mapa de ejemplo')}</button>`;
   const porViaje = E.lista === 'viajes';
+  const conViajes = A.grupos().some((g) => g.yo && !A.esEjemplo(g) && A.esViaje(g)); // con el mapa vacío, qué toca hacer (SPEC 3.38)
   // El ejemplo se ve siempre a pantalla completa; el mío, al tocar su botón.
   return `<section id="mapa" class="${E.ejemplo ? 'de-ejemplo' : r.paises.length ? '' : 'vacio'}${enMapaEntero() ? ' entero' : ''}" aria-label="${E.ejemplo ? txt('Mapa de ejemplo') : txt('Mapa de tus Trikis')}">
     <div class="mp-caja">
@@ -148,7 +149,9 @@ export function pintaMapa() {
         ${sinCambio.length ? `<p class="mp-nota">${txt('{length} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.', { length: cuantos(sinCambio.length, 'Triki', 'Trikis') })}</p>` : ''}
         ${r.sinLugar.length ? `<p class="mp-nota">${txt('{length} sin lugar: {nombre}', { length: cuantos(r.sinLugar.length, 'Triki', 'Trikis'), nombre: esc(r.sinLugar.map(nombre).join(', ')) })}</p>` : ''}
         ${E.ejemplo ? '' : `<p class="mp-pie">${verEjemplo}</p>`}</div></div>`
-      : `<p class="mp-nota">${txt('Lleva un viaje a tu mapa y se iluminará aquí. Al cerrar el Triki, o en Saldos con «Llevar a mi mapa».')}</p>${verEjemplo}`}</div>
+      : `<p class="mp-nota">${conViajes
+        ? txt('Lleva un viaje a tu mapa y se iluminará aquí. Al cerrar el Triki, o en Saldos con «Llevar a mi mapa».')
+        : txt('Crea tu primer Triki de viaje y llévalo a tu mapa: aquí verás los países y lo que has gastado.')}</p>${verEjemplo}`}</div>
   </section>`;
 }
 
@@ -213,6 +216,7 @@ let mando = null; // lo que se le puede pedir desde fuera al mapa encendido
 
 /** ¿Ocupa el mapa toda la pantalla? El de ejemplo, siempre. */
 export const enMapaEntero = () => E.ejemplo || E.entero;
+export const enMapaDeEjemplo = () => E.ejemplo;
 /** Lleva el mapa a un viaje: su camino y sus nombres, encuadrados. */
 export const viajeEnMapa = (id) => mando?.vuelaViaje(id);
 
@@ -221,7 +225,7 @@ const tramo = (v, desde, hasta) => Math.min(1, Math.max(0, (v - desde) / (hasta 
 /**
  * Pone en marcha el mapa recién pintado: dibuja el mundo, coloca la cámara y escucha los gestos.
  * @param {HTMLElement} raiz la pantalla de Inicio
- * @param {{ abrePais: (iso: string) => void, avisa: (texto: string) => void, veEjemplo: () => void, aLista: () => void }} al qué hacer al tocar un país, al abrir el ejemplo y al dejar el ejemplo sin tener Trikis
+ * @param {{ abrePais: (iso: string) => void, avisa: (texto: string) => void, veEjemplo: () => void }} al qué hacer al tocar un país y al abrir el ejemplo
  */
 export function enciendeMapa(raiz, al) {
   const lienzo = raiz.querySelector('#mp-lienzo');
@@ -682,7 +686,6 @@ export function enciendeMapa(raiz, al) {
       if (!vivo()) return;
       cambiaDatos(aEjemplo);
       inicio?.classList.toggle('mapa-entero', enMapaEntero());
-      if (!aEjemplo && !A.grupos().some((g) => g.yo && !A.esEjemplo(g))) return al.aLista(); // sin Trikis no hay un «mío» al que volver (SPEC 3.38)
       seccion.outerHTML = pintaMapa();
       enciendeMapa(raiz, al);
     });
@@ -915,13 +918,6 @@ let tintes = null;
 function cambiaDatos(aEjemplo) {
   Object.assign(E, { ejemplo: aEjemplo, entra: true, encuadrado: false, auto: null, abierto: false, scroll: 0, vuelo: null, pintados: new Set(), entero: false, movido: false, lista: 'paises' });
 }
-/** Prepara el mapa de ejemplo desde fuera del mapa: sin ningún Triki, es la única forma de llegar a él (SPEC 3.38). */
-export async function ponMapaDeEjemplo() {
-  await cargaCiudades().catch(() => {});
-  cambiaDatos(true);
-}
-/** ¿Está puesto el mapa de ejemplo? */
-export const enMapaDeEjemplo = () => E.ejemplo;
 
 /** La próxima vez que se encienda el mapa, vuela a este viaje (SPEC 3.36). */
 export function vueloA(gid) {
