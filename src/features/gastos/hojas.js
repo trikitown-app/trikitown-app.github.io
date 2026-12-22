@@ -1,17 +1,18 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.27';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.27';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.27';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.27';
-import { formato, aCentimos, conMiles, monedaActiva, aDentro, vacio } from '../../domain/dinero.js?v=0.9.27';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.27';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.27';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.27';
-import { filaTicket } from './ticket.js?v=0.9.27';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.27';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.27';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.27';
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.35';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.35';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.35';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.35';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.35';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.35';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.35';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.35';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.35';
+import { filaTicket } from './ticket.js?v=0.9.35';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.35';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.35';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.35';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -45,7 +46,7 @@ export function fijosDe(F) {
   const f = {};
   if (!F.aMano || F.participantes.length < 2) return f;
   for (const id of F.participantes) {
-    const t = aDentro(F.fijos[id] ?? '').trim().replace('.', ',');
+    const t = importeEscrito(F.fijos[id]);
     if (/^\d{1,7}(,\d{0,2})?$/.test(t)) f[id] = aCentimos(t);
   }
   return f;
@@ -112,8 +113,8 @@ export function botonCategoria(g, F) {
   const { c, ia } = categoriaVista(g, F);
   const texto = ia ? `<b>${txt('Categoría automática')}</b>${c ? ` · ${esc(c.n)}` : ''}` : `${txt('Categoría:')} <b>${esc(c.n)}</b>`;
   const etiqueta = ia ? txt('Categoría automática{x}', { x: c ? `: ${c.n}` : '' }) : txt('Categoría: {n}', { n: c.n });
-  return `<button class="cat-pildora${F.cat ? ' on' : ''}${ia ? ' auto' : ''}" id="f-cat" data-a="fcatabre" aria-expanded="${F.cat}" aria-label="${esc(etiqueta)}" style="--c:var(${ia ? '--acc' : c.c})">
-    <span class="cat-ic">${icono(ia ? I.chispa : c.d)}</span><span class="g">${texto}</span><span class="flecha">${icono(I.abajo)}</span></button>`;
+  return `<button class="cat-pildora${F.cat ? ' on' : ''}${ia ? ' auto' : ''}" id="f-cat" data-a="fcatabre" aria-expanded="${F.cat}" aria-label="${esc(etiqueta)}" data-cat="${c ? esc(c.n) : ''}" style="--c:var(${c ? c.c : '--acc'})">
+    <span class="cat-ic">${icono(c ? c.d : I.chispa)}</span><span class="g">${texto}</span><span class="flecha">${icono(I.abajo)}</span></button>`;
 }
 
 /** Las opciones desplegadas: automática, las de siempre, las propias y "Escribir otra…" (o su campo). */
@@ -143,7 +144,7 @@ export function botonFoto(F) {
       ${F.subiendo ? '' : `<button class="foto-x" data-a="fticket-quita" aria-label="${txt('Quitar la foto del ticket')}">${icono(I.quitar)}</button>`}</div>`;
   }
   const lee = hayLector();
-  return `<label class="cat-btn foto-btn${lee ? ' lee' : ''}" id="f-ticket" style="--c:var(${lee ? '--acc' : '--mut'})" aria-label="${lee ? txt('Hacer foto al ticket para repartirlo por líneas') : txt('Añadir la foto del ticket')}">${icono(I.camara)}${lee ? `<i class="foto-chispa" aria-hidden="true">${icono(I.chispa)}</i>` : ''}
+  return `<label class="foto-btn foto-pon" id="f-ticket" style="--c:var(${lee ? '--acc' : '--mut'})" aria-label="${lee ? txt('Hacer foto al ticket para repartirlo por líneas') : txt('Añadir la foto del ticket')}"><span>${icono(I.camara)}${txt('Ticket')}</span>
     <input type="file" accept="image/*" id="f-ticket-in" class="oculto"></label>`;
 }
 
@@ -157,16 +158,15 @@ export function importeHtml(s, moneda = monedaActiva()) {
   return s ? `${esc(conMiles(s))}<span class="cursor" aria-hidden="true"></span> ${sim}` : `<span class="cursor" aria-hidden="true"></span><span class="vacio">${vacio(sim)}</span>`;
 }
 
-/** El botón de la moneda, arriba a la derecha de la tarjeta del importe: bandera y código (SPEC 3.26). */
+/** El botón de la moneda, bajo el importe: bandera y código (SPEC 3.26). */
 export function chipMoneda(F) {
   const m = monedaPanel(F);
   return `<button type="button" class="chip-mon${F.moneda ? ' on' : ''}" data-a="fmoneda" aria-haspopup="menu" aria-expanded="${!!F.menuMon}" aria-label="${txt('Moneda del gasto: {nombre}', { nombre: esc(nombreMoneda(m)) })}"><span class="bandera" aria-hidden="true">${banderaMoneda(m)}</span>${m}${icono(I.abajo)}</button>`;
 }
 
-/** Las monedas que se ven en un toque: la del grupo, la de su país y las últimas usadas en él; la elegida, siempre (SPEC 3.26). */
+/** Las monedas que se ven en un toque: la del grupo, las de los destinos del viaje y las últimas usadas en él; la elegida, siempre (SPEC 3.26 y 3.37). */
 export function monedasCortas(g, usadas, actual) {
-  const pais = A.lugarDe(g)?.pais;
-  const l = [...new Set([monedaActiva(), pais ? monedaDePais(pais) : null, ...(usadas ?? [])].filter(Boolean))].slice(0, 4);
+  const l = [...new Set([monedaActiva(), ...A.destinosDe(g).map(monedaDePais), ...(usadas ?? [])].filter(Boolean))].slice(0, 4);
   if (actual && !l.includes(actual)) l.splice(Math.min(l.length, 3), 1, actual);
   return l;
 }
@@ -227,36 +227,45 @@ function filaReparto(g, F, m, parte, auto) {
   if (F.aMano && dentro && F.participantes.length > 1) {
     return `<div class="row">${avatar(m, 28)}<span class="g t">${nombre}</span>
       <input class="inp" data-fijo="${m.id}" inputmode="decimal" autocomplete="off" maxlength="10" enterkeyhint="done" aria-label="${txt('Importe de {nombre} en {nombre2}', { nombre, nombre2: esc(nombreMoneda(monedaPanel(F))) })}" placeholder="${auto(m.id)}" value="${esc(F.fijos[m.id] ?? '')}">
-      <button class="chk-btn" data-a="fparte" data-v="${m.id}" aria-pressed="true" aria-label="${nombre} participa">${marca}</button></div>`;
+      <button class="chk-btn" data-a="fparte" data-v="${m.id}" aria-pressed="true" aria-label="${txt('{nombre} participa', { nombre })}">${marca}</button></div>`;
   }
   return `<button class="row" data-a="fparte" data-v="${m.id}" aria-pressed="${dentro}">${avatar(m, 28)}<span class="g t">${nombre}</span>
     <span class="imp${dentro ? '' : ' fuera'}" data-parte="${m.id}">${parte(m.id)}</span>${marca}</button>`;
 }
 
-/** @param {Formulario} F @param {string[]} [usadas] las monedas usadas hace poco en el grupo, en este dispositivo */
+/** La cifra del importe baja de tamaño por escalones para que uno largo quepa entero: 0, 1 o 2 (`data-largo`, app.css). */
+export const largoImporte = (s) => (s.length > 8 ? 2 : s.length > 6 ? 1 : 0);
+
+/** Quién paga, con caras: de seis en seis, y la elegida con su marca. */
+const caraPaga = (g, F, m) => {
+  const on = F.pagador === m.id;
+  return `<button class="cara${on ? ' on' : ''}" data-a="fpaga" data-v="${m.id}" aria-pressed="${on}"><span class="cara-av">${avatar(m, 46)}${on ? `<i>${icono(I.hecho)}</i>` : ''}</span><span class="cara-n">${esc(A.quien(g, m.id))}</span></button>`;
+};
+
+/**
+ * Nuevo gasto y Editar gasto: casi a pantalla completa, con Cancelar y Guardar fijos arriba (SPEC 3.3, 22/12/2026).
+ * @param {Formulario} F @param {string[]} [usadas] las monedas usadas hace poco en el grupo, en este dispositivo
+ */
 export function hojaGasto(g, F, usadas = []) {
-  const todos = entreTodos(g, F);
   const chip = (accion, v, on, texto, extra = '') => `<button class="chip ${extra} ${on ? 'on' : ''}" data-a="${accion}" data-v="${v}" aria-pressed="${on}">${texto}</button>`;
-  const pagan = g.miembros.map((m) => chip('fpaga', m.id, F.pagador === m.id, `${avatar(m, 28)}${esc(A.quien(g, m.id))}`, 't44 con-av')).join('');
   const parte = partesTexto(g, F);
   const auto = autoDe(g, F);
   const reparto = g.miembros.map((m) => filaReparto(g, F, m, parte, auto)).join('');
-  const categorias = F.cat ? opcionesCategoria(g, F, chip) : '';
-  // El importe se escribe en un campo invisible encima de la tarjeta: así sale el teclado numérico del móvil y se ve con el punto de los miles.
   const pendiente = F.pendiente ? g.repetidos?.find((r) => r.id === F.pendiente.regla) : null;
-  return `<div class="grab"></div><h1>${F.id ? txt('Editar gasto') : txt('Nuevo gasto')}</h1>
+  // El importe se escribe en un campo invisible encima de la cifra: así sale el teclado numérico del móvil y se ve con el punto de los miles.
+  return `<div class="grab"></div><div class="gasto">
+    <div class="gasto-barra"><button data-a="cerrar">${txt('Cancelar')}</button><h1>${F.id ? txt('Editar gasto') : txt('Nuevo gasto')}</h1><button class="si" data-a="guardar">${txt('Guardar')}</button></div>
     ${pendiente ? avisoPendiente(pendiente, F.pendiente.fecha) : ''}
-    <div class="importe-caja"><label class="importe"><span class="sec cab-importe">${txt('Importe')}</span>
-      <span class="big" id="f-importe" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
+    <div class="importe-caja"><label class="importe">
+      <span class="big" id="f-importe" data-largo="${largoImporte(F.importe)}" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
       <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="${txt('Importe en {nombre}', { nombre: esc(nombreMoneda(monedaPanel(F))) })}" value="${esc(F.importe)}"></label>${chipMoneda(F)}${menuMoneda(g, F, usadas)}</div>
     ${lineaCambio(F)}${listaMonedas(g, F)}
-    <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="${txt('Concepto')}" placeholder="${txt('¿En qué? Ej.: cena')}" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div><div id="f-lineas" aria-live="polite">${filaTicket(F)}</div>${botonCategoria(g, F)}${categorias}</div>
+    <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="${txt('Concepto')}" placeholder="${txt('¿En qué? Ej.: cena')}" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div><div id="f-lineas" aria-live="polite">${filaTicket(F)}</div>${botonCategoria(g, F)}${F.cat ? opcionesCategoria(g, F, chip) : ''}</div>
     ${A.esCasa(g) && !F.id && !F.pendiente ? bloqueRepite(F.rep ?? null) : ''}
-    <div class="col"><div class="sec">${txt('Pagado por')}</div><div class="carril">${pagan}</div></div>
-    <div class="col"><div class="cab-reparto"><div class="sec">${tituloReparto(g, F)}</div>${chip('fparte', 'todos', todos, txt('Todos'), 'acento')}</div>
-      <div class="card reparto${F.aMano ? ' a-mano' : ''}">${reparto}</div>${botonAMano(g, F)}</div>
-    ${F.id && g.miembros.length > 1 ? `<p class="mut peq centro">${txt('Al guardar, el gasto queda en revisión hasta que otra persona lo apruebe en Actividad.')}</p>` : ''}
-    <button class="btn pri alto" data-a="guardar">${F.id ? txt('Guardar cambios') : txt('Guardar gasto')}</button>`;
+    <div class="col"><div class="sec">${txt('Pagado por')}</div><div class="caras">${g.miembros.map((m) => caraPaga(g, F, m)).join('')}</div></div>
+    <div class="col"><div class="cab-reparto"><div class="sec">${tituloReparto(g, F)}</div><button class="enlace" data-a="fparte" data-v="todos">${entreTodos(g, F) ? txt('Quitar todos') : txt('Marcar todos')}</button></div>
+      <div class="reparto${F.aMano ? ' a-mano' : ''}">${reparto}</div>${botonAMano(g, F)}</div>
+    ${F.id && g.miembros.length > 1 ? `<p class="mut peq centro">${txt('Al guardar, el gasto queda en revisión hasta que otra persona lo apruebe en Actividad.')}</p>` : ''}</div>`;
 }
 
 /** La línea de un gasto en revisión: quién lo editó (SPEC 3.6) o, en las peticiones antiguas, el motivo. */

@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { conSigno } from '../../domain/dinero.js?v=0.9.27';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.27';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.27';
-import { chipsLugarMoneda } from './lugar.js?v=0.9.27';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { conSigno } from '../../domain/dinero.js?v=0.9.35';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.35';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.35';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.35';
+import { pintaMapa, misPaises, enMapaDeEjemplo } from './mapa.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -31,7 +31,7 @@ function tarjeta(g, i) {
   return `<div class="tarjeta desliza">${detras}<button class="card row grupo${archivado ? ' archivado' : ''}" data-a="abrir" data-v="${g.id}">
       ${letraGrupo(g, i)}
       <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${etiquetas(g)}${cuantos(g.miembros.length, 'persona', 'personas')} · ${cuantos(k.vivos.length, 'gasto', 'gastos')}</span></span>
-      <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s, A.monedaDe(g))}</span><span class="mut">${archivado ? 'archivado' : g.yo ? (s ? txt('tu saldo') : txt('en paz')) : txt('sin entrar')}</span></span>
+      <span class="r"><span class="t ${archivado ? '' : cls(s)}">${conSigno(s, A.monedaDe(g))}</span><span class="mut">${archivado ? txt('archivado') : g.yo ? (s ? txt('tu saldo') : txt('en paz')) : txt('sin entrar')}</span></span>
     </button>${quita}</div>`;
 }
 
@@ -51,10 +51,17 @@ export function cuerpoInicio(vista) {
   const tarjetas = gs.map((g, i) => [g, i]).filter(([g]) => !A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   const archivados = gs.map((g, i) => [g, i]).filter(([g]) => A.archivado(g)).map(([g, i]) => tarjeta(g, i));
   return `${tarjetas.join('') || `<p class="mut peq">${archivados.length ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
-    ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver un grupo de ejemplo')}</button>`}
+    ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver un grupo de ejemplo')}</button>
+    <button class="enlace ver-mapa-ej" data-a="mapa-ejemplo">${txt('Ver un mapa de ejemplo')}</button>`}
+    ${gs.length === 1 && A.esEjemplo(gs[0]) ? soloEjemplo() : ''}
     ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}
     <div class="mas-hueco" aria-hidden="true"></div>`; // al final de todo, también de los archivados: el + no tapa sus botones
 }
+
+/** Con el Triki de ejemplo y nada más (SPEC 3.1): para qué sirve y cómo empezar el propio. */
+const soloEjemplo = () => `<div class="solo-ej"><h2>${txt('Este Triki es de ejemplo')}</h2>
+    <p class="mut">${txt('Tócalo, cambia lo que quieras y, cuando te apetezca, crea el tuyo.')}</p>
+    <button class="btn pri" data-a="nuevo-grupo">${txt('Nuevo Triki')}</button></div>`;
 
 /** El + de Inicio, en la lista y en el mapa (SPEC 3.1): abre un menú corto con «Nuevo Triki» y «Unirme con enlace». */
 export const botonMas = () => `<div class="mas-inicio" id="mas"><button class="fab" data-a="mas" aria-label="${txt('Nuevo Triki, traer de otra app o unirme con enlace')}" aria-haspopup="menu" aria-expanded="false">${icono(I.mas)}</button></div>`;
@@ -70,7 +77,7 @@ export const hayMapa = () => A.grupos().some((g) => g.yo);
 
 /** @param {'lista'|'mapa'} [vista] */
 export function pintaInicio(vista = 'lista') {
-  const mapa = vista === 'mapa' && hayMapa();
+  const mapa = vista === 'mapa' && (hayMapa() || enMapaDeEjemplo()); // sin Trikis, solo el de ejemplo (SPEC 3.38)
   // El + (SPEC 3.1), en la lista y en el mapa, con grupos o sin ellos, va fuera de lo que se desplaza: el cuerpo se anima al entrar
   // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
@@ -81,15 +88,22 @@ export function pintaInicio(vista = 'lista') {
   </div>${botonMas()}`;
 }
 
-/** Los dos tipos de Triki: cómo se llaman y qué los distingue, en una línea. */
-const TIPOS = [
-  ['viaje', txt('Viaje o plan'), txt('Se cierra al acabar'), 'M4 9h16v10H4zM9 9V6h6v3M4 13h16'],
-  ['casa', txt('Casa o recurrente'), txt('Se repite cada mes'), 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
+/** Los tres modos de Triki (SPEC 3.37): cómo se llama cada uno, para qué sirve y su dibujo. */
+const MODOS = [
+  ['viaje', txt('Viaje'), txt('Con destinos, camino y mapa del viaje.'), 'M4 9h16v10H4zM9 9V6h6v3M4 13h16'],
+  ['plan', txt('Plan'), txt('Una cena, un regalo o un finde. Solo cuentas.'), 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4'],
+  ['casa', txt('Casa'), txt('Alquiler, facturas y gastos que se repiten.'), 'M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5'],
 ];
+const elModo = (tipo) => MODOS.find(([id]) => id === tipo) ?? MODOS[0];
+/** Para qué sirve un modo, en una frase. */
+export const fraseModo = (tipo) => elModo(tipo)[2];
 
-/** Las dos tarjetas para elegir el tipo de Triki. `accion`: la que se lanza al tocar una (nuevo grupo o traer de otra app). */
-export const tarjetasTipo = (tipo, accion = 'ng-tipo') => `<div class="tipos" role="radiogroup" aria-label="${txt('Tipo de Triki')}">${TIPOS.map(([id, n, d, ic]) => `<button class="tipo${tipo === id ? ' on' : ''}" role="radio" aria-checked="${tipo === id}" data-a="${accion}" data-v="${id}">
-    <span class="tipo-ic">${icono(ic)}</span><span class="t">${n}</span><span class="mut">${d}</span></button>`).join('')}</div>`;
+/**
+ * El selector de tres para elegir el modo y, debajo, para qué sirve el elegido.
+ * `accion`: la que se lanza al tocar uno (nuevo grupo o traer de otra app). El relleno se mueve con `mueveSelector`, sin repintar.
+ */
+export const selectorModo = (tipo, accion = 'ng-tipo') => `<div class="col modo"><div class="seg modos" role="group" aria-label="${txt('Tipo de Triki')}" data-n="3" data-i="${MODOS.indexOf(elModo(tipo))}"><i></i>${MODOS.map(([id, n, , ic]) => `<button class="${elModo(tipo)[0] === id ? 'on' : ''}" data-a="${accion}" data-v="${id}" aria-pressed="${elModo(tipo)[0] === id}">${icono(ic)}${n}</button>`).join('')}</div>
+    <p class="mut peq modo-frase" id="modo-frase">${fraseModo(tipo)}</p></div>`;
 
 /** Las dos rayitas de arriba: en qué paso va. */
 const pasos = (paso) => `<div class="pasos" role="img" aria-label="${txt('Paso {paso} de 2', { paso })}"><i class="on"></i><i class="${paso === 2 ? 'on' : ''}"></i></div>`;
@@ -99,7 +113,7 @@ const error = (texto) => `<p class="ng-error" role="alert">${texto}</p>`;
 /** Lo que se ve en el recuadro del grupo: su icono, la inicial de su nombre o, sin nada escrito, el dibujo del tipo. */
 export const caraGrupo = (N) => (N.icono || N.nombre.trim()
   ? letraGrupo(N)
-  : `<span class="letra" style="--c:var(--av-1)" aria-hidden="true">${icono(TIPOS.find(([id]) => id === N.tipo)[3])}</span>`);
+  : `<span class="letra" style="--c:var(--av-1)" aria-hidden="true">${icono(elModo(N.tipo)[3])}</span>`);
 
 /** El avatar de quien crea el grupo; sin nombre todavía, una silueta. */
 export const caraTuya = (N, AV) => (AV.avatar || AV.foto || N.yo.trim()
@@ -107,20 +121,20 @@ export const caraTuya = (N, AV) => (AV.avatar || AV.foto || N.yo.trim()
   : `<span class="av av-28" style="--c:var(--av-1)" aria-hidden="true">${icono(I.persona)}</span>`);
 
 /**
- * «Nuevo grupo» en dos pasos (SPEC 3.16). Paso 1, qué es: tipo, icono y nombre, lugar y moneda. Paso 2, quién está.
- * Crear es igual en los dos tipos, salvo que en casa no se pregunta el lugar.
- * @param {{ paso: 1|2, tipo: 'viaje'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, pais: string, ciudad: string, donde: boolean, qPais: string, anade?: boolean, falta?: ''|'nombre'|'yo' }} N lo que lleva escrito y elegido
+ * «Nuevo grupo» en dos pasos (SPEC 3.16). Paso 1, qué es: modo, icono y nombre, destinos y moneda. Paso 2, quién está.
+ * Crear es igual en los tres modos, salvo que solo el viaje tiene destinos (SPEC 3.37).
+ * @param {{ paso: 1|2, tipo: 'viaje'|'plan'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, destinos: string[], delNombre: boolean, aMano: boolean, donde: boolean, qPais: string, anade?: boolean, falta?: ''|'nombre'|'yo' }} N lo que lleva escrito y elegido
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
   if (N.paso !== 2) {
     return `<div class="grab"></div><div class="ng-cab"><h1>${txt('Nuevo grupo')}</h1>${pasos(1)}</div>
-    ${tarjetasTipo(N.tipo)}
+    ${selectorModo(N.tipo)}
     <div class="col"><div class="yo"><button class="elige cuadro" id="ng-cara" data-a="ng-icono-abrir" aria-label="${txt('Elegir el icono del grupo')}" aria-expanded="${N.iconoAbierto}">${caraGrupo(N)}</button>
       <input class="inp${N.falta === 'nombre' ? ' falta' : ''}" id="ng-nombre" aria-label="${txt('Nombre del grupo')}" placeholder="${txt('Nombre del grupo')}" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
       ${N.falta === 'nombre' ? error('Ponle un nombre al grupo') : ''}
       ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}</div>
-    ${chipsLugarMoneda(N, misPaises())}
+    ${chipsDestinosMoneda(N, misPaises())}
     <div class="ng-pie"><button class="btn pri alto" data-a="ng-siguiente">${txt('Siguiente')}</button></div>`;
   }
   return `<div class="grab"></div><div class="ng-cab"><button class="ng-atras" data-a="ng-atras" aria-label="${txt('Volver al paso 1')}">${icono(I.atras)}</button><h1>${esc(N.nombre.trim())}</h1>${pasos(2)}</div>

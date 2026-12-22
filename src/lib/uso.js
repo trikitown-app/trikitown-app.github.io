@@ -9,6 +9,7 @@ export const EVENTOS = [
   'gasto-abre', 'gasto-guarda', 'gasto-abandona', 'gasto-edita', 'importes-mano', 'categoria-cambia',
   'desliza', 'revision', 'pago-marca', 'recuerda', 'informe', 'invita', 'deshacer', 'busca',
   'avisos-activa', 'tema', 'error',
+  'explica', 'idioma', 'actualiza', 'mapa-ejemplo', 'pais',
 ];
 
 /** Como mucho, entradas distintas por envío (el servidor ignora lotes más grandes). */

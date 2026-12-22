@@ -3,6 +3,8 @@
 
 const URL_BCE = 'https://api.frankfurter.dev/v1/latest';
 const CLAVE = 'trikitown.cambios';
+/** Lo más que se espera la respuesta, en milisegundos. */
+const ESPERA = 8000;
 
 /** @typedef {{ fecha: string, tabla: Record<string, number>, dia: string }} Cambios fecha: la del BCE; dia: cuándo se trajo */
 
@@ -24,7 +26,10 @@ export function cambios() {
   const g = guardados();
   if (g?.dia === hoy()) return Promise.resolve(g);
   if (!enCurso) {
-    enCurso = fetch(URL_BCE, { cache: 'no-store' })
+    // Con un wifi que no deja pasar (hotel, aeropuerto) la petición se queda colgada: a los 8 s se sigue con lo guardado.
+    const corte = new AbortController();
+    const reloj = setTimeout(() => corte.abort(), ESPERA);
+    enCurso = fetch(URL_BCE, { cache: 'no-store', signal: corte.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((j) => {
         /** @type {Cambios} */
@@ -37,7 +42,10 @@ export function cambios() {
         return c;
       })
       .catch(() => guardados())
-      .finally(() => (enCurso = null));
+      .finally(() => {
+        clearTimeout(reloj);
+        enCurso = null;
+      });
   }
   return enCurso;
 }

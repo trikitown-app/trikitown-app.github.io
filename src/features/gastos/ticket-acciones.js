@@ -1,14 +1,14 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket } from '../../domain/ticket-lector.js?v=0.9.27';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.27';
-import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.27';
-import { usaCentimos } from '../../domain/monedas.js?v=0.9.27';
-import { leeFoto } from '../../lib/lector.js?v=0.9.27';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.27';
-import { abreVisor } from './visor.js?v=0.9.27';
-import { monedaPanel } from './hojas.js?v=0.9.27';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.35';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.35';
+import { aTeclado, aCentimos } from '../../domain/dinero.js?v=0.9.35';
+import { usaCentimos } from '../../domain/monedas.js?v=0.9.35';
+import { leeFoto } from '../../lib/lector.js?v=0.9.35';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.35';
+import { abreVisor } from './visor.js?v=0.9.35';
+import { monedaPanel } from './hojas.js?v=0.9.35';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -57,6 +57,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     t.dec = usaCentimos(monedaPanel(F)) ? 2 : 0;
     const l = leeTicket(t.trozos, { dec: t.dec });
     t.reparto = l.lineas.length ? R.nuevoReparto(l, gente, t.dec ? 1 : 100) : null;
+    t.renglones = t.reparto ? renglones(t.trozos, l.lineas, t.alto, t.dec) : []; // dónde está cada línea en la foto (ui/movimiento.js)
     Object.assign(t, { estado: t.reparto ? 'listo' : 'nada', abre: 0, edita: 0, puesto: null });
   }
 
@@ -75,7 +76,8 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     F.tk = t;
     pintaFila();
     try {
-      t.trozos = await leeFoto(archivo);
+      const foto = await leeFoto(archivo);
+      Object.assign(t, { trozos: foto.trozos, alto: foto.alto });
       reparte(t, F, F.participantes);
     } catch {
       F.tk = F.tk === t ? null : F.tk; // no se ha podido abrir: ya lo dice el aviso de la foto

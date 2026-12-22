@@ -1,8 +1,9 @@
-// «¿Dónde?» (SPEC 3.21): país con buscador y ciudad del país elegido, al crear un grupo o al cambiarlo.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.27';
-import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.27';
-import { paises, nombrePais, bandera, llano, ciudadesDe, hayCiudades, textoLugar } from '../../lib/lugares.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+// Destinos del viaje (SPEC 3.37): varios países con buscador, al crear un viaje o al cambiarlo.
+// País y ciudad (SPEC 3.21): para añadir una parada al camino.
+import { esc, icono, I } from '../../ui/html.js?v=0.9.35';
+import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.35';
+import { paises, nombrePais, bandera, llano, ciudadesDe, nombresCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 /** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
 const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];
@@ -29,12 +30,13 @@ function chipsPaises(L, mios) {
 /** Las ciudades del país elegido que encajan con lo escrito. Se repinta sola al escribir. */
 export function chipsCiudades(L) {
   const q = llano(L.ciudad);
-  const todas = ciudadesDe(L.pais).map((c) => c[0]);
+  const conNombres = ciudadesDe(L.pais).map((c) => [c[0], nombresCiudad(c)]);
+  const todas = conNombres.map(([c]) => c);
   const primeras = PRIMERAS[L.pais] ?? [];
-  const exacta = todas.find((c) => llano(c) === q);
+  const exacta = q ? conNombres.find(([, ns]) => ns.includes(q))?.[0] : undefined;
   // Con una ciudad ya elegida se enseña la lista entera, con ella marcada; si no, lo que encaja con lo escrito.
   // La elegida va la primera, para que se vea marcada sin tener que deslizar.
-  const lista = (q && !exacta ? todas.filter((c) => llano(c).includes(q)) : [...new Set([exacta, ...primeras.filter((c) => todas.includes(c)), ...todas].filter(Boolean))]).slice(0, MAX_CIUDADES);
+  const lista = (q && !exacta ? conNombres.filter(([, ns]) => ns.some((n) => n.includes(q))).map(([c]) => c) : [...new Set([exacta, ...primeras.filter((c) => todas.includes(c)), ...todas].filter(Boolean))]).slice(0, MAX_CIUDADES);
   if (lista.length) return lista.map((c) => `<button class="chip acento${c === exacta ? ' on' : ''}" data-a="lugar-ciudad" data-v="${esc(c)}" aria-pressed="${c === exacta}">${esc(c)}</button>`).join('');
   if (!hayCiudades()) return `<span class="mut">${txt('Cargando ciudades…')}</span>`;
   return `<span class="mut">${q ? txt('No está en la lista: se guarda tal como la escribes') : txt('Escribe la ciudad')}</span>`;
@@ -43,7 +45,7 @@ export function chipsCiudades(L) {
 /** Lo que va debajo del buscador de países: los países y, con uno elegido, la ciudad. Se repinta al escribir un país. */
 export function restoLugar(L, mios = []) {
   return `<div class="carril" id="lg-paises">${chipsPaises(L, mios)}</div>
-    ${L.pais ? `<input class="inp" id="lg-ciudad" aria-label="${txt('Ciudad')}" placeholder="${txt('Ciudad (opcional)')}" maxlength="40" autocomplete="off" value="${esc(L.ciudad)}">
+    ${L.pais ? `<input class="inp" id="lg-ciudad" aria-label="${txt('Ciudad')}" placeholder="${L.obliga ? txt('Ciudad') : txt('Ciudad (opcional)')}" maxlength="40" autocomplete="off" value="${esc(L.ciudad)}">
     <div class="carril" id="lg-ciudades">${chipsCiudades(L)}</div>` : ''}`;
 }
 
@@ -54,24 +56,48 @@ export const editaLugar = (L, mios = []) => `<input class="inp" id="lg-pais" ari
     <div class="col" id="lg-resto">${restoLugar(L, mios)}</div>`;
 
 /**
- * El bloque «¿Dónde?». Recogido es una sola fila; desplegado, el buscador de países y la ciudad.
- * @param {Donde} L
+ * @typedef {{ destinos: string[], donde: boolean, qPais: string, delNombre?: boolean }} Destinos
+ *   `destinos`: los países elegidos; `donde`: el buscador está desplegado; `qPais`: lo escrito en él; `delNombre`: salieron del nombre del Triki
+ */
+
+/** Los destinos en una línea: hasta dos, con su nombre; más, sus banderas y cuántos son. */
+export const textoDestinos = (ds) => (ds.length > 2
+  ? `${ds.slice(0, 5).map(bandera).join(' ')} ${txt('{n} destinos', { n: ds.length })}`
+  : ds.map((d) => `${bandera(d)} ${esc(nombrePais(d))}`).join(' · '));
+
+/**
+ * Los países que se pueden marcar: lo buscado o, sin buscar, los elegidos, los que ya tienen Trikis y los frecuentes.
+ * Marcar uno no mueve los demás de sitio. Se repinta sola al escribir.
+ */
+export function chipsDestinos(L, mios = []) {
+  const q = llano(L.qPais);
+  const base = [...new Set([...mios, ...FRECUENTES])].slice(0, MAX_PAISES);
+  const lista = q
+    ? paises().filter((p) => p.llano.includes(q)).sort((a, b) => b.llano.startsWith(q) - a.llano.startsWith(q)).slice(0, MAX_PAISES)
+    : [...L.destinos.filter((d) => !base.includes(d)), ...base].map((iso) => ({ iso, nombre: nombrePais(iso) }));
+  return lista.length
+    ? lista.map((p) => `<button class="chip acento${L.destinos.includes(p.iso) ? ' on' : ''}" data-a="destino" data-v="${p.iso}" aria-pressed="${L.destinos.includes(p.iso)}">${bandera(p.iso)} ${esc(p.nombre)}</button>`).join('')
+    : `<span class="mut">${txt('Ningún país con ese nombre')}</span>`;
+}
+
+/** El buscador de destinos: se marcan los países que hagan falta. */
+export const editaDestinos = (L, mios = []) => `<input class="inp" id="dt-q" aria-label="${txt('Buscar un país')}" placeholder="${txt('Busca un país')}" maxlength="40" autocomplete="off" value="${esc(L.qPais)}">
+    <div class="wrap destinos" id="dt-paises">${chipsDestinos(L, mios)}</div>
+    <p class="mut peq ng-nota">${txt('Puedes elegir varios. Sin destinos también vale.')}</p>`;
+
+/**
+ * El bloque «Destinos» al cambiar un viaje. Recogido es una sola fila; desplegado, el buscador de países.
+ * @param {Destinos} L
  * @param {string[]} mios países en los que ya tengo Trikis, para ofrecerlos primero
  */
-export function selectorLugar(L, mios = []) {
-  const titulo = `<div class="sec">${txt('¿Dónde?')} <span class="opc">${txt('Opcional')}</span></div>`;
-  if (!L.donde) {
-    const texto = textoLugar(L);
-    return `<div class="col">${titulo}
-      <div class="fila junta"><button class="inp donde${texto ? '' : ' vacio'}" data-a="lugar-abrir">${texto ? `${bandera(L.pais)} ${esc(texto)}` : txt('País y ciudad, para verlo en el mapa')}</button>
-      ${texto ? `<button class="round" data-a="lugar-quitar" aria-label="${txt('Quitar el lugar')}">${icono(I.quitar)}</button>` : ''}</div></div>`;
-  }
-  return `<div class="col">${titulo}
-    ${editaLugar(L, mios)}</div>`;
+export function selectorDestinos(L, mios = []) {
+  return `<div class="col"><div class="sec">${txt('Destinos')} <span class="opc">${txt('Opcional')}</span></div>
+    <button class="inp donde${L.destinos.length ? '' : ' vacio'}" data-a="destinos-abrir" aria-expanded="${!!L.donde}">${L.destinos.length ? textoDestinos(L.destinos) : txt('Los países del viaje')}</button>
+    ${L.donde ? editaDestinos(L, mios) : ''}</div>`;
 }
 
 /**
- * Moneda del grupo (SPEC 3.25), bajo «¿Dónde?»: «Moneda: euro (€)»; al tocarla, la lista con buscador.
+ * Moneda del grupo (SPEC 3.25), bajo los destinos: «Moneda: euro (€)»; al tocarla, la lista con buscador.
  * `L.moneda` la elegida; `L.monAbierta` la lista abierta; `L.qMonG` lo buscado; `L.monFija` el grupo ya tiene gastos.
  */
 export function selectorMoneda(L) {
@@ -87,17 +113,17 @@ export const editaMoneda = (L) => `<div class="col monedas"><input class="inp" i
     <div class="chips-mon" id="gm-lista">${chipsMonedaGrupo(L)}</div></div>`;
 
 /**
- * Lugar y moneda de «Nuevo grupo» (SPEC 3.16): dos chips que se despliegan debajo, de uno en uno.
- * En un grupo de casa no hay lugar.
+ * Destinos y moneda de «Nuevo grupo» (SPEC 3.16 y 3.37): dos chips que se despliegan debajo, de uno en uno.
+ * Solo el viaje tiene destinos: en un plan o en casa queda la moneda.
  */
-export function chipsLugarMoneda(L, mios = []) {
-  const casa = L.tipo === 'casa';
-  const lugar = textoLugar(L);
-  const abre = !casa && L.donde;
-  return `<div class="col ng-extra"><div class="wrap">
-      ${casa ? '' : `<button class="chip t44${abre ? ' abierto' : ''}" data-a="lugar-abrir" aria-expanded="${!!abre}">${lugar ? `${bandera(L.pais)} ${esc(lugar)}` : txt('{lugar}Añadir lugar', { lugar: icono(I.lugar) })}</button>`}
+export function chipsDestinosMoneda(L, mios = []) {
+  const viaje = L.tipo === 'viaje';
+  const abre = viaje && L.donde;
+  return `<div class="col ng-extra" id="ng-extra"><div class="wrap">
+      ${viaje ? `<button class="chip t44${abre ? ' abierto' : ''}" data-a="destinos-abrir" aria-expanded="${!!abre}">${L.destinos.length ? textoDestinos(L.destinos) : txt('{lugar}Añadir destinos', { lugar: icono(I.lugar) })}</button>` : ''}
       <button class="chip t44${L.monAbierta ? ' abierto' : ''}" data-a="moneda-abrir" aria-label="${txt('Moneda: {nombre}', { nombre: esc(etiquetaMoneda(L.moneda ?? 'EUR')) })}" aria-expanded="${!!L.monAbierta}">${icono(I.moneda)}${esc(mayuscula(etiquetaMoneda(L.moneda ?? 'EUR')))}</button></div>
-    ${abre ? `${editaLugar(L, mios)}${L.pais ? `<button class="enlace" data-a="lugar-quitar">${txt('Quitar el lugar')}</button>` : ''}` : ''}${L.monAbierta ? editaMoneda(L) : ''}</div>`;
+    ${viaje && L.delNombre && L.destinos.length && !abre ? `<p class="mut peq ng-nota">${txt('Destinos sacados del nombre. Toca para cambiarlos.')}</p>` : ''}
+    ${abre ? editaDestinos(L, mios) : ''}${L.monAbierta ? editaMoneda(L) : ''}</div>`;
 }
 
 /** Las monedas que salen con lo buscado, la elegida primero. */

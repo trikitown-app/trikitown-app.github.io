@@ -1,12 +1,12 @@
 // «Traer un grupo» de otra app: Tricount (pegando su enlace) o Splitwise (subiendo su CSV).
 // Primero se enseña cómo quedará (gente, gastos, saldos y gastos fijos que parece haber) y se elige quién eres.
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.27';
-import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.27';
-import { textoCorto } from '../../domain/repetir.js?v=0.9.27';
-import { rango } from '../../lib/fechas.js?v=0.9.27';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.27';
-import { tarjetasTipo } from './inicio.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
+import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.35';
+import { textoCorto } from '../../domain/repetir.js?v=0.9.35';
+import { rango } from '../../lib/fechas.js?v=0.9.35';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.35';
+import { selectorModo } from './inicio.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
@@ -67,8 +67,8 @@ function vista(M) {
       <div class="card">${saldos}</div>
 
       <div class="sec">${txt('¿Qué tipo de Triki es?')}</div>
-      ${tarjetasTipo(M.tipo, 'imp-tipo')}
-      <p class="mut peq">${M.tipo === 'casa' ? txt('Para gastos que se repiten: al añadir un gasto podrás marcar que se repite cada mes.') : txt('Para un viaje o un plan que se cierra al acabar.')}${(M.fijos ?? []).length ? (M.tipo === 'casa' ? '' : ` ${txt('Hemos visto gastos que se repiten: si es un piso, elige Casa.')}`) : ''}</p>
+      ${selectorModo(M.tipo, 'imp-tipo')}
+      ${(M.fijos ?? []).length && M.tipo !== 'casa' ? `<p class="mut peq">${txt('Hemos visto gastos que se repiten: si es un piso, elige Casa.')}</p>` : ''}
 
       ${fijos && M.tipo === 'casa' ? `<div class="sec">${txt('Parecen gastos fijos')}</div>
       <p class="mut peq">${txt('Los que marques se apuntarán solos a partir de ahora.')}</p>

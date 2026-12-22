@@ -1,17 +1,17 @@
 // Leer la foto de un ticket (SPEC 3.30): la prepara y se la da al lector de textos de la app de iPhone.
 // Qué es cada línea lo decide domain/ticket-lector.js.
-import { abre, aTexto } from './tickets.js?v=0.9.27';
-import { leeTextosNativo } from './plataforma.js?v=0.9.27';
-import { medidaReducida } from '../domain/tickets.js?v=0.9.27';
+import { abre, aTexto } from './tickets.js?v=0.9.35';
+import { leeTextosNativo } from './plataforma.js?v=0.9.35';
+import { medidaReducida } from '../domain/tickets.js?v=0.9.35';
 
 /** Más grande que la que se sube: la letra pequeña de un ticket largo se pierde a 1.600 px. */
 const LADO_LECTURA = 3000;
 const CALIDAD = 0.9;
 
 /**
- * Los textos de la foto con sus esquinas; vacío si no se lee nada.
+ * Los textos de la foto con sus esquinas (vacío si no se lee nada) y el alto de la foto en esos mismos píxeles.
  * @param {File} archivo
- * @returns {Promise<import('../domain/ticket-lector.js').Trozo[]>}
+ * @returns {Promise<{ trozos: import('../domain/ticket-lector.js').Trozo[], alto: number }>}
  */
 export async function leeFoto(archivo) {
   const img = await abre(archivo); // el navegador ya la gira según su orientación
@@ -23,7 +23,7 @@ export async function leeFoto(archivo) {
   c.drawImage(img, 0, 0, ancho, alto);
   const blob = await new Promise((ok) => lienzo.toBlob(ok, 'image/jpeg', CALIDAD));
   lienzo.width = lienzo.height = 0; // el iPhone tarda en soltar la memoria de un lienzo grande
-  if (!blob) return [];
+  if (!blob) return { trozos: [], alto };
   const texto = await aTexto(blob);
-  return leeTextosNativo(texto.slice(texto.indexOf(',') + 1));
+  return { trozos: await leeTextosNativo(texto.slice(texto.indexOf(',') + 1)), alto };
 }

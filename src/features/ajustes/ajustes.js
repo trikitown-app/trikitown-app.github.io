@@ -1,16 +1,16 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.27';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.27';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.27';
-import * as Av from '../../lib/avisos.js?v=0.9.27';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.27';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.27';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.27';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.27';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.27';
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.35';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.35';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.35';
+import * as Av from '../../lib/avisos.js?v=0.9.35';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.35';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.35';
+import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.35';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.35';
 
-export const VERSION = '0.9.27';
+export const VERSION = '0.9.35';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -98,7 +98,7 @@ function vistaAviso(f) {
     ? txt('{concepto}: {importe} · Tu saldo: {importe2}', { concepto: e.concepto, importe: formato(e.importe, miMoneda()), importe2: conSigno(e.saldo, miMoneda()) })
     : `${e.quien} ${txt('añadió «{concepto}» · {importe}', { concepto: e.concepto, importe: formato(e.importe, miMoneda()) })}<br>${txt('Tu saldo: {importe}', { importe: conSigno(e.saldo, miMoneda()) })}`;
   return `<div class="noti"><img src="iconos/icono-192.png" alt="" width="38" height="38">
-    <div class="noti-c"><div class="noti-cab"><b>${e.grupo}</b><span>ahora</span></div><p>${texto}</p></div></div>`;
+    <div class="noti-c"><div class="noti-cab"><b>${e.grupo}</b><span>${txt('ahora')}</span></div><p>${texto}</p></div></div>`;
 }
 
 /** Avisos al móvil (SPEC 3.12): activar, apagar y formato. */
@@ -109,7 +109,7 @@ function avisos() {
       ? nota(txt('En iPhone los avisos llegan con la app en la pantalla de inicio.'), enlace(txt('Instalar la app'), 'guia'))
       : nota(esApp ? txt('Actualiza la app para recibir avisos.') : txt('Este navegador no permite avisos.'));
   }
-  if (Av.permiso() === 'denied') return nota(txt('Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.'));
+  if (Av.permiso() === 'denied') return nota(txt('Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.'), Av.hayAjustes() ? enlace(txt('Abrir Ajustes del iPhone'), 'aj-iphone') : '');
   const on = A.ajuste('avisos') === true && Av.permiso() === 'granted';
   const f = A.ajuste('formatoAvisos') ?? 'completa';
   return `<div class="card">${ajuste(txt('Gastos y pagos'), 'aj-avisos', SI_NO, on ? 'si' : 'no')}

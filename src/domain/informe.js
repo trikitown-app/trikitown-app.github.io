@@ -1,8 +1,8 @@
 // Informe de cierre del Triki (SPEC 3.14). Cálculo puro: sin red ni interfaz, con pruebas en tests/informe.test.mjs.
 // Todo en céntimos enteros. Los empates los gana quien va antes en el orden de miembros, para que el informe no cambie solo.
-import { partesDe } from './saldos.js?v=0.9.27';
-import { formato } from './dinero.js?v=0.9.27';
-import { txt, txtN } from '../lib/idioma.js?v=0.9.27';
+import { partesDe } from './saldos.js?v=0.9.35';
+import { formato } from './dinero.js?v=0.9.35';
+import { txt, txtN } from '../lib/idioma.js?v=0.9.35';
 
 /**
  * @typedef {{ concepto: string, importe: number, pagador: string, participantes: string[], fecha: string, cat: string }} GastoInforme
@@ -48,7 +48,7 @@ export function informe({ miembros, gastos }) {
   const categorias = [...porCat.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([cat, t]) => ({ cat, total: t, pct: Math.round((t * 100) / total) }));
+    .map(([cat, t]) => ({ cat, total: t, pct: total ? Math.round((t * 100) / total) : 0 }));
   const diaTop = fechas.reduce((a, f) => (porDia.get(f) > porDia.get(a) ? f : a), fechas[0]);
 
   const banco = mayor(orden, (id) => pagado[id]);

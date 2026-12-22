@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.27';
-import { monedaValida } from '../domain/monedas.js?v=0.9.27';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes } from '../domain/saldos.js?v=0.9.27';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.27';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.35';
+import { monedaValida } from '../domain/monedas.js?v=0.9.35';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.35';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.35';
 export { propuesta };
 
 /**
@@ -16,16 +16,18 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.27';
-import { lugarLimpio, mismoLugar, recuerdoLimpio } from '../domain/mapa.js?v=0.9.27';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.27';
-import * as N from './nube.js?v=0.9.27';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.27';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.27';
-import { grupoDemo } from './demo.js?v=0.9.27';
-import { hoy } from './fechas.js?v=0.9.27';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.27';
-import { txt } from './idioma.js?v=0.9.27';
+import { fusiona } from '../domain/fusion.js?v=0.9.35';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.35';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.35';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.35';
+import * as N from './nube.js?v=0.9.35';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.35';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.35';
+import { grupoDemo } from './demo.js?v=0.9.35';
+import { hoy } from './fechas.js?v=0.9.35';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.35';
+import { txt } from './idioma.js?v=0.9.35';
+import { ISOS } from './lugares.js?v=0.9.35';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -42,7 +44,10 @@ function lee() {
   try {
     const o = JSON.parse(disco?.getItem(CLAVE) ?? 'null');
     // Los grupos se limpian también aquí: pueden venir de una versión anterior que no limpiaba (ver limpieza.js).
-    return o?.version === 1 && Array.isArray(o.grupos) ? { ...VACIO(), ...o, grupos: o.grupos.map((g) => limpiaGrupo(g)).filter(Boolean) } : VACIO();
+    if (o?.version !== 1 || !Array.isArray(o.grupos)) return VACIO();
+    // Unos ajustes estropeados (nulos, un texto) no impiden arrancar: se vuelve a los de fábrica y los grupos se conservan.
+    const ajustes = o.ajustes && typeof o.ajustes === 'object' && !Array.isArray(o.ajustes) ? o.ajustes : VACIO().ajustes;
+    return { ...VACIO(), ...o, ajustes, grupos: o.grupos.map((g) => limpiaGrupo(g)).filter(Boolean) };
   } catch {
     return VACIO();
   }
@@ -158,8 +163,12 @@ async function pasada() {
     const l = grupo(r.id);
     if (!l) E.grupos.push({ ...r.datos, yo: r.miembro ?? null, v: r.version, yoNube: r.miembro ?? null });
     else if (!l.sucio) {
+      if (l.v !== r.version) llega(l);
       if (l.v !== r.version || l.yoNube !== (r.miembro ?? null)) ponRemoto(l, r, r.miembro);
-    } else if (l.v !== r.version) mezcla(l, r);
+    } else if (l.v !== r.version) {
+      llega(l);
+      mezcla(l, r);
+    }
     if (!subido.has(r.id)) subido.set(r.id, JSON.stringify(r.datos));
   }
 
@@ -182,8 +191,11 @@ async function pasada() {
       // Se subió con otra sesión (por ejemplo como invitado, antes de entrar con cuenta): se entra con su enlace.
       const r = desdeNube(await N.entra(l.codigo, l.yo));
       if (!r) l.suelto = true;
-      else if (l.sucio) mezcla(l, r);
-      else ponRemoto(l, r, r.miembro);
+      else {
+        llega(l);
+        if (l.sucio) mezcla(l, r);
+        else ponRemoto(l, r, r.miembro);
+      }
     }
   }
   fuera.forEach(olvida);
@@ -215,6 +227,7 @@ async function pasada() {
       } else {
         const r = desdeNube(await N.uno(l.id)); // alguien escribió antes: se mezcla y se reintenta
         if (!r) break;
+        llega(l);
         mezcla(l, r);
       }
     }
@@ -360,6 +373,54 @@ export function recienEliminados() {
 export const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
 /** Dónde es un grupo, para el mapa (SPEC 3.21): { pais, ciudad? } o null. Un ejemplo cargado antes de que hubiera mapa sale en la India. */
 export const lugarDe = (g) => g?.lugar ?? (esEjemplo(g) ? { pais: 'IN', ciudad: 'Delhi' } : null);
+/** El modo del Triki (SPEC 3.37): 'viaje', 'plan' o 'casa'. Los de antes, sin tipo, son viajes. */
+export const modoDe = (g) => (g?.tipo === 'casa' || g?.tipo === 'plan' ? g.tipo : 'viaje');
+/** Destinos limpios y que existen: un código inventado que llegue de otro móvil no sale en el mapa ni en las listas. */
+const paisesQueHay = (lista) => destinosLimpios(lista).filter((p) => ISOS.includes(p));
+/** Solo los viajes tienen destinos, camino y mapa. */
+export const esViaje = (g) => modoDe(g) === 'viaje';
+/** Los países de un viaje (SPEC 3.37). Un Triki de antes con «¿Dónde?» cuenta como un viaje a ese país. */
+export function destinosDe(g) {
+  if (!esViaje(g)) return [];
+  if (Array.isArray(g?.destinos)) return paisesQueHay(g.destinos);
+  const pais = lugarDe(g)?.pais;
+  return pais ? [pais] : [];
+}
+
+// ---------- Llevar el viaje al mapa (SPEC 3.36) ----------
+
+/** El camino que dejó quien cerró el Triki, o null. */
+export const caminoDe = (g) => g?.camino?.paradas ?? null;
+/** Lo que llevé yo a mi mapa: las paradas en orden, o null si no está en mi mapa. */
+export function miMapa(g) {
+  const ps = g?.mapas?.[g?.yo]?.paradas;
+  // Guardado sin paradas solo vale mientras el viaje tenga destinos que iluminar (SPEC 3.37): si se quitan, deja de estar en mi mapa.
+  return ps && (ps.length || destinosDe(g).length) ? ps : null;
+}
+
+/** Quien cierra el Triki deja el camino ordenado para todos (va en el informe y en el enlace de cada uno). */
+export function ponCamino(gid, lista) {
+  const g = grupo(gid);
+  const ps = paradasLimpias(lista);
+  if (!g?.yo || esEjemplo(g) || !ps.length) return false;
+  g.camino = { paradas: ps, por: g.yo, hecho: new Date().toISOString() };
+  guarda();
+  return true;
+}
+
+/**
+ * Llevo el viaje a mi mapa con estas paradas. Sin paradas también vale si el viaje tiene destinos (SPEC 3.37);
+ * con null, o sin nada que enseñar, lo quito. Solo lo veo yo, pero viaja con el grupo a mis otros dispositivos.
+ */
+export function ponMiMapa(gid, lista) {
+  const g = grupo(gid);
+  if (!g?.yo || esEjemplo(g)) return false;
+  const ps = lista ? paradasLimpias(lista) : null;
+  const hecho = new Date().toISOString();
+  g.mapas = { ...(g.mapas ?? {}), [g.yo]: ps && (ps.length || destinosDe(g).length) ? { paradas: ps, hecho } : { quitado: true, hecho } };
+  guarda();
+  return true;
+}
 
 // ---------- Archivados ----------
 // Archivar es una marca personal de este dispositivo (SPEC 3.11): no toca los datos del grupo.
@@ -386,16 +447,37 @@ export function despiertaArchivados() {
 
 // ---------- Deshacer ----------
 
-export const instantanea = () => JSON.stringify(E);
+// Grupos a los que ha llegado algo del servidor desde la última foto, con cómo estaban aquí justo antes de llegar.
+// La foto no tiene eso que ha llegado: restaurarla lo borraría para todos.
+const llegados = new Map();
+/** Apunta que al grupo `l` le va a llegar algo del servidor. */
+const llega = (l) => llegados.has(l.id) || llegados.set(l.id, JSON.stringify(paraNube(l)));
+
+export const instantanea = () => {
+  llegados.clear();
+  return JSON.stringify(E);
+};
+/**
+ * Vuelve a la foto. Un grupo al que ha llegado algo de otra persona desde la foto se queda como está.
+ * @returns {boolean} false si por eso la acción se ha quedado sin deshacer
+ */
 export function restaura(texto) {
   const ahora = new Map(E.grupos.map((g) => [g.id, g]));
   E = JSON.parse(texto);
-  // La foto es de antes de subir: se conserva la versión del servidor que se conoce ahora.
-  for (const g of E.grupos) {
+  let entero = true;
+  E.grupos = E.grupos.map((g) => {
     const a = ahora.get(g.id);
+    if (a && llegados.has(g.id)) {
+      // Si la acción tocó este grupo, ya no se puede separar de lo que ha llegado: no se deshace.
+      if (llegados.get(g.id) !== JSON.stringify(paraNube(g))) entero = false;
+      return a;
+    }
+    // La foto es de antes de subir: se conserva la versión del servidor que se conoce ahora.
     if (a?.v != null) Object.assign(g, { v: a.v, yoNube: a.yoNube });
-  }
+    return g;
+  });
   guarda();
+  return entero;
 }
 
 // ---------- Escritura ----------
@@ -423,11 +505,11 @@ export function quitaEjemplo(gid) {
 }
 
 // ---------- Recuerdos del mapa (SPEC 3.22) ----------
-// Un grupo eliminado «solo de la lista» se queda en el mapa de quien lo eliminó: nombre, icono, país,
-// ciudad y lo que gastó. Se guarda aquí y, con sesión, en la tabla `recuerdos`, que solo ve su dueño.
+// Un grupo eliminado «solo de la lista» se queda en el mapa de quien lo eliminó: nombre, icono, su
+// camino por ciudades, sus países, cuándo fue y lo que gastó. Se guarda aquí y, con sesión, en la tabla `recuerdos`, que solo ve su dueño.
 // `nube`: ya está en el servidor. Los borrados esperan en `recuerdosQuitados` hasta poder borrarse allí.
 
-/** @returns {{ id: string, nombre: string, icono?: string, pais: string, ciudad?: string, mio: number, nube?: boolean }[]} */
+/** @returns {(import('../domain/mapa.js').Recuerdo & { nube?: boolean })[]} */
 export const recuerdos = () => E.ajustes.recuerdos ?? [];
 
 /** Quita un recuerdo del mapa, aquí y en el servidor. */
@@ -448,7 +530,12 @@ async function pasaRecuerdos() {
     }
     for (const r of recuerdos().filter((x) => !x.nube)) {
       const { nube, id, ...datos } = r;
-      await N.guardaRecuerdo(id, datos);
+      try {
+        await N.guardaRecuerdo(id, datos);
+      } catch (e) {
+        if (e?.code !== '23514') throw e; // no cabe (límite de la tabla): se guarda sin el camino, para no parar el resto
+        await N.guardaRecuerdo(id, recuerdoCorto(datos));
+      }
       r.nube = true;
     }
     const remotos = (await N.traeRecuerdos()).map((x) => recuerdoLimpio(x.id, x.datos)).filter(Boolean);
@@ -493,6 +580,19 @@ function recalculaPagos(g) {
   const s = saldos(g.miembros.map((m) => m.id), g.gastos);
   const vigentes = new Set(pagosMinimos(s.saldo, s.orden).map(clavePago));
   g.pagados = g.pagados.filter((c) => vigentes.has(c));
+}
+
+/** El ejemplo de India de 10 días (hasta la 0.9.27) se reconoce por su fecha de creación; el de 3 semanas empieza un día antes. */
+const EJEMPLO_10_DIAS = '2026-11-05T19:30:00';
+/**
+ * Quien tenía un ejemplo antiguo (Lisboa, o la India de 10 días sin ciudades) pasa al actual: son datos inventados,
+ * no se pierde nada, y sin las ciudades el ejemplo no enseña el camino del viaje (SPEC 3.36). Solo ocurre una vez.
+ * @returns {boolean} si lo ha cambiado
+ */
+export function renuevaEjemplo() {
+  if (!E.grupos.some((g) => g.id === 'demo-lisboa' || (g.id === 'demo-india' && g.creado === EJEMPLO_10_DIAS))) return false;
+  cargaDemo();
+  return true;
 }
 
 /** Carga (o recarga) el grupo de ejemplo. Con `invitado`, sin elegir todavía quién soy. */
@@ -554,7 +654,7 @@ export const monedaDe = (g) => monedaValida(g?.moneda);
 /** ¿Tiene algún gasto sin eliminar? Las deudas saldadas también cuentan: van en su moneda. */
 export const conGastos = (g) => (g?.gastos ?? []).some((x) => !x.eliminado);
 
-export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null, moneda = 'EUR', tipo = 'viaje' }) {
+export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null, destinos = [], moneda = 'EUR', tipo = 'viaje' }) {
   const miembros = [yo, ...otros].map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: i === 0 ? avatar : null }));
   const g = {
     id: nuevoId(),
@@ -571,7 +671,10 @@ export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, luga
   };
   if (icono) g.icono = icono;
   if (lugarLimpio(lugar)) g.lugar = lugarLimpio(lugar);
+  // Modo del Triki (SPEC 3.37): solo el viaje tiene destinos; sin tipo guardado, es un viaje.
   if (tipo === 'casa') Object.assign(g, { tipo: 'casa', repetidos: [] });
+  else if (tipo === 'plan') g.tipo = 'plan';
+  else if (paisesQueHay(destinos).length) g.destinos = paisesQueHay(destinos);
   ponFotoEn(g);
   anota(g, 'grupo', null, null, otros.length);
   E.grupos.unshift(g);
@@ -583,10 +686,10 @@ const ORIGENES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
 /**
  * Crea un Triki con un grupo traído de otra app (ver domain/importa.js), con todos sus gastos en su fecha.
- * Los saldos quedan como en la app de origen. `tipo` lo elige quien importa (Viaje o Casa). En Casa, los `fijos`
+ * Los saldos quedan como en la app de origen. `tipo` lo elige quien importa (Viaje, Plan o Casa). En Casa, los `fijos`
  * se siguen apuntando solos desde el último (los de importe variable, cuando alguien diga cuánto han sido).
  * @param {{ origen: string, nombre: string, moneda: string, personas: string[], gastos: any[] }} b el borrador
- * @param {{ yo: string, tipo?: 'viaje'|'casa', fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
+ * @param {{ yo: string, tipo?: 'viaje'|'plan'|'casa', fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
  * @returns {string} el id del grupo
  */
 export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null }) {
@@ -614,7 +717,7 @@ export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null 
     if (x.original) gasto.original = { moneda: x.original.moneda, importe: x.original.importe, cambio: x.original.cambio, fecha: null };
     g.gastos.push(gasto);
   }
-  if (tipo === 'casa' || fijos.length) {
+  if (tipo === 'casa' || (fijos.length && tipo !== 'plan')) {
     Object.assign(g, { tipo: 'casa', repetidos: [] });
     for (const f of fijos) {
       const participantes = Object.keys(f.partes).map((n) => id[n]);
@@ -624,7 +727,7 @@ export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null 
         pagador: id[f.pagador], participantes, fijos: participantes.every((p) => iguales[p] === porId[p]) ? null : fijosValidos(f.importe, participantes, porId),
         categoria: f.categoria in CATS ? f.categoria : 'otros', activa: true, creado: ahora, modificado: ahora });
     }
-  }
+  } else if (tipo === 'plan') g.tipo = 'plan';
   ponFotoEn(g);
   anota(g, 'importado', null, null, b.gastos.length, ORIGENES[b.origen] ?? b.origen);
   E.grupos.unshift(g);
@@ -654,8 +757,9 @@ export function unirse(gid, { id, nombre, avatar = null }) {
  * con el valor nuevo en la nota. Devuelve si ha cambiado algo.
  * @param {{ nombre: string, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `icono`: un emoji; vacío vuelve a la inicial.
  *   `lugar`: sin pasarlo no se toca; null lo quita
+ *   `destinos`: los países del viaje (SPEC 3.37); sin pasarlos no se tocan. Solo en viajes
  */
-export function renombra(gid, { nombre, icono = null, lugar, moneda }) {
+export function renombra(gid, { nombre, icono = null, lugar, destinos, moneda }) {
   const g = grupo(gid);
   const limpio = String(nombre ?? '').trim().slice(0, 60);
   if (!soyCreador(g) || !limpio) return false;
@@ -678,14 +782,21 @@ export function renombra(gid, { nombre, icono = null, lugar, moneda }) {
     else delete g.lugar;
     anota(g, 'lugar', null, null, null, sitio ? [sitio.ciudad, sitio.pais].filter(Boolean).join(', ') : null);
   }
+  const paises = destinos === undefined ? null : paisesQueHay(destinos);
+  const cambiaDestinos = !!paises && esViaje(g) && paises.join() !== destinosDe(g).join();
+  if (cambiaDestinos) {
+    g.destinos = paises;
+    anota(g, 'destinos', null, null, null, paises.join(' ') || null);
+  }
   // La moneda solo cambia mientras el grupo no tiene gastos (SPEC 3.25): los importes no se convierten.
   const cambiaMoneda = moneda !== undefined && monedaValida(moneda) !== monedaDe(g) && !conGastos(g);
   if (cambiaMoneda) {
     g.moneda = monedaValida(moneda);
     anota(g, 'moneda', null, null, null, g.moneda);
   }
-  if (cambiaNombre || cambiaIcono || cambiaLugar || cambiaMoneda) guarda();
-  return cambiaNombre || cambiaIcono || cambiaLugar || cambiaMoneda;
+  const cambia = cambiaNombre || cambiaIcono || cambiaLugar || cambiaDestinos || cambiaMoneda;
+  if (cambia) guarda();
+  return cambia;
 }
 
 /**
@@ -695,7 +806,12 @@ export function renombra(gid, { nombre, icono = null, lugar, moneda }) {
 async function fuera(gid, enServidor, recuerdo = false) {
   const g = grupo(gid);
   if (!g || esEjemplo(g) || !archivado(g)) return { error: txt('Archiva el grupo antes') };
-  const r = recuerdo ? recuerdoLimpio(g.id, { nombre: g.nombre, icono: g.icono, ...lugarDe(g), mio: cuentas(g).parte[g.yo] ?? 0 }) : null;
+  // Se queda en mi mapa igual que estaba: su camino, sus países, sus fechas y lo que gasté (SPEC 3.22, 3.36 y 3.37).
+  let r = null;
+  if (recuerdo && miMapa(g)) {
+    const k = cuentas(g);
+    r = recuerdoDelViaje({ ...g, moneda: monedaDe(g) }, { camino: miMapa(g), destinos: destinosDe(g), gastos: k.vivos, cuanto: (x) => partesDe(x, k.orden)[g.yo] ?? 0, mio: k.parte[g.yo] ?? 0 });
+  }
   if (enNube(g) && g.v != null) {
     if (enMarcha) await enMarcha; // que no suba cambios a un grupo que está desapareciendo
     await lista;

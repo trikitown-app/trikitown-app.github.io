@@ -1,6 +1,6 @@
 // ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
-import { txt } from './idioma.js?v=0.9.27';
+import { txt } from './idioma.js?v=0.9.35';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
@@ -90,3 +90,6 @@ export async function leeTricountNativo(clave, puente = globalThis.webkit?.messa
  * @param {{ protocol: string, origin: string, pathname: string }} [l]
  */
 export const baseWeb = (l = location) => (esProtocoloApp(l.protocol) ? WEB : `${l.origin}${l.pathname.replace(/index\.html$/, '')}`);
+
+/** Enlace de invitación a un grupo. En inglés pasa por src/en/, que tiene la vista previa de WhatsApp en inglés y lleva al mismo grupo. */
+export const enlaceGrupo = (codigo, ingles = false, base = baseWeb()) => `${base}${ingles ? 'src/en/' : ''}?g=${codigo}`;

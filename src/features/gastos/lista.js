@@ -1,12 +1,12 @@
-// Pestaña Gastos: buscador con Invitar y Mi ficha, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { catInfo } from '../../lib/categorias.js?v=0.9.27';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.27';
-import { partesDe } from '../../domain/saldos.js?v=0.9.27';
-import { formato } from '../../domain/dinero.js?v=0.9.27';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.27';
-import { listaFijos } from './fijos.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+// Pestaña Gastos: título con la lupa (o el buscador abierto), aviso de revisiones y lista por día.
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { catInfo } from '../../lib/categorias.js?v=0.9.35';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.35';
+import { partesDe } from '../../domain/saldos.js?v=0.9.35';
+import { formato } from '../../domain/dinero.js?v=0.9.35';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.35';
+import { listaFijos } from './fijos.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? txt('a medida') : (x.participantes.length === 1 ? txt('entre 1') : txt('entre {x}', { x: x.participantes.length })));
@@ -19,7 +19,7 @@ export function filaGasto(g, x, derecha) {
   const clip = x.ticket ? `<span class="clip" role="img" aria-label="${txt('con foto del ticket')}">${icono(I.clip)}</span>` : '';
   return `<div class="sw"><span class="hint hl">${txt('Editar')}</span><span class="hint hr">${txt('Eliminar')}</span>
     <button class="row" data-a="detalle" data-v="${x.id}"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span>
-      <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${pago} · ${entreDe(x)}${marca}${clip}</span></span>
+      <span class="g"><span class="t">${esc(x.concepto)}</span>${marca || clip ? `<span class="mut marcas"><span class="corta">${pago} · ${entreDe(x)}</span><span class="fija">${marca}${clip}</span></span>` : `<span class="mut">${pago} · ${entreDe(x)}</span>`}</span>
       <span class="r"><span class="t">${formato(x.importe)}</span>${x.original ? `<span class="mut peq orig">${formato(x.original.importe, x.original.moneda)}</span>` : ''}<span class="mut">${derecha}</span></span></button></div>`;
 }
 
@@ -52,11 +52,20 @@ export function listaGastos(g, k, V) {
     .join('');
 }
 
+/** «Gastos» con la lupa a la derecha; al tocarla, el buscador ocupa la misma línea. Sin gastos no hay nada que buscar. */
+function tituloGastos(k, V) {
+  if (V.buscando || V.q) {
+    return `<div class="fila tit-gastos"><input class="inp" id="q" type="search" enterkeyhint="search" placeholder="${txt('Buscar gasto')}" aria-label="${txt('Buscar gastos por concepto, categoría o persona')}" value="${esc(V.q)}">
+      <button class="lupa" data-a="buscar" aria-label="${txt('Cerrar el buscador')}">${icono(I.quitar)}</button></div>`;
+  }
+  return k.vivos.length ? `<div class="fila tit-gastos"><h2 class="g">${txt('Gastos')}</h2><button class="lupa" data-a="buscar" aria-label="${txt('Buscar gasto')}">${icono(I.buscar)}</button></div>` : '';
+}
+
 export function tabGastos(g, k, V) {
   const enRevision = k.vivos.filter((x) => x.revision).length;
   const ofrecerAcceso = A.ajuste('primerGasto') && !A.ajuste('accesoVisto');
   return `${ofrecerAcceso ? `<div class="card aire"><div><div class="t">${txt('Guarda tu acceso')}</div><p class="mut peq">${txt('Entra con correo o Google para tener este grupo en cualquier dispositivo.')}</p></div><div class="botones"><button class="btn pri" data-a="acceso">${txt('Guardar acceso')}</button><button class="btn" data-a="no-acceso">${txt('Ahora no')}</button></div></div>` : ''}
-    ${V.buscando || V.q ? `<div class="fila"><input class="inp" id="q" type="search" enterkeyhint="search" placeholder="${txt('Buscar gasto')}" aria-label="${txt('Buscar gastos por concepto, categoría o persona')}" value="${esc(V.q)}"></div>` : ''}
+    ${tituloGastos(k, V)}
     ${enRevision ? `<button class="row banner" data-a="pestana" data-v="actividad"><span class="g">${cuantos(enRevision, 'gasto en revisión', 'gastos en revisión')}</span><span class="neg">${txt('Ver')}</span></button>` : ''}
     ${A.esCasa(g) && !V.q ? listaFijos(g) : ''}
     <div id="lista" class="col" style="gap:var(--gap)">${listaGastos(g, k, V)}</div>

@@ -24,8 +24,8 @@ const COPOS = 110;     // cuántas de las estrellas se usan como copos
 const CAIDA = 0.06;    // fracción del alto por segundo que cae el copo más cercano
 const VAIVEN = 6;      // px que se mece a cada lado
 const TRINEO = { cada: 25, dura: 7, empieza: 2 }; // segundos: cada cuánto pasa, cuánto tarda en cruzar y cuándo pasa la primera vez
-const ESCALA_TRINEO = 0.8; // el dibujo del trineo (120 × 44) se pinta a este tamaño
-const ALTO_ARBOL = 140;  // px de alto del abeto decorado
+const ESCALA_TRINEO = 0.62; // el dibujo del trineo (120 × 44) se pinta a este tamaño
+const ALTO_ARBOL = 92;  // px de alto del abeto decorado
 const BORDE = [0.85, 1.15]; // las estrellas empiezan a apagarse al 115 % del óvalo y desaparecen al 85 %
 // Bola de nieve (SPEC 3.2, opción 2 de docs/propuestas/bola-de-nieve-modo-claro.html): al tocar el cielo nevado, una bola
 // viene desde el bosque y revienta contra la pantalla. Se pinta en un segundo lienzo, «cristal», por delante de la pantalla.
@@ -80,7 +80,7 @@ let guardado = { c: null, h: null };
 function hueco(c) {
   const bajada = (c.parentElement?.scrollTop ?? 0) > 1;
   if (bajada && guardado.c === c) return guardado.h;
-  const textos = c.parentElement?.querySelectorAll(`.heroe > :not(.acciones)${bajada ? ':not(.saldo)' : ''}`);
+  const textos = c.parentElement?.querySelectorAll(`.heroe > *${bajada ? ':not(.saldo)' : ''}`);
   if (!textos?.length) return null;
   const base = c.getBoundingClientRect();
   let iz = Infinity, de = -Infinity, ar = Infinity, ab = -Infinity;
@@ -132,21 +132,26 @@ function dibujo(nombre) {
 
 // Escena de invierno (SPEC 3.2): bosque nevado al fondo a la altura de los botones, abeto decorado a la derecha,
 // el trineo que cruza de vez en cuando con su estela y, delante de todo, los copos.
+const ALTO_BOSQUE = 0.52; // del dibujo original, para que los pinos queden por debajo de «Total» y «Mi ficha»
+/** Dónde empieza la nieve, en px del lienzo: justo encima del título «Gastos». */
+function sueloDe(c) {
+  const tit = c.parentElement?.querySelector('.tit-gastos, .banner, #lista');
+  return tit ? tit.getBoundingClientRect().top - c.getBoundingClientRect().top + 4 : c.clientHeight * 0.7;
+}
 function nieva(d, s, ancho, alto, h, c) {
-  const acciones = c.parentElement?.querySelector('.heroe .acciones');
-  const suelo = acciones ? acciones.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 26 : alto * 0.7;
+  const suelo = sueloDe(c);
   d.globalAlpha = 1;
   const bosque = dibujo('bosque');
   if (bosque) {
     const k = ancho / 400; // el dibujo mide 400 × 170 y su suelo está en y = 150
     d.globalAlpha = 0.72; // de fondo, para que los nombres de los botones se lean bien
-    d.drawImage(bosque, 0, suelo - 150 * k, ancho, 170 * k);
+    d.drawImage(bosque, 0, suelo - 150 * k * ALTO_BOSQUE, ancho, 170 * k * ALTO_BOSQUE);
     d.globalAlpha = 1;
   }
   const arbol = dibujo('arbol');
   if (arbol) {
     const k = ALTO_ARBOL / 150; // 90 × 150, la base en y = 141
-    d.drawImage(arbol, ancho - 90 * k + 10, suelo - 141 * k, 90 * k, 150 * k);
+    d.drawImage(arbol, ancho - 90 * k + 4, suelo - 141 * k, 90 * k, 150 * k);
   }
   if (h && !sinMovimiento.matches) trineo(d, s, ancho, h);
   while (golpes.length && s - golpes[0].t0 >= SACUDIDA.dura) golpes.shift();
@@ -204,13 +209,14 @@ function galaxia(d, s, h) {
   const cx = h ? h.cx : c.clientWidth / 2;
   const cy = h ? h.cy : c.clientHeight / 3;
   const quieto = sinMovimiento.matches;
+  const lista = sueloDe(c); // las estrellas se apagan antes de «Gastos», para no caer sobre el texto
   const puntos = [];
   for (const e of ESTRELLAS) {
     const w = quieto ? 0 : (GIRO * e.giro) / Math.sqrt(e.orbita / 100);
     const a = e.angulo + s * w + girado * (120 / e.orbita);
     const px = cx + Math.cos(a) * e.orbita;
     const py = cy + Math.sin(a) * e.orbita * APLANADO;
-    const libre = h ? suave(BORDE[0], BORDE[1], Math.hypot((px - h.cx) / h.rx, (py - h.cy) / h.ry)) : 1;
+    const libre = h ? suave(BORDE[0], BORDE[1], Math.hypot((px - h.cx) / h.rx, (py - h.cy) / h.ry)) * (1 - suave(lista - 34, lista - 4, py)) : 1;
     if (!libre) continue;
     let luz = 0; // lo que la ilumina una onda al pasar
     for (const o of ondas) luz += Math.max(0, 1 - Math.abs(Math.hypot(px - o.x, py - o.y) - o.r) / ONDA.grosor) * (1 - o.r / ONDA.hasta);
@@ -398,9 +404,8 @@ function sobreNieve(ev) {
   const v = lienzo.closest('.view')?.getBoundingClientRect();
   if (!v) return null;
   // sale del bosque (bajo los botones), entre el punto tocado y el centro: el punto de fuga
-  const acciones = lista.querySelector('.heroe .acciones')?.getBoundingClientRect();
   const x = ev.clientX - v.left, y = ev.clientY - v.top;
-  return { x0: x + (v.width / 2 - x) * 0.6, y0: (acciones ? acciones.bottom : c.top + c.height * 0.7) - 14 - v.top, x1: x, y1: y };
+  return { x0: x + (v.width / 2 - x) * 0.6, y0: c.top + sueloDe(lienzo) - 14 - v.top, x1: x, y1: y };
 }
 
 // ¿El dedo está sobre el cielo oscuro, fuera de botones y del borde izquierdo (volver)?

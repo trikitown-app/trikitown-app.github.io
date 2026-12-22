@@ -3,8 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.27';
-import { txt } from './idioma.js?v=0.9.27';
+import { esApp, WEB } from './plataforma.js?v=0.9.35';
+import { txt } from './idioma.js?v=0.9.35';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -281,13 +281,15 @@ const MENSAJES = {
   over_email_send_rate_limit: txt('Se han enviado demasiados correos seguidos. Prueba dentro de un rato'),
   over_request_rate_limit: txt('Demasiados intentos. Prueba dentro de un rato'),
 };
+/** ¿El servidor ha rechazado la contraseña? Solo entonces se marca su campo. */
+const esClave = (error) => error?.code === 'invalid_credentials' || error?.code === 'weak_password';
 /** Texto para la persona a partir de un error del servidor. */
 const dice = (error) => MENSAJES[error?.code] ?? (error?.name === 'AuthRetryableFetchError' || error instanceof TypeError ? txt('Sin conexión. Prueba otra vez') : txt('No se ha podido. Prueba otra vez'));
 
-/** Crea una cuenta con correo y contraseña. Devuelve { error } o { confirmar: true } si falta abrir el correo. */
+/** Crea una cuenta con correo y contraseña. Devuelve { error, clave } (`clave`: es por la contraseña) o { confirmar: true } si falta abrir el correo. */
 export async function registra(correo, clave) {
   const { data, error } = await sb.auth.signUp({ email: correo, password: clave, options: { emailRedirectTo: aqui() } });
-  if (error) return { error: dice(error) };
+  if (error) return { error: dice(error), clave: esClave(error) };
   // Con un correo ya registrado el servidor no lo dice (para no delatar a nadie): devuelve una cuenta sin identidades.
   if (data.user && !data.user.identities?.length) return { error: MENSAJES.user_already_exists };
   return { confirmar: !data.session };
@@ -295,7 +297,7 @@ export async function registra(correo, clave) {
 
 export async function entraCorreo(correo, clave) {
   const { error } = await sb.auth.signInWithPassword({ email: correo, password: clave });
-  return error ? { error: dice(error) } : {};
+  return error ? { error: dice(error), clave: esClave(error) } : {};
 }
 
 /** ¿Está activado el acceso con Google en el servidor? */

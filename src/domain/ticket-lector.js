@@ -142,6 +142,26 @@ export function enFilas(trozos) {
   return filas.sort((a, b) => alto(a) - alto(b));
 }
 
+/**
+ * Dónde está cada línea en la foto: arriba y alto, de 0 a 1. Vacío si la foto está tumbada (ahí las líneas van de lado).
+ * @param {Trozo[]} trozos
+ * @param {Linea[]} lineas las que se han leído: solo se marcan sus filas, no la dirección ni los impuestos
+ * @param {number} alto de la foto, en los píxeles de los trozos
+ * @param {number} dec
+ * @returns {[number, number][]}
+ */
+export function renglones(trozos, lineas, alto, dec = 2) {
+  if (!alto || endereza(trozos) !== trozos) return [];
+  const precios = new Set(lineas.map((l) => Math.abs(l.cent)));
+  return enFilas(trozos)
+    .filter((f) => precios.has(Math.abs(cifrasDe(limpia(f.map((c) => c.t).join('  ')), dec).at(-1)?.v)))
+    .map((f) => {
+      const arriba = Math.min(...f.map((c) => Math.min(c.y0, c.y1) - c.h / 2));
+      const abajo = Math.max(...f.map((c) => Math.max(c.y0, c.y1) + c.h / 2));
+      return [arriba / alto, (abajo - arriba) / alto];
+    });
+}
+
 const CON_CENTIMOS = /(-\s?)?(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d{1,4})?\s?[.,]\s?(\d{2})(?![\d]|\s?%|[.,]\d|(?:l|L|cl|ml|kg|gr?|cm)\b)(\s?-(?!\s?\d))?/g;
 const SIN_CENTIMOS = /(-\s?)?(?<![\d.,])(\d{1,3}(?:[.,]\s?\d{3})+|\d{3,7})(?:[.,]00)?(?![\d]|\s?%)(\s?-(?!\d))?/g;
 

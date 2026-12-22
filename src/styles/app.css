@@ -85,8 +85,21 @@ b { font-weight: 600; }
 .entre { justify-content: space-between; }
 .base { align-items: baseline; }
 .col { display: flex; flex-direction: column; gap: 8px; }
-.g { flex: 1; min-width: 0; }
+.g { flex: 1; min-width: 0; overflow-wrap: anywhere; } /* una palabra larguísima parte donde haga falta en vez de salirse de su caja y tocar la cifra de al lado */
 .g > .t, .g > .mut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* El nombre de un grupo y «quién → quién»: dos líneas si hace falta, y puntos suspensivos si ni así cabe (SPEC 3.2 y 3.5). */
+.g > .dos-lineas { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }
+/* Las marcas de un gasto («en revisión», «editado», el clip) no se cortan: lo que encoge es «Pagó… · entre N».
+   A 360 px (y a 390 en inglés) «en revisión» se quedaba en «en re…» (22/12/2026). */
+.g > .mut.marcas { display: flex; }
+.marcas > .corta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.marcas > .fija { flex: none; white-space: pre; }
+/* Un nombre o un concepto larguísimo y sin espacios no pisa ni empuja la cifra de su derecha (22/12/2026). */
+.g.t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } /* reparto, deudas, «¿Quién eres?»: dos líneas como mucho */
+.g > .fila.entre > b:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* saldo de cada uno: el nombre se corta… */
+.g > .fila.entre > b:last-child { flex: none; } /* …y la cifra se ve entera */
+.revision .fila.entre > .g, .revision .fila.entre > span:last-child { min-width: 0; overflow-wrap: anywhere; } /* actividad: el concepto parte donde haga falta… */
+.revision .fila.entre > .mut { flex: none; } /* …sin comerse la etiqueta de su izquierda */
 .r { text-align: right; white-space: nowrap; }
 .r > * { display: block; }
 .wrap { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -164,6 +177,7 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 .btn.pri { background: var(--relleno); color: var(--tx-on-light); box-shadow: var(--shadow-btn); }
 /* En una columna, un botón no se estira ni se encoge: si no, Safari lo deja más bajo que su texto. */
 .btn.fijo { flex: none; }
+#hoja > .btn { flex: none; } /* suelto en un panel, que es una columna: con el panel lleno, «Entendido» se quedaba en 21 px de alto (22/12/2026) */
 .btn.alto { height: 52px; flex: none; }
 .btn.peq { font-size: var(--fs-nota); letter-spacing: var(--ls-nota); padding: 0 8px; }
 .btn.aviso { color: var(--neg); }
@@ -290,10 +304,8 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .inp::placeholder { color: var(--mut); }
 /* Importe del gasto con aspecto de campo (SPEC 3.3): rótulo, gris mientras está vacío y cursor mientras se escribe.
    Encima va el campo de verdad, invisible, para que salga el teclado numérico del móvil (16 px: iOS no amplía la página). */
-.importe { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 12px 16px 14px; border-radius: var(--r-field); background: var(--field); box-shadow: inset 0 1px 0 var(--card-top); transition: box-shadow var(--t-press); }
-.importe:focus-within { box-shadow: inset 0 0 0 1.5px var(--acc); }
+.importe { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 2px 0; }
 #f-importe-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 16px; color: transparent; caret-color: transparent; background: none; cursor: text; }
-.importe .sec { margin: 0; }
 .importe .vacio { color: var(--mut); }
 .cursor { display: inline-block; width: 3px; height: .9em; margin: 0 2px; vertical-align: -.08em; border-radius: 2px; background: var(--acc); animation: parpadeo var(--t-cursor) steps(1) infinite; }
 .importe:not(:focus-within) .cursor { display: none; }
@@ -302,22 +314,54 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .chip.acento { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
 .chip.acento.on { background: var(--acc-fill); color: var(--tx-on-fill); }
 .chip.borde { box-shadow: inset 0 0 0 1.5px var(--acc); }
-/* Panel de gasto abierto (SPEC 3.3): quién paga en una fila que se desliza, el reparto en lista con lo que toca a cada uno. */
+/* El reparto, en lista con lo que toca a cada uno (SPEC 3.3), y las filas que se deslizan. */
 .carril { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--pad-screen)); padding-inline: var(--pad-screen); scroll-padding-inline: var(--pad-screen); }
 .carril::-webkit-scrollbar { display: none; }
-.chip.con-av { padding-left: 6px; gap: 8px; }
 .cab-reparto { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-#hoja .reparto { padding: 0 16px; }
-#hoja .reparto .row { padding-block: 6px; }
+#hoja .reparto .row { min-height: 46px; padding: 4px 0; }
 .reparto .imp { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
 .reparto .imp.fuera { color: var(--mut); font-weight: 400; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .chk { width: 24px; height: 24px; flex: none; border-radius: 7px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--mut); color: var(--tx-on-fill); transition: background var(--t-press), box-shadow var(--t-press); }
 .chk.on { background: var(--acc-fill); box-shadow: none; }
 .chk .ico { width: 16px; height: 16px; stroke-width: 3; }
 .chk-btn { width: var(--touch); height: var(--touch); margin-right: -10px; flex: none; display: flex; align-items: center; justify-content: center; }
+/* Panel de gasto (SPEC 3.3, 22/12/2026): casi toda la pantalla, sin cajas, con Cancelar y Guardar siempre a la vista arriba. */
+#hoja:has(> .gasto) { height: calc(100% - env(safe-area-inset-top) - var(--hueco-gasto)); max-height: none; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; scroll-padding-top: 80px; }
+.gasto { display: flex; flex-direction: column; gap: 18px; }
+.gasto-barra { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: var(--touch); background: var(--bg-sheet); }
+.gasto-barra h1 { margin: 0; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
+.gasto-barra button { justify-self: start; min-width: var(--touch); min-height: var(--touch); padding: 0; text-align: start; font-size: var(--fs-body); letter-spacing: var(--ls-body); color: var(--mut); }
+.gasto-barra .si { justify-self: end; text-align: end; font-weight: 700; color: var(--acc); }
+.gasto-barra .si:disabled { opacity: .5; font-size: var(--fs-small); }
+.gasto .importe-caja { display: flex; flex-direction: column; align-items: center; margin-bottom: -8px; }
+.gasto .importe .big { font-size: var(--fs-importe); line-height: 1.1; font-weight: 700; }
+.gasto .importe .big[data-largo="1"] { font-size: var(--fs-importe-medio); }
+.gasto .importe .big[data-largo="2"] { font-size: var(--fs-importe-largo); }
+.gasto .importe #f-reparto { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+#hoja .gasto .concepto { align-items: center; min-height: 54px; border-bottom: 1px solid var(--line); transition: border-color var(--t-press); }
+#hoja .gasto .concepto:focus-within { border-color: var(--acc); }
+#hoja .gasto .concepto .inp { padding: 0 6px; border-radius: 0; background: none; box-shadow: none; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); }
+.gasto #f-lineas:empty { display: none; }
+#hoja .gasto .cat-pildora { padding: 0; background: none; box-shadow: none; }
+#hoja .gasto .cab-reparto .enlace { padding: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+/* «Se repite» (Casa), como una línea más. */
+#hoja .gasto .repite { padding: 0; border-radius: 0; border-block: 1px solid var(--line); background: none; box-shadow: none; }
+#hoja .gasto .repite .row { padding-inline: 0; }
+/* Quién paga: caras de seis en seis. */
+.caras { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 2px; }
+.cara { min-width: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform var(--t-press) var(--ease-out); }
+.cara:active { transform: scale(var(--pulsa-redondo)); }
+.cara-av { position: relative; display: block; border-radius: 50%; }
+.cara-av .av { opacity: .42; transition: opacity var(--t-press); }
+.cara.on .cara-av .av { opacity: 1; }
+.cara-av i { position: absolute; right: -3px; bottom: -3px; width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--acc-fill); color: var(--tx-on-fill); box-shadow: 0 0 0 2.5px var(--bg-sheet); }
+.cara-av i .ico { width: 11px; height: 11px; stroke-width: 3.5; }
+.cara-n { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); color: var(--mut); }
+.cara.on .cara-n { color: var(--tx); font-weight: 600; }
 /* Importes a mano: la casilla de cada persona sustituye a lo que le toca, con lo automático en gris */
-#hoja .a-mano .inp { width: 8.5em; flex: none; height: var(--touch); margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; background: var(--chip); }
+#hoja .a-mano .inp { width: 9em; padding: 0 10px; flex: none; height: var(--touch); margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; background: var(--chip); }
 #hoja .a-mano .inp:not(:focus) { box-shadow: none; }
+#hoja .a-mano .inp::placeholder { font-size: var(--fs-small); letter-spacing: var(--ls-small); } /* «auto · 5.144,04 €» cabe entero */
 #hoja .col > .enlace { align-self: flex-start; padding-left: 0; display: inline-flex; align-items: center; gap: 6px; }
 #hoja .col > .enlace .ico { width: 16px; height: 16px; }
 /* Concepto con la cámara a su derecha (SPEC 3.3). El botón cuadrado es la base del de la cámara. */
@@ -332,7 +376,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .cat-pildora.on { box-shadow: inset 0 0 0 1.5px var(--c); }
 .cat-pildora .g { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
 .cat-pildora b { color: var(--tx); font-weight: 600; }
-.cat-pildora.auto b { color: var(--c); }
+.cat-pildora.auto b { color: var(--acc); } /* el color de la categoría va en el icono: como letra no se leía en tema claro */
 .cat-ic { width: 30px; height: 30px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
 .cat-ic .ico { width: 16px; height: 16px; }
 .cat-pildora .flecha { margin-left: auto; flex: none; color: var(--mut); display: flex; transition: transform var(--t-press) var(--ease-out); }
@@ -346,13 +390,14 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* ---------- Foto del ticket (SPEC 3.3 y 3.4) ---------- */
 .oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
 .foto-btn { position: relative; cursor: pointer; }
-.foto-btn:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.foto-btn.con:focus-within, .foto-pon:focus-within span { outline: 2px solid var(--acc); outline-offset: 2px; }
 .foto-btn.con { width: 48px; height: 48px; flex: none; }
-/* En la app de iPhone, que lee el ticket: algo más ancho, en morado y con la chispa de «Categoría automática» (17/12/2026). */
-.foto-btn.lee { width: 56px; }
-.foto-btn.lee > .ico { width: 24px; height: 24px; }
-.foto-chispa { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-fill); color: var(--tx-on-fill); box-shadow: 0 0 0 2px var(--bg-sheet); pointer-events: none; }
-.foto-chispa .ico { width: 13px; height: 13px; }
+/* Botón «Ticket» (SPEC 3.3, 22/12/2026): morado donde se lee el ticket (la app de iPhone), gris donde solo se guarda la foto.
+   El texto lleva algo de --tx para llegar a 4,5 de contraste sobre su propio fondo. */
+.foto-pon { flex: none; display: flex; align-items: center; height: var(--touch); transition: transform var(--t-press) var(--ease-out); }
+.foto-pon:active { transform: scale(.97); }
+.foto-pon span { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: var(--r-pill); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; color: color-mix(in srgb, var(--c) 82%, var(--tx)); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.foto-pon .ico { width: 18px; height: 18px; }
 .foto-ver { width: 100%; height: 100%; padding: 0; border-radius: var(--r-field); overflow: hidden; background: var(--field); display: block; transition: transform var(--t-press) var(--ease-out); }
 .foto-ver:active { transform: scale(.95); }
 .foto-ver img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -554,6 +599,8 @@ p.tk-fila:active { transform: none; }
   bottom: auto; top: calc(env(safe-area-inset-top, 0px) + (var(--hueco-hoja) - var(--touch)) / 2);
   transform-origin: left top; max-width: calc(100% - 2 * var(--pad-screen));
 }
+/* Con el panel de gasto arriba no queda hueco y taparía Cancelar y Guardar: vuelve abajo. */
+#app.hoja:has(.gasto) #aviso { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform-origin: left bottom; }
 #app.hoja #aviso:not(.ver) { transform: translateY(-16px) scale(.96); }
 #aviso span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #aviso.ver { opacity: 1; transform: none; pointer-events: auto; }
@@ -639,6 +686,30 @@ p.tk-fila:active { transform: none; }
 /* Cerrar Triki e informe (SPEC 3.14): el botón al final de Saldos y la vista previa de la imagen. */
 .btn.cierre { gap: 8px; color: var(--acc); }
 .btn.cierre .ico { width: 18px; height: 18px; }
+.btn.cierre + .btn.cierre { margin-top: 10px; }
+
+/* «El camino del viaje» y «Tu viaje en el mapa» (SPEC 3.36): paradas que se ordenan arrastrando desde el asa. */
+#hoja .vj-mapa { margin: 12px 0 4px; }
+.cm-lista { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.cm-fila { display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--line);
+  background: var(--bg-sheet); transition: transform var(--t-row) var(--ease-out); }
+.cm-fila:last-child { border-bottom: 0; }
+.cm-fila > i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 12px/1 var(--font-display); font-style: normal; color: var(--tx-on-fill); background: var(--acc-fill); }
+.cm-fila .g { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cm-fila .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-fila .mut { font-size: 13px; }
+.cm-fila > b { flex: none; font-variant-numeric: tabular-nums; }
+.cm-asa { flex: none; width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border: 0; background: none;
+  color: var(--mut); cursor: grab; touch-action: none; border-radius: var(--r-field); }
+.cm-asa .ico { width: 22px; height: 22px; stroke-width: 3; }
+.cm-asa:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.cm-quita { flex: none; width: 44px; height: 44px; margin-right: -6px; }
+.cm-fila.arrastra { position: relative; z-index: 2; transition: none; box-shadow: var(--shadow-float); border-radius: var(--r-field); cursor: grabbing; }
+.cm-fila.arrastra .cm-asa { cursor: grabbing; color: var(--acc); }
+.cm-mas { width: 100%; margin-top: 12px; gap: 8px; }
+.cm-anade { margin-top: 12px; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .cm-fila { transition: none; } }
 .lienzo canvas { display: block; width: 100%; height: auto; border-radius: var(--r-card); box-shadow: var(--shadow-card); }
 .tuyo.paz { flex-direction: row; align-items: center; gap: 14px; }
 .tuyo.paz .ok { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--pos); background: color-mix(in srgb, var(--pos) 14%, transparent); }
@@ -774,8 +845,10 @@ p.tk-fila:active { transform: none; }
 /* ---------- Etiquetas y Archivados ---------- */
 .etiqueta { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 6px; border-radius: 10px; font-size: var(--fs-nav); letter-spacing: var(--ls-nav); font-weight: 600; vertical-align: 2px; background: var(--glass-pill); color: var(--acc); }
 .etiqueta.saldado { color: var(--pos); background: var(--pos-bg); }
-/* Se atenúa el contenido y no la tarjeta, para que al deslizarla no se vea a través el texto de la acción. */
-.card.grupo.archivado > * { opacity: .55; }
+/* En gris, pero legible (SPEC 3.11): se apagan el icono, el nombre y el importe; la letra pequeña no.
+   Se atenúa el contenido y no la tarjeta, para que al deslizarla no se vea a través el texto de la acción. */
+.card.grupo.archivado > .letra { opacity: .55; }
+.card.grupo.archivado .t { color: var(--mut); }
 /* Panel de avisos: campana con halo que suena una vez (se ve una sola vez por persona). */
 .campana { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 2px; border-radius: 50%; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) 30%, transparent); }
 .campana .ico { width: 26px; height: 26px; transform-origin: 50% 12%; animation: suena var(--t-campana) var(--ease-out) var(--t-sheet) both; }
@@ -846,9 +919,14 @@ p.tk-fila:active { transform: none; }
 @keyframes golpe { from { transform: scale(var(--golpe)); } }
 #app.escribe .nav, #app.escribe .fab { opacity: 0; pointer-events: none; transition: opacity var(--t-press) var(--ease-out); }
 .heroe { padding: 4px 0 0; }
-.heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 500; letter-spacing: var(--ls-saldo-fino); margin: 2px 0 4px; }
-.heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: var(--ls-centimos); font-weight: 500; }
-.acciones { display: flex; justify-content: center; gap: 28px; margin-top: 14px; }
+.heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 700; letter-spacing: var(--ls-saldo-fino); line-height: 1.08; margin: 2px 0 4px; }
+.heroe .big.saldo.largo { font-size: var(--fs-saldo-largo); }
+.heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: var(--ls-centimos); font-weight: 700; }
+/* Bajo el saldo, en una línea y sin cápsulas: el total del grupo y la ficha propia (22/12/2026). */
+.linea-yo { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 30px; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
+.linea-yo b { color: var(--tx); font-weight: 600; }
+.linea-yo button { display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); margin-block: -8px; padding: 0; font: inherit; font-weight: 600; letter-spacing: inherit; color: var(--tx); }
+.linea-yo .ico { width: 14px; height: 14px; margin-left: -3px; opacity: .5; }
 /* Saldo arriba al bajar (SPEC 3.2, ui/saldo-arriba.js). La cabecera y la cifra se pegan arriba con `sticky`, que mueve
    el propio scroll del iPhone sin retraso. Para que la cifra pueda pegarse fuera de su bloque, .heroe no hace caja
    (`contents`) y sus piezas van directamente en la lista: los márgenes devuelven las distancias que tenían dentro. */
@@ -857,7 +935,7 @@ p.tk-fila:active { transform: none; }
 .con-viaja .heroe > :first-child { margin-top: 4px; }
 .con-viaja .heroe .big.saldo { margin: calc(2px - var(--gap)) 0 4px; position: sticky; z-index: 4; will-change: transform; }
 .con-viaja .heroe .saldo + * { margin-top: calc(-1 * var(--gap)); }
-.con-viaja .heroe .acciones { margin-top: calc(14px - var(--gap)); }
+.con-viaja .heroe .linea-yo { margin-top: calc(6px - var(--gap)); }
 .con-viaja .heroe .saldo > span, .con-viaja .heroe .saldo > small { display: inline-block; will-change: transform; }
 .con-viaja .heroe .saldo > small { position: relative; }
 .saldo small > i { display: inline-block; width: 0; height: 0; } /* marca la línea de la cifra, para que los céntimos crezcan sobre ella */
@@ -867,6 +945,24 @@ p.tk-fila:active { transform: none; }
 .con-viaja.posado .heroe .saldo > * { cursor: pointer; }
 .con-viaja > .fila.cab { position: sticky; top: 0; z-index: 3; } /* `top` cuenta desde el relleno de la lista, que ya deja sitio a la isla */
 .con-viaja > .cab > .g { will-change: transform, opacity; }
+/* El nombre, centrado en la pantalla y no en el hueco: a la derecha hay dos botones y a la izquierda uno. */
+.con-viaja > .cab > .g { position: absolute; inset: 0 calc(2 * var(--touch) + 16px); display: flex; flex-direction: column; justify-content: center; text-align: center; pointer-events: none; }
+.con-viaja > .cab > .g > * { flex: none; max-width: 100%; }
+/* Una sola línea: lo que no cabe entero salta a la segunda, que no se ve. Así nunca queda una fecha a medias. */
+.cab > .g > .sub-cab { display: flex; flex-wrap: wrap; align-items: center; height: 20px; line-height: 20px; overflow: hidden; }
+.con-viaja > .cab > .g > .sub-cab { justify-content: center; }
+.cab > .g > .sub-cab > span { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.con-viaja > .cab > [data-a="atras"] { margin-right: auto; }
+/* «Gastos» y su lupa, encima de la lista. */
+.tit-gastos { min-height: var(--touch); margin-bottom: -12px; padding-left: 4px; }
+.tit-gastos .inp::-webkit-search-cancel-button { display: none; } /* ya hay una X a su derecha, que cierra y borra */
+.tit-gastos h2 { margin: 0; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 700; }
+.lupa { width: var(--touch); height: var(--touch); flex: none; display: flex; align-items: center; justify-content: center; margin-right: -8px; }
+.lupa .ico { width: 21px; height: 21px; }
+/* Con nieve, el bosque y el abeto tienen su franja entre «Mi ficha» y «Gastos» (cielo.js, sueloDe). */
+[data-tema="claro"][data-nieve] .con-viaja .tit-gastos { margin-top: 26px; }
+[data-tema="claro"][data-nieve] .con-viaja:not(:has(.tit-gastos)) #lista { margin-top: 52px; }
+[data-tema="claro"][data-nieve] .con-viaja .cielo { --h-cielo: 380px; }
 /* Cristal bajo la cabecera: aparece cuando la cifra llega, para que los gastos pasen por debajo sin mezclarse. */
 .con-viaja > .velo { position: sticky; top: 0; z-index: 2; height: 0; margin-bottom: calc(-1 * var(--gap)); pointer-events: none; }
 .con-viaja > .velo > i {
@@ -886,16 +982,6 @@ p.tk-fila:active { transform: none; }
 .con-viaja.quieto > .cab > .g { transition: opacity var(--t-press) ease; }
 .con-viaja.quieto.posado .saldo-mini { opacity: 1; pointer-events: auto; }
 .con-viaja.quieto.posado > .cab > .g { opacity: 0; }
-.acciones button {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: var(--accion); min-height: var(--touch);
-  font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 500; transition: transform var(--t-press) var(--ease-out);
-}
-.acciones button span {
-  width: var(--accion); height: var(--accion); border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--tx) 13%, transparent); box-shadow: inset 0 1px 0 var(--card-top);
-}
-.acciones button:active { transform: scale(var(--pulsa-redondo)); }
-.acciones button[aria-expanded="true"] span { background: var(--relleno); color: var(--tx-on-light); }
 
 /* Ajustes en filas (SPEC 3.20): una fila por ajuste y selector fino con el relleno morado que se desliza. */
 .row.aj { min-height: var(--fila-aj); padding: 0; gap: 10px; text-align: left; color: inherit; text-decoration: none; }
@@ -950,14 +1036,40 @@ p.tk-fila:active { transform: none; }
 @keyframes nace { from { opacity: 0; } }
 #mp-mios path.toca { fill: var(--mio-toca); }
 #mp-marcas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.mp-ciudad { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--relleno); box-shadow: 0 0 0 2px var(--mio), var(--shadow-card); will-change: transform; }
-.mp-ciudad::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid var(--tx); opacity: 0; animation: pulso-ciudad var(--t-pulso) var(--ease-out) infinite; }
+/* Puntos según el zoom (SPEC 3.21): de lejos ninguno, solo países; al acercarse salen pequeños (.mp-puntos) y, cuando ya caben
+   los nombres, crecen. El punto es ::before, para que crezca sin mover su nombre, que se coloca respecto a la caja. */
+.mp-ciudad { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); will-change: transform; }
+.mp-ciudad::before, .mp-parada::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--relleno); box-shadow: 0 0 0 2px var(--mio); transform: scale(.5); transition: transform var(--t-enter) var(--ease-out); }
+.mp-puntos .mp-ciudad, .mp-ciudad.siempre { opacity: 1; }
+.mp-grandes .mp-ciudad::before, .mp-parada.con-nombre::before { transform: none; }
+/* El camino de los viajes (SPEC 3.35): aparece al acercarse a un país; los nombres y lo gastado, al acercarse más. */
+#mp-rutas path { fill: none; stroke: var(--mio-tinta); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); pointer-events: none; }
+.mp-cerca #mp-rutas path { opacity: .85; }
+.mp-parada { position: absolute; left: 0; top: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); pointer-events: none; will-change: transform; }
+.mp-parada::before { background: var(--mio-tinta); }
+.mp-puntos .mp-parada { opacity: 1; }
+.mp-puntos .mp-ciudad.en-ruta { opacity: 0; } /* su sitio lo ocupa la parada del camino */
+#mp-marcas .bajo-rotulo:not(.con-nombre) { opacity: 0; } /* un punto debajo de la cifra de un país no la deja leer */
+.mp-pn { position: absolute; display: flex; flex-direction: column; white-space: nowrap; line-height: 1.2; color: var(--mio-tinta); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 700;
+  /* Bajo el nombre, el camino se apaga (máscara #mp-huecos en mapa.js). Un borde del color del país lo separa de la costa
+     y deja leerlo cuando cae sobre el mar (islas: Java, Bali; SPEC 3.37). Sobre el país no se nota. */
+  text-shadow: var(--halo-mapa);
+  opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
+.mp-pn small { color: color-mix(in srgb, var(--mio-tinta) 82%, var(--mio)); font-size: var(--fs-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mp-pn.der { left: 100%; top: 50%; margin-left: 6px; transform: translateY(-50%); }
+.mp-pn.izq { right: 100%; top: 50%; margin-right: 6px; transform: translateY(-50%); align-items: flex-end; }
+.mp-pn.arr { bottom: 100%; left: 50%; margin-bottom: 4px; transform: translateX(-50%); align-items: center; }
+.mp-pn.aba { top: 100%; left: 50%; margin-top: 4px; transform: translateX(-50%); align-items: center; }
+.mp-cerca .mp-parada.con-nombre .mp-pn { opacity: 1; }
+.mp-ciudad::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid var(--tx); opacity: 0; }
+.mp-grandes .mp-ciudad::after { animation: pulso-ciudad var(--t-pulso) var(--ease-out) infinite; }
 @keyframes pulso-ciudad { from { transform: scale(.5); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
 /* Rótulo de país: solo texto sobre el mapa, sin pastilla. Sale al acercarse. */
 .mp-rotulo { position: absolute; left: 0; top: 0; text-align: center; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); line-height: 1.25; color: var(--mut); white-space: nowrap; will-change: transform, opacity;
   text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg), 0 1px 1px var(--bg); transition: opacity var(--t-press) var(--ease-out); }
 .mp-rotulo b { display: block; font: 600 var(--fs-nota)/1.2 var(--font-display); letter-spacing: var(--ls-nota); color: var(--tx); font-variant-numeric: tabular-nums; }
 .mp-rotulo.fuera { opacity: 0; }
+.mp-cerca .mp-rotulo.con-camino { opacity: 0; } /* de cerca hablan las paradas (SPEC 3.36) */
 /* Resumen (SPEC 3.22): tres cifras con su rótulo, directamente sobre el mapa. El halo del fondo las separa del dibujo. */
 .mp-resumen { position: absolute; top: 6px; left: var(--pad-screen); right: calc(var(--pad-screen) + var(--touch) + 8px); margin: 0; display: flex; gap: 22px; pointer-events: none; }
 .mp-resumen div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
@@ -972,10 +1084,16 @@ p.tk-fila:active { transform: none; }
    Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
 .mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
 .mas-inicio > .fab { position: relative; right: auto; bottom: auto; }
-.menu-mon.menu-mas { top: auto; right: 0; bottom: calc(100% + 10px); min-width: 220px; transform-origin: bottom right; animation-name: menu-mas; }
+.menu-mon.menu-mas { top: auto; left: auto; right: 0; bottom: calc(100% + 10px); min-width: 220px; transform-origin: bottom right; animation-name: menu-mas; }
 @keyframes menu-mas { from { opacity: 0; transform: translateY(4px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .menu-mon.menu-mas { animation-name: menu-mon-suave; } }
 .mas-hueco { flex: none; height: var(--fab); } /* que la última tarjeta no quede debajo del + */
+/* Inicio con el Triki de ejemplo y nada más (SPEC 3.1), y el enlace al mapa de ejemplo sin ningún Triki (SPEC 3.38). */
+.solo-ej { margin: 56px 18px 0; text-align: center; }
+.solo-ej h2 { margin: 0 0 6px; font: 400 var(--fs-body)/1.2 var(--font-display); letter-spacing: var(--ls-body); }
+.solo-ej p { margin: 0 0 18px; font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.45; text-wrap: balance; }
+.solo-ej .btn { width: auto; padding: 0 28px; display: inline-flex; }
+.ver-mapa-ej { align-self: center; }
 
 /* «Por país» va recogido: el mapa ocupa la pantalla y la lista se despliega al tocar. */
 .mp-paises { padding: 0 var(--pad-screen); }
@@ -998,8 +1116,21 @@ p.tk-fila:active { transform: none; }
 /* Parte del total gastado en ese país */
 .mp-barra { display: block; height: 3px; margin-top: 7px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .mp-barra i { display: block; height: 100%; border-radius: 2px; background: var(--acc-fill); transform-origin: left; transform: scaleX(0); transition: transform var(--t-enter) var(--ease-out); }
+/* «Todo el viaje» (SPEC 3.37): una fila más de la lista, pero no lleva a ningún país. */
+.mp-pais.mp-resto:hover, .mp-pais.mp-resto:active { background: none; }
 .mp-nota { margin: 12px 4px 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.45; color: var(--mut); }
 .mp-bandera { flex: none; font-size: 30px; line-height: 1; }
+/* Mapa de ejemplo (SPEC 3.38): el botón para verlo y, mientras se ve, la pastilla fija con «Volver al mío». */
+#mapa.vacio .mp-caja { height: calc(100% - var(--h-mapa-vacio) - env(safe-area-inset-bottom)); } /* el mapa vacío deja sitio a la nota entera y al botón */
+.mp-ver-ejemplo { display: inline-flex; align-items: center; padding: 0 4px; }
+.mp-pie { margin-top: 4px; }
+.mp-ejemplo { position: absolute; left: 0; right: 0; bottom: 12px; width: fit-content; margin: 0 auto; z-index: 2; display: flex; align-items: center; gap: 2px; padding-left: 16px; white-space: nowrap;
+  border-radius: var(--r-pill); background: var(--glass); box-shadow: var(--shadow-float);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; animation: sube var(--t-enter) var(--ease-out) both; }
+.mp-ejemplo .enlace { padding: 0 16px 0 12px; }
+.mp-aviso { margin: -4px 2px 0; }
+.row.mp-de-ejemplo { gap: 12px; }
 
 /* «¿Dónde?» al crear o cambiar un grupo */
 .sec .opc { font-weight: 400; margin-left: 4px; }
@@ -1013,21 +1144,21 @@ p.tk-fila:active { transform: none; }
   .mp-pais:hover { background: var(--field); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mp-ciudad::after, #mp-mios path.nuevo, #mp-halo path.nuevo, .enter #mapa { animation: none; }
-  .mp-plegable, .mp-barra i, .mp-despliega .ico { transition: none; }
+  .mp-grandes .mp-ciudad::after, #mp-mios path.nuevo, #mp-halo path.nuevo, .enter #mapa, .mp-ejemplo { animation: none; }
+  .mp-plegable, .mp-barra i, .mp-despliega .ico, .mp-ciudad::before, .mp-parada::before { transition: none; }
 }
 
 /* Moneda del gasto y del grupo (SPEC 3.25 y 3.26). El chip va encima del campo invisible del importe. */
 .importe-caja { position: relative; width: 100%; }
-.chip-mon { position: absolute; top: 4px; right: 4px; z-index: 2; min-width: var(--touch); height: var(--touch); padding: 0 10px 0 8px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 700; color: var(--mut); transition: color var(--t-press), transform var(--t-press) var(--ease-out); }
+.chip-mon { min-width: var(--touch); height: var(--touch); padding: 0 10px 0 8px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 700; color: var(--mut); transition: color var(--t-press), transform var(--t-press) var(--ease-out); }
 .chip-mon .ico { width: 12px; height: 12px; opacity: .7; }
 .chip-mon .bandera { font-size: 15px; margin-right: 4px; line-height: 1; }
 .chip-mon[aria-expanded="true"] { color: var(--tx); }
 /* Menú corto de monedas: tarjeta flotante que crece desde su botón (opaca: dentro del panel el desenfoque no funciona), arriba a la derecha (SPEC 3.26). */
-.menu-mon { position: absolute; top: calc(var(--touch) + 6px); right: 4px; z-index: 3; min-width: 232px; padding: 6px;
+.menu-mon { position: absolute; top: calc(100% + 4px); left: calc(50% - 116px); z-index: 3; min-width: 232px; padding: 6px;
   display: flex; flex-direction: column; border-radius: var(--r-field); background: var(--card);
   border: 1px solid var(--glass-line); box-shadow: var(--shadow-float);
-  transform-origin: top right; animation: menu-mon var(--t-menu) var(--ease-out); }
+  transform-origin: top center; animation: menu-mon var(--t-menu) var(--ease-out); }
 @keyframes menu-mon { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
 .mm-fila { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 10px 0 6px; border-radius: 10px; text-align: left; font-size: var(--fs-body); letter-spacing: var(--ls-body); color: var(--tx); transition: background-color var(--t-press) ease; }
 .mm-fila:active { background: var(--glass-pill); }
@@ -1097,15 +1228,16 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 /* El botón, siempre a la vista: se queda pegado abajo cuando la tarjeta no cabe entera. */
 .ng-pie { position: sticky; z-index: 1; bottom: calc(-1 * var(--pad-screen)); margin: 0 calc(-1 * var(--pad-screen)) calc(-1 * var(--pad-screen)); padding: 4px var(--pad-screen) var(--pad-screen); background: var(--bg-sheet); }
 .ng-pie .btn { width: 100%; }
-.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tipo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; border-radius: var(--r-card); background: var(--card); border: 1.5px solid var(--line); text-align: left; transition: border-color var(--t-press) ease, transform var(--t-press) var(--ease-out); }
-.tipo:active { transform: scale(.98); }
-.tipo.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--card)); }
-.tipo .tipo-ic { display: inline-flex; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 10px; align-items: center; justify-content: center; background: var(--chip); color: var(--mut); }
-.tipo.on .tipo-ic { background: var(--acc-fill); color: var(--tx-on-fill); }
-.tipo .tipo-ic .ico { width: 18px; height: 18px; }
-.tipo .t { font-weight: 600; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
-.tipo .mut { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+/* Los tres modos de Triki (SPEC 3.37): el selector segmentado, a todo lo ancho y con dibujo. Debajo, para qué sirve el elegido. */
+.modo { gap: 8px; }
+.seg.modos { --seg: var(--seg-modos); --seg-pad: var(--seg-pad-grande); --r-seg: var(--r-button); }
+.seg.modos button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0; font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
+.seg.modos button:active { transform: scale(.96); }
+.seg.modos .ico { width: 18px; height: 18px; }
+.modo-frase { margin: 0 4px; text-align: center; }
+/* Destinos del viaje: los países se marcan; la lista no empuja el botón fuera de la pantalla. */
+#dt-q { scroll-margin-top: var(--pad-screen); } /* al escribir sube a lo alto del panel, con aire encima (app.js) */
+.destinos { max-height: calc(var(--touch) * 4.5 + 32px); overflow-y: auto; overscroll-behavior: contain; } /* cuatro filas y media: se ve que hay más */
 
 /* Desplegables (gastos que se repiten): el selector del sistema, con forma de chip y su flecha. */
 .dds { display: inline-flex; gap: 8px; }
@@ -1128,19 +1260,29 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .fino:active { background: var(--glass-pill); }
 .fino > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pos); }
 .fino > i.pend { background: var(--neg); }
-.fino .n { font-weight: 600; white-space: nowrap; }
+.fino .n { font-weight: 600; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* un concepto largo se corta: antes empujaba el importe fuera de la tarjeta (22/12/2026) */
 .fino .m { flex: 1; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fino .a { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fino .a { flex: none; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fino .a.mut { font-weight: 400; }
 .fijos-vacio .wrap { justify-content: center; gap: 8px; margin-top: 12px; }
 
 /* «¿De dónde sale?»: la cuenta del saldo como una suma, y gasto a gasto frente a deudas juntadas. */
 .enlace.explica { align-self: flex-start; padding: 0; min-height: var(--touch); }
 .enlace.en-linea { display: inline; min-height: 0; padding: 0; }
+/* Un enlace dentro de una frase es pequeño a la vista, pero su zona de toque llega a los 44 px (22/12/2026). */
+.enlace.en-linea, p > a.acc { position: relative; }
+.enlace.en-linea::after, p > a.acc::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: var(--touch); transform: translateY(-50%); }
 .ecuacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 14px 12px; }
 .ecuacion .pieza { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .ecuacion .pieza b { font-size: var(--fs-nota); letter-spacing: var(--ls-nota); white-space: nowrap; }
 .ecuacion .op { color: var(--mut); font-size: var(--fs-nota); font-weight: 600; }
+/* Cada pago pendiente, de quien paga a quien cobra. La moneda está al final del arco; al abrir la hoja lo recorre (ui/movimiento.js). */
+.viaje-pago { position: relative; display: flex; justify-content: space-between; padding: 6px 0 0; }
+.viaje-pago > .cara-pago { width: 88px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.viaje-pago > .cara-pago > .n { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viaje-pago > b { align-self: flex-end; font-size: var(--fs-nota); white-space: nowrap; }
+.viaje-pago > svg { position: absolute; left: 74px; top: 10px; width: calc(100% - 148px); height: 40px; overflow: visible; fill: none; stroke: var(--mut); stroke-width: 1.6; stroke-dasharray: 3 5; }
+.viaje-pago > .moneda { position: absolute; right: 65px; top: 9px; width: 18px; height: 18px; border-radius: 50%; background: var(--relleno); box-shadow: 0 0 12px var(--relleno); }
 .comparo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
 .comparo .lado { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .comparo .lado + .lado { border-left: 1px solid var(--line); padding-left: 12px; }
@@ -1177,7 +1319,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .imp-fijo.on .caja { background: var(--relleno); border-color: var(--relleno); color: var(--tx-on-light); }
 .imp-fijo .caja .ico { width: 12px; height: 12px; }
 .imp-avisos { margin-top: 8px; display: grid; gap: 4px; }
-.chip:not(.con-av) .av { margin-left: -8px; } /* las de «Pagado por» ya tienen su hueco (.con-av) */
+.chip .av { margin-left: -8px; }
 .imp-origen .btn { gap: 8px; }
 
 .imp-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 8px; }
@@ -1270,3 +1412,117 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
   #app.nav-compacta .nav { transform: none; }
   .nav, .seg > i, .mp-despliega .ico { transition: none; }
 }
+
+/* El viaje (SPEC 3.35): el mapa de la zona con las ciudades unidas en orden, y las paradas debajo. */
+.vj-mapa { position: relative; aspect-ratio: 5 / 4; margin: 0 -16px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); }
+.vj-mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vj-tierra path { fill: var(--tierra); stroke: var(--costa); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.vj-tierra path.mio { fill: color-mix(in srgb, var(--mio) 20%, var(--tierra)); stroke: color-mix(in srgb, var(--mio) 45%, var(--costa)); }
+/* La misma línea que en el mapa de Inicio (#mp-rutas). Al abrirse se traza con una máscara (.vj-traza), que sí es continua. */
+.vj-camino { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--acc) 55%, transparent)); }
+.vj-punto { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--acc-fill); color: var(--tx-on-fill); font-size: var(--fs-caption); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--card), var(--shadow-card); }
+.vj-nombre { position: absolute; left: 100%; top: 50%; margin-left: 6px; transform: translateY(-50%); white-space: nowrap; color: var(--tx);
+  font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 600; text-shadow: 0 0 3px var(--card), 0 0 6px var(--card); }
+.vj-nombre.izq { left: auto; right: 100%; margin: 0 6px 0 0; }
+.vj-nombre.arr, .vj-nombre.aba { left: 50%; margin: 0; }
+.vj-nombre.arr { top: auto; bottom: 100%; margin-bottom: 3px; transform: translateX(-50%); }
+.vj-nombre.aba { top: 100%; margin-top: 3px; transform: translateX(-50%); }
+.vj-traza { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.vj-mapa.anima .vj-traza { animation: vj-traza var(--t-camino) var(--ease-in-out) both; }
+.vj-mapa.anima .vj-punto { animation: vj-llega var(--t-enter) var(--ease-out) calc(var(--t-camino) * var(--f) * .9) both; }
+/* El final va escrito: en el WebKit del iPhone, si la animación nace con el panel todavía oculto y no dice dónde acaba, la línea se queda sin trazar. */
+@keyframes vj-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes vj-llega { from { opacity: 0; transform: scale(.6); } }
+.vj-paradas { list-style: none; margin: 0; padding: 0; }
+.vj-paradas li { display: flex; align-items: center; gap: 12px; min-height: var(--touch); padding: 8px 0; border-top: 1px solid var(--line); }
+.vj-paradas li:first-child { border-top: 0; }
+.vj-paradas i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: var(--fs-caption); font-weight: 700;
+  background: color-mix(in srgb, var(--acc-fill) 18%, transparent); color: var(--acc); }
+.vj-paradas .g { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vj-paradas .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vj-paradas b { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .vj-mapa.anima .vj-traza { animation: none; }
+  .vj-mapa.anima .vj-camino, .vj-mapa.anima .vj-punto { animation: vj-funde var(--t-suave) ease both; }
+  @keyframes vj-funde { from { opacity: 0; } }
+}
+
+/* ---------- Microanimaciones (ui/movimiento.js, 22/12/2026) ---------- */
+.mv-vuelo, .mv-gota, .mv-onda, .mv-punto, .mv-papel { position: fixed; margin: 0; z-index: 90; pointer-events: none; }
+.mv-vuelo { white-space: nowrap; }
+.mv-vuelo.card, .mv-vuelo.row, .mv-vuelo.grupo { white-space: normal; background: var(--card); }
+.mv-vuelo.card { border-radius: var(--r-card); }
+.mv-gota { display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 29px; background: var(--relleno); color: var(--tx-on-light); font: 600 var(--fs-body) var(--font-body); white-space: nowrap; }
+.mv-gota.acento { background: var(--acc-fill); color: var(--tx-on-fill); }
+.mv-gota.suave { background: var(--chip); color: var(--tx); }
+.mv-gota > * { grid-area: 1 / 1; }
+.mv-gota > .ico { width: 26px; height: 26px; stroke-width: 2.6; }
+.mv-gota > .mv-lupa { width: 20px; height: 20px; stroke-width: 2; justify-self: start; margin-left: 14px; }
+.mv-orbita { position: relative; width: 34px; height: 34px; animation: gira var(--mv-orbita) linear infinite; }
+.mv-orbita > i { position: absolute; left: 14px; top: 0; width: 6px; height: 11px; border-radius: 3px; background: currentColor; transform-origin: 3px 17px; }
+.mv-orbita > i:nth-child(2) { transform: rotate(60deg); opacity: .85; } .mv-orbita > i:nth-child(3) { transform: rotate(120deg); opacity: .7; }
+.mv-orbita > i:nth-child(4) { transform: rotate(180deg); opacity: .55; } .mv-orbita > i:nth-child(5) { transform: rotate(240deg); opacity: .4; }
+.mv-orbita > i:nth-child(6) { transform: rotate(300deg); opacity: .28; }
+.mv-entrando [data-a="entrar-correo"] { visibility: hidden; }
+.inp.mv-mal { box-shadow: inset 0 0 0 2px var(--neg); }
+.mv-fallo { color: var(--neg); margin: 0; }
+.mv-onda { width: 60px; height: 60px; margin: -30px; border-radius: 50%; border: 2px solid; }
+.mv-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--neg); }
+.mv-rueda { display: inline-block; overflow: hidden; flex: none; }
+.mv-rueda > span { display: block; }
+.mv-rueda .ico { display: block; width: 100%; height: auto; }
+.hint > .mv-icono { width: 20px; height: 20px; margin: 0 6px; flex: none; }
+.mv-capsula { position: fixed; z-index: 95; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 0; right: 0; width: fit-content; max-width: calc(100% - 28px); margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 10px; border-radius: 26px; background: var(--relleno); color: var(--tx-on-light); font-size: var(--fs-small); font-weight: 600; box-shadow: var(--shadow-float); pointer-events: none; }
+.mv-capsula .g { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-anillo { width: 20px; height: 20px; margin-right: 6px; vertical-align: -5px; transform: rotate(-90deg); fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+#lista .ic:has(> .mv-nube) { position: relative; overflow: visible; }
+.mv-nube { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--tx); color: var(--bg); }
+.mv-nube .ico { width: 13px; height: 13px; stroke-width: 3; }
+.mv-nube.sube .ico { animation: mv-sube 1s ease-in-out infinite; }
+.mv-nube.hecha { background: var(--pos); color: var(--bg); }
+@keyframes mv-sube { 50% { transform: translateY(-3px); } }
+.mv-mantener { position: relative; overflow: hidden; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.mv-mantener > * { position: relative; }
+.mv-mantener > .mv-lleno { position: absolute; inset: 0; background: var(--pos); opacity: .45; border-radius: inherit; }
+.rosco circle { transition: opacity var(--t-suave), stroke-width var(--mv-gota) var(--ease-out); }
+.rosco.mv-elige circle:not(.on) { opacity: .22; }
+.rosco.mv-elige circle.on { stroke-width: 6.6; }
+.rosco .mv-ver { min-height: var(--touch); margin-bottom: calc(-1 * var(--touch) / 2); font-size: var(--fs-nota); }
+.leyenda button { transition: opacity var(--t-suave); }
+.leyenda .mv-off { opacity: .45; }
+.vj { position: relative; }
+.mv-linea { position: absolute; width: 3px; border-radius: 2px; background: var(--acc-fill); transform-origin: top; }
+.vj-paradas .mv-paso > i { background: var(--acc-fill); color: var(--tx-on-fill); }
+.revision { transition: box-shadow var(--mv-salto); }
+.revision.mv-marca { box-shadow: 0 0 0 3px color-mix(in srgb, var(--neg) 45%, transparent); }
+.mv-qr { position: absolute; pointer-events: none; }
+.mv-papel { overflow: hidden; z-index: 80; }
+.mv-papel.fuera { overflow: visible; }
+.mv-papel > div { position: absolute; inset: 0; padding: 18px 18px 10px; border-radius: 10px 10px 0 0; background: var(--papel); color: var(--tinta); box-shadow: var(--shadow-fab); }
+.mv-papel p { display: flex; justify-content: space-between; margin: 0; line-height: 27px; font-size: var(--fs-small); }
+.mv-ranura { position: relative; z-index: 81; }
+.mv-tema::view-transition-old(root), .mv-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.mv-tema::view-transition-new(root) { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .mv-nube.sube .ico, .mv-orbita { animation: none; } }
+.mv-gota.bien { background: var(--pos); color: var(--bg); }
+.linea-yo { position: relative; }
+.mv-tapa > :not(.mv-chip) { opacity: 0; }
+.mv-chip { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); font-size: var(--fs-small); font-weight: 600; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.mv-chip.fijo { position: static; transform: none; }
+.mv-chip .ico { width: 16px; height: 16px; stroke-width: 3; }
+.importe.mv-falta #f-importe, .importe.mv-falta #f-reparto { color: var(--neg); }
+#hoja .reparto .row { position: relative; }
+.mv-parte { position: absolute; left: 40px; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--pos); transform-origin: left; pointer-events: none; }
+.mv-crece { position: fixed; z-index: 7; background: var(--bg-sheet); pointer-events: none; }
+.fino > i.mv-solo, i.mv-vuelo.mv-solo { width: 18px; height: 18px; background: none; color: var(--acc); display: grid; place-items: center; }
+.mv-solo .ico { width: 18px; height: 18px; }
+.mv-foto { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; background: var(--foto-fondo); }
+.mv-foto > div { position: relative; overflow: hidden; width: fit-content; border-radius: 10px; box-shadow: var(--shadow-fab); }
+.mv-foto img { display: block; max-width: 62vw; max-height: 80vh; }
+.mv-luz { position: absolute; inset: 0 0 auto; height: 70px; background: linear-gradient(transparent, color-mix(in srgb, var(--acc) 65%, transparent) 90%, #fff); }
+.mv-leida { position: absolute; left: 5%; right: 5%; border-radius: 4px; background: color-mix(in srgb, var(--acc) 45%, transparent); opacity: 0; mix-blend-mode: multiply; }
+.mv-vuelo.mv-cara { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--acc-fill); color: var(--tx-on-fill); box-shadow: 0 0 0 2.5px var(--bg-sheet); }
+.mv-cara .ico { width: 11px; height: 11px; stroke-width: 3.5; }
+.mv-numero { display: inline-block; }

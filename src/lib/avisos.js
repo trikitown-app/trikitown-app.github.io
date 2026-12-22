@@ -1,9 +1,9 @@
 // Avisos al móvil (Web Push), SPEC 3.12. Pide el permiso, registra el service worker (sw.js)
 // y guarda en la nube dónde enviar los avisos de este dispositivo.
 // La clave de aquí es la pública: la privada, la que firma los avisos, solo está en Supabase.
-import { esApp } from './plataforma.js?v=0.9.27';
-import * as N from './nube.js?v=0.9.27';
-import { txt, idioma } from './idioma.js?v=0.9.27';
+import { esApp } from './plataforma.js?v=0.9.35';
+import * as N from './nube.js?v=0.9.35';
+import { txt, idioma } from './idioma.js?v=0.9.35';
 
 const CLAVE_PUBLICA = 'BBAdVdUAkElzU4J307u5UnRcq9niw0dfY9P8C-en0BFerCFxnmuQKalCpzswbxWW7kIo5Y97t8wx7OyWg2N8ZVo';
 
@@ -28,11 +28,28 @@ export const hay = puente ? true : hayWeb;
 
 // En la app el permiso se pregunta al sistema, que tarda un instante: se espera aquí (con tope) para que el resto lo lea sin esperar.
 let permisoApp = 'default';
-if (puente) {
-  permisoApp = await Promise.race([pide('estado').catch(() => 'default'), new Promise((r) => setTimeout(() => r('default'), 800))]);
+let ajustesApp = false;
+const conTope = (promesa, siNo) => Promise.race([promesa.catch(() => siNo), new Promise((r) => setTimeout(() => r(siNo), 800))]);
+/** Pregunta el permiso al sistema y, si está bloqueado, si esta versión de la app sabe abrir los ajustes del iPhone (desde la 1.1). */
+async function miraPermiso() {
+  permisoApp = await conTope(pide('estado'), permisoApp);
+  ajustesApp = permisoApp === 'denied' && (await conTope(pide('puedeAjustes'), false)) === true;
 }
+if (puente) await miraPermiso();
 /** 'default' (aún no se ha preguntado), 'granted' o 'denied'. */
 export const permiso = () => (puente ? permisoApp : hay ? Notification.permission : 'denied');
+
+/** ¿Están bloqueados y puede la app llevar a los ajustes del iPhone? (SPEC 3.12) */
+export const hayAjustes = () => ajustesApp;
+/** Abre los ajustes de TrikiTown en el iPhone. */
+export const abreAjustes = () => pide('ajustes').catch(() => false);
+/** Al volver a la app: ¿ha cambiado el permiso mientras tanto? En el navegador se lee siempre al momento. */
+export async function haCambiado() {
+  if (!puente) return false;
+  const antes = permisoApp;
+  await miraPermiso();
+  return permisoApp !== antes;
+}
 
 /** Dirección de Apple de este iPhone, o null si el sistema no la da. */
 async function direccionApp() {
@@ -81,7 +98,10 @@ export async function activa(formato) {
   if (puente) {
     try {
       permisoApp = await pide('permiso');
-      if (permisoApp !== 'granted') return permisoApp;
+      if (permisoApp !== 'granted') {
+        await miraPermiso();
+        return permisoApp;
+      }
       return (await guardaApp(formato)) ? 'granted' : 'error';
     } catch {
       return 'error';

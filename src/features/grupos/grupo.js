@@ -1,17 +1,17 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.27';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.27';
-import { esc, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.27';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.27';
-import { tabGastos } from '../gastos/lista.js?v=0.9.27';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.27';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.27';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.27';
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { selectorLugar, selectorMoneda } from './lugar.js?v=0.9.27';
-import { misPaises } from './mapa.js?v=0.9.27';
-import { etiquetas } from './inicio.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+import { rango } from '../../lib/fechas.js?v=0.9.35';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
+import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.35';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.35';
+import { tabGastos } from '../gastos/lista.js?v=0.9.35';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.35';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.35';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.35';
+import { misPaises } from './mapa.js?v=0.9.35';
+import { etiquetas } from './inicio.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 const PESTANAS = [
   ['gastos', txt('Gastos'), I.gastos, tabGastos],
@@ -22,26 +22,25 @@ const PESTANAS = [
 
 export function pintaGrupo(g, k, V) {
   const [, titulo, , pinta] = PESTANAS.find((p) => p[0] === V.pestana) ?? PESTANAS[0];
+  const gastos = V.pestana === 'gastos';
   const mio = k.saldo[g.yo] ?? 0;
   const fechas = k.vivos.map((x) => x.fecha).sort();
-  const sub = [fechas.length ? rango(fechas[0], fechas.at(-1)) : null, cuantos(g.miembros.length, 'persona', 'personas')].filter(Boolean).join(' · ');
+  // En Gastos el nombre va centrado entre los botones: con etiqueta (Ejemplo, Casa…) solo caben las fechas.
+  const sub = [fechas.length ? rango(fechas[0], fechas.at(-1)) : null, gastos && etiquetas(g) ? null : cuantos(g.miembros.length, 'persona', 'personas')].filter(Boolean).map((t, i) => `<span>${i ? '&nbsp;· ' : ''}${t}</span>`).join('');
   const pendientes = k.vivos.some((x) => x.revision);
-  const cabecera = V.pestana === 'gastos'
+  const cabecera = gastos
     ? `<div class="centro heroe"><div class="peq t mut">${mio ? txt('Tu saldo') : txt('Estás en paz')}</div>
-        <div class="big saldo halo ${cls(mio)}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
-        <div class="mut peq">${txt('Total del grupo {importe} · Tu parte {importe2}', { importe: formato(k.total), importe2: formato(k.parte[g.yo] ?? 0) })}</div>
-        <div class="acciones">
-          <button data-a="buscar" aria-expanded="${V.buscando || V.q ? 'true' : 'false'}"><span>${icono(I.buscar)}</span>${txt('Buscar')}</button>
-          <button data-a="invitar"><span>${icono(I.invitar)}</span>${txt('Invitar')}</button>
-          <button data-a="persona" data-v="${g.yo}" aria-label="${txt('Yo: mi ficha')}"><span>${icono(I.persona)}</span>${txt('Yo')}</button>
-        </div></div>`
+        <div class="big saldo halo ${cls(mio)}${conSigno(mio).length > 13 ? ' largo' : ''}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
+        <div class="mut linea-yo"><span>${txt('Total')} <b>${formato(k.total)}</b></span>
+          <button data-a="persona" data-v="${g.yo}">${avatar(A.miembro(g, g.yo), 28)}${txt('Mi ficha')}${icono(I.sig)}</button></div></div>`
     : `<h1 class="titulo">${titulo}</h1>`;
-  const gastos = V.pestana === 'gastos';
+  const boton = (accion, nombre, dibujo) => `<button class="round" data-a="${accion}" aria-label="${nombre}">${icono(dibujo)}</button>`;
+  const opciones = boton('opciones', txt('Opciones del grupo'), I.opciones);
   // En Gastos, al bajar, la cifra del saldo sube y se posa en la cabecera (SPEC 3.2, ui/saldo-arriba.js).
   return `<div class="scroll con-nav${gastos ? ' con-cielo con-viaja' : ''}">
       ${gastos ? '<canvas class="cielo" aria-hidden="true"></canvas><div class="velo" aria-hidden="true"><i></i></div>' : ''}
-      <div class="fila cab"><button class="round" data-a="atras" aria-label="${txt('Volver a inicio')}">${icono(I.atras)}</button><div class="g"><h1>${esc(g.nombre)}</h1><div class="mut">${etiquetas(g)}${sub}</div></div>${gastos ? `<button class="saldo-mini ${cls(mio)}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" aria-label="${txt('Volver arriba')}" tabindex="-1">${esc(conSigno(mio))}</button>` : ''}<button class="round" data-a="opciones" aria-label="${txt('Opciones del grupo')}">${icono(I.opciones)}</button><button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div>
-      ${V.pestana === 'gastos' ? aviso(g) : ''}
+      <div class="fila cab"><button class="round" data-a="atras" aria-label="${txt('Volver a inicio')}">${icono(I.atras)}</button><div class="g"><h1 class="dos-lineas">${esc(g.nombre)}</h1><div class="mut sub-cab">${etiquetas(g)}${sub}</div></div>${gastos ? `<button class="saldo-mini ${cls(mio)}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" aria-label="${txt('Volver arriba')}" tabindex="-1">${esc(conSigno(mio))}</button>` : ''}${gastos ? boton('invitar', txt('Invitar'), I.invitar) + opciones : opciones + boton('ajustes', txt('Ajustes'), I.ajustes)}</div>
+      ${gastos ? aviso(g) : ''}
       ${cabecera}
       ${pinta(g, k, V)}
     </div>
@@ -78,23 +77,24 @@ export function hojaOpciones(g) {
     : fila('salir-grupo', I.atras, txt('Salir del grupo'), txt('Dejas de verlo; el resto sigue igual.'), 'aviso');
   return `<div class="grab"></div><h1 class="op-tit">${esc(g.nombre)}</h1>
     <div class="op-atajos">${atajos}</div>
-    <div class="op-filas">${archivado
+    <div class="op-filas">${fila('ajustes', I.ajustes, txt('Ajustes'), txt('Tema, avisos y tu cuenta.'))}${archivado
       ? fila('desarchivar', I.archivar, txt('Desarchivar'), txt('Vuelve a contar en tu saldo total y en tus deudas.'))
       : fila('archivar', I.archivar, txt('Archivar'), txt('Saldado para ti, no para el resto. Vuelve con un gasto nuevo.'))}
     ${ejemplo ? fila('quitar-ejemplo', I.quitar, txt('Quitar el ejemplo'), txt('Borra este grupo de prueba de tu móvil.'), 'aviso') : ''}${fuera}</div>`;
 }
 
 /**
- * Panel para cambiar el nombre, el icono y el lugar del grupo (SPEC 3.19 y 3.21).
- * @param {{ nombre: string, icono: string|null, pais: string, ciudad: string, donde: boolean, qPais: string }} ED lo que lleva escrito y elegido
+ * Panel para cambiar el nombre, el icono y, en un viaje, los destinos del grupo (SPEC 3.19 y 3.37).
+ * @param {{ nombre: string, icono: string|null, tipo: 'viaje'|'plan'|'casa', destinos: string[], donde: boolean, qPais: string }} ED lo que lleva escrito y elegido
  * @param {number} i puesto del grupo en Inicio, para que el recuadro tenga su mismo color
  */
 export function hojaEditarGrupo(ED, i) {
-  return `<div class="grab"></div><h1>${txt('Nombre, icono y lugar')}</h1>
+  const viaje = ED.tipo === 'viaje';
+  return `<div class="grab"></div><h1>${viaje ? txt('Nombre, icono y destinos') : txt('Nombre e icono')}</h1>
     <div class="yo">${letraGrupo({ nombre: ED.nombre || '?', icono: ED.icono }, i)}
       <input class="inp" id="eg-nombre" aria-label="${txt('Nombre del grupo')}" placeholder="${txt('Nombre del grupo')}" maxlength="60" autocomplete="off" value="${esc(ED.nombre)}"></div>
     <div class="col"><div class="sec">${txt('Icono')}</div>${selectorIcono(ED.icono, 'eg-icono', ED.iconoCat)}</div>
-    ${selectorLugar(ED, misPaises())}
+    ${viaje ? selectorDestinos(ED, misPaises()) : ''}
     ${selectorMoneda(ED)}
     <p class="mut">${txt('Lo verán así todas las personas del grupo.')}</p>
     <button class="btn pri alto" data-a="guardar-grupo">${txt('Guardar')}</button>`;
@@ -105,7 +105,7 @@ export function hojaEditarGrupo(ED, i) {
  * quitarlo solo de la lista (el viaje queda en mi mapa) o de la lista y del mapa.
  */
 function botonesFuera(g, accion, texto) {
-  if (!A.lugarDe(g)) return `<div class="botones"><button class="btn" data-a="cerrar">${txt('Cancelar')}</button><button class="btn peligro" data-a="${accion}" data-v="todo">${texto}</button></div>`;
+  if (!A.miMapa(g)) return `<div class="botones"><button class="btn" data-a="cerrar">${txt('Cancelar')}</button><button class="btn peligro" data-a="${accion}" data-v="todo">${texto}</button></div>`;
   return `<div class="col fuera-opciones">
       <button class="btn peligro alto" data-a="${accion}" data-v="lista">${txt('Eliminar de la lista')}</button>
       <p class="mut centro">${txt('El viaje sigue en tu mapa con lo que gastaste. Solo lo ves tú.')}</p>

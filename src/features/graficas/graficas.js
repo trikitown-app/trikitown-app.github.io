@@ -1,11 +1,13 @@
-// Pestaña Gráficas: tres cifras, quién ha pagado, rosco de categorías y la línea de gasto por día.
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { catInfo } from '../../lib/categorias.js?v=0.9.27';
-import { diaLargo, diaMini, diaCorto } from '../../lib/fechas.js?v=0.9.27';
-import { formato } from '../../domain/dinero.js?v=0.9.27';
-import { serieDias } from '../../domain/dias.js?v=0.9.27';
-import { esc, icono, cuantos } from '../../ui/html.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+// Pestaña Gráficas: tres cifras, el camino del viaje, quién ha pagado, rosco de categorías y la línea de gasto por día.
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { catInfo } from '../../lib/categorias.js?v=0.9.35';
+import { diaLargo, diaMini, diaCorto, rango } from '../../lib/fechas.js?v=0.9.35';
+import { formato } from '../../domain/dinero.js?v=0.9.35';
+import { serieDias } from '../../domain/dias.js?v=0.9.35';
+import { paradas } from '../../domain/viaje.js?v=0.9.35';
+import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.35';
+import { esc, icono, cuantos } from '../../ui/html.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde
@@ -25,6 +27,25 @@ function rosco(g, cats, porCat, total) {
   return `<div class="rosco"><svg viewBox="0 0 42 42" role="img" aria-label="${txt('Reparto del gasto por categorías')}">${arcos.join('')}</svg><div><span class="mut">${txt('Total')}</span><b>${formato(total)}</b></div></div>`;
 }
 
+// ---------- El viaje (SPEC 3.35) ----------
+
+/** Tarjeta «El viaje»: la lista de paradas, solo en viajes (SPEC 3.37) y si algún gasto tiene ciudad. El camino se ve en el mapa de Inicio. */
+function tarjetaViaje(g, k) {
+  if (!A.esViaje(g)) return '';
+  const r = paradas(k.vivos);
+  if (!r.paradas.length) return '';
+  // Con un solo país, las paradas en otro (una escala, un aeropuerto) llevan su bandera y su nombre; con varios destinos, todas.
+  const ds = A.destinosDe(g);
+  const casa = ds.length > 1 ? null : ds[0] ?? r.paradas[0].pais;
+  const fuera = (p) => (p.pais !== casa ? ` · ${bandera(p.pais)} ${esc(nombrePais(p.pais))}` : '');
+  const dias = Math.round((Date.parse(r.paradas.at(-1).hasta) - Date.parse(r.paradas[0].desde)) / 864e5) + 1;
+  const filas = r.paradas.map((p, i) => `<li><i>${i + 1}</i><span class="g"><span class="t">${esc(p.ciudad)}</span>
+    <span class="mut">${rango(p.desde, p.hasta)} · ${cuantos(p.gastos.length, 'gasto', 'gastos')}${fuera(p)}</span></span><b>${formato(p.total)}</b></li>`).join('');
+  return `<div class="card aire vj"><div class="fila entre"><div class="t">${txt('El viaje')}</div><span class="mut peq">${cuantos(r.ciudades, 'ciudad', 'ciudades')} · ${cuantos(dias, 'día', 'días')}</span></div>
+    <ol class="vj-paradas">${filas}</ol>
+    ${r.sinCiudad ? `<p class="mut peq">${txt('{length} sin ciudad, apuntados antes de salir o sin ubicación.', { length: cuantos(r.sinCiudad, 'gasto', 'gastos') })}</p>` : ''}</div>`;
+}
+
 export function tabGraficas(g, k) {
   const n = g.miembros.length || 1;
   const cifras = [[txt('Total'), formato(k.total)], [txt('Por persona'), formato(Math.round(k.total / n))], [txt('Gastos'), k.vivos.length]];
@@ -36,6 +57,7 @@ export function tabGraficas(g, k) {
   const cats = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a]);
 
   return `<div class="kpis">${cifras.map(([t, v]) => `<div class="card kpi"><div class="mut">${t}</div><b>${v}</b></div>`).join('')}</div>
+    ${tarjetaViaje(g, k)}
     <div class="card aire"><div class="t">${txt('Quién ha pagado')}</div>
       ${pagadores.map((id) => `<div><div class="fila entre peq"><b>${esc(A.quien(g, id))}</b><b>${formato(k.pagado[id])} · ${txt('{x} %', { x: pct(k.pagado[id], k.total) })}</b></div>
         <div class="track"><i style="--w:${(k.pagado[id] / mayorPago) * 100}%;--c:var(--av-${A.miembro(g, id).color})"></i></div></div>`).join('')}</div>

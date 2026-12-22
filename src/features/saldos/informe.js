@@ -1,13 +1,16 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { catInfo } from '../../lib/categorias.js?v=0.9.27';
-import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.27';
-import { formato } from '../../domain/dinero.js?v=0.9.27';
-import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.27';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.27';
-import { txt } from '../../lib/idioma.js?v=0.9.27';
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { catInfo } from '../../lib/categorias.js?v=0.9.35';
+import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.35';
+import { formato } from '../../domain/dinero.js?v=0.9.35';
+import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.35';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.35';
+import { cifrasParadas } from '../../domain/viaje.js?v=0.9.35';
+import { geometriaViaje } from '../grupos/camino.js?v=0.9.35';
+import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.35';
+import { txt } from '../../lib/idioma.js?v=0.9.35';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
@@ -36,7 +39,16 @@ function tokens() {
   const s = getComputedStyle(document.documentElement);
   const v = (n) => s.getPropertyValue(n).trim();
   const px = (n) => parseFloat(v(n));
-  return { v, px };
+  // Un color hecho con color-mix(): el lienzo no siempre lo entiende, así que se lo pide resuelto al navegador.
+  const color = (n) => {
+    const el = document.createElement('i');
+    el.style.color = `var(${n})`;
+    document.body.append(el);
+    const c = getComputedStyle(el).color;
+    el.remove();
+    return c;
+  };
+  return { v, px, color };
 }
 
 /** Parte un texto en líneas que caben en `ancho`. Con `max`, la última acaba en "…". */
@@ -90,10 +102,11 @@ function avatarEn(ctx, t, m, x, y, d) {
  * @param {number} i qué combinación de frases
  * @returns {Promise<Blob|null>}
  */
-export async function pintaInforme(lienzo, g, i) {
+export async function pintaInforme(lienzo, g, i, camino = null) {
   const inf = informeDe(g);
   if (!inf) return null;
   await document.fonts.load('700 30px Sora'); // solo el logotipo; el resto va en la letra del sistema
+  if (camino?.length) await Promise.all([cargaMundo(), cargaCiudades()]).catch(() => null);
   const t = tokens();
   const P = t.px('--pad-screen');
   const GAP = t.px('--gap');
@@ -104,7 +117,7 @@ export async function pintaInforme(lienzo, g, i) {
   // Se dibuja en un lienzo alto y al final se recorta a la altura que ha hecho falta.
   const borrador = document.createElement('canvas');
   borrador.width = ANCHO * ESCALA;
-  borrador.height = 1400 * ESCALA;
+  borrador.height = (camino?.length ? 2600 : 1400) * ESCALA;
   const ctx = borrador.getContext('2d');
   ctx.scale(ESCALA, ESCALA);
   const texto = (s, x, y, fuente, color) => {
@@ -166,6 +179,81 @@ export async function pintaInforme(lienzo, g, i) {
     caja(ctx, P, y, W, 6, 3, t.v('--line'));
     caja(ctx, P, y, Math.max(6, (W * c.pct) / 100), 6, 3, t.v(cat.c));
     y += 6;
+  }
+
+  // El camino del viaje (SPEC 3.36): el mapa con las paradas numeradas y, debajo, lo gastado entre todos en cada una.
+  const geo = camino?.length ? geometriaViaje(camino) : null;
+  if (camino?.length) {
+    y += GAP + fs.small + 4;
+    texto(txt('El camino'), P, y, inter(600, fs.small), mut);
+    y += 10;
+    if (geo) {
+      const hMapa = W / (geo.w / geo.h);
+      const k = W / geo.w;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(P, y, W, hMapa, R);
+      ctx.clip();
+      ctx.fillStyle = t.v('--card');
+      ctx.fillRect(P, y, W, hMapa);
+      ctx.translate(P - geo.x0 * k, y - geo.y0 * k);
+      ctx.scale(k, k);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 0.6 / k;
+      const tierra = t.color('--tierra'), costa = t.color('--costa');
+      for (const p of geo.tierra) {
+        const forma = new Path2D(p.d);
+        ctx.fillStyle = tierra;
+        ctx.fill(forma);
+        if (p.mio) { // como .vj-tierra path.mio: un 20 % del color de mis países
+          ctx.globalAlpha = 0.2;
+          ctx.fillStyle = t.v('--mio');
+          ctx.fill(forma);
+          ctx.globalAlpha = 1;
+        }
+        ctx.strokeStyle = costa;
+        ctx.stroke(forma);
+      }
+      ctx.strokeStyle = t.v('--acc');
+      ctx.lineWidth = 2.2 / k;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([5 / k, 5 / k]);
+      ctx.stroke(new Path2D(geo.d));
+      ctx.setLineDash([]);
+      ctx.restore();
+      for (const q of geo.pts) {
+        const px = P + (q.x - geo.x0) * k, py = y + (q.y - geo.y0) * k;
+        ctx.beginPath();
+        ctx.arc(px, py, 10, 0, Math.PI * 2);
+        ctx.fillStyle = t.v('--card');
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = t.v('--acc-fill');
+        ctx.fill();
+        ctx.textAlign = 'center';
+        texto(String(q.n), px, py + 4, inter(700, fs.cap - 1), t.v('--tx-on-fill'));
+        ctx.textAlign = 'left';
+      }
+      y += hMapa;
+    }
+    const filas = cifrasParadas(camino, A.cuentas(g).vivos);
+    for (const [n, q] of filas.entries()) {
+      y += 14 + fs.body;
+      const num = `${n + 1}`;
+      texto(num, P, y, inter(700, fs.small), t.v('--acc'));
+      const x = P + 24;
+      const cifra = q.gastos ? formato(q.total) : '';
+      ctx.font = inter(400, fs.small);
+      const anchoCifra = cifra ? ctx.measureText(cifra).width + 12 : 0;
+      ctx.font = inter(600, fs.body);
+      texto(lineas(ctx, q.ciudad, ANCHO - P - x - anchoCifra, 1)[0], x, y, inter(600, fs.body), tx);
+      if (cifra) derecha(cifra, ANCHO - P, y, inter(400, fs.small), mut);
+      if (q.desde) {
+        y += fs.cap + 5;
+        texto(`${rango(q.desde, q.hasta)} · ${cuantos(q.gastos, 'gasto', 'gastos')}`, x, y, inter(400, fs.cap), mut);
+      }
+    }
   }
 
   // El banco y la cartera: cada uno en su tarjeta con su avatar.

@@ -49,7 +49,8 @@
   /* Cifras grandes: sin nivel de Apple; espaciado neutro. */
   --fs-balance: 52px; --fs-big: 44px; --ls-balance: 0px; --ls-big: 0px;
   --fs-saldo-arriba: 19px; /* el saldo posado en la cabecera al bajar por Gastos (SPEC 3.2) */
-  --fs-saldo-fino: 40px; --fs-centimos: 22px; --ls-saldo-fino: 0px; --ls-centimos: 0px; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
+  --fs-saldo-fino: 48px; --fs-saldo-largo: 36px; --fs-centimos: .52em; --ls-saldo-fino: -.04em; --ls-centimos: -.02em; /* saldo de la pestaña Gastos y sus céntimos (SPEC 3.2) */
+  --fs-importe: 56px; --fs-importe-medio: 50px; --fs-importe-largo: 38px; /* el importe en Nuevo gasto; baja si es largo (SPEC 3.3) */
   --fs-logo: 19px; --ls-logo: -0.0316em; /* -0,6 px a 19 px, proporcional a otros tamaños */
 
   /* Forma */
@@ -59,7 +60,10 @@
   --tierra: color-mix(in srgb, var(--tx) 9%, var(--bg)); --costa: color-mix(in srgb, var(--tx) 16%, var(--bg));
   --mio: var(--acc-fill); --mio-costa: color-mix(in srgb, var(--acc-fill) 70%, var(--tx)); --mio-halo: color-mix(in srgb, var(--acc-fill) 26%, transparent);
   --mio-toca: color-mix(in srgb, var(--acc-fill) 78%, var(--tx));
+  --mio-tinta: color-mix(in srgb, var(--acc-fill) 22%, var(--tx-on-fill)); /* tinta de mapa sobre el morado: el camino de los viajes y sus nombres (SPEC 3.35) */
+  --halo-mapa: 1px 0 0 var(--mio), -1px 0 0 var(--mio), 0 1px 0 var(--mio), 0 -1px 0 var(--mio), 1px 1px 0 var(--mio), -1px -1px 0 var(--mio), 1px -1px 0 var(--mio), -1px 1px 0 var(--mio), 0 0 3px var(--mio), 0 0 5px var(--mio); /* borde de los nombres del camino, para leerlos también sobre el mar */
   --h-por-pais: 66px;     /* lo que asoma de «Por país» bajo el mapa */
+  --h-mapa-vacio: 148px;  /* bajo el mapa vacío caben la nota entera y «Ver un mapa de ejemplo» (SPEC 3.38) */
   --funde-bajado: 48px;   /* fundido bajo la cabecera al bajar hacia «Por país» */
   --funde-arriba: 96px; --funde-abajo: 56px; /* el mapa se funde con el fondo por arriba y por abajo */
   /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
@@ -69,7 +73,7 @@
   /* Bola de nieve contra el cristal (14/12/2026, SPEC 3.2): cara iluminada, borde en sombra y sombra que deja en la pantalla */
   --bola-luz: #F4F8FD; --bola-sombra: #C9D8EC; --bola-suelo: rgb(70 95 140 / .25);
   --t-golpe: 260ms; --golpe: .985;  /* la pantalla cede con el golpe de la bola */
-  --touch: 44px; --hueco-hoja: 60px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
+  --touch: 44px; --hueco-hoja: 60px; --hueco-gasto: 14px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
   --w-app: 440px;         /* ancho máximo de la app en escritorio; 440 es el iPhone más ancho (Pro Max), para que llegue a los bordes */
   --h-nav: 66px;          /* barra inferior */
   --shadow-fab: 0 10px 28px rgb(0 0 0 / .6);
@@ -88,6 +92,7 @@
   /* Ajustes en filas (SPEC 3.20): fila y selector fino */
   --fila-aj: 48px; --seg: 28px; --seg-pad: 2px; --r-seg: 14px; --seg-lado: 11px;
   --seg-grande: 44px; --seg-pad-grande: 3px; --seg-lado-grande: 18px; /* «Lista | Mapa» de Inicio (SPEC 3.22) */
+  --seg-modos: 50px; /* Viaje | Plan | Casa al crear un Triki (SPEC 3.37): botones de 44 px */
   --nav-abajo: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); /* como Stormy: la barra se apoya en la zona del indicador de inicio */
   --inset-nav: 12px;                      /* separación de la barra flotante */
   --back-scale: .955;                     /* la pantalla se retira detrás de un panel */
@@ -114,8 +119,16 @@
   --t-sheet: 420ms; --t-enter: 250ms; --t-count: 650ms; --t-bars: 500ms;
   --t-row: 250ms; --t-bubble: 250ms; --t-swipe: 250ms;
   --stagger-block: 30ms; --stagger-row: 40ms;
+  --papel: #F2F1EC; --tinta: #0B0C0F;            /* el ticket que sale al cerrar: papel claro en los dos temas */
+  --foto-fondo: rgb(0 0 0 / .72);                /* detrás de la foto del ticket mientras se lee */
+  /* Microanimaciones (ui/movimiento.js): lo que se toca viaja al sitio donde va a vivir */
+  --mv-gota: 300ms; --mv-hueco: 300ms; --mv-salto: 420ms; --mv-viaje: 460ms; --mv-caida: 560ms; --mv-estira: 380ms; --mv-carta: 440ms;
+  --mv-cifra: 520ms; --mv-no: 260ms; --mv-ia: 800ms; --mv-lee: 900ms; --mv-mantener: 1200ms; --mv-tramo: 170ms; --mv-rebobina: 1000ms;
+  --mv-abre: 520ms; --mv-chip: 2000ms; --mv-luz: 1700ms; --mv-moneda: 850ms;
+  --mv-qr: 900ms; --mv-papel: 115ms; --mv-amanece: 620ms; --mv-entra: 260ms; --mv-orbita: 900ms;
   --sube-y: 8px;                                /* lo que entra al navegar sube solo esto */
   --pulsa-redondo: .95;                         /* lo más que encoge un botón al pulsarlo (círculos y avatares) */
+  --t-camino: 1600ms;                           /* el camino del viaje se traza la primera vez que se ve (SPEC 3.35) */
   --t-suave: 200ms;                             /* con «reducir movimiento», lo que entra o sale solo se funde */
   --t-revela: 280ms; --stagger-revela: 45ms; --revela-y: 14px; /* filas que aparecen al deslizar */
   --borde-arriba: 14px;                           /* fundido al final de la barra de estado, sin bajar de ella */

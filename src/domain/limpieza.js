@@ -4,14 +4,15 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.27';
-import { fotoValida } from './perfil.js?v=0.9.27';
-import { propiasValidas } from './propias.js?v=0.9.27';
-import { lugarLimpio } from './mapa.js?v=0.9.27';
-import { MONEDAS } from './monedas.js?v=0.9.27';
-import { reglaLimpia } from './repetir.js?v=0.9.27';
-import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.27';
-import { txt } from '../lib/idioma.js?v=0.9.27';
+import { ticketValido } from './tickets.js?v=0.9.35';
+import { fotoValida } from './perfil.js?v=0.9.35';
+import { propiasValidas } from './propias.js?v=0.9.35';
+import { lugarLimpio } from './mapa.js?v=0.9.35';
+import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.35';
+import { MONEDAS } from './monedas.js?v=0.9.35';
+import { reglaLimpia } from './repetir.js?v=0.9.35';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.35';
+import { txt } from '../lib/idioma.js?v=0.9.35';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -135,6 +136,10 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
         if (l) limpio.porLineas = l;
         else delete limpio.porLineas;
       }
+      if (x.lugar !== undefined) { // la ciudad del gasto (SPEC 3.35): país en dos letras y ciudad
+        const l = lugarLimpio(x.lugar);
+        limpio.lugar = l?.ciudad ? l : null;
+      }
       if (x.repite !== undefined) limpio.repite = id(x.repite); // sale de un gasto que se repite (grupos Casa)
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
       for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
@@ -185,14 +190,24 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
   if ('moneda' in g) limpio.moneda = MONEDAS[g.moneda] ? g.moneda : 'EUR';
   if ('yo' in g) limpio.yo = esMiembro(g.yo);
   if ('categorias' in g) limpio.categorias = propias;
-  // Tipo de Triki: «casa» (Casa o recurrente); sin tipo, Viaje o plan.
-  if (g.tipo === 'casa') limpio.tipo = 'casa';
+  // Modo del Triki (SPEC 3.37): «casa» o «plan»; sin tipo, Viaje.
+  if (g.tipo === 'casa' || g.tipo === 'plan') limpio.tipo = g.tipo;
   else delete limpio.tipo;
+  // Destinos del viaje (SPEC 3.37): países en dos letras. Vacío es «ninguno», también si el Triki tenía lugar.
+  if (Array.isArray(g.destinos)) limpio.destinos = destinosLimpios(g.destinos);
+  else delete limpio.destinos;
   // Gastos que se repiten (solo en Casa): cada regla, en su forma; las que no sirven se quitan.
   if ('repetidos' in g) {
     const ids = new Set();
     limpio.repetidos = (Array.isArray(g.repetidos) ? g.repetidos : []).map((r) => reglaLimpia(r, esMiembro, categorias)).filter((r) => r && !ids.has(r.id) && ids.add(r.id)).slice(0, 50);
   }
+  // Llevar el viaje al mapa (SPEC 3.36): el camino que deja quien cierra y lo que cada uno lleva a su mapa.
+  if ('camino' in g) {
+    const c = caminoLimpio(g.camino);
+    if (c && esMiembro(c.por)) limpio.camino = c;
+    else delete limpio.camino;
+  }
+  if ('mapas' in g) limpio.mapas = mapasLimpios(g.mapas, (x) => !!esMiembro(x));
   for (const k of ['codigo', 'creador']) if (!(k in g)) delete limpio[k];
   return limpio;
 }

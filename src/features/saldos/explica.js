@@ -1,11 +1,11 @@
 // «¿De dónde sale?»: explica el saldo de una persona en tres pasos, con los mismos números que la pestaña Saldos.
 // 1) La cuenta: pagado − parte (± deudas ya saldadas) = saldo. 2) Gasto a gasto. 3) Por qué paga o cobra a quien le toca.
-import * as A from '../../lib/almacen.js?v=0.9.27';
-import { diaCorto } from '../../lib/fechas.js?v=0.9.27';
-import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.27';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.27';
-import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.27';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.27';
+import * as A from '../../lib/almacen.js?v=0.9.35';
+import { diaCorto } from '../../lib/fechas.js?v=0.9.35';
+import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.35';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
+import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.35';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.35';
 
 /** Cuántas líneas de «gasto a gasto» se ven antes de «Ver todos». */
 const VISIBLES = 6;
@@ -23,6 +23,13 @@ function frasePago(g, id, p) {
   if (p.de === g.yo) return txt('Tú le pagas {importe}', { importe });
   return txtYo(yo, '{nombre} le paga {importe}', '{nombre} te paga {importe}', { nombre: quien(g, p.de), importe });
 }
+
+/** Un pago pendiente, de una cara a otra: quien paga, el importe y quien cobra. */
+const viajePago = (g, id, p) => {
+  const cara = (x) => `<span class="cara-pago">${avatar(A.miembro(g, x), 40)}<span class="n">${quien(g, x)}</span></span>`;
+  return `<div class="viaje-pago" role="img" aria-label="${frasePago(g, id, p).replace(/<\/?b>/g, '')}">${cara(p.de)}<b class="${p.de === id ? 'neg' : 'pos'}">${formato(p.importe)}</b>${cara(p.a)}
+    <svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q100 58 200 8" vector-effect="non-scaling-stroke"/></svg><i class="moneda"></i></div>`;
+};
 
 /** Una fila de «gasto a gasto»: concepto, qué pagó y su parte, y cómo mueve el saldo. */
 function filaLinea(g, id, l) {
@@ -94,6 +101,7 @@ export function hojaExplica(g, id, todos = false) {
   return `<div class="grab"></div>
     <div class="fila">${avatar(m, 40)}<div class="g"><h1>${txt('¿De dónde sale?')}</h1><div class="mut">${yo ? txt('Tus cuentas en {grupo}', { grupo: esc(g.nombre) }) : txt('Las cuentas de {nombre} en {grupo}', { nombre: esc(m.nombre), grupo: esc(g.nombre) })}</div></div></div>
     ${cuenta}
+    ${q.juntas.map((p) => viajePago(g, id, p)).join('')}
     <p class="peq">${resumen}</p>
     ${porque}
     ${gastoAGasto}

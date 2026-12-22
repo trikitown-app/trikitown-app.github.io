@@ -27,7 +27,7 @@ export function pose(y, m) {
   const k = mezcla(1, m.kFin, e);
   const wM = m.wM ?? 0;
   const x = (m.wC + wM - k * (m.wC + wM)) / 2; // lo pequeño crece y todo se corre para seguir centrado
-  const quita = lim((p - 0.25) / 0.4);
+  const quita = lim((p - 0.14) / 0.28); // el nombre va centrado: se aparta antes de que llegue la cifra
   return {
     p,
     dy: queda - Math.max(falta, 0),
@@ -178,6 +178,9 @@ function atrae() {
   const a = destino(M.sc.scrollTop, fin);
   if (a !== null) lleva(a, M.iman);
 }
+
+/** La cifra se ha escrito de nuevo (ha rodado): se mide y se coloca otra vez. */
+export const recolocaSaldo = () => M && mide();
 
 /** Tocar el saldo pequeño vuelve arriba del todo. */
 export function alPrincipio() {
