@@ -1,18 +1,18 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.35';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.35';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.35';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.35';
-import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.35';
-import { importeEscrito } from '../../domain/importe.js?v=0.9.35';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.35';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.35';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.35';
-import { filaTicket } from './ticket.js?v=0.9.35';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.35';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.35';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.38';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.38';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.38';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.38';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.38';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.38';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.38';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.38';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.38';
+import { filaTicket } from './ticket.js?v=0.9.38';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.38';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.38';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.38';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -257,7 +257,7 @@ export function hojaGasto(g, F, usadas = []) {
     <div class="gasto-barra"><button data-a="cerrar">${txt('Cancelar')}</button><h1>${F.id ? txt('Editar gasto') : txt('Nuevo gasto')}</h1><button class="si" data-a="guardar">${txt('Guardar')}</button></div>
     ${pendiente ? avisoPendiente(pendiente, F.pendiente.fecha) : ''}
     <div class="importe-caja"><label class="importe">
-      <span class="big" id="f-importe" data-largo="${largoImporte(F.importe)}" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span>
+      <span class="big" id="f-importe" data-largo="${largoImporte(F.importe)}" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span><span class="mut toca" aria-hidden="true">${txt('Toca para poner el importe')}</span>
       <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="${txt('Importe en {nombre}', { nombre: esc(nombreMoneda(monedaPanel(F))) })}" value="${esc(F.importe)}"></label>${chipMoneda(F)}${menuMoneda(g, F, usadas)}</div>
     ${lineaCambio(F)}${listaMonedas(g, F)}
     <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="${txt('Concepto')}" placeholder="${txt('¿En qué? Ej.: cena')}" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div><div id="f-lineas" aria-live="polite">${filaTicket(F)}</div>${botonCategoria(g, F)}${F.cat ? opcionesCategoria(g, F, chip) : ''}</div>

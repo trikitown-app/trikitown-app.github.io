@@ -3,11 +3,11 @@
 // el importe bien grande, que es lo que una vista previa de enlace no puede enseñar desde GitHub Pages.
 // Lleva siempre los colores oscuros de la marca, aunque la app esté en modo claro: es una pieza de TrikiTown.
 // Detrás de la tarjeta, en un carrusel, las imágenes del elefante con el mismo importe; al acabar vuelve la primera.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { formato } from '../../domain/dinero.js?v=0.9.35';
-import { esc } from '../../ui/html.js?v=0.9.35';
-import { ESCENAS } from './elefantes.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { formato } from '../../domain/dinero.js?v=0.9.38';
+import { esc } from '../../ui/html.js?v=0.9.38';
+import { ESCENAS } from './elefantes.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080
@@ -141,9 +141,12 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
   ctx.textBaseline = 'alphabetic';
 
   // El importe, lo más grande.
-  ctx.font = `800 64px ${SISTEMA}`;
+  // Si no cabe, encoge la letra: un importe cortado con «…» no sirve para pagar.
+  const importe = formato(p.importe);
+  let tam = 64;
+  do ctx.font = `800 ${tam}px ${SISTEMA}`; while (ctx.measureText(importe).width > LADO - 2 * P && (tam -= 2) > 20);
   ctx.fillStyle = MARCA.tx;
-  ctx.fillText(cabe(ctx, formato(p.importe), LADO - 2 * P), LADO / 2, 222);
+  ctx.fillText(importe, LADO / 2, 222);
   ctx.font = `500 16px ${SISTEMA}`;
   ctx.fillStyle = MARCA.tx;
   ctx.fillText(cabe(ctx, txt('{nombre} debe a {nombre2}', { nombre: deudor.nombre, nombre2: cobra.nombre }), LADO - 2 * P), LADO / 2, 254);

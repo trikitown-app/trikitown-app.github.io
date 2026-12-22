@@ -1,5 +1,5 @@
 // Fechas en español, sin librerías. Los días se guardan como 'AAAA-MM-DD' en hora local.
-import { txt, enIngles } from './idioma.js?v=0.9.35';
+import { txt, enIngles } from './idioma.js?v=0.9.38';
 
 const DIAS = [txt('Domingo'), txt('Lunes'), txt('Martes'), txt('Miércoles'), txt('Jueves'), txt('Viernes'), txt('Sábado')];
 const MESES = enIngles()
@@ -37,6 +37,25 @@ export function diaMini(iso) {
   const f = deDia(iso);
   return `${(EN ? 'SMTWTFS' : 'DLMXJVS')[f.getDay()]} ${f.getDate()}`;
 }
+
+/** "Nov" o, si no es de este año, "Nov 25": el mes de 'AAAA-MM'. */
+export function mesCorto(mes, ano = hoy().slice(0, 4)) {
+  const [a, m] = mes.split('-');
+  const n = MESES[Number(m) - 1];
+  return `${n[0].toUpperCase()}${n.slice(1)}${a === ano ? '' : ` ${a.slice(2)}`}`;
+}
+
+/** "Noviembre 2026": el mes de 'AAAA-MM', entero. */
+export function mesLargo(mes) {
+  const n = deDia(`${mes}-01`).toLocaleDateString(EN ? 'en' : 'es', { month: 'long' });
+  return `${n[0].toUpperCase()}${n.slice(1)} ${mes.slice(0, 4)}`;
+}
+
+/** "12 nov" */
+export const diaMes = (iso) => rango(iso, iso);
+
+/** Las iniciales de la semana, de lunes a domingo. */
+export const semana = () => [...(EN ? 'MTWTFSS' : 'LMXJVSD')];
 
 /** "12 - 16 nov", "30 nov - 2 dic" o "12 nov" */
 export function rango(desde, hasta) {

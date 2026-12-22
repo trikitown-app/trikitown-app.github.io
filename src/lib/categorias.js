@@ -1,7 +1,7 @@
 // Categorías de gasto y reglas de palabras clave.
 // Es el respaldo de docs/SPEC.md sección 4, regla 6: lo que se usa sin conexión o si la IA falla.
 // Mientras no exista la función de servidor (fase 5), toda la categoría "IA automática" sale de aquí.
-import { txt, enIngles } from './idioma.js?v=0.9.35';
+import { txt, enIngles } from './idioma.js?v=0.9.38';
 
 /** id → nombre, variable de color e icono de trazo (camino SVG en rejilla de 24). */
 export const CATS = {
@@ -54,6 +54,8 @@ const REGLAS = [
 // En inglés, además, sus palabras (después de las españolas, que siguen valiendo para conceptos en español).
 // Solo con la app en inglés: «gas» en español es la bombona de casa, no gasolina.
 const REGLAS_EN = [
+  // Las facturas de casa, antes que nada: «gas bill» no es gasolina ni «water bill» una botella de agua.
+  ['otros', /\b(gas|water|electric(ity)?|energy|power|heating|phone|internet|utility) bills?\b|\bgas (and|&|\+) (electric|power|water)|\butilities\b/],
   ['taxi', /car rental|rent(al)? ?a ?car/],
   ['rest', /door ?dash|grub ?hub|uber ?eats|take ?(out|away)|delivery/],
   regla('aloj', 'hotel|hostel|motel|airbnb|booking|lodg|cabin|guesthouse|rent\\b|deposit', 'inn, resort, b ?& ?b, room'),

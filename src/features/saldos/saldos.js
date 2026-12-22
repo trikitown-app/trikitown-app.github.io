@@ -1,9 +1,9 @@
 // Pestaña Saldos (SPEC 3.5): arriba lo tuyo (lo que te toca pagar o te deben), debajo el resto de pagos
 // del grupo en un desplegable, con su avance, y al final el saldo de cada persona. Marcar un pago pide confirmación.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.38';
+import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);
@@ -19,6 +19,31 @@ if (typeof document !== 'undefined') {
   }, true);
 }
 
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+// La persona que está abierta en «lo tuyo» (la clave de su pago): se recuerda para que no se cierre al repintar.
+let abierta = '';
+
+/** Toca a una persona: salen sus botones debajo y se recogen los de la anterior. Se pliega sin repintar, para que se vea. */
+export function abreDeuda(clave) {
+  abierta = abierta === clave ? '' : clave;
+  for (const b of document.querySelectorAll('.deuda > [data-a="abre-deuda"]')) {
+    const si = b.dataset.v === abierta;
+    b.setAttribute('aria-expanded', String(si));
+    b.parentElement.classList.toggle('abierta', si);
+    // Con mucha gente, los botones de la última no se quedan debajo de la barra (cuando acaba de abrirse).
+    if (si) setTimeout(() => b.parentElement.scrollIntoView({ block: 'nearest', behavior: sinMovimiento.matches ? 'auto' : 'smooth' }), 260);
+  }
+}
+
+/** Un pago pendiente mío: la persona y el importe en una fila; al tocarla salen los botones. */
+function deuda(g, p) {
+  const debo = p.de === g.yo;
+  const otro = debo ? p.a : p.de;
+  const si = p.clave === abierta;
+  return `<div class="deuda${si ? ' abierta' : ''}"><button class="fila" data-a="abre-deuda" data-v="${p.clave}" aria-expanded="${si}">${avatar(A.miembro(g, otro), 32)}<span class="g t">${debo ? txt('A {nombre}', { nombre: nombre(g, otro) }) : nombre(g, otro)}</span><b>${formato(p.importe)}</b>${icono(I.abajo)}</button>
+    <div class="pliega"><div class="chicos">${debo ? '' : `<button class="chico" data-a="recordar" data-v="${p.clave}" aria-label="${txt('Recordar a {nombre}', { nombre: nombre(g, otro) })}">${icono(I.mensaje)}${txt('Recordar')}</button>`}<button class="chico${debo ? ' pri' : ''} mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${debo ? txt('Mantén: ya he pagado') : txt('Mantén: pagado')}</span></button></div></div></div>`;
+}
+
 /** Lo tuyo: qué te toca pagar, qué te deben o que estás en paz. */
 function loTuyo(g, k) {
   const pago = k.pagos.filter((p) => !p.hecho && p.de === g.yo);
@@ -27,13 +52,11 @@ function loTuyo(g, k) {
   const porQue = `<button class="enlace explica" data-a="explica" data-v="${esc(g.yo)}">${txt('¿De dónde sale?')}</button>`;
   if (pago.length) {
     partes.push(`<div class="card aire tuyo"><div><div class="mut peq">${txt('Te toca pagar')}</div><div class="big neg" data-count="${suma(pago)}">${formato(suma(pago))}</div></div>${porQue}
-      ${pago.map((p) => `<div class="deuda"><div class="fila">${avatar(A.miembro(g, p.a), 32)}<span class="g t">${txt('A {nombre}', { nombre: nombre(g, p.a) })}</span><b>${formato(p.importe)}</b></div>
-        <button class="btn pri peq mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${txt('Mantén: ya he pagado')}</span></button></div>`).join('')}</div>`);
+      ${pago.map((p) => deuda(g, p)).join('')}</div>`);
   }
   if (cobro.length) {
     partes.push(`<div class="card aire tuyo"><div><div class="mut peq">${txt('Te deben')}</div><div class="big pos" data-count="${suma(cobro)}">${formato(suma(cobro))}</div></div>${pago.length ? '' : porQue}
-      ${cobro.map((p) => `<div class="deuda"><div class="fila">${avatar(A.miembro(g, p.de), 32)}<span class="g t">${nombre(g, p.de)}</span><b>${formato(p.importe)}</b></div>
-        <div class="botones"><button class="btn peq wa" data-a="recordar" data-v="${p.clave}">${icono(I.mensaje)}${txt('Recordar por WhatsApp')}</button><button class="btn peq mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${txt('Mantén: pagado')}</span></button></div></div>`).join('')}</div>`);
+      ${cobro.map((p) => deuda(g, p)).join('')}</div>`);
   }
   if (!partes.length) {
     partes.push(`<div class="card aire tuyo paz"><span class="ok">${icono(I.hecho)}</span><div><div class="t">${txt('Estás en paz')}</div><p class="mut peq">${k.pagos.length ? txt('No debes nada y no te deben nada.') : txt('No hay nada que liquidar en el grupo.')}</p></div></div>`);

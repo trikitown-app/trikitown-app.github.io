@@ -1,4 +1,4 @@
-// Microanimaciones (las 35 que eligió Luis el 22/12/2026). Regla común: lo que se toca se convierte en el resultado o
+// Microanimaciones (las 35 que eligió Luis el 22/12/2026, «Otra frase» del recordatorio y «Aprobar»). Regla común: lo que se toca se convierte en el resultado o
 // viaja al sitio donde va a vivir. Las fases entre paréntesis (G2, D3…) son las de la skill motion-lab, trasladadas a
 // Web Animations porque la app no lleva dependencias.
 //
@@ -6,11 +6,11 @@
 // y la pantalla se repinta) y después se mueve, con copias sueltas que se quitan solas. Si algo falla, la app sigue igual.
 // Con «reducir movimiento» no se anima nada: solo queda «mantener pulsado», que es una forma de confirmar y no un adorno.
 // Los tiempos están en tokens.css (--mv-*).
-import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.35';
-import { recolocaSaldo } from './saldo-arriba.js?v=0.9.35';
-import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.35';
-import { importeEscrito } from '../domain/importe.js?v=0.9.35';
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.35';
+import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.38';
+import { recolocaSaldo } from './saldo-arriba.js?v=0.9.38';
+import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.38';
+import { importeEscrito } from '../domain/importe.js?v=0.9.38';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.38';
 
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 const OUT = 'cubic-bezier(.23,1,.32,1)', MUEVE = 'cubic-bezier(.65,0,.35,1)', CAJON = 'cubic-bezier(.32,.72,0,1)', MUELLE = 'cubic-bezier(.34,1.5,.64,1)';
@@ -411,32 +411,51 @@ function giraRosco(v) {
   return true;
 }
 
-/** Parada a parada (S1, G2): una vez por visita a Gráficas, cuando la tarjeta se ve. */
-function recorre() {
-  const c = q('#v-grupo .vj'), li = qa('.vj-paradas li', c ?? document);
-  if (!c || li.length < 2) return;
+/**
+ * Parada a parada (S1, G2): el viaje se construye de principio a fin. La línea baja, cae cada parada con su barra y, arriba, la fecha avanza y
+ * la cuenta sube hasta donde va el viaje. Una vez por visita a Gráficas, cuando la tarjeta se ve, y con «Repetir».
+ */
+export function recorre(otra = false) {
+  const c = q('#v-grupo .vj'), li = qa('.vj-paradas li', c ?? document), g = grupo();
+  if (reduce.matches || !c || !g || li.length < 2) return;
+  const dia = q('[data-vj-dia]', c), suma = q('[data-vj-suma]', c), pinta = dinero(g);
+  const final = [dia.dataset.fin ??= dia.innerHTML, suma.dataset.fin ??= suma.innerHTML];
+  const vez = (c.mvVez = (c.mvVez ?? 0) + 1), sigue = () => c.isConnected && c.mvVez === vez; // «Repetir» a mitad empieza otra vez; si se repinta, queda entero
+  const quita = () => { c.classList.remove('mv-monta'); li.forEach((l) => l.classList.remove('mv-paso', 'mv-ya')); };
+  quita();
+  void c.offsetWidth; // que las animaciones empiecen de cero
+  c.classList.add('mv-monta');
+  dia.innerHTML = '&nbsp;';
+  suma.innerHTML = pinta(0);
+  const paso = Math.min(560, Math.max(190, t('viaje-entero') / li.length));
+  c.style.setProperty('--paso', `${paso}ms`);
+  const monta = async () => {
+    await espera(otra ? 120 : 260);
+    let va = 0;
+    for (const [k, l] of li.entries()) {
+      if (!sigue()) return;
+      li[k - 1]?.classList.add('mv-ya');
+      l.classList.add('mv-paso');
+      // El importe de verdad se apunta la primera vez: con «Repetir» a mitad, el texto es una cifra que aún estaba subiendo y se quedaba esa.
+      const b = q(':scope > b', l), fin = (b.dataset.fin ??= b.innerHTML), n = centimos(fin), llega = Number(l.dataset.suma);
+      if (l.dataset.dia) dia.textContent = l.dataset.dia;
+      if (n) rueda(b, 0, n, paso * 1.2, pinta, fin);
+      rueda(suma, va, llega, paso * 0.95, pinta, pinta(llega));
+      va = llega;
+      await espera(paso);
+    }
+    await espera(paso * 0.6);
+    if (!sigue()) return;
+    [dia.innerHTML, suma.innerHTML] = final;
+    late(suma, 1.06, 320);
+    quita();
+  };
+  if (otra) return void monta();
   const ojo = new IntersectionObserver((es) => {
-    if (!es.some((e) => e.isIntersecting)) return;
+    if (!es.some((e) => e.isIntersecting && e.intersectionRect.height > 120)) return;
     ojo.disconnect();
-    (async () => {
-      const g = grupo();
-      li.forEach((l) => an(l, [{ opacity: 1 }, { opacity: 0.3 }], 120));
-      await espera(200);
-      for (const [k, l] of li.entries()) {
-        if (!l.isConnected || !g) return;
-        const i = q('i', l), b = q('b', l), r = caja(i), o = caja(c);
-        if (k) {
-          const p = caja(q('i', li[k - 1]));
-          await an(pon(`<span class="mv-linea" style="left:${r.left + r.width / 2 - o.left - 1.5}px;top:${p.bottom - o.top}px;height:${r.top - p.bottom}px"></span>`, c), [{ transform: 'scaleY(0)' }, { transform: 'none' }], t('tramo'), { easing: 'linear' }).finished;
-        }
-        an(l, [{ opacity: 0.3 }, { opacity: 1 }], 160);
-        l.classList.add('mv-paso');
-        late(i, 1.3, 280);
-        rueda(b, 0, centimos(b.textContent), 260, dinero(g));
-        await espera(t('tramo'));
-      }
-    })();
-  }, { threshold: 0.5 });
+    monta();
+  }, { threshold: [0, 0.1, 0.2, 0.3, 0.5] });
   ojo.observe(c);
 }
 
@@ -659,6 +678,22 @@ function fijoSolo(g) {
   }, 2900);
 }
 
+// ---------- Ajustes: la sugerencia cae en el cajón ----------
+
+/** Lo escrito se encoge y vuela al cajón, que da un salto al recibirlo (S1, G2). */
+export async function alCajon(texto, cajon) {
+  if (reduce.matches || !texto || !cajon) return;
+  const c = copia(texto);
+  c.value = texto.value; // un campo se copia sin lo que se ha escrito en él
+  c.style.whiteSpace = 'pre-wrap';
+  texto.style.visibility = 'hidden';
+  await vuela(c, cajon, t('viaje'), { escala: 0.06, arco: 26 }).finished;
+  c.remove();
+  D.haptico(true);
+  late(cajon, 1.18, 320);
+  await espera(300);
+}
+
 // ---------- El ticket que se lee ----------
 
 /**
@@ -826,7 +861,7 @@ export function enciende(dep) {
   // Mantener para saldar y cada pago empuja (S3, S4)
   document.addEventListener('pointerdown', mantiene);
   document.addEventListener('pointermove', (ev) => { if (mano && ev.pointerId === mano.id && Math.hypot(ev.clientX - mano.x, ev.clientY - mano.y) > 14) sueltaMano(); });
-  for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, (ev) => { if (mano && ev.pointerId === mano.id) sueltaMano(); if (tapa?.id === ev.pointerId) tapa.hasta = performance.now() + 400; });
+  for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, (ev) => { if (mano && ev.pointerId === mano.id) sueltaMano(); if (tapa?.id === ev.pointerId && tapa.hasta === Infinity) tapa.hasta = performance.now() + 400; }); // una vez: el ratón repite número y se comería el clic siguiente
   // Al soltar, los iconos del gesto se van en cuanto la fila vuelve: la lista queda exactamente como estaba.
   for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, () => q('.mv-icono') && setTimeout(() => qa('.mv-icono').forEach((i) => i.remove()), 260));
   document.addEventListener('contextmenu', (ev) => ev.target.closest?.('.mv-mantener') && ev.preventDefault()); // la pulsación larga de Android
@@ -853,31 +888,61 @@ export function enciende(dep) {
     }), t('entra'));
   });
 
-  // Rebobinar (G2, D4): la tarjeta de verdad ya se ha ido; la copia enseña cómo vuelven las cifras.
-  envuelve('como-estaba', (v, hace) => {
-    const b = tocado('como-estaba'), f = b?.closest('.revision'), g = grupo();
-    if (!f || !g) return hace();
-    const r = caja(f), c = copia(f), clave = (e) => e.dataset.mv ?? e.className + e.textContent.slice(0, 24), recoloca = sitios('#v-grupo .revision, #v-grupo .revision ~ .sec, #v-grupo .revision ~ .card', clave);
+  /** Una edición ya decidida: la tarjeta de verdad se va y su copia enseña qué ha pasado. Nada si la tiene que revisar otra persona. */
+  const decidida = (que, hace) => {
+    const b = tocado(que), f = b?.closest('.revision');
+    if (!f || !grupo()) return void hace();
+    const alto = caja(f).height, c = copia(f), clave = (e) => e.dataset.mv ?? e.className + e.textContent.slice(0, 24), recoloca = sitios('#v-grupo .revision, #v-grupo [data-mv^="historial"]', clave);
     hace();
-    if (f.isConnected) return c.remove(); // la tiene que revisar otra persona
-    const dura = t('rebobina');
-    recoloca({ retraso: dura + 120 });
-    const b2 = q('[data-a="como-estaba"]', c), giro = gota(b2, { clase: 'suave', lado: 44 });
-    b2.style.visibility = 'hidden';
+    if (f.isConnected) return void c.remove();
+    const cierra = () => luego(an(c, [{ clipPath: 'inset(0 0 0 0 round 20px)', opacity: 1 }, { clipPath: `inset(0 0 ${alto}px 0 round 20px)`, opacity: 0 }], 260), () => c.remove());
+    return { c, b: q(`[data-a="${que}"]`, c), titulo: q('.t > span:last-child', c), cambios: qa('.cambio-propuesto .fila b', c), recoloca, cierra };
+  };
+  // Rebobinar (G2, D4): las cifras vuelven a lo de antes.
+  envuelve('como-estaba', (_, hace) => {
+    const e = decidida('como-estaba', hace), g = grupo();
+    if (!e) return;
+    const dura = t('rebobina'), giro = gota(e.b, { clase: 'suave', lado: 44 });
+    e.recoloca({ retraso: dura + 120 });
+    e.b.style.visibility = 'hidden';
     an(pon(icono(VUELTA), giro), [{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'rotate(-180deg)', offset: 0.3 }, { opacity: 1, transform: 'rotate(-720deg)' }], dura, { easing: MUEVE });
-    const titulo = q('.t > span:last-child', c);
-    qa('.cambio-propuesto .fila b', c).forEach((x, i) => {
-      const antes = centimos(x.previousSibling?.textContent ?? ''), ahora = centimos(x.textContent);
+    e.cambios.forEach((x, i) => {
+      const antes = centimos(q('.antes', x.parentElement).textContent), ahora = centimos(x.textContent);
       if (antes === null || ahora === null) return;
       rueda(x, ahora, antes, dura * 0.62, dinero(g), dinero(g)(antes));
-      if (ahora === centimos(titulo.textContent) && !i) rueda(titulo, ahora, antes, dura * 0.62, dinero(g), dinero(g)(antes));
+      if (ahora === centimos(e.titulo.textContent) && !i) rueda(e.titulo, ahora, antes, dura * 0.62, dinero(g), dinero(g)(antes));
     });
-    setTimeout(() => { funde(giro, 120); luego(an(c, [{ clipPath: 'inset(0 0 0 0 round 20px)', opacity: 1 }, { clipPath: `inset(0 0 ${r.height}px 0 round 20px)`, opacity: 0 }], 260), () => c.remove()); }, dura);
+    setTimeout(() => { funde(giro, 120); e.cierra(); }, dura);
+  });
+  // Aprobar (O4, O6): lo de antes se tacha y lo nuevo se queda, en verde.
+  envuelve('aprobar', (_, hace) => {
+    const e = decidida('aprobar', hace);
+    if (!e) return;
+    const dura = t('tacha'), giro = gota(e.b, { clase: 'bien', lado: 44 }), ok = pon(icono(I.hecho), giro);
+    e.recoloca({ retraso: dura });
+    e.b.style.visibility = 'hidden';
+    an(q('[data-a="como-estaba"]', e.c), [{ opacity: 1 }, { opacity: 0 }], 160);
+    an(ok, [{ opacity: 0 }, { opacity: 1 }], 60, { delay: 200 });
+    setTimeout(() => { dibuja(ok, 260); D.haptico(true); }, 200);
+    const verde = (x, delay) => {
+      if (x.getClientRects().length === 1) x.style.display = 'inline-block'; // para que crezca; si ocupa varias líneas, solo cambia de color
+      an(x, [{ color: 'var(--tx)', scale: 1 }, { color: 'var(--pos)', scale: 1.14, offset: 0.5 }, { color: 'var(--pos)', scale: 1 }], 420, { delay });
+    };
+    e.cambios.forEach((x, i) => {
+      const antes = q('.antes', x.parentElement), delay = 240 + i * 110;
+      antes.classList.add('mv-tachado');
+      an(antes, [{ backgroundSize: '0 1.5px' }, { backgroundSize: '100% 1.5px' }], 260, { delay, easing: MUEVE });
+      an(antes, [{ opacity: 1 }, { opacity: 0.55 }], 260, { delay: delay + 100 });
+      verde(x, delay + 180);
+      if (!i && centimos(x.textContent) !== null && centimos(x.textContent) === centimos(e.titulo.textContent)) verde(e.titulo, delay + 380);
+    });
+    setTimeout(() => { funde(giro, 120); e.cierra(); }, dura);
   });
 
   // Invitar (A2, A5)
   envuelve('invita-qr', (_, hace) => { hace(); formaQR(); });
-  envuelve('otra-invita', (_, hace) => {
+  // «Otra frase», al invitar y al recordar por WhatsApp: la que había sale volando y entra la siguiente.
+  for (const otra of ['otra-invita', 'rec-otra']) envuelve(otra, (_, hace) => {
     const m = q('#hoja .mensaje'), c = m && copia(m);
     hace();
     if (!c) return;

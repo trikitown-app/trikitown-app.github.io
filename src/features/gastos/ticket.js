@@ -1,10 +1,10 @@
 // Repartir el ticket por líneas (SPEC 3.30): la fila de «Nuevo gasto» que lo abre y su panel.
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.35';
-import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.35';
-import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.38';
+import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.38';
+import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.38';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.38';
 
 /**
  * @typedef {object} TicketAbierto lo que guarda el formulario de gasto en `F.tk` mientras tiene una foto leída
@@ -82,7 +82,7 @@ export function hojaTicket(g, t, moneda, foto) {
     const caras = l.de.slice(0, n > CARAS_JUNTAS ? CARAS_JUNTAS - 1 : n).map((id) => cara(id, 28)).join('');
     const sobran = n > CARAS_JUNTAS ? `<span class="av tk-sobran">+${n - CARAS_JUNTAS + 1}</span>` : '';
     const solo = l.de[0] === g.yo ? txt('Solo tú') : txt('Solo {nombre}', { nombre: nombre(l.de[0]) });
-    return `<span class="tk-caras">${caras}${sobran}</span><span class="corta">${n > 1 ? `A ${fmt(Math.round(l.cent / n))}` : solo}</span>`;
+    return `<span class="tk-caras">${caras}${sobran}</span><span class="corta">${n > 1 ? txt('A {fmt}', { fmt: fmt(Math.round(l.cent / n)) }) : solo}</span>`;
   };
 
   const precio = (l) => {
@@ -175,10 +175,11 @@ function bandeja(r, t, { fmt, cifra, nombre, cara }) {
   const suyo = R.cadaUno(r);
   if (l) {
     const c = R.comunes(r);
+    // En inglés, «All»: «Everyone» no cabe bajo el círculo y saldría cortado.
     const elige = (v, dibujo, texto, on, cuanto, neg = false) => `<button class="tk-cara${on ? ' on' : ''}" data-a="tk-cara" data-v="${l.id}:${v}" aria-pressed="${on}">${dibujo}<span class="corta">${texto}</span><span class="tk-lleva corta${neg ? ' neg' : ''}">${cuanto}</span></button>`;
     return `<section class="tk-bloque tk-bandeja eligiendo" aria-label="${txt('De quién es {nombre}', { nombre: esc(l.n) })}">
       <div class="tk-btit"><div class="g"><b class="corta">${txt('¿De quién es {x}{nombre}?', { x: l.uds > 1 ? `${l.uds} × ` : '', nombre: esc(l.n) })}</b><span>${txt('Elige a varios, o toca otra línea')}</span></div><span class="tk-cuanto">${fmt(l.cent)}</span><button class="tk-hecho" data-a="tk-paso" data-v="0">${txt('Hecho')}</button></div>
-      <div class="tk-elige" role="group" aria-label="${txt('De quién es {nombre}', { nombre: esc(l.n) })}">${elige('todos', `<span class="av tk-todos">${icono(I.gente)}</span>`, txt('Todos'), !l.de.length, cifra(R.sumaDe(c)))}${r.gente.map((id) => elige(id, cara(id, 36), nombre(id), l.de.includes(id), cifra(suyo[id]), suyo[id] < 0)).join('')}</div></section>`;
+      <div class="tk-elige" role="group" aria-label="${txt('De quién es {nombre}', { nombre: esc(l.n) })}">${elige('todos', `<span class="av tk-todos">${icono(I.gente)}</span>`, enIngles() ? 'All' : txt('Todos'), !l.de.length, cifra(R.sumaDe(c)))}${r.gente.map((id) => elige(id, cara(id, 36), nombre(id), l.de.includes(id), cifra(suyo[id]), suyo[id] < 0)).join('')}</div></section>`;
   }
   return pie(r, { fmt, nombre, cara, suyo });
 }

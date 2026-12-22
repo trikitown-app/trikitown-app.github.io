@@ -309,6 +309,10 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .importe .vacio { color: var(--mut); }
 .cursor { display: inline-block; width: 3px; height: .9em; margin: 0 2px; vertical-align: -.08em; border-radius: 2px; background: var(--acc); animation: parpadeo var(--t-cursor) steps(1) infinite; }
 .importe:not(:focus-within) .cursor { display: none; }
+/* Vacío y sin teclado, dice dónde tocar; al escribir vuelve lo que toca a cada uno. */
+.importe .toca { display: none; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.importe:not(:focus-within, .mv-falta):has(.vacio) .toca { display: block; }
+.importe:not(:focus-within, .mv-falta):has(.vacio) #f-reparto { display: none; }
 @keyframes parpadeo { 50% { opacity: 0; } }
 /* "Todos" e "IA automática": distintos de los nombres y categorías. */
 .chip.acento { background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
@@ -328,7 +332,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* Panel de gasto (SPEC 3.3, 22/12/2026): casi toda la pantalla, sin cajas, con Cancelar y Guardar siempre a la vista arriba. */
 #hoja:has(> .gasto) { height: calc(100% - env(safe-area-inset-top) - var(--hueco-gasto)); max-height: none; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; scroll-padding-top: 80px; }
 .gasto { display: flex; flex-direction: column; gap: 18px; }
-.gasto-barra { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: var(--touch); background: var(--bg-sheet); }
+.gasto-barra { position: sticky; top: 0; z-index: 4; touch-action: none; /* de aquí se tira del panel aunque esté bajado */ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: var(--touch); background: var(--bg-sheet); }
 .gasto-barra h1 { margin: 0; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
 .gasto-barra button { justify-self: start; min-width: var(--touch); min-height: var(--touch); padding: 0; text-align: start; font-size: var(--fs-body); letter-spacing: var(--ls-body); color: var(--mut); }
 .gasto-barra .si { justify-self: end; text-align: end; font-weight: 700; color: var(--acc); }
@@ -603,6 +607,7 @@ p.tk-fila:active { transform: none; }
 #app.hoja:has(.gasto) #aviso { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform-origin: left bottom; }
 #app.hoja #aviso:not(.ver) { transform: translateY(-16px) scale(.96); }
 #aviso span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#aviso.largo span { white-space: normal; text-wrap: balance; } /* un texto que hay que leer entero: dos líneas */
 #aviso.ver { opacity: 1; transform: none; pointer-events: auto; }
 #aviso button { position: relative; color: var(--acc-on-light); font-weight: 700; white-space: nowrap; }
 #aviso button::after { content: ""; position: absolute; inset: -14px -12px; }
@@ -657,6 +662,49 @@ p.tk-fila:active { transform: none; }
 .enter .linea .guia, .enter .linea .punto { animation: asoma var(--t-press) var(--ease-out) var(--t-bars) both; }
 @keyframes destapa { from { clip-path: inset(calc(-1 * var(--glow-r)) 100% calc(-1 * var(--glow-r)) calc(-1 * var(--glow-r))); } to { clip-path: inset(calc(-1 * var(--glow-r))); } }
 @keyframes asoma { from { opacity: 0; } }
+/* Casa, por mes o por semana: una barra por cada, con los gastos fijos abajo. Tocar una enseña su cifra arriba. */
+.meses-plano { display: flex; gap: 8px; height: calc(var(--graf-alto) + var(--fs-caption) * 1.5); }
+.meses-plano button { position: relative; flex: 1; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end; justify-items: center; gap: 6px; font-size: var(--fs-caption); line-height: 1.2; letter-spacing: var(--ls-caption); color: var(--mut); white-space: nowrap; }
+.meses-plano button::after { content: ""; position: absolute; inset: 0 -4px; } /* y aquí el hueco entre barras */
+.meses-plano button > span { width: min(100%, 34px); height: var(--h); min-height: 2px; display: flex; flex-direction: column; gap: 2px; border-radius: 4px 4px 0 0; overflow: hidden; background: var(--line); transform-origin: bottom; opacity: .55; transition: opacity var(--t-press); }
+.meses-plano button > span:has(i) { background: none; }
+.meses-plano i { flex: var(--p) 0 0; min-height: 2px; background: var(--acc-fill); }
+.meses .resto { background: color-mix(in srgb, var(--acc-fill) 45%, var(--card)); }
+.meses-plano [aria-pressed="true"] { color: var(--tx); font-weight: 600; }
+.meses-plano [aria-pressed="true"] > span { opacity: 1; }
+.meses-ley { display: flex; gap: 18px; }
+.meses-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+.meses-ley i:not(.resto) { background: var(--acc-fill); }
+.enter .meses-plano button > span, .meses-cuerpo.entra .meses-plano button > span { animation: crece-alto var(--t-bars) var(--ease-out) both; }
+@keyframes crece-alto { from { transform: scaleY(0); } }
+.meses-cuerpo { display: flex; flex-direction: column; gap: 14px; }
+/* Casa, por día: el mes como en un calendario, más oscuro cuanto más se gastó. */
+.dias-mes { margin: -4px 0; }
+.dias-mes b { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.dias-mes .round { background: none; box-shadow: none; }
+.dias-mes .round:first-child { margin-left: -12px; }
+.dias-mes .round:last-child { margin-right: -12px; }
+.dias-mes .round:disabled { opacity: .25; }
+.dias-mapa { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.dias-sem { display: contents; text-align: center; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); color: var(--mut); }
+.dias-mapa button { position: relative; display: grid; place-items: center; padding: 0; aspect-ratio: 1; min-width: 0; border-radius: 10px; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 500; font-variant-numeric: tabular-nums; }
+.dias-mapa button::after { content: ""; position: absolute; inset: -3px; } /* se toca también el hueco: en un móvil estrecho el día mide 38 px */
+.meses-cuerpo [data-n] { background: color-mix(in srgb, var(--acc-fill) var(--nivel), var(--chip)); color: var(--tx); }
+.meses-cuerpo [data-n="0"] { --nivel: 0%; }
+.dias-mapa [data-n="0"] { color: var(--mut); }
+.meses-cuerpo [data-n="1"] { --nivel: 28%; }
+.meses-cuerpo [data-n="2"] { --nivel: 50%; }
+.meses-cuerpo [data-n="3"] { --nivel: 75%; }
+.meses-cuerpo [data-n="4"] { --nivel: 100%; }
+.dias-mapa [data-n="4"], .dias-mapa [data-n="3"] { color: var(--tx-on-fill); font-weight: 700; }
+.dias-mapa .hoy { text-decoration: underline; text-underline-offset: 3px; }
+.dias-mapa [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--tx); }
+.dias-ley { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.dias-ley i { width: 12px; height: 12px; border-radius: 4px; }
+.dias-ley i:first-of-type { margin-left: 4px; }
+.dias-ley i:last-of-type { margin-right: 4px; }
+.meses-cuerpo.entra .dias-mapa button { animation: asoma var(--t-enter) var(--ease-out) calc(var(--orden, 0) * 8ms) both; }
+.gr-mayores > .t { padding: 14px 0 4px; }
 .kpis { display: flex; gap: 8px; }
 .kpi { flex: 1; min-width: 0; padding: 12px; }
 .kpi b { display: block; margin-top: 4px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 700; white-space: nowrap; }
@@ -675,13 +723,19 @@ p.tk-fila:active { transform: none; }
 .pago.hecho { opacity: .55; }
 /* Saldos, lo tuyo primero (SPEC 3.5) */
 .tuyo .big { margin-top: 2px; }
-.deuda { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
-.deuda .fila { gap: 10px; }
-.deuda > .btn { flex: none; } /* en columna, flex: 1 lo dejaría sin alto */
-.deuda .botones { flex-wrap: wrap; } /* en pantallas estrechas el segundo botón baja de línea */
-.deuda .botones .btn { flex: 1 1 auto; white-space: nowrap; }
-.btn.wa { gap: 6px; }
-.btn.wa .ico { width: 16px; height: 16px; color: var(--pos); }
+.deuda { padding-top: 6px; border-top: 1px solid var(--line); scroll-margin-bottom: calc(var(--h-nav) + var(--nav-abajo) + 24px); }
+.deuda > .fila { width: 100%; min-height: var(--touch); gap: 10px; text-align: left; }
+.deuda > .fila > .ico { width: 16px; height: 16px; flex: none; color: var(--mut); transition: transform var(--t-row) var(--ease-out); }
+.deuda.abierta > .fila > .ico { transform: rotate(180deg); }
+/* Plegado no se ve ni se puede tocar o enfocar. */
+.pliega { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--t-row) var(--ease-out), visibility 0s var(--t-row); }
+.abierta > .pliega { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.chicos { display: flex; flex-wrap: wrap; min-height: 0; overflow: hidden; margin: 0 -5px; padding-left: 42px; }
+/* Se ve de 34 px, pero se toca en 44: el borde es transparente. */
+.chico { height: var(--touch); padding: 0 12px; border: 5px solid transparent; border-radius: 15px; background: var(--chip) padding-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; white-space: nowrap; transition: transform var(--t-press) var(--ease-out); }
+.chico.pri { background: var(--relleno) padding-box; color: var(--tx-on-light); }
+.chico:active { transform: scale(.96); }
+.chico .ico { width: 15px; height: 15px; color: var(--pos); }
 
 /* Cerrar Triki e informe (SPEC 3.14): el botón al final de Saldos y la vista previa de la imagen. */
 .btn.cierre { gap: 8px; color: var(--acc); }
@@ -853,6 +907,8 @@ p.tk-fila:active { transform: none; }
 .campana { display: grid; place-items: center; width: 56px; height: 56px; margin: 4px auto 2px; border-radius: 50%; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 var(--glow-r) color-mix(in srgb, var(--acc) 30%, transparent); }
 .campana .ico { width: 26px; height: 26px; transform-origin: 50% 12%; animation: suena var(--t-campana) var(--ease-out) var(--t-sheet) both; }
 @keyframes suena { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 35% { transform: rotate(-11deg); } 55% { transform: rotate(7deg); } 75% { transform: rotate(-3deg); } }
+.campana.cajon .ico { animation: none; }
+textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: inherit; color: inherit; resize: none; }
 #hoja .campana + h1 { text-align: center; }
 #hoja .campana ~ p { text-align: center; }
 .card.nota { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; }
@@ -1023,55 +1079,38 @@ p.tk-fila:active { transform: none; }
 #mapa { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 #mapa::-webkit-scrollbar { display: none; }
 .mp-caja { position: relative; height: calc(100% - var(--h-por-pais) - env(safe-area-inset-bottom)); min-height: 300px; }
-.mp-lienzo { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
-  background: radial-gradient(90% 70% at 50% 40%, var(--mar), transparent 75%);
+.mp-lienzo { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* El mar va en una capa quieta, detrás del lienzo: así no se rehace al mover el mapa. El dibujo lo hace src/ui/mundo.js. */
+.mp-lienzo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 40%, var(--mar), transparent 75%);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--funde-arriba), #000 calc(100% - var(--funde-abajo)), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 var(--funde-arriba), #000 calc(100% - var(--funde-abajo)), transparent); }
 .mp-lienzo.arrastra { cursor: grabbing; }
-#mp-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#mp-tierra path { fill: var(--tierra); stroke: var(--costa); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-#mp-halo path { fill: none; stroke: var(--mio-halo); stroke-width: 9; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
-#mp-mios path { fill: var(--mio); stroke: var(--mio-costa); stroke-width: .8; vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill var(--t-press) var(--ease-out); }
-#mp-mios path.nuevo, #mp-halo path.nuevo { animation: nace var(--t-enter) var(--ease-out) both; }
-@keyframes nace { from { opacity: 0; } }
-#mp-mios path.toca { fill: var(--mio-toca); }
+.mp-lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #mp-marcas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-/* Puntos según el zoom (SPEC 3.21): de lejos ninguno, solo países; al acercarse salen pequeños (.mp-puntos) y, cuando ya caben
-   los nombres, crecen. El punto es ::before, para que crezca sin mover su nombre, que se coloca respecto a la caja. */
-.mp-ciudad { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); will-change: transform; }
-.mp-ciudad::before, .mp-parada::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--relleno); box-shadow: 0 0 0 2px var(--mio); transform: scale(.5); transition: transform var(--t-enter) var(--ease-out); }
-.mp-puntos .mp-ciudad, .mp-ciudad.siempre { opacity: 1; }
-.mp-grandes .mp-ciudad::before, .mp-parada.con-nombre::before { transform: none; }
-/* El camino de los viajes (SPEC 3.35): aparece al acercarse a un país; los nombres y lo gastado, al acercarse más. */
-#mp-rutas path { fill: none; stroke: var(--mio-tinta); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); pointer-events: none; }
-.mp-cerca #mp-rutas path { opacity: .85; }
-.mp-parada { position: absolute; left: 0; top: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); pointer-events: none; will-change: transform; }
-.mp-parada::before { background: var(--mio-tinta); }
-.mp-puntos .mp-parada { opacity: 1; }
-.mp-puntos .mp-ciudad.en-ruta { opacity: 0; } /* su sitio lo ocupa la parada del camino */
-#mp-marcas .bajo-rotulo:not(.con-nombre) { opacity: 0; } /* un punto debajo de la cifra de un país no la deja leer */
+/* El nombre de una parada del camino (SPEC 3.35), con lo gastado: sale al acercarse, en el primer zoom en que cabe. La caja es su punto,
+   que está dibujado en el lienzo. Solo los que se ven (.ve) tienen capa propia. */
+.mp-parada { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; transition: visibility 0s linear var(--t-enter); }
 .mp-pn { position: absolute; display: flex; flex-direction: column; white-space: nowrap; line-height: 1.2; color: var(--mio-tinta); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 700;
-  /* Bajo el nombre, el camino se apaga (máscara #mp-huecos en mapa.js). Un borde del color del país lo separa de la costa
+  /* Bajo el nombre, el camino se apaga (`huecos` en mundo.js). Un borde del color del país lo separa de la costa
      y deja leerlo cuando cae sobre el mar (islas: Java, Bali; SPEC 3.37). Sobre el país no se nota. */
   text-shadow: var(--halo-mapa);
   opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
 .mp-pn small { color: color-mix(in srgb, var(--mio-tinta) 82%, var(--mio)); font-size: var(--fs-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
-.mp-pn.der { left: 100%; top: 50%; margin-left: 6px; transform: translateY(-50%); }
-.mp-pn.izq { right: 100%; top: 50%; margin-right: 6px; transform: translateY(-50%); align-items: flex-end; }
-.mp-pn.arr { bottom: 100%; left: 50%; margin-bottom: 4px; transform: translateX(-50%); align-items: center; }
-.mp-pn.aba { top: 100%; left: 50%; margin-top: 4px; transform: translateX(-50%); align-items: center; }
-.mp-cerca .mp-parada.con-nombre .mp-pn { opacity: 1; }
-.mp-ciudad::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid var(--tx); opacity: 0; }
-.mp-grandes .mp-ciudad::after { animation: pulso-ciudad var(--t-pulso) var(--ease-out) infinite; }
-@keyframes pulso-ciudad { from { transform: scale(.5); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
+.mp-pn.der { left: 10px; top: 0; transform: translateY(-50%); }
+.mp-pn.izq { right: 10px; top: 0; transform: translateY(-50%); align-items: flex-end; }
+.mp-pn.arr { bottom: 8px; left: 0; transform: translateX(-50%); align-items: center; }
+.mp-pn.aba { top: 8px; left: 0; transform: translateX(-50%); align-items: center; }
+.mp-parada.ve { visibility: visible; transition-delay: 0s; will-change: transform; }
+.mp-parada.ve .mp-pn { opacity: 1; }
 /* Rótulo de país: solo texto sobre el mapa, sin pastilla. Sale al acercarse. */
-.mp-rotulo { position: absolute; left: 0; top: 0; text-align: center; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); line-height: 1.25; color: var(--mut); white-space: nowrap; will-change: transform, opacity;
-  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg), 0 1px 1px var(--bg); transition: opacity var(--t-press) var(--ease-out); }
+.mp-rotulo { position: absolute; left: 0; top: 0; text-align: center; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); line-height: 1.25; color: var(--mut); white-space: nowrap; opacity: 0; visibility: hidden;
+  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg), 0 1px 1px var(--bg); transition: opacity var(--t-press) var(--ease-out), visibility 0s linear var(--t-press); }
 .mp-rotulo b { display: block; font: 600 var(--fs-nota)/1.2 var(--font-display); letter-spacing: var(--ls-nota); color: var(--tx); font-variant-numeric: tabular-nums; }
-.mp-rotulo.fuera { opacity: 0; }
-.mp-cerca .mp-rotulo.con-camino { opacity: 0; } /* de cerca hablan las paradas (SPEC 3.36) */
+.mp-rotulo.ve { opacity: 1; visibility: visible; transition-delay: 0s; will-change: transform; }
 /* Resumen (SPEC 3.22): tres cifras con su rótulo, directamente sobre el mapa. El halo del fondo las separa del dibujo. */
-.mp-resumen { position: absolute; top: 6px; left: var(--pad-screen); right: calc(var(--pad-screen) + var(--touch) + 8px); margin: 0; display: flex; gap: 22px; pointer-events: none; }
+.mp-alto { position: absolute; top: 6px; left: var(--pad-screen); right: calc(var(--pad-screen) + var(--touch) + 8px); pointer-events: none; }
+.mp-titulo { display: none; margin: 0 0 12px; font: 600 var(--fs-h1)/var(--touch) var(--font-display); letter-spacing: var(--ls-h1); text-shadow: 0 0 8px var(--bg), 0 0 2px var(--bg); }
+.mp-resumen { margin: 0; display: flex; gap: 22px; }
 .mp-resumen div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
 .mp-resumen dd { margin: 0; font: 600 var(--fs-h1)/1.1 var(--font-display); letter-spacing: var(--ls-h1); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 8px var(--bg), 0 0 2px var(--bg); }
 .mp-resumen dt { font-size: var(--fs-caption); letter-spacing: var(--ls-caption); color: var(--mut); text-shadow: 0 0 6px var(--bg); }
@@ -1079,7 +1118,10 @@ p.tk-fila:active { transform: none; }
 .mp-recuerdo .letra { opacity: .6; }
 .round.mp-quita { width: var(--touch); height: var(--touch); flex: none; margin-right: -8px; background: none; box-shadow: none; color: var(--mut); }
 .round.mp-quita .ico { width: 16px; height: 16px; }
-.mp-todo { position: absolute; top: 10px; right: var(--pad-screen); }
+.mp-botones { position: absolute; top: 10px; right: var(--pad-screen); display: grid; gap: 10px; }
+.mp-botones [hidden] { display: none; }
+#mp-entero .ico + .ico, #mp-entero[aria-pressed="true"] .ico { display: none; }
+#mp-entero[aria-pressed="true"] .ico + .ico { display: block; }
 /* El + de Inicio, en la lista y en el mapa (SPEC 3.1): sin barra inferior, va más abajo que el de un grupo.
    Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
 .mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
@@ -1107,6 +1149,12 @@ p.tk-fila:active { transform: none; }
 .mp-plegable > div { min-height: 0; overflow: hidden; padding: 0 var(--pad-screen); margin: 0 calc(-1 * var(--pad-screen)); }
 .abierto .mp-plegable { grid-template-rows: 1fr; opacity: 1; }
 .mp-plegable > div > :last-child { margin-bottom: calc(var(--fab) + 40px + env(safe-area-inset-bottom)); }
+.mp-pestanas { width: 100%; margin: 4px 0 12px; }
+.mp-pestanas button { font-variant-numeric: tabular-nums; }
+.mp-lista[hidden] { display: none; }
+.mp-viaje .letra { width: 30px; height: 30px; margin: 0 -2px; }
+.mp-viaje .g, .mp-viaje .t, .mp-viaje .mut { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mp-viaje .t, .mp-viaje .mut { display: block; white-space: nowrap; }
 .mp-lista { margin-top: 6px; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; }
 .mp-pais { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; text-align: left; transition: background var(--t-press) var(--ease-out); }
 .mp-pais + .mp-pais::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; height: 1px; background: var(--line); }
@@ -1120,15 +1168,33 @@ p.tk-fila:active { transform: none; }
 .mp-pais.mp-resto:hover, .mp-pais.mp-resto:active { background: none; }
 .mp-nota { margin: 12px 4px 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.45; color: var(--mut); }
 .mp-bandera { flex: none; font-size: 30px; line-height: 1; }
-/* Mapa de ejemplo (SPEC 3.38): el botón para verlo y, mientras se ve, la pastilla fija con «Volver al mío». */
+/* Mapa de ejemplo (SPEC 3.38): el botón para verlo. Mientras se ve ocupa la pantalla y se cierra con la X. */
 #mapa.vacio .mp-caja { height: calc(100% - var(--h-mapa-vacio) - env(safe-area-inset-bottom)); } /* el mapa vacío deja sitio a la nota entera y al botón */
 .mp-ver-ejemplo { display: inline-flex; align-items: center; padding: 0 4px; }
 .mp-pie { margin-top: 4px; }
-.mp-ejemplo { position: absolute; left: 0; right: 0; bottom: 12px; width: fit-content; margin: 0 auto; z-index: 2; display: flex; align-items: center; gap: 2px; padding-left: 16px; white-space: nowrap;
-  border-radius: var(--r-pill); background: var(--glass); box-shadow: var(--shadow-float);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-  font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; animation: sube var(--t-enter) var(--ease-out) both; }
-.mp-ejemplo .enlace { padding: 0 16px 0 12px; }
+/* A pantalla completa (22/12/2026): la cabecera de Inicio se aparta, el mapa llega a los bordes y la lista sube por encima desde abajo. */
+.inicio.mapa-entero { padding-top: 0; }
+.inicio.mapa-entero > :not(.inicio-cuerpo), .inicio.mapa-entero ~ .mas-inicio { display: none; }
+#mapa.entero { overflow: hidden; }
+#mapa.entero .mp-caja { height: 100%; }
+#mapa.entero .mp-alto { top: calc(10px + env(safe-area-inset-top)); }
+#mapa.entero .mp-titulo { display: block; }
+#mapa.entero .mp-botones { top: calc(10px + env(safe-area-inset-top)); }
+#mapa.entero .mp-paises { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 2; display: flex; flex-direction: column;
+  --asoma: calc(var(--h-por-pais) + env(safe-area-inset-bottom)); padding-top: 4px;
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-sheet); box-shadow: var(--shadow-sheet);
+  transform: translateY(calc(100% - var(--asoma))); transition: transform var(--t-sheet) var(--ease-drawer); }
+#mapa.entero .mp-paises.abierto { transform: none; }
+#mapa.entero .mp-despliega { position: relative; flex: none; width: 100%; height: calc(var(--h-por-pais) - 4px); padding-top: 8px; touch-action: none; }
+#mapa.entero .mp-despliega::before { content: ""; position: absolute; top: 4px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--glass-edge); }
+#mapa.entero .mp-despliega .ico { margin-left: auto; transform: rotate(180deg); }
+#mapa.entero .abierto .mp-despliega .ico { transform: none; }
+#mapa.entero .mp-plegable { flex: 1; min-height: 0; display: block; opacity: 1; visibility: hidden; transition: visibility 0s linear var(--t-sheet); }
+#mapa.entero .abierto .mp-plegable { visibility: visible; transition-delay: 0s; }
+#mapa.entero .mp-plegable > div { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#mapa.entero .mp-plegable > div::-webkit-scrollbar { display: none; }
+#mapa.entero .mp-plegable > div > :last-child { margin-bottom: calc(24px + env(safe-area-inset-bottom)); }
+#mapa.entero.vacio .mp-paises { height: auto; transform: none; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 .mp-aviso { margin: -4px 2px 0; }
 .row.mp-de-ejemplo { gap: 12px; }
 
@@ -1144,8 +1210,8 @@ p.tk-fila:active { transform: none; }
   .mp-pais:hover { background: var(--field); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mp-grandes .mp-ciudad::after, #mp-mios path.nuevo, #mp-halo path.nuevo, .enter #mapa, .mp-ejemplo { animation: none; }
-  .mp-plegable, .mp-barra i, .mp-despliega .ico, .mp-ciudad::before, .mp-parada::before { transition: none; }
+  .enter #mapa { animation: none; }
+  .mp-plegable, .mp-barra i, .mp-despliega .ico, #mapa.entero .mp-paises { transition: none; }
 }
 
 /* Moneda del gasto y del grupo (SPEC 3.25 y 3.26). El chip va encima del campo invisible del importe. */
@@ -1310,6 +1376,9 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .imp-logo.sw { background: #1CC29F; }
 .imp-origen .btn .ico { width: 16px; height: 16px; }
 .imp-leyendo { margin-top: 16px; }
+/* Bajo la explicación del tipo, lo que cambia en sus Gráficas. */
+.imp-graficas { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: -6px; }
+.imp-graficas .ico { flex: none; width: 16px; height: 16px; color: var(--acc); }
 .imp-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
 .imp-cifras div { background: var(--chip); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
 .imp-cifras b { font-size: var(--fs-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1386,12 +1455,12 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
   /* Sin efecto: las barras y la línea salen ya dibujadas y la decoración se queda quieta. */
   @keyframes crece { to { opacity: 1; } }
   @keyframes destapa { to { opacity: 1; } }
+  @keyframes crece-alto { from { opacity: 0; } }
   @keyframes desliza { to { opacity: 1; } }
   @keyframes gira-tema { to { opacity: 1; } }
   @keyframes golpe { to { opacity: 1; } }
   @keyframes deriva { to { opacity: 1; } }
   @keyframes pulso { from, to { opacity: 0; } }
-  @keyframes pulso-ciudad { from, to { opacity: 0; } }
   @keyframes suena { to { opacity: 1; } }
   .track.por-ver i { transform: none; }
   .sw.por-ver { transform: none; }
@@ -1435,15 +1504,51 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 /* El final va escrito: en el WebKit del iPhone, si la animación nace con el panel todavía oculto y no dice dónde acaba, la línea se queda sin trazar. */
 @keyframes vj-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes vj-llega { from { opacity: 0; transform: scale(.6); } }
+/* El orden del viaje: una línea que baja de parada en parada. Cada fila lleva dos trozos, de arriba a su punto y de su punto abajo. */
 .vj-paradas { list-style: none; margin: 0; padding: 0; }
-.vj-paradas li { display: flex; align-items: center; gap: 12px; min-height: var(--touch); padding: 8px 0; border-top: 1px solid var(--line); }
-.vj-paradas li:first-child { border-top: 0; }
-.vj-paradas i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: var(--fs-caption); font-weight: 700;
-  background: color-mix(in srgb, var(--acc-fill) 18%, transparent); color: var(--acc); }
+.vj-paradas li { position: relative; display: flex; align-items: center; gap: 12px; min-height: var(--touch); padding: 7px 0; }
+.vj-paradas li::before, .vj-paradas li::after { content: ""; position: absolute; left: 10px; width: 2px; height: calc(50% - 13px); background: color-mix(in srgb, var(--acc-fill) 45%, transparent); }
+.vj-paradas li::before { top: 0; transform-origin: top; }
+.vj-paradas li::after { bottom: 0; transform-origin: top; }
+.vj-paradas li:first-child::before, .vj-paradas li:last-child::after { content: none; }
+.vj-paradas li > i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: var(--fs-caption); font-weight: 700; background: var(--acc-fill); color: var(--tx-on-fill); }
+.vj-paradas li > i .ico { width: 14px; height: 14px; }
+.vj-paradas .vj-antes > i { background: color-mix(in srgb, var(--acc-fill) 18%, transparent); color: var(--acc); }
+.vj-paradas .vj-dias > i { width: 10px; height: 10px; margin: 0 6px; }
+.vj-paradas .vj-dias::before, .vj-paradas .vj-dias::after { height: calc(50% - 7px); }
+/* El país abre su tramo con la bandera; sus ciudades van debajo, numeradas en el orden del viaje. */
+.vj-paradas .vj-pais > i { background: none; font-size: var(--fs-h1); line-height: 1; }
+.vj-paradas li:not(.vj-pais) > .g > .t, .vj-paradas li:not(.vj-pais) > b { font-weight: 500; }
+/* Un sitio al que aún no se ha ido: el camino, a puntos. */
+.vj-paradas .falta::before, .vj-paradas li:has(+ .falta)::after, .vj-paradas .falta::after { background: repeating-linear-gradient(color-mix(in srgb, var(--mut) 70%, transparent) 0 2px, transparent 2px 6px); }
+.vj-paradas .falta:not(.vj-pais) > i { background: none; box-shadow: inset 0 0 0 1.5px var(--mut); color: var(--mut); }
+.vj-paradas .falta { color: var(--mut); }
+.vj-paradas .falta.vj-pais > i { opacity: .6; }
+.vj-paradas .aqui > i { box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc-fill) 24%, transparent); }
+.vj-barra { height: 4px; margin-top: 5px; border-radius: 2px; overflow: hidden; }
+.vj-barra i { display: block; width: var(--w); min-width: 4px; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--acc-fill) 60%, transparent); transform-origin: left; }
+.vj .enlace { padding: 0; display: inline-flex; align-items: center; gap: 6px; }
+.vj > .enlace { align-self: flex-start; }
+.vj .enlace .ico { width: 16px; height: 16px; }
+.vj-otra { margin: calc((1.3em - var(--touch)) / 2) 0; }
 .vj-paradas .g { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .vj-paradas .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vj-paradas b { font-variant-numeric: tabular-nums; }
+.vj .linea-cab b { font-variant-numeric: tabular-nums; }
+/* Mientras se construye (ui/movimiento.js): baja la línea, cae la parada, entra su nombre y crece su barra. --paso: lo que dura cada una. */
+.mv-monta .vj-paradas li:not(.mv-paso) { opacity: 0; }
+.mv-monta .vj-paradas li:not(.mv-ya)::after { transform: scaleY(0); }
+.mv-monta .vj-paradas .mv-ya::after { animation: vj-baja calc(var(--paso) * .28) linear both; }
+.mv-monta .vj-paradas .mv-paso::before { animation: vj-baja calc(var(--paso) * .28) linear calc(var(--paso) * .28) both; }
+.mv-monta .vj-paradas .mv-paso > i { animation: vj-cae calc(var(--paso) * .7) var(--ease-out) calc(var(--paso) * .5) both; }
+.mv-monta .vj-paradas .mv-paso > .g, .mv-monta .vj-paradas .mv-paso > b { animation: vj-entra calc(var(--paso) * .8) var(--ease-out) calc(var(--paso) * .5) both; }
+.mv-monta .vj-paradas .mv-paso .vj-barra i { animation: vj-crece calc(var(--paso) * 1.2) var(--ease-out) calc(var(--paso) * .6) both; }
+@keyframes vj-baja { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes vj-cae { from { transform: scale(0); } 60% { transform: scale(1.25); } to { transform: none; } }
+@keyframes vj-entra { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@keyframes vj-crece { from { transform: scaleX(0); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
+  .vj .vj-otra { display: none; } /* sin construirse no hay nada que repetir */
   .vj-mapa.anima .vj-traza { animation: none; }
   .vj-mapa.anima .vj-camino, .vj-mapa.anima .vj-punto { animation: vj-funde var(--t-suave) ease both; }
   @keyframes vj-funde { from { opacity: 0; } }
@@ -1454,6 +1559,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .mv-vuelo { white-space: nowrap; }
 .mv-vuelo.card, .mv-vuelo.row, .mv-vuelo.grupo { white-space: normal; background: var(--card); }
 .mv-vuelo.card { border-radius: var(--r-card); }
+:where(.mv-vuelo.card, .mv-vuelo.row, .mv-vuelo.grupo) > * { line-height: var(--lh-body); } /* la copia lleva el interlineado en píxeles: sin esto, lo de letra pequeña crecía y la tarjeta daba un salto */
 .mv-gota { display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: 29px; background: var(--relleno); color: var(--tx-on-light); font: 600 var(--fs-body) var(--font-body); white-space: nowrap; }
 .mv-gota.acento { background: var(--acc-fill); color: var(--tx-on-fill); }
 .mv-gota.suave { background: var(--chip); color: var(--tx); }
@@ -1492,9 +1598,6 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .rosco .mv-ver { min-height: var(--touch); margin-bottom: calc(-1 * var(--touch) / 2); font-size: var(--fs-nota); }
 .leyenda button { transition: opacity var(--t-suave); }
 .leyenda .mv-off { opacity: .45; }
-.vj { position: relative; }
-.mv-linea { position: absolute; width: 3px; border-radius: 2px; background: var(--acc-fill); transform-origin: top; }
-.vj-paradas .mv-paso > i { background: var(--acc-fill); color: var(--tx-on-fill); }
 .revision { transition: box-shadow var(--mv-salto); }
 .revision.mv-marca { box-shadow: 0 0 0 3px color-mix(in srgb, var(--neg) 45%, transparent); }
 .mv-qr { position: absolute; pointer-events: none; }
@@ -1526,3 +1629,4 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .mv-vuelo.mv-cara { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--acc-fill); color: var(--tx-on-fill); box-shadow: 0 0 0 2.5px var(--bg-sheet); }
 .mv-cara .ico { width: 11px; height: 11px; stroke-width: 3.5; }
 .mv-numero { display: inline-block; }
+.mv-tachado { background: linear-gradient(currentColor, currentColor) no-repeat 0 54% / 0 1.5px; } /* en varias líneas, la raya las recorre una tras otra */

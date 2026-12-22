@@ -1,6 +1,6 @@
 // Mapa de Trikis (SPEC 3.21): lo que lleva gastado quien mira, por país. Cálculo puro, en céntimos.
 
-import { cifrasParadas, clave, destinosLimpios, paradasLimpias, sitiosDelViaje } from './viaje.js?v=0.9.35';
+import { cifrasParadas, clave, destinosLimpios, paradasLimpias, sitiosDelViaje } from './viaje.js?v=0.9.38';
 
 /**
  * @typedef {{ id: string, pais?: string|null, ciudad?: string|null, ciudades?: string[], mio: number }} Sitio un grupo en un país: dónde es y lo que llevo gastado yo en él.
@@ -168,3 +168,28 @@ export function sitiosDelRecuerdo(r) {
 
 /** Lo de antes de guardar el camino: por si el servidor aún no admite un recuerdo más grande. */
 export const recuerdoCorto = ({ paradas, paises, ...r }) => r;
+
+// ---------- Tocar el mapa (SPEC 3.21) ----------
+
+const DEDO = 22; // medio dedo: la zona táctil es de 44 px
+const ENCIMA = 6; // lo que sobresale la zona de un punto cuando debajo hay tierra de otro país
+
+/**
+ * Qué país se toca. Primero, el del nombre que hay escrito ahí. Después, el del punto más cercano: en el mar, a menos de medio
+ * dedo (una isla como Malé no tiene tierra que acertar); sobre otro país, solo si está justo debajo. Si no, el país de debajo.
+ * @param {number} x @param {number} y en píxeles de la pantalla, como todo lo demás
+ * @param {{ nombres: { iso: string, x: number, y: number, w: number, h: number }[],
+ *   puntos: { iso: string, x: number, y: number, r: number }[], debajo?: string }} que
+ *   lo que se ve: `nombres`, su caja; `puntos`, su centro y su radio; `debajo`, el país que hay en ese punto (nada, si es mar)
+ * @returns {string|undefined}
+ */
+export function paisTocado(x, y, { nombres, puntos, debajo }) {
+  const nombre = nombres.findLast((n) => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h);
+  if (nombre) return nombre.iso;
+  let cerca = null, lejos = Infinity;
+  for (const p of puntos) {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < lejos && d <= (debajo ? p.r + ENCIMA : DEDO)) { cerca = p; lejos = d; }
+  }
+  return cerca?.iso ?? debajo;
+}

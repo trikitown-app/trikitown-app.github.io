@@ -1,13 +1,14 @@
-// Pestaña Gráficas: tres cifras, el camino del viaje, quién ha pagado, rosco de categorías y la línea de gasto por día.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { catInfo } from '../../lib/categorias.js?v=0.9.35';
-import { diaLargo, diaMini, diaCorto, rango } from '../../lib/fechas.js?v=0.9.35';
-import { formato } from '../../domain/dinero.js?v=0.9.35';
-import { serieDias } from '../../domain/dias.js?v=0.9.35';
-import { paradas } from '../../domain/viaje.js?v=0.9.35';
-import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.35';
-import { esc, icono, cuantos } from '../../ui/html.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+// Pestaña Gráficas, distinta para cada tipo de Triki. Viaje: el orden del viaje y el gasto por día. Plan: en qué se fue y lo más caro.
+// Casa: el gasto por mes, por semana o por día, con los gastos fijos aparte. En los tres, quién ha pagado y el rosco de categorías.
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { catInfo } from '../../lib/categorias.js?v=0.9.38';
+import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.38';
+import { formato } from '../../domain/dinero.js?v=0.9.38';
+import { serieDias, serieMeses, serieSemanas, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.38';
+import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.38';
+import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.38';
+import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde
@@ -27,59 +28,170 @@ function rosco(g, cats, porCat, total) {
   return `<div class="rosco"><svg viewBox="0 0 42 42" role="img" aria-label="${txt('Reparto del gasto por categorías')}">${arcos.join('')}</svg><div><span class="mut">${txt('Total')}</span><b>${formato(total)}</b></div></div>`;
 }
 
-// ---------- El viaje (SPEC 3.35) ----------
+// ---------- Viaje: el orden (SPEC 3.35, rehecho el 22/12/2026) ----------
 
-/** Tarjeta «El viaje»: la lista de paradas, solo en viajes (SPEC 3.37) y si algún gasto tiene ciudad. El camino se ve en el mapa de Inicio. */
-function tarjetaViaje(g, k) {
-  if (!A.esViaje(g)) return '';
-  const r = paradas(k.vivos);
-  if (!r.paradas.length) return '';
-  // Con un solo país, las paradas en otro (una escala, un aeropuerto) llevan su bandera y su nombre; con varios destinos, todas.
-  const ds = A.destinosDe(g);
-  const casa = ds.length > 1 ? null : ds[0] ?? r.paradas[0].pais;
-  const fuera = (p) => (p.pais !== casa ? ` · ${bandera(p.pais)} ${esc(nombrePais(p.pais))}` : '');
-  const dias = Math.round((Date.parse(r.paradas.at(-1).hasta) - Date.parse(r.paradas[0].desde)) / 864e5) + 1;
-  const filas = r.paradas.map((p, i) => `<li><i>${i + 1}</i><span class="g"><span class="t">${esc(p.ciudad)}</span>
-    <span class="mut">${rango(p.desde, p.hasta)} · ${cuantos(p.gastos.length, 'gasto', 'gastos')}${fuera(p)}</span></span><b>${formato(p.total)}</b></li>`).join('');
-  return `<div class="card aire vj"><div class="fila entre"><div class="t">${txt('El viaje')}</div><span class="mut peq">${cuantos(r.ciudades, 'ciudad', 'ciudades')} · ${cuantos(dias, 'día', 'días')}</span></div>
+/**
+ * «El orden del viaje»: el recorrido, que se construye de principio a fin al entrar (ui/movimiento.js): lo de antes de salir, cada país con sus
+ * ciudades y, sin ciudades, los días con gastos. Sale siempre en un viaje; el mapa está en Inicio.
+ */
+function tarjetaViaje(orden, k) {
+  const { pasos, mayor, sinCiudad } = guionDelViaje(orden, k.vivos, hoy());
+  const titulo = `<div class="t">${txt('El orden del viaje')}</div>`;
+  const boton = `<button class="enlace" data-a="mi-mapa">${icono(I.lugar)}${orden.ciudades ? txt('Cambiar el orden') : txt('Añadir ciudades')}</button>`;
+  if (!pasos.length) return `<div class="card aire vj">${titulo}<p class="mut">${txt('Aún no hay países, ciudades ni gastos. En cuanto los haya, aquí verás el viaje en orden.')}</p>${boton}</div>`;
+  let n = 0;
+  const filas = pasos.map((p) => {
+    const [dibujo, nombre] = {
+      antes: () => [icono(MALETA), txt('Antes de salir')],
+      pais: () => [bandera(p.pais), esc(nombrePais(p.pais))],
+      ciudad: () => [++n, esc(p.ciudad)],
+      dias: () => ['', p.desde === p.hasta ? diaLargo(p.desde) : rango(p.desde, p.hasta)],
+    }[p.tipo]();
+    const cuantosGastos = p.gastos ? cuantos(p.gastos, 'gasto', 'gastos') : '';
+    const debajo = p.falta ? txt('Sin gastos todavía') : p.tipo === 'dias' || !p.desde ? cuantosGastos : `${rango(p.desde, p.hasta)} · ${cuantosGastos}`;
+    return `<li class="vj-${p.tipo}${p.falta ? ' falta' : ''}${p.aqui ? ' aqui' : ''}" data-dia="${p.dia ? diaMes(p.dia) : ''}" data-suma="${p.suma}"><i aria-hidden="true">${dibujo}</i>
+      <span class="g"><span class="t">${nombre}</span>${debajo || p.aqui ? `<span class="mut">${debajo}${p.aqui ? `${debajo ? ' · ' : ''}<b class="acc">${txt('Vais por aquí')}</b>` : ''}</span>` : ''}${p.tipo !== 'pais' && p.total > 0 ? `<span class="vj-barra"><i style="--w:${((p.total / (mayor || 1)) * 100).toFixed(1)}%"></i></span>` : ''}</span>
+      <b>${p.gastos ? formato(p.total) : ''}</b></li>`;
+  }).join('');
+  const paises = new Set(orden.paises.map((p) => p.pais)).size;
+  const resumen = [paises ? cuantos(paises, 'país', 'países') : '', orden.ciudades ? cuantos(orden.ciudades, 'ciudad', 'ciudades') : ''].filter(Boolean).join(' · ') || cuantos(k.vivos.length, 'gasto', 'gastos');
+  return `<div class="card aire vj"><div class="fila entre">${titulo}${pasos.length > 1 ? `<button class="enlace vj-otra" data-a="vj-otra">${icono(REPITE)}${txt('Repetir')}</button>` : ''}</div>
+    <div class="linea-cab"><span class="mut peq" data-vj-dia>${resumen}</span><b data-vj-suma>${formato(k.total)}</b></div>
     <ol class="vj-paradas">${filas}</ol>
-    ${r.sinCiudad ? `<p class="mut peq">${txt('{length} sin ciudad, apuntados antes de salir o sin ubicación.', { length: cuantos(r.sinCiudad, 'gasto', 'gastos') })}</p>` : ''}</div>`;
+    ${sinCiudad && orden.ciudades ? `<p class="mut peq">${txt('Además, {length} sin ciudad.', { length: cuantos(sinCiudad, 'gasto', 'gastos') })}</p>` : ''}
+    ${boton}</div>`;
+}
+const MALETA = 'M4 9h16v10H4zM9 9V6h6v3M4 13h16';
+const REPITE = 'M5 12a7 7 0 107-7H8M11 2L8 5l3 3';
+
+// ---------- Casa: por mes, por semana o por día ----------
+
+/** Cómo se mira el gasto de una casa. Empieza siempre por meses, que es lo que usa casi todo el mundo (Luis, 22/12/2026). */
+const casa = { por: 'mes', mes: '' };
+/** Cambia entre mes, semana y día, o el mes que enseña el mapa de días. */
+export const miraCasa = (cambio) => Object.assign(casa, cambio);
+const RATOS = [['mes', txt('Mes')], ['semana', txt('Semana')], ['dia', txt('Día')]];
+
+/** Barras por mes o por semana: abajo los gastos fijos y encima el resto. Tocar una enseña su cifra. */
+function barras({ meses, mayor }, nombre, pie) {
+  const u = meses.length - 1;
+  if (u < 0) return { filas: [], html: '' };
+  return { filas: meses.map((m) => [nombre(m.mes), m.total, m.fijo]), elegido: u,
+    html: `<div class="meses-plano">${meses.map((m, i) => `<button data-mes="${i}" aria-pressed="${i === u}" aria-label="${esc(`${nombre(m.mes)}, ${formato(m.total)}`)}"><span style="--h:${((m.total / (mayor || 1)) * 100).toFixed(1)}%">${m.total > m.fijo ? `<i class="resto" style="--p:${m.total - m.fijo}"></i>` : ''}${m.fijo ? `<i style="--p:${m.fijo}"></i>` : ''}</span>${pie(m.mes, i)}</button>`).join('')}</div>
+    ${meses.some((m) => m.fijo) ? `<div class="meses-ley peq mut"><span><i></i>${txt('Gastos fijos')}</span><span><i class="resto"></i>${txt('El resto')}</span></div>` : ''}` };
 }
 
-export function tabGraficas(g, k) {
-  const n = g.miembros.length || 1;
-  const cifras = [[txt('Total'), formato(k.total)], [txt('Por persona'), formato(Math.round(k.total / n))], [txt('Gastos'), k.vivos.length]];
+/** El mapa de días: un mes como en un calendario, más oscuro cuanto más se gastó. Las flechas pasan de mes. */
+function calendario(gastos) {
+  const este = hoy().slice(0, 7), primero = gastos.reduce((a, x) => (x.fecha < a ? x.fecha : a), hoy()).slice(0, 7);
+  const ultimo = gastos.reduce((a, x) => (x.fecha > a ? x.fecha : a), hoy()).slice(0, 7);
+  const mes = casa.mes >= primero && casa.mes <= ultimo ? casa.mes : este;
+  const { hueco, dias } = mapaDias(gastos, mes);
+  const elegido = Math.max(0, dias.findLastIndex((d) => d.total > 0)); // el último día con gasto
+  const flecha = (a, dibujo, nombre) => `<button class="round" data-a="casa-mes" data-v="${a}" aria-label="${nombre}"${a < primero || a > ultimo ? ' disabled' : ''}>${icono(dibujo)}</button>`;
+  return { filas: dias.map((d) => [diaLargo(d.mes), d.total, d.fijo]), elegido,
+    html: `<div class="fila entre dias-mes">${flecha(otroMes(mes, -1), I.atras, txt('Mes anterior'))}<b>${mesLargo(mes)}</b>${flecha(otroMes(mes, 1), I.sig, txt('Mes siguiente'))}</div>
+    <div class="dias-mapa"><span class="dias-sem" aria-hidden="true">${semana().map((l) => `<span>${l}</span>`).join('')}</span>${dias.map((d, i) => `<button data-mes="${i}" aria-pressed="${i === elegido}" aria-label="${esc(`${diaLargo(d.mes)}, ${formato(d.total)}`)}" data-n="${d.nivel}" style="--orden:${i}${i ? '' : `;grid-column:${hueco + 1}`}"${d.mes === hoy() ? ' class="hoy"' : ''}>${i + 1}</button>`).join('')}</div>
+    <div class="dias-ley peq mut" aria-hidden="true">${txt('Menos')}<i data-n="0"></i><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i>${txt('Más')}</div>` };
+}
+
+/** Lo que cambia al elegir mes, semana o día. */
+export function cuerpoRatos(gastos) {
+  let antes = '';
+  const { filas, elegido, html } = casa.por === 'dia' ? calendario(gastos)
+    : casa.por === 'semana' ? barras(serieSemanas(gastos, hoy()), (l) => rango(l, domingo(l)), (l) => { const m = l.slice(0, 7), nuevo = m !== antes; antes = m; return nuevo ? diaMes(l) : Number(l.slice(8)); })
+      : barras(serieMeses(gastos, hoy()), (m) => mesCorto(m), (m) => mesCorto(m));
+  return `<div class="meses-cuerpo" data-meses="${esc(JSON.stringify(filas))}">${filas.length ? `<div class="linea-cab">${cabMes(filas[elegido])}</div>${html}` : ''}</div>`;
+}
+
+function tarjetaRatos(gastos) {
+  if (!gastos.length) return '';
+  const i = RATOS.findIndex(([id]) => id === casa.por);
+  return `<div class="card aire meses"><div class="fila entre"><div class="t">${txt('Gasto por')}</div>
+      <div class="seg" role="group" aria-label="${txt('Gasto por')}" data-n="3" data-i="${i}"><i></i>${RATOS.map(([id, n], j) => `<button class="${i === j ? 'on' : ''}" data-a="casa-por" data-v="${id}" aria-pressed="${i === j}">${n}</button>`).join('')}</div></div>
+    ${cuerpoRatos(gastos)}</div>`;
+}
+const cabMes = ([mes, total, fijo]) => `<span class="mut peq">${mes}${fijo ? ` · ${txt('{importe} en gastos fijos', { importe: formato(fijo) })}` : ''}</span><b>${formato(total)}</b>`;
+
+// ---------- Las tarjetas que se repiten ----------
+
+const tarjetaCifras = (cifras) => `<div class="kpis">${cifras.map(([t, v]) => `<div class="card kpi"><div class="mut">${t}</div><b>${v}</b></div>`).join('')}</div>`;
+
+function tarjetaPagadores(g, k) {
   const mayorPago = Math.max(1, ...k.orden.map((id) => k.pagado[id]));
   const pagadores = [...k.orden].sort((a, b) => k.pagado[b] - k.pagado[a]);
+  return `<div class="card aire"><div class="t">${txt('Quién ha pagado')}</div>
+      ${pagadores.map((id) => `<div><div class="fila entre peq"><b>${esc(A.quien(g, id))}</b><b>${formato(k.pagado[id])} · ${txt('{x} %', { x: pct(k.pagado[id], k.total) })}</b></div>
+        <div class="track"><i style="--w:${(k.pagado[id] / mayorPago) * 100}%;--c:var(--av-${A.miembro(g, id).color})"></i></div></div>`).join('')}</div>`;
+}
 
+function tarjetaCategorias(g, k, titulo) {
   const porCat = {};
   for (const x of k.vivos) porCat[A.catDe(x)] = (porCat[A.catDe(x)] ?? 0) + x.importe;
   const cats = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a]);
-
-  return `<div class="kpis">${cifras.map(([t, v]) => `<div class="card kpi"><div class="mut">${t}</div><b>${v}</b></div>`).join('')}</div>
-    ${tarjetaViaje(g, k)}
-    <div class="card aire"><div class="t">${txt('Quién ha pagado')}</div>
-      ${pagadores.map((id) => `<div><div class="fila entre peq"><b>${esc(A.quien(g, id))}</b><b>${formato(k.pagado[id])} · ${txt('{x} %', { x: pct(k.pagado[id], k.total) })}</b></div>
-        <div class="track"><i style="--w:${(k.pagado[id] / mayorPago) * 100}%;--c:var(--av-${A.miembro(g, id).color})"></i></div></div>`).join('')}</div>
-    <div class="card aire"><div class="t">${txt('Gastos por categoría')}</div>
+  return `<div class="card aire"><div class="t">${titulo}</div>
       ${cats.length ? `${rosco(g, cats, porCat, k.total)}
       <div class="leyenda">${cats.map((c) => `<button data-a="categoria" data-v="${esc(c)}" aria-label="${txt('Ver los gastos de {nombre}', { nombre: esc(catInfo(g, c).n) })}"><i style="--c:var(${catInfo(g, c).c})"></i>${esc(catInfo(g, c).n)}<span class="mut">${formato(porCat[c])} · ${txt('{x} %', { x: pct(porCat[c], k.total) })}</span></button>`).join('')}</div>
       <p class="mut peq">${txt('Toca una categoría para ver sus gastos.')}</p>` : `<p class="mut">${txt('Aún no hay gastos que repartir en categorías.')}</p>`}
-      <p class="mut">${txt('La IA asigna la categoría a partir de la descripción. Puedes corregirla al editar un gasto.')}</p></div>
-    <div class="card aire"><div class="t">${txt('Gasto por día')}</div>
+      <p class="mut">${txt('La IA asigna la categoría a partir de la descripción. Puedes corregirla al editar un gasto.')}</p></div>`;
+}
+
+const tarjetaDias = (k, extra = '') => `<div class="card aire"><div class="fila entre"><div class="t">${txt('Gasto por día')}</div>${extra ? `<span class="mut peq">${extra}</span>` : ''}</div>
       ${linea(serieDias(k.vivos)) || `<p class="mut">${txt('Sin gastos todavía.')}</p>`}</div>`;
+
+/** Una fila de gasto que abre su detalle. */
+const filaGasto = (g, x, total) => `<button class="row" data-a="detalle" data-v="${x.id}">
+      <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? txt('Pagaste tú') : txt('Pagó {nombre}', { nombre: esc(A.miembro(g, x.pagador).nombre) })} · ${diaCorto(x.fecha)}${x.categoria === 'ia' ? '' : ` ${txt('· a mano')}`}</span></span>
+      <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${txt('{x} %', { x: pct(x.importe, total) })}</span></span></button>`;
+const deMayorAMenor = (a, b) => b.importe - a.importe || (a.creado < b.creado ? 1 : -1);
+
+// Cada tipo de Triki pregunta otra cosa (22/12/2026): un viaje, por dónde se pasó; un plan, en qué se fue; una casa, cuánto cada mes.
+
+function graficasViaje(g, k, porPersona) {
+  const mio = A.miMapa(g);
+  const orden = ordenDelViaje(mio?.length ? mio : A.caminoDe(g), k.vivos, A.destinosDe(g));
+  // Los días del viaje son los pasados en sus ciudades: un vuelo comprado meses antes no los alarga.
+  const enRuta = orden.paises.flatMap((p) => p.paradas).filter((p) => p.desde).flatMap((p) => [p.desde, p.hasta]).sort();
+  const fechas = enRuta.length ? enRuta : k.vivos.map((x) => x.fecha).sort();
+  const dias = fechas.length ? Math.round((Date.parse(fechas.at(-1)) - Date.parse(fechas[0])) / 864e5) + 1 : 1;
+  return `${tarjetaCifras([[txt('Total'), formato(k.total)], [txt('Por persona'), porPersona(k.total)], [txt('Por día'), formato(Math.round(k.total / dias))]])}
+    ${tarjetaViaje(orden, k)}
+    ${tarjetaPagadores(g, k)}
+    ${tarjetaCategorias(g, k, txt('Gastos por categoría'))}
+    ${tarjetaDias(k, `${cuantos(k.vivos.length, 'gasto', 'gastos')} · ${cuantos(dias, 'día', 'días')}`)}`;
+}
+
+function graficasPlan(g, k, porPersona) {
+  const mayores = [...k.vivos].sort(deMayorAMenor).slice(0, 5);
+  const dias = new Set(k.vivos.map((x) => x.fecha)).size;
+  return `${tarjetaCifras([[txt('Total'), formato(k.total)], [txt('Por persona'), porPersona(k.total)], [txt('Gastos'), k.vivos.length]])}
+    ${tarjetaCategorias(g, k, txt('En qué se fue'))}
+    ${tarjetaPagadores(g, k)}
+    ${mayores.length > 1 ? `<div class="card gr-mayores"><div class="t">${txt('Lo más caro')}</div>${mayores.map((x) => filaGasto(g, x, k.total)).join('')}</div>` : ''}
+    ${dias > 2 ? tarjetaDias(k) : ''}`;
+}
+
+function graficasCasa(g, k, porPersona) {
+  const serie = serieMeses(k.vivos, hoy()), este = serie.meses.find((m) => m.mes === hoy().slice(0, 7))?.total ?? 0;
+  return `${tarjetaCifras([[txt('Este mes'), formato(este)], [txt('Por persona'), porPersona(este)], [txt('Media al mes'), formato(serie.media)]])}
+    ${tarjetaRatos(k.vivos)}
+    ${tarjetaCategorias(g, k, txt('Gastos por categoría'))}
+    ${tarjetaPagadores(g, k)}`;
+}
+
+export function tabGraficas(g, k) {
+  const porPersona = (c) => formato(Math.round(c / (g.miembros.length || 1)));
+  return { viaje: graficasViaje, plan: graficasPlan, casa: graficasCasa }[A.modoDe(g)](g, k, porPersona);
 }
 
 /** Desglose de una categoría (SPEC 3.8): su total, su porcentaje y sus gastos de mayor a menor. Tocar uno abre su detalle. */
 export function hojaCategoria(g, k, cat) {
   const c = catInfo(g, cat);
-  const suyos = k.vivos.filter((x) => A.catDe(x) === cat).sort((a, b) => b.importe - a.importe || (a.creado < b.creado ? 1 : -1));
+  const suyos = k.vivos.filter((x) => A.catDe(x) === cat).sort(deMayorAMenor);
   const total = suyos.reduce((a, x) => a + x.importe, 0);
   return `<div class="grab"></div>
     <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(c.n)}</h1><div class="mut">${txt('{length} · {total} % del grupo', { length: cuantos(suyos.length, 'gasto', 'gastos'), total: pct(total, k.total) })}</div></div><b class="t">${formato(total)}</b></div>
-    <div class="card">${suyos.map((x) => `<button class="row" data-a="detalle" data-v="${x.id}">
-      <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? txt('Pagaste tú') : txt('Pagó {nombre}', { nombre: esc(A.miembro(g, x.pagador).nombre) })} · ${diaCorto(x.fecha)}${x.categoria === 'ia' ? '' : ` ${txt('· a mano')}`}</span></span>
-      <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${txt('{x} %', { x: pct(x.importe, total) })}</span></span></button>`).join('')}</div>
+    <div class="card">${suyos.map((x) => filaGasto(g, x, total)).join('')}</div>
     <p class="mut peq">${txt('Toca un gasto para verlo y, si hace falta, corregir su categoría.')}</p>
     <div class="botones"><button class="btn" data-a="cerrar">${txt('Cerrar')}</button></div>`;
 }
@@ -160,6 +272,12 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointermove', (ev) => {
     const el = ev.target.closest?.('.linea');
     if (el?.hasPointerCapture?.(ev.pointerId)) bajoElDedo(el, ev);
+  });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest?.('.meses [data-mes]'), c = b?.closest('.meses-cuerpo');
+    if (!b) return;
+    c.querySelector('.linea-cab').innerHTML = cabMes(JSON.parse(c.dataset.meses)[b.dataset.mes]);
+    for (const o of c.querySelectorAll('[data-mes]')) o.setAttribute('aria-pressed', String(o === b));
   });
   document.addEventListener('keydown', (ev) => {
     const el = ev.target.closest?.('.linea');

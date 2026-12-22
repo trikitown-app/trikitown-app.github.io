@@ -62,6 +62,10 @@
   --mio-toca: color-mix(in srgb, var(--acc-fill) 78%, var(--tx));
   --mio-tinta: color-mix(in srgb, var(--acc-fill) 22%, var(--tx-on-fill)); /* tinta de mapa sobre el morado: el camino de los viajes y sus nombres (SPEC 3.35) */
   --halo-mapa: 1px 0 0 var(--mio), -1px 0 0 var(--mio), 0 1px 0 var(--mio), 0 -1px 0 var(--mio), 1px 1px 0 var(--mio), -1px -1px 0 var(--mio), 1px -1px 0 var(--mio), -1px 1px 0 var(--mio), 0 0 3px var(--mio), 0 0 5px var(--mio); /* borde de los nombres del camino, para leerlos también sobre el mar */
+  /* El globo al alejar el mapa (22/12/2026): mar con luz, tierra, aire, meridianos y sombra */
+  --globo-luz: color-mix(in srgb, var(--acc-fill) 30%, var(--bg)); --globo-mar: color-mix(in srgb, var(--acc-fill) 11%, var(--bg));
+  --globo-tierra: color-mix(in srgb, var(--acc-fill) 14%, color-mix(in srgb, var(--tx) 26%, var(--bg)));
+  --globo-aire: rgb(140 156 255 / .3); --globo-red: rgb(255 255 255 / .13); --globo-sombra: rgb(4 5 12 / .62);
   --h-por-pais: 66px;     /* lo que asoma de «Por país» bajo el mapa */
   --h-mapa-vacio: 148px;  /* bajo el mapa vacío caben la nota entera y «Ver un mapa de ejemplo» (SPEC 3.38) */
   --funde-bajado: 48px;   /* fundido bajo la cabecera al bajar hacia «Por país» */
@@ -123,7 +127,7 @@
   --foto-fondo: rgb(0 0 0 / .72);                /* detrás de la foto del ticket mientras se lee */
   /* Microanimaciones (ui/movimiento.js): lo que se toca viaja al sitio donde va a vivir */
   --mv-gota: 300ms; --mv-hueco: 300ms; --mv-salto: 420ms; --mv-viaje: 460ms; --mv-caida: 560ms; --mv-estira: 380ms; --mv-carta: 440ms;
-  --mv-cifra: 520ms; --mv-no: 260ms; --mv-ia: 800ms; --mv-lee: 900ms; --mv-mantener: 1200ms; --mv-tramo: 170ms; --mv-rebobina: 1000ms;
+  --mv-cifra: 520ms; --mv-no: 260ms; --mv-ia: 800ms; --mv-lee: 900ms; --mv-mantener: 1200ms; --mv-viaje-entero: 4200ms; --mv-rebobina: 1000ms; --mv-tacha: 1320ms;
   --mv-abre: 520ms; --mv-chip: 2000ms; --mv-luz: 1700ms; --mv-moneda: 850ms;
   --mv-qr: 900ms; --mv-papel: 115ms; --mv-amanece: 620ms; --mv-entra: 260ms; --mv-orbita: 900ms;
   --sube-y: 8px;                                /* lo que entra al navegar sube solo esto */
@@ -174,6 +178,9 @@ body { font-variant-numeric: tabular-nums; }
 :root[data-tema="claro"] {
   --mar: var(--nieve-a);
   --tierra: color-mix(in srgb, var(--tx) 8%, var(--card)); --costa: color-mix(in srgb, var(--tx) 18%, var(--card));
+  --globo-luz: #FFFFFF; --globo-mar: color-mix(in srgb, var(--acc-fill) 30%, var(--card));
+  --globo-tierra: color-mix(in srgb, var(--tx) 13%, var(--card));
+  --globo-aire: rgb(140 156 255 / .34); --globo-red: rgb(60 72 150 / .16); --globo-sombra: rgb(50 58 120 / .3);
   color-scheme: light;
   --bg: #F2F1EC; --bg-nav: #F8F7F3; --bg-sheet: #F7F6F2;
   --card: #FDFCF9; --line: #E3E1D8; --chip: #E8E6DE;

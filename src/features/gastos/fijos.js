@@ -1,12 +1,12 @@
 // Gastos fijos de los grupos «Casa o recurrente»: la fila «Se repite» de Nuevo gasto, la lista fina
 // de fijos arriba en Gastos y el panel para cambiar o dejar de repetir uno. Todo con desplegables.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { formato } from '../../domain/dinero.js?v=0.9.35';
-import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.35';
-import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.35';
-import { esc } from '../../ui/html.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
-import { simbolo } from '../../domain/monedas.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { formato } from '../../domain/dinero.js?v=0.9.38';
+import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.38';
+import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.38';
+import { esc } from '../../ui/html.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
+import { simbolo } from '../../domain/monedas.js?v=0.9.38';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
 export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), 'Internet', txt('Comunidad'), 'Netflix'];
@@ -75,9 +75,9 @@ export function listaFijos(g) {
   const filas = reglas.map((r) => {
     const pendiente = A.pendienteDe(r, hoyEs);
     const quien = r.pagador === g.yo ? txt('tú') : esc(A.miembro(g, r.pagador).nombre);
-    const derecha = pendiente ? `<span class="a acc">${txt('¿Cuánto?')}</span>` : r.variable ? `<span class="a mut">${formato(r.importe)} aprox.</span>` : `<span class="a">${formato(r.importe)}</span>`;
+    const derecha = pendiente ? `<span class="a acc">${txt('¿Cuánto?')}</span>` : r.variable ? `<span class="a mut">${txt('{importe} aprox.', { importe: formato(r.importe) })}</span>` : `<span class="a">${formato(r.importe)}</span>`;
     const proximo = siguiente(r, r.hasta);
-    const etiqueta = txt('{concepto}, {r}, paga {quien}{x}', { concepto: r.concepto, r: textoRegla(r), quien, x: pendiente ? ', falta el importe' : proximo ? `, el próximo el ${diaLargo(proximo)}` : '' });
+    const etiqueta = txt('{concepto}, {r}, paga {quien}{x}', { concepto: r.concepto, r: textoRegla(r), quien, x: pendiente ? txt(', falta el importe') : proximo ? txt(', el próximo el {dia}', { dia: diaLargo(proximo) }) : '' });
     return `<button class="fino" data-a="${pendiente ? 'fijo-apunta' : 'fijo'}" data-v="${r.id}" aria-label="${esc(etiqueta)}">
       <i class="${pendiente ? 'pend' : ''}"></i><span class="n">${esc(r.concepto)}</span><span class="m">${textoCorto(r)} · ${quien}</span>${derecha}</button>`;
   }).join('');

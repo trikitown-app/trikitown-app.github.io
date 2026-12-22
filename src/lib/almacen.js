@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas } from '../domain/saldadas.js?v=0.9.35';
-import { monedaValida } from '../domain/monedas.js?v=0.9.35';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.35';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.35';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.38';
+import { monedaValida } from '../domain/monedas.js?v=0.9.38';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.38';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.38';
 export { propuesta };
 
 /**
@@ -16,18 +16,18 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.35';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.35';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.35';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.35';
-import * as N from './nube.js?v=0.9.35';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.35';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.35';
-import { grupoDemo } from './demo.js?v=0.9.35';
-import { hoy } from './fechas.js?v=0.9.35';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.35';
-import { txt } from './idioma.js?v=0.9.35';
-import { ISOS } from './lugares.js?v=0.9.35';
+import { fusiona } from '../domain/fusion.js?v=0.9.38';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.38';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.38';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.38';
+import * as N from './nube.js?v=0.9.38';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.38';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.38';
+import { grupoDemo } from './demo.js?v=0.9.38';
+import { hoy } from './fechas.js?v=0.9.38';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.38';
+import { txt } from './idioma.js?v=0.9.38';
+import { ISOS } from './lugares.js?v=0.9.38';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -63,13 +63,36 @@ canal?.addEventListener('message', () => {
   for (const f of oyentes) f();
 });
 
-function guardaLocal() {
+/** Escribe en el dispositivo. Devuelve false si no deja (sin sitio): los datos siguen en memoria hasta cerrar. */
+function escribe() {
   try {
     disco?.setItem(CLAVE, JSON.stringify(E));
   } catch {
-    /* sin sitio o en modo privado: los datos siguen en memoria hasta cerrar */
+    return false;
   }
   canal?.postMessage(1);
+  return true;
+}
+
+let enRiesgo = false; // hay algo que solo está en memoria: si se cierra la app, se pierde
+let avisaGuardado = () => {};
+/**
+ * Avisa a la interfaz de si lo último ha quedado guardado (SPEC 6): false en cada cambio que el dispositivo no deja
+ * guardar, y true una vez cuando ya está a salvo, aquí o en el servidor. Mientras todo va bien, no avisa.
+ * @param {(bien: boolean) => void} f
+ */
+export const alGuardar = (f) => void (avisaGuardado = f);
+function aSalvo() {
+  if (!enRiesgo) return;
+  enRiesgo = false;
+  avisaGuardado(true);
+}
+/** `importa`: si se pierde algo que haya que decir. Un ajuste o una pista ya vista, no. */
+function guardaLocal(importa = true) {
+  if (escribe()) return aSalvo();
+  if (!importa) return;
+  enRiesgo = true;
+  avisaGuardado(false);
 }
 
 // ---------- Sincronización con la nube ----------
@@ -123,9 +146,9 @@ function olvida(gid) {
 }
 
 /** Guarda en el dispositivo y deja programada la subida de lo que haya cambiado. */
-function guarda() {
+function guarda(importa = true) {
   for (const g of E.grupos) if (enNube(g) && subido.get(g.id) !== JSON.stringify(paraNube(g))) g.sucio = true;
-  guardaLocal();
+  guardaLocal(importa);
   if (!N.activa) return;
   clearTimeout(reloj);
   reloj = setTimeout(sincroniza, 500);
@@ -234,7 +257,8 @@ async function pasada() {
   }
   await pasaRecuerdos();
   falloNube = false;
-  guardaLocal();
+  // Si el dispositivo no deja guardar pero todo ha subido, ya no hay nada que perder. Lo contrario ya se avisó al cambiarlo.
+  if (escribe() || !E.grupos.some((g) => g.sucio || (enNube(g) && g.v == null))) aSalvo();
   for (const f of oyentes) f();
 }
 
@@ -484,7 +508,7 @@ export function restaura(texto) {
 
 export function ponAjuste(clave, valor) {
   E.ajustes[clave] = valor;
-  guarda();
+  guarda(false);
 }
 
 /** Archiva o desarchiva un grupo para quien usa este dispositivo. */
@@ -692,7 +716,7 @@ const ORIGENES = { tricount: 'Tricount', splitwise: 'Splitwise' };
  * @param {{ yo: string, tipo?: 'viaje'|'plan'|'casa', fijos?: any[], avatar?: string|null }} opciones `yo`: el nombre de quien importa
  * @returns {string} el id del grupo
  */
-export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null }) {
+export function importaGrupo(b, { yo, tipo = 'viaje', destinos = [], fijos = [], avatar = null }) {
   const ahora = new Date().toISOString();
   const miembros = b.personas.map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: n === yo ? avatar : null }));
   const id = Object.fromEntries(miembros.map((m) => [m.nombre, m.id]));
@@ -728,6 +752,7 @@ export function importaGrupo(b, { yo, tipo = 'viaje', fijos = [], avatar = null 
         categoria: f.categoria in CATS ? f.categoria : 'otros', activa: true, creado: ahora, modificado: ahora });
     }
   } else if (tipo === 'plan') g.tipo = 'plan';
+  else if (paisesQueHay(destinos).length) g.destinos = paisesQueHay(destinos);
   ponFotoEn(g);
   anota(g, 'importado', null, null, b.gastos.length, ORIGENES[b.origen] ?? b.origen);
   E.grupos.unshift(g);
@@ -1102,7 +1127,10 @@ export function alternaPago(gid, clave) {
   if (!p) return false;
   const hora = new Date().toISOString();
   if (p.hecho) Object.assign(g.gastos.find((x) => x.id === p.gasto), { eliminado: true, modificado: hora });
-  else g.gastos.push(nuevaSaldada({ id: nuevoId(), de: p.de, a: p.a, importe: p.importe, fecha: hoy(), hora }));
+  else {
+    const id = idDePago(g.gastos, clavePago(p));
+    g.gastos = [...g.gastos.filter((x) => x.id !== id), nuevaSaldada({ id, de: p.de, a: p.a, importe: p.importe, fecha: hoy(), hora })];
+  }
   anota(g, p.hecho ? 'pago-quitado' : 'pago', null, null, p.importe, null, { pago: { de: p.de, a: p.a } });
   guarda();
   return !p.hecho;

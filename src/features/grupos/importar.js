@@ -1,17 +1,19 @@
 // «Traer un grupo» de otra app: Tricount (pegando su enlace) o Splitwise (subiendo su CSV).
 // Primero se enseña cómo quedará (gente, gastos, saldos y gastos fijos que parece haber) y se elige quién eres.
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
-import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.35';
-import { textoCorto } from '../../domain/repetir.js?v=0.9.35';
-import { rango } from '../../lib/fechas.js?v=0.9.35';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.35';
-import { selectorModo } from './inicio.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.38';
+import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.38';
+import { textoCorto } from '../../domain/repetir.js?v=0.9.38';
+import { rango } from '../../lib/fechas.js?v=0.9.38';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.38';
+import { selectorModo } from './inicio.js?v=0.9.38';
+import { textoDestinos, editaDestinos } from './lugar.js?v=0.9.38';
+import { misPaises } from './mapa.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
 
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
 /**
- * @param {{ paso: 'elige'|'leyendo'|'vista', tricount?: boolean, enlace?: string, error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, tipo?: 'viaje'|'casa', yo?: string|null, falta?: boolean }} M
+ * @param {{ paso: 'elige'|'leyendo'|'vista', tricount?: boolean, enlace?: string, error?: string, borrador?: any, fijos?: any[], marcados?: Set<number>, tipo?: 'viaje'|'plan'|'casa', destinos?: string[], yo?: string|null, falta?: boolean }} M
  */
 export function hojaImportar(M) {
   if (M.paso === 'leyendo') {
@@ -40,6 +42,19 @@ export function hojaImportar(M) {
     ${M.error ? `<p class="ng-error" role="alert">${esc(M.error)}</p>` : ''}`;
 }
 
+/** Lo que enseñan las Gráficas en cada tipo: es lo que más cambia al elegirlo. */
+const EN_GRAFICAS = {
+  viaje: txt('En Gráficas, el viaje de principio a fin.'),
+  plan: txt('En Gráficas, en qué se fue y lo más caro.'),
+  casa: txt('En Gráficas, el gasto por mes, semana o día.'),
+};
+
+/** Los países de un viaje traído de otra app, que no los sabe. Salen de su nombre y se cambian aquí mismo. */
+export const paisesImportar = (M, mios) => `<div class="col" id="imp-paises"><div class="wrap">
+    <button class="chip t44${M.donde ? ' abierto' : ''}" data-a="destinos-abrir" aria-expanded="${!!M.donde}">${M.destinos.length ? textoDestinos(M.destinos) : txt('{lugar}Añadir destinos', { lugar: icono(I.lugar) })}</button></div>
+    ${M.delNombre && M.destinos.length && !M.donde ? `<p class="mut peq ng-nota">${txt('Destinos sacados del nombre. Toca para cambiarlos.')}</p>` : ''}
+    ${M.donde ? editaDestinos(M, mios) : ''}</div>`;
+
 function vista(M) {
   const b = M.borrador;
   const r = resumen(b);
@@ -59,16 +74,18 @@ function vista(M) {
       <p class="mut peq">${txt('De {app}', { app: NOMBRES[b.origen] ?? txt('otra app') })} · ${cuantos(b.personas.length, 'persona', 'personas')}${r.desde ? ` · ${rango(r.desde, r.hasta)}` : ''}</p>
       <div class="imp-cifras"><div><b>${r.gastos}</b><span>${txt('gastos')}</span></div><div><b>${r.pagos}</b><span>${txt('pagos')}</span></div><div><b>${m(r.total)}</b><span>${txt('gastado')}</span></div></div>
 
+      <div class="sec">${txt('¿Qué tipo de Triki es?')}</div>
+      ${selectorModo(M.tipo, 'imp-tipo')}
+      <p class="imp-graficas peq mut">${icono(I.graficas)}${EN_GRAFICAS[M.tipo]}</p>
+      ${(M.fijos ?? []).length && M.tipo !== 'casa' ? `<p class="mut peq">${txt('Hemos visto gastos que se repiten: si es un piso, elige Casa.')}</p>` : ''}
+      ${M.tipo === 'viaje' ? paisesImportar(M, misPaises()) : ''}
+
       <div class="sec">${txt('¿Quién eres tú?')}</div>
       <div class="wrap" role="radiogroup" aria-label="${txt('Quién eres')}">${quien}</div>
       ${M.falta ? `<p class="ng-error" role="alert">${txt('Elige quién eres para seguir')}</p>` : ''}
 
       <div class="sec">${txt('Saldos, como en {app}', { app: NOMBRES[b.origen] ?? txt('la otra app') })}</div>
       <div class="card">${saldos}</div>
-
-      <div class="sec">${txt('¿Qué tipo de Triki es?')}</div>
-      ${selectorModo(M.tipo, 'imp-tipo')}
-      ${(M.fijos ?? []).length && M.tipo !== 'casa' ? `<p class="mut peq">${txt('Hemos visto gastos que se repiten: si es un piso, elige Casa.')}</p>` : ''}
 
       ${fijos && M.tipo === 'casa' ? `<div class="sec">${txt('Parecen gastos fijos')}</div>
       <p class="mut peq">${txt('Los que marques se apuntarán solos a partir de ahora.')}</p>

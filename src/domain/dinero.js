@@ -2,8 +2,8 @@
 
 const ESPACIO = ' '; // espacio que no parte la línea entre la cifra y el símbolo
 
-import { simbolo, monedaValida } from './monedas.js?v=0.9.35';
-import { enIngles } from '../lib/idioma.js?v=0.9.35';
+import { simbolo, monedaValida } from './monedas.js?v=0.9.38';
+import { enIngles } from '../lib/idioma.js?v=0.9.38';
 
 // En inglés: «€1,234.56» (símbolo delante, coma de miles y punto decimal). Por dentro, lo escrito
 // en el teclado se guarda siempre a la española («1234,56»); solo cambia lo que se enseña y se lee.

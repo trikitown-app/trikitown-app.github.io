@@ -1,7 +1,7 @@
 // Deudas saldadas (SPEC 3.5): un pago hecho es un gasto especial que paga quien debía y va entero a quien cobra.
 // Cálculo puro: sin interfaz ni red. El saldo lo aplica saldos() de saldos.js.
-import { saldos, pagosMinimos, clavePago } from './saldos.js?v=0.9.35';
-import { txt } from '../lib/idioma.js?v=0.9.35';
+import { saldos, pagosMinimos, clavePago } from './saldos.js?v=0.9.38';
+import { txt } from '../lib/idioma.js?v=0.9.38';
 
 export const CONCEPTO = txt('Deuda saldada');
 
@@ -33,6 +33,21 @@ function resumen(texto, semilla) {
  * se hizo, así dos móviles que conviertan la misma marca crean la misma deuda y al juntar copias cuenta una vez.
  */
 export const idDeMarca = (clave, hora) => `ds-${[1, 2, 3].map((n) => resumen(`${clave}|${hora ?? ''}`, n)).join('')}`;
+
+/**
+ * Identificador para un pago que se marca ahora. Sale del pago (`de>a:importe`) y de cuántas veces se ha hecho ya, no del
+ * azar: así, si dos personas marcan el mismo pago antes de sincronizarse, al juntar copias queda uno (SPEC 3.5).
+ * El de un pago desmarcado se recupera; el de uno hecho, no: una deuda igual más adelante es otro pago.
+ * @param {{ id: string, eliminado?: boolean }[]} gastos los del grupo, también los eliminados
+ * @param {string} clave
+ */
+export function idDePago(gastos, clave) {
+  const hechos = new Set(gastos.filter((x) => !x.eliminado).map((x) => x.id));
+  for (let vez = 1; ; vez++) {
+    const id = `dp-${[1, 2, 3].map((n) => resumen(`${clave}|${vez}`, n)).join('')}`;
+    if (!hechos.has(id)) return id;
+  }
+}
 
 /**
  * Convierte en deudas saldadas los pagos marcados con versiones anteriores (`pagados`, claves `de>a:importe`).

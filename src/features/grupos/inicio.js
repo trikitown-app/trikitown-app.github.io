@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { conSigno } from '../../domain/dinero.js?v=0.9.35';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.35';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.35';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.35';
-import { pintaMapa, misPaises, enMapaDeEjemplo } from './mapa.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { conSigno } from '../../domain/dinero.js?v=0.9.38';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.38';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.38';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.38';
+import { pintaMapa, misPaises, enMapaDeEjemplo, enMapaEntero } from './mapa.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
 
 /** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
 export function botonTema() {
@@ -81,7 +81,7 @@ export function pintaInicio(vista = 'lista') {
   // El + (SPEC 3.1), en la lista y en el mapa, con grupos o sin ellos, va fuera de lo que se desplaza: el cuerpo se anima al entrar
   // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
-  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
+  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}${mapa && enMapaEntero() ? ' mapa-entero' : ''}">
     <div class="fila entre"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
     <div class="fila entre titular"><h1 class="titulo">${txt('Tus Tri')}<span class="acc">kis</span></h1>${hayMapa() ? selectorVista(mapa) : ''}</div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>

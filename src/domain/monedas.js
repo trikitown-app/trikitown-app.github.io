@@ -1,13 +1,14 @@
 // Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
 // la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
 
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.35';
-import { importeEscrito } from './importe.js?v=0.9.35';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.38';
+import { importeEscrito } from './importe.js?v=0.9.38';
 
 /** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
 export const MONEDAS = {
   EUR: [txt('euro'), '€'],
-  USD: [txt('dólar estadounidense'), 'US$'],
+  // En inglés, «$» a secas, como se escribe allí; los demás dólares llevan su letra delante (C$, A$).
+  USD: [txt('dólar estadounidense'), enIngles() ? '$' : 'US$'],
   GBP: [txt('libra esterlina'), '£'],
   CHF: [txt('franco suizo'), 'CHF'],
   MXN: [txt('peso mexicano'), 'MX$'],

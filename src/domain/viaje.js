@@ -146,6 +146,99 @@ export function cifrasParadas(orden, gastos, cuanto = (x) => x.importe) {
 }
 
 /**
+ * El orden del viaje, para Gráficas (22/12/2026): los países por los que se pasa y, dentro, sus ciudades.
+ * Con un camino guardado manda su orden, y las ciudades que han llegado después van al final. Sin él, el orden de los gastos.
+ * Los destinos por los que aún no se ha pasado cierran la lista. Con un solo país, todo lo gastado es suyo.
+ * @param {Lugar[]|null} camino
+ * @param {Gasto[]} gastos
+ * @param {string[]} [destinos]
+ * @returns {{ paises: { pais: string, desde: string|null, hasta: string|null, total: number, gastos: number,
+ *   paradas: { ciudad: string, desde: string|null, hasta: string|null, total: number, gastos: number }[] }[],
+ *   ciudades: number, sinCiudad: number }}
+ */
+export function ordenDelViaje(camino, gastos, destinos = []) {
+  const real = paradas(gastos);
+  let lista = real.paradas.map((p) => ({ ...p, gastos: p.gastos.length }));
+  if (camino?.length) {
+    const ya = new Set(camino.map(clave));
+    lista = cifrasParadas([...camino, ...propuesta(gastos).filter((l) => !ya.has(clave(l)))], gastos);
+  }
+  const paises = [];
+  for (const { pais, ...p } of lista) {
+    if (paises.at(-1)?.pais !== pais) paises.push({ pais, desde: null, hasta: null, total: 0, gastos: 0, paradas: [] });
+    const u = paises.at(-1);
+    u.paradas.push(p);
+    u.total += p.total;
+    u.gastos += p.gastos;
+    if (p.desde && (!u.desde || p.desde < u.desde)) u.desde = p.desde;
+    if (p.hasta && (!u.hasta || p.hasta > u.hasta)) u.hasta = p.hasta;
+  }
+  for (const pais of destinos) if (!paises.some((p) => p.pais === pais)) paises.push({ pais, desde: null, hasta: null, total: 0, gastos: 0, paradas: [] });
+  if (paises.length === 1 && gastos.length) {
+    const fechas = gastos.map((x) => x.fecha).sort();
+    Object.assign(paises[0], { desde: fechas[0], hasta: fechas.at(-1), total: gastos.reduce((a, x) => a + x.importe, 0), gastos: gastos.length });
+  }
+  return { paises, ciudades: new Set(lista.map((p) => clave({ pais: '', ciudad: p.ciudad }))).size, sinCiudad: real.sinCiudad };
+}
+
+/** Gastos seguidos en el tiempo: uno por día o, si son más de diez días, uno por semana (de lunes a domingo). */
+function porRatos(gastos) {
+  const dias = [...new Set(gastos.map((x) => x.fecha))].sort();
+  const lunes = (f) => {
+    const d = new Date(`${f}T00:00:00Z`);
+    return d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  };
+  const ratos = new Map();
+  for (const f of dias) {
+    const k = dias.length > 10 ? lunes(f) : f;
+    ratos.set(k, [...(ratos.get(k) ?? []), f]);
+  }
+  return [...ratos.values()].map((fs) => gastos.filter((x) => fs.includes(x.fecha)));
+}
+
+/**
+ * El viaje contado paso a paso, para la gráfica que se construye de principio a fin (22/12/2026): lo pagado antes de salir, cada país,
+ * sus ciudades y, si no hay ninguna ciudad (un viaje traído de otra app), los días con gastos.
+ * @param {ReturnType<typeof ordenDelViaje>} orden
+ * @param {Gasto[]} gastos
+ * @param {string} hoy
+ * @returns {{ pasos: { tipo: 'antes'|'pais'|'ciudad'|'dias', pais?: string, ciudad?: string, desde: string|null, hasta: string|null,
+ *   gastos: number, total: number, dia: string, suma: number, falta?: true, aqui?: true }[], mayor: number, sinCiudad: number }}
+ *   `dia` y `suma`: por dónde va el viaje al llegar a ese paso y todo lo gastado hasta entonces. `falta`: un destino al que aún no se ha ido.
+ *   `aqui`: donde está el grupo ahora, si el último gasto es de hace dos días como mucho. `mayor`: el paso más caro, sin contar países.
+ */
+export function guionDelViaje(orden, gastos, hoy) {
+  const salida = orden.paises.flatMap((p) => p.paradas.map((c) => c.desde)).filter(Boolean).sort()[0];
+  const paso = (tipo, xs) => {
+    const fechas = xs.map((x) => x.fecha).sort();
+    return { tipo, desde: fechas[0], hasta: fechas.at(-1), gastos: xs.length, total: xs.reduce((a, x) => a + x.importe, 0) };
+  };
+  const previos = salida ? gastos.filter((x) => !conLugar(x) && x.fecha < salida) : [];
+  const uno = orden.paises.length === 1;
+  const antes = previos.length ? [paso('antes', previos)] : [];
+  const pasos = uno ? [] : antes; // con un solo país, lo de antes es suyo y va dentro
+  for (const { paradas: suyas, ...p } of orden.paises) {
+    const fechas = suyas.flatMap((c) => [c.desde, c.hasta]).filter(Boolean).sort();
+    pasos.push({ tipo: 'pais', ...p, ...(fechas.length ? { desde: fechas[0], hasta: fechas.at(-1) } : {}), ...(salida && !p.gastos ? { falta: true } : {}) });
+    if (uno) pasos.push(...antes);
+    for (const c of suyas) pasos.push({ tipo: 'ciudad', ...c, ...(c.gastos ? {} : { falta: true }) });
+  }
+  if (!salida) pasos.push(...porRatos(gastos).map((xs) => paso('dias', xs)));
+  let dia = '';
+  for (const p of pasos) {
+    // Al llegar a un país se está en su primer día; sus ciudades hacen avanzar el resto. El orden puesto a mano no hace retroceder la cuenta.
+    const llega = p.tipo === 'pais' ? (salida ? p.desde : null) : p.hasta;
+    if (llega && llega > dia && !(p.tipo === 'pais' && uno && antes.length)) dia = llega;
+    p.dia = dia;
+    p.suma = gastos.reduce((a, x) => a + (x.fecha <= dia ? x.importe : 0), 0);
+  }
+  const sueltos = pasos.filter((p) => p.tipo !== 'pais');
+  const ultimo = sueltos.filter((p) => p.hasta && p.tipo !== 'antes').sort((a, b) => (a.hasta < b.hasta ? 1 : -1))[0];
+  if (ultimo && ultimo.hasta <= hoy && Date.parse(hoy) - Date.parse(ultimo.hasta) <= 2 * 864e5) ultimo.aqui = true;
+  return { pasos, mayor: Math.max(0, ...sueltos.map((p) => p.total)), sinCiudad: orden.sinCiudad - previos.length };
+}
+
+/**
  * Las paradas de cada país, en su orden (SPEC 3.37): el camino se dibuja dentro de cada país y no cruza de uno a otro.
  * @template {{ pais: string }} P
  * @param {P[]} orden

@@ -4,15 +4,15 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.35';
-import { fotoValida } from './perfil.js?v=0.9.35';
-import { propiasValidas } from './propias.js?v=0.9.35';
-import { lugarLimpio } from './mapa.js?v=0.9.35';
-import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.35';
-import { MONEDAS } from './monedas.js?v=0.9.35';
-import { reglaLimpia } from './repetir.js?v=0.9.35';
-import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.35';
-import { txt } from '../lib/idioma.js?v=0.9.35';
+import { ticketValido } from './tickets.js?v=0.9.38';
+import { fotoValida } from './perfil.js?v=0.9.38';
+import { propiasValidas } from './propias.js?v=0.9.38';
+import { lugarLimpio } from './mapa.js?v=0.9.38';
+import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.38';
+import { MONEDAS } from './monedas.js?v=0.9.38';
+import { reglaLimpia } from './repetir.js?v=0.9.38';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.38';
+import { txt } from '../lib/idioma.js?v=0.9.38';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;

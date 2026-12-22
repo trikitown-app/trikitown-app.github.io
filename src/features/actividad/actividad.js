@@ -1,12 +1,12 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.35';
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { momento } from '../../lib/fechas.js?v=0.9.35';
-import { formato } from '../../domain/dinero.js?v=0.9.35';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.35';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.35';
-import { catInfo } from '../../lib/categorias.js?v=0.9.35';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.35';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.38';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { momento } from '../../lib/fechas.js?v=0.9.38';
+import { formato } from '../../domain/dinero.js?v=0.9.38';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.38';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.38';
+import { catInfo } from '../../lib/categorias.js?v=0.9.38';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.38';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
@@ -75,7 +75,7 @@ function cambioDe(g, p) {
 /** Antes y después de una edición en revisión (SPEC 3.6): solo lo que ha cambiado. */
 function edicionDe(g, x) {
   const c = A.comparaEdicion(x.revision.antes, x);
-  const fila = (que, antes, despues) => `<div class="fila entre"><span class="mut">${que}</span><span>${antes} → <b>${despues}</b></span></div>`;
+  const fila = (que, antes, despues) => `<div class="fila entre"><span class="mut">${que}</span><span><span class="antes">${antes}</span> → <b>${despues}</b></span></div>`;
   const quien = (id) => esc(A.quien(g, id));
   const cat = (id) => esc(id === 'ia' ? txt('Automática') : catInfo(g, id).n);
   const personas = c.personas && [c.personas.sale.length ? txt('sin {nombre}', { nombre: c.personas.sale.map(quien).join(', ') }) : '', c.personas.entra.length ? txt('con {nombre}', { nombre: c.personas.entra.map(quien).join(', ') }) : ''].filter(Boolean).join(', ');
@@ -129,8 +129,8 @@ export function tabActividad(g, k) {
           : `<div class="botones"><button class="btn pri" data-a="dejar" data-v="${x.id}">${txt('Marcar como revisado')}</button></div>`;
       return `<div class="card aire revision"><div class="fila entre t"><span class="g">${esc(x.concepto)}</span><span>${formato(x.importe)}</span></div><p class="peq">${pide}</p>${p.hay ? cambioDe(g, p) : ''}${botones}</div>`;
     }).join('')}
-    <div class="sec">${txt('Historial de cambios')}</div>
-    <div class="card">${historial.map((h) => {
+    <div class="sec" data-mv="historial-t">${txt('Historial de cambios')}</div>
+    <div class="card" data-mv="historial">${historial.map((h) => {
       // En un alta, quien apunta puede no ser quien paga: se dice quién pagó y se enseña a la derecha.
       const pagador = h.tipo === 'alta' ? g.gastos.find((x) => x.id === h.gasto)?.pagador : null;
       return `<div class="row arriba">${avatar(A.miembro(g, h.autor), 32)}

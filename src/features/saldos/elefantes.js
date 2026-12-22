@@ -1,8 +1,8 @@
 // Imágenes del elefante para recordar una deuda: fotos de la mascota (hechas sin importe) a las que se
 // les pinta encima la cantidad real. Van detrás de la tarjeta del importe en el carrusel de «Recordar».
 // Coordenadas sobre la foto de 1080 × 1080.
-import { formato } from '../../domain/dinero.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import { formato } from '../../domain/dinero.js?v=0.9.38';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.38';
 
 const LADO = 1080;
 const C = { tx: '#FFFFFF', neg: '#FF6E6E', pos: '#5FD4A8', tinta: '#7A2418' };
@@ -42,7 +42,7 @@ export const ESCENAS = [
     pinta(ctx, d) {
       ctx.fillStyle = 'rgba(255,255,255,.22)';
       ctx.fillRect(330, 858, 420, 2);
-      frase(ctx, [['DEUDA: ', C.tx], [d.importe, C.neg]], 540, 935, 500, 700, 54, SORA);
+      frase(ctx, [[`${txt('DEUDA:')} `, C.tx], [d.importe, C.neg]], 540, 935, 500, 700, 54, SORA);
     },
   },
   {
@@ -94,6 +94,9 @@ export const ESCENAS = [
   },
 ];
 
+/** Fotos con el texto español dentro: tienen su versión inglesa en iconos/elefante/en/. */
+const CON_TEXTO = new Set(['oeste', 'error404', 'noticias', 'logro', 'juicio']);
+
 /** La foto de fondo de una escena (se pide una vez y se reutiliza). */
 const fotos = new Map();
 function foto(id) {
@@ -105,7 +108,7 @@ function foto(id) {
         fotos.delete(id);
         mal(new Error(`foto ${id}`));
       };
-      im.src = `iconos/elefante/${id}.jpg`;
+      im.src = `iconos/elefante/${enIngles() && CON_TEXTO.has(id) ? 'en/' : ''}${id}.jpg`;
     }));
   }
   return fotos.get(id);

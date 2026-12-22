@@ -1,16 +1,16 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { catInfo } from '../../lib/categorias.js?v=0.9.35';
-import { diaLargo, rango } from '../../lib/fechas.js?v=0.9.35';
-import { formato } from '../../domain/dinero.js?v=0.9.35';
-import { informe, datosDivertidos, textoCartera } from '../../domain/informe.js?v=0.9.35';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.35';
-import { cifrasParadas } from '../../domain/viaje.js?v=0.9.35';
-import { geometriaViaje } from '../grupos/camino.js?v=0.9.35';
-import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.35';
-import { txt } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { catInfo } from '../../lib/categorias.js?v=0.9.38';
+import { rango } from '../../lib/fechas.js?v=0.9.38';
+import { formato } from '../../domain/dinero.js?v=0.9.38';
+import { informe, textoCartera } from '../../domain/informe.js?v=0.9.38';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.38';
+import { cifrasParadas } from '../../domain/viaje.js?v=0.9.38';
+import { geometriaViaje } from '../grupos/camino.js?v=0.9.38';
+import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.38';
+import { txt } from '../../lib/idioma.js?v=0.9.38';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
@@ -99,10 +99,9 @@ function avatarEn(ctx, t, m, x, y, d) {
  * Dibuja el informe en el lienzo y devuelve la imagen PNG para compartir.
  * @param {HTMLCanvasElement} lienzo
  * @param {any} g el grupo
- * @param {number} i qué combinación de frases
  * @returns {Promise<Blob|null>}
  */
-export async function pintaInforme(lienzo, g, i, camino = null) {
+export async function pintaInforme(lienzo, g, camino = null) {
   const inf = informeDe(g);
   if (!inf) return null;
   await document.fonts.load('700 30px Sora'); // solo el logotipo; el resto va en la letra del sistema
@@ -112,7 +111,6 @@ export async function pintaInforme(lienzo, g, i, camino = null) {
   const GAP = t.px('--gap');
   const R = t.px('--r-card');
   const W = ANCHO - 2 * P;
-  const nombre = (id) => A.miembro(g, id).nombre;
 
   // Se dibuja en un lienzo alto y al final se recorta a la altura que ha hecho falta.
   const borrador = document.createElement('canvas');
@@ -256,40 +254,31 @@ export async function pintaInforme(lienzo, g, i, camino = null) {
     }
   }
 
-  // El banco y la cartera: cada uno en su tarjeta con su avatar.
-  const persona = (titulo, id, linea, color) => {
+  // El banco, la cartera y quien más ha disfrutado: cada uno en su tarjeta con su avatar.
+  const persona = (titulo, m, linea, color) => {
     const h = 76;
     caja(ctx, P, y, W, h, R, t.v('--card'));
     const d = 42;
-    avatarEn(ctx, t, A.miembro(g, id), P + 16, y + (h - d) / 2, d);
+    avatarEn(ctx, t, m, P + 16, y + (h - d) / 2, d);
     const x = P + 16 + d + 14;
     const cabe = ANCHO - P - 16 - x;
     texto(titulo, x, y + 23, inter(600, fs.cap), color);
     ctx.font = sora(700, fs.h1 - 2);
-    texto(lineas(ctx, nombre(id), cabe, 1)[0], x, y + 46, sora(700, fs.h1 - 2), tx);
+    texto(lineas(ctx, m.nombre, cabe, 1)[0], x, y + 46, sora(700, fs.h1 - 2), tx);
     ctx.font = inter(400, fs.cap);
     texto(lineas(ctx, linea, cabe, 1)[0], x, y + 64, inter(400, fs.cap), mut);
     y += h;
   };
   y += GAP + 4;
-  persona(txt('🏦 El banco del grupo'), inf.banco.id, txt('Ha puesto {importe} en {veces}', { importe: formato(inf.banco.total), veces: cuantos(inf.banco.veces, 'gasto', 'gastos') }), t.v('--pos'));
+  persona(txt('🏦 El banco del grupo'), A.miembro(g, inf.banco.id), txt('Ha puesto {importe} en {veces}', { importe: formato(inf.banco.total), veces: cuantos(inf.banco.veces, 'gasto', 'gastos') }), t.v('--pos'));
   if (inf.cartera) {
     y += 10;
-    persona(txt('👛 La cartera se quedó en el hotel'), inf.cartera.id, textoCartera(inf.cartera), t.v('--neg'));
+    persona(txt('👛 La cartera se quedó en el hotel'), A.miembro(g, inf.cartera.id), textoCartera(inf.cartera), t.v('--neg'));
   }
-
-  // Datos con gracia.
-  y += GAP + fs.small + 4;
-  texto(txt('Lo que no sale en los saldos'), P, y, inter(600, fs.small), mut);
-  const fuente = inter(400, fs.small + 1);
-  ctx.font = fuente;
-  for (const d of datosDivertidos(inf, { nombre, categoria: (c) => catInfo(g, c).n, dia: diaLargo }, i)) {
-    y += 8;
-    for (const l of lineas(ctx, d, W)) {
-      y += fs.small + 7;
-      texto(l, P, y, fuente, tx);
-    }
-  }
+  y += 10;
+  const { id, total, igual } = inf.disfruta;
+  persona(txt('😋 Quien más ha disfrutado'), igual ? { nombre: txt('Todos por igual'), avatar: '🥂', color: A.miembro(g, id).color } : A.miembro(g, id),
+    igual ? txt('{importe} cada uno', { importe: formato(inf.porPersona) }) : txt('Su parte del viaje: {importe}', { importe: formato(total) }), t.v('--acc'));
 
   // Pie.
   y += GAP + 4;

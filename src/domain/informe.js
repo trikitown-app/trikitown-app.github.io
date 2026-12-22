@@ -1,8 +1,8 @@
 // Informe de cierre del Triki (SPEC 3.14). Cálculo puro: sin red ni interfaz, con pruebas en tests/informe.test.mjs.
 // Todo en céntimos enteros. Los empates los gana quien va antes en el orden de miembros, para que el informe no cambie solo.
-import { partesDe } from './saldos.js?v=0.9.35';
-import { formato } from './dinero.js?v=0.9.35';
-import { txt, txtN } from '../lib/idioma.js?v=0.9.35';
+import { partesDe } from './saldos.js?v=0.9.38';
+import { formato } from './dinero.js?v=0.9.38';
+import { txt, txtN } from '../lib/idioma.js?v=0.9.38';
 
 /**
  * @typedef {{ concepto: string, importe: number, pagador: string, participantes: string[], fecha: string, cat: string }} GastoInforme
@@ -24,48 +24,32 @@ export function informe({ miembros, gastos }) {
   const veces = Object.fromEntries(orden.map((id) => [id, 0]));
   const disfrute = Object.fromEntries(orden.map((id) => [id, 0]));
   const porCat = new Map();
-  const porDia = new Map();
-  /** Cuántas veces pagó cada persona cada categoría: "persona|cat" → veces. */
-  const pagoCat = new Map();
   let total = 0;
-  let estrella = gastos[0];
 
   for (const x of gastos) {
     total += x.importe;
     if (x.pagador in pagado) {
       pagado[x.pagador] += x.importe;
       veces[x.pagador] += 1;
-      const k = `${x.pagador}|${x.cat}`;
-      pagoCat.set(k, (pagoCat.get(k) ?? 0) + 1);
     }
     for (const [id, c] of Object.entries(partesDe(x, orden))) if (id in disfrute) disfrute[id] += c;
     porCat.set(x.cat, (porCat.get(x.cat) ?? 0) + x.importe);
-    porDia.set(x.fecha, (porDia.get(x.fecha) ?? 0) + x.importe);
-    if (x.importe > estrella.importe) estrella = x;
   }
 
-  const fechas = [...porDia.keys()].sort();
+  const fechas = gastos.map((x) => x.fecha).sort();
   const categorias = [...porCat.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([cat, t]) => ({ cat, total: t, pct: total ? Math.round((t * 100) / total) : 0 }));
-  const diaTop = fechas.reduce((a, f) => (porDia.get(f) > porDia.get(a) ? f : a), fechas[0]);
 
   const banco = mayor(orden, (id) => pagado[id]);
   // La cartera: quien menos ha pagado, sin contar a quien ya es el banco (en un grupo de uno no hay cartera).
   const resto = orden.filter((id) => id !== banco);
   const cartera = resto.length ? menor(resto, (id) => pagado[id]) : null;
 
-  // El fan: quien más veces pagó una misma categoría, con al menos 2 veces.
-  let fan = null;
-  for (const id of orden) {
-    for (const [k, v] of pagoCat) {
-      const [quien, cat] = k.split('|');
-      if (quien === id && v >= 2 && (!fan || v > fan.veces)) fan = { id, cat, veces: v };
-    }
-  }
-
   const disfruta = mayor(orden, (id) => disfrute[id]);
+  // Todo a medias: cada gasto deja como mucho un céntimo de diferencia al repartir, y por un céntimo no gana nadie.
+  const igual = orden.length > 1 && disfrute[disfruta] - disfrute[menor(orden, (id) => disfrute[id])] <= gastos.length;
   return {
     total,
     gastos: gastos.length,
@@ -76,55 +60,8 @@ export function informe({ miembros, gastos }) {
     categorias,
     banco: { id: banco, total: pagado[banco], veces: veces[banco] },
     cartera: cartera && { id: cartera, total: pagado[cartera], veces: veces[cartera] },
-    estrella: { concepto: estrella.concepto, importe: estrella.importe, pagador: estrella.pagador },
-    diaTop: { fecha: diaTop, total: porDia.get(diaTop) },
-    fan,
-    disfruta: { id: disfruta, total: disfrute[disfruta] },
+    disfruta: { id: disfruta, total: disfrute[disfruta], igual },
   };
-}
-
-/** Variantes de cada dato con gracia. Huecos entre llaves. */
-export const FRASES = {
-  estrella: [
-    txt('🏆 Gasto estrella: «{concepto}», {importe}. Invitó la tarjeta de {quien}.'),
-    txt('🏆 El gasto más gordo: «{concepto}», {importe}. {quien} aún se acuerda.'),
-    txt('🏆 «{concepto}» se llevó el oro: {importe}, cortesía de {quien}.'),
-  ],
-  dia: [
-    txt('🔥 El día que ardieron las tarjetas: {dia}, {importe}.'),
-    txt('📅 El {dia} fue el día más caro: {importe}. Nadie miró los precios.'),
-    txt('💸 Récord del viaje: {importe} en un solo día, el {dia}.'),
-  ],
-  fan: [
-    txt('🎯 {quien} es fan de {cat}: pagó {veces} veces.'),
-    txt('🎯 Si hay {cat}, paga {quien}. Van {veces} veces.'),
-    txt('🎯 {quien}, patrocinio oficial de {cat} ({veces} veces).'),
-  ],
-  disfruta: [
-    txt('😋 Quien más ha disfrutado: {quien}, {importe} en su parte.'),
-    txt('😋 {quien} le ha sacado más jugo al viaje: {importe} de disfrute.'),
-    txt('😋 Premio a quien más ha vivido el viaje: {quien}, {importe}.'),
-  ],
-};
-
-const rellena = (frase, huecos) => frase.replace(/\{(\w+)\}/g, (_, k) => huecos[k]);
-const elige = (lista, i) => lista[((Math.trunc(i) % lista.length) + lista.length) % lista.length];
-const minuscula = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-
-/**
- * Los datos divertidos ya escritos. Cada valor de `i` da otra combinación de frases.
- * @param {NonNullable<ReturnType<typeof informe>>} inf
- * @param {{ nombre: (id: string) => string, categoria: (cat: string) => string, dia: (fecha: string) => string }} t
- * @param {number} i
- */
-export function datosDivertidos(inf, t, i = 0) {
-  const lineas = [
-    rellena(elige(FRASES.estrella, i), { concepto: inf.estrella.concepto, importe: formato(inf.estrella.importe), quien: t.nombre(inf.estrella.pagador) }),
-    rellena(elige(FRASES.dia, i + 1), { dia: minuscula(t.dia(inf.diaTop.fecha)), importe: formato(inf.diaTop.total) }),
-  ];
-  if (inf.fan) lineas.push(rellena(elige(FRASES.fan, i + 2), { quien: t.nombre(inf.fan.id), cat: minuscula(t.categoria(inf.fan.cat)), veces: inf.fan.veces }));
-  lineas.push(rellena(elige(FRASES.disfruta, i), { quien: t.nombre(inf.disfruta.id), importe: formato(inf.disfruta.total) }));
-  return lineas;
 }
 
 /** Debajo de "La cartera se quedó en el hotel": nunca pagó o pagó poco. */

@@ -3,8 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.35';
-import { txt } from './idioma.js?v=0.9.35';
+import { esApp, WEB } from './plataforma.js?v=0.9.38';
+import { txt } from './idioma.js?v=0.9.38';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -69,6 +69,23 @@ export function cuentaUso(lote, version) {
     headers: { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_lote: lote, p_version: version }),
   });
+}
+
+/**
+ * Deja una sugerencia en el cajón. También sin la sesión: llega el texto, no quién lo ha escrito.
+ * @returns {Promise<'bien'|'red'|'error'>}
+ */
+export async function enviaSugerencia(texto, idioma, version) {
+  try {
+    const r = await fetch(`${DIRECCION}/rest/v1/rpc/envia_sugerencia`, {
+      method: 'POST',
+      headers: { apikey: CLAVE_PUBLICA, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_texto: texto, p_idioma: idioma, p_version: version }),
+    });
+    return r.ok && (await r.json()) === true ? 'bien' : 'error';
+  } catch {
+    return 'red';
+  }
 }
 
 // ---------- Importar de Tricount ----------

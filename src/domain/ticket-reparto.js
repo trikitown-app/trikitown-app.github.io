@@ -1,9 +1,9 @@
 // Repartir un ticket por líneas (SPEC 3.30): de quién es cada línea, cuánto toca a cada persona y si la lectura es de fiar.
 // Puro: sin interfaz ni red. Importes en céntimos enteros. Las funciones que cambian algo lo hacen sobre el reparto que reciben.
-import { aCentimos } from './dinero.js?v=0.9.35';
-import { importeEscrito } from './importe.js?v=0.9.35';
-import { verificaTicket } from './ticket-lector.js?v=0.9.35';
-import { txt } from '../lib/idioma.js?v=0.9.35';
+import { aCentimos } from './dinero.js?v=0.9.38';
+import { importeEscrito } from './importe.js?v=0.9.38';
+import { verificaTicket } from './ticket-lector.js?v=0.9.38';
+import { txt } from '../lib/idioma.js?v=0.9.38';
 
 /**
  * @typedef {import('./ticket-lector.js').Lectura} Lectura
@@ -162,9 +162,9 @@ export const lineaProbada = (r, l) => !l.pegas.length && !l.tuya && (estadoDe(r)
 
 // ---------- Cambios ----------
 
-/** Un importe escrito a mano, con coma o punto y con o sin miles: «1.234,50», «12.5». Lo que no valga es 0. */
+/** Un importe escrito a mano, con coma o punto y con o sin miles: «1.234,50», «12.5». Lo que no valga es 0. El signo no cuenta: lo pone la línea (un descuento). */
 export function leeImporte(texto) {
-  return aCentimos(importeEscrito(texto));
+  return aCentimos(importeEscrito(String(texto ?? '').replace(/^\s*[-−–]/, '')));
 }
 
 /** Se ha corregido algo: un total que salió de la suma la sigue; el del ticket no se mueve. */

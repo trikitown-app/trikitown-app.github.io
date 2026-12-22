@@ -1,16 +1,16 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.35';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.35';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.35';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.35';
-import * as Av from '../../lib/avisos.js?v=0.9.35';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.35';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.35';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.35';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.35';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.35';
+import * as A from '../../lib/almacen.js?v=0.9.38';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.38';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.38';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.38';
+import * as Av from '../../lib/avisos.js?v=0.9.38';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.38';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.38';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.38';
+import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.38';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.38';
 
-export const VERSION = '0.9.35';
+export const VERSION = '0.9.38';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -141,14 +141,36 @@ export function pintaAjustes(AV) {
       <div class="card">${ajuste(txt('Tema'), 'aj-tema', TEMAS, tema)}${ajuste(txt('Vibración'), 'aj-vibra', SI_NO, vibra)}${ajuste(txt('Idioma'), 'aj-idioma', IDIOMAS, elegido() ?? 'auto')}${enlace(txt('Tu moneda'), 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}</div></div>
     <div class="col"><div class="sec">${txt('Avisos')}</div>${avisos()}</div>
     ${app()}
+    <div class="col"><div class="sec">${txt('Mejoras')}</div>
+      <div class="card">${enlace(txt('Cajón de sugerencias'), 'sugiere')}${ajuste(txt('Ayudar a mejorar la app'), 'aj-uso', SI_NO, uso)}
+        <p class="mut nota-aj">${txt('Anónimo: cuenta qué pantallas y funciones se usan. Nunca quién, ni grupos, nombres o importes.')}</p></div></div>
     <div class="col"><div class="sec">${txt('Datos')}</div>
-      <div class="card">${ajuste(txt('Ayudar a mejorar la app'), 'aj-uso', SI_NO, uso)}
-        <p class="mut nota-aj">${txt('Anónimo: cuenta qué pantallas y funciones se usan. Nunca quién, ni grupos, nombres o importes.')}</p>
-        ${instalada() || (esIOS && !Av.hay) ? '' : enlace(txt('Instalar la app en el móvil'), 'guia')}
+      <div class="card">${instalada() || (esIOS && !Av.hay) ? '' : enlace(txt('Instalar la app en el móvil'), 'guia')}
         ${enlace(txt('Ver el grupo de ejemplo'), 'demo')}
         <a class="row aj" href="${esApp ? WEB : ''}${txt('privacidad.html')}"><span class="g">${txt('Política de privacidad')}</span>${icono(I.sig)}</a>
         ${enlace(txt('Borrar los datos de este dispositivo'), 'borrar-datos', '', 'rojo')}</div></div>
     <p class="mut centro">${'TrikiTown'} ${VERSION}</p></div>`;
+}
+
+/** Lo corta y lo larga que puede ser una sugerencia: los mismos topes que en el servidor. */
+export const LARGO_SUGERENCIA = [3, 1000];
+
+/** Cajón de sugerencias. `texto`: lo que se dejó a medias al cerrar el panel. */
+export function hojaSugiere(texto) {
+  return `<div class="grab"></div><div class="campana cajon" aria-hidden="true">${icono(I.cajon)}</div>
+    <h1>${txt('Cajón de sugerencias')}</h1>
+    <p class="mut peq">${txt('¿Qué cambiarías o qué echas en falta? Tus sugerencias se podrán usar para mejorar la app.')}</p>
+    <textarea class="inp" id="sug-texto" rows="4" maxlength="${LARGO_SUGERENCIA[1]}" aria-label="${txt('Tu sugerencia')}" placeholder="${txt('Me gustaría que…')}">${esc(texto)}</textarea>
+    <p class="mut nota-aj">${txt('Llega sin tu nombre ni tus grupos, así que no podremos contestarte.')}</p>
+    <button class="btn pri alto" data-a="sugiere-envia"${texto.trim().length < LARGO_SUGERENCIA[0] ? ' disabled' : ''}>${txt('Enviar')}</button>`;
+}
+
+/** La sugerencia ya está en el cajón. */
+export function hojaSugerida() {
+  return `<div class="grab"></div><div class="campana cajon" aria-hidden="true">${icono(I.cajon)}</div>
+    <h1>${txt('¡Gracias!')}</h1>
+    <p class="mut peq">${txt('Tu sugerencia ya está en el cajón.')}</p>
+    <button class="btn alto" data-a="cerrar">${txt('Cerrar')}</button>`;
 }
 
 /** Confirmación de borrar la cuenta (SPEC 7). */
