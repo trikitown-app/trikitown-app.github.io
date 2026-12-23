@@ -199,6 +199,8 @@ button.row:active, .btn:active, .chip:active { transform: scale(.97); }
 /* «Usar una foto» (SPEC 3.24): una etiqueta con el selector de fichero escondido dentro. */
 .btn.elige-foto { position: relative; cursor: pointer; gap: 8px; } /* con la cámara delante, como la foto del ticket */
 .btn:disabled { opacity: .6; }
+.pierdes { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--r-field); background: color-mix(in srgb, var(--neg) 12%, transparent); font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.35; }
+.pierdes .ico { flex: none; width: 18px; height: 18px; color: var(--neg); }
 .fuera-opciones { gap: 8px; }
 .fuera-opciones > p { margin: -2px 0 6px; }
 div.btn { transition: none; }
@@ -210,8 +212,6 @@ div.btn { transition: none; }
 .round { width: var(--touch); height: var(--touch); border-radius: 50%; background: var(--card); box-shadow: var(--shadow-card); display: flex; align-items: center; justify-content: center; flex: none; transition: transform var(--t-press) var(--ease-out); }
 .round:active { transform: scale(var(--pulsa-redondo)); }
 /* Atajo de tema: el icono nuevo entra girando un cuarto de vuelta (SPEC 3.15). */
-.tema-btn.gira .ico { animation: gira-tema var(--t-swipe) var(--ease-out); }
-@keyframes gira-tema { from { opacity: 0; transform: rotate(-90deg) scale(.8); } }
 /* «Yo»: el acceso a mi ficha junto al buscador, con nombre y contorno de marca para que se vea. */
 .round.yo { width: auto; padding: 0 14px 0 10px; gap: 6px; border-radius: var(--r-button); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--acc), var(--shadow-card); }
 button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
@@ -1060,68 +1060,26 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .seg button.on { color: var(--tx-on-fill); }
 
 /* ---------- Mapa de Trikis (SPEC 3.21) ---------- */
-.vista-inicio { align-self: flex-start; }
-.vista-inicio button { padding: 0 16px; }
-/* «Lista | Mapa» a la derecha de «Tus Trikis», más grueso que el de Ajustes (SPEC 3.22). */
-.vista-inicio { --seg: var(--seg-grande); --seg-pad: var(--seg-pad-grande); --r-seg: var(--r-pill); }
-.vista-inicio button { padding: 0 var(--seg-lado-grande); font-size: var(--fs-nota); letter-spacing: var(--ls-nota); }
+/* La cabecera de Inicio, en una sola línea (SPEC 3.44): marca, «Lista | Mapa» en el centro y Ajustes. */
+.cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0; min-height: var(--touch); }
+.cabecera > .wm { justify-self: start; }
+.cabecera > .round { justify-self: end; }
+/* «Lista | Mapa»: los dos con su dibujo, y la palabra solo en la vista en la que se está. El conjunto no cambia de ancho. */
+.vista-inicio { --seg: var(--seg-grande); --seg-pad: var(--seg-pad-grande); --r-seg: var(--r-pill); display: flex; }
+.vista-inicio > i { width: var(--seg-palabra); transform: translateX(calc(var(--seg-icono) * var(--sel))); }
+.vista-inicio button { display: flex; align-items: center; justify-content: center; min-width: 0; width: var(--seg-icono); padding: 0; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: width var(--t-tab) var(--ease-drawer), color var(--t-press) var(--ease-out), transform var(--t-press) var(--ease-out); }
+.vista-inicio button.on { width: var(--seg-palabra); }
 .vista-inicio button:active { transform: scale(.96); }
-.titular { min-height: var(--touch); }
+.vista-inicio .ico { width: 20px; height: 20px; flex: none; }
+.vista-inicio .pal { max-width: 0; opacity: 0; overflow: hidden; transition: max-width var(--t-tab) var(--ease-drawer), opacity var(--t-press) var(--ease-out), margin var(--t-tab) var(--ease-drawer); }
+.vista-inicio .on .pal { max-width: 46px; margin-left: 6px; opacity: 1; }
 /* La cabecera de Inicio no se repinta al cambiar de vista: solo su cuerpo. */
 .scroll > .inicio-cuerpo { display: flex; flex-direction: column; gap: 12px; }
 .inicio-cuerpo.cambia { animation: entra-der var(--t-tab) var(--ease-out) both; }
 .inicio-cuerpo.cambia.izq { animation-name: entra-izq; }
-/* Con el mapa, la cabecera se queda arriba y lo que se desplaza es el mapa con su lista. */
+/* Con el mapa, lo demás está en mapa.css. */
 .inicio.en-mapa { overflow: hidden; padding-bottom: 0; }
 .inicio.en-mapa > .inicio-cuerpo { flex: 1 1 auto; min-height: 0; gap: 0; margin: 0 calc(-1 * var(--pad-screen)); position: relative; }
-.enter #mapa { animation: sube var(--t-enter) var(--ease-out) both; }
-/* El mapa no va en una caja: se funde con el fondo, y lo que lo acompaña es texto y filas como las del resto de la app. */
-#mapa { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-#mapa::-webkit-scrollbar { display: none; }
-.mp-caja { position: relative; height: calc(100% - var(--h-por-pais) - env(safe-area-inset-bottom)); min-height: 300px; }
-.mp-lienzo { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-/* El mar va en una capa quieta, detrás del lienzo: así no se rehace al mover el mapa. El dibujo lo hace src/ui/mundo.js. */
-.mp-lienzo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 40%, var(--mar), transparent 75%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--funde-arriba), #000 calc(100% - var(--funde-abajo)), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--funde-arriba), #000 calc(100% - var(--funde-abajo)), transparent); }
-.mp-lienzo.arrastra { cursor: grabbing; }
-.mp-lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#mp-marcas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-/* El nombre de una parada del camino (SPEC 3.35), con lo gastado: sale al acercarse, en el primer zoom en que cabe. La caja es su punto,
-   que está dibujado en el lienzo. Solo los que se ven (.ve) tienen capa propia. */
-.mp-parada { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; transition: visibility 0s linear var(--t-enter); }
-.mp-pn { position: absolute; display: flex; flex-direction: column; white-space: nowrap; line-height: 1.2; color: var(--mio-tinta); font-size: var(--fs-caption); letter-spacing: var(--ls-caption); font-weight: 700;
-  /* Bajo el nombre, el camino se apaga (`huecos` en mundo.js). Un borde del color del país lo separa de la costa
-     y deja leerlo cuando cae sobre el mar (islas: Java, Bali; SPEC 3.37). Sobre el país no se nota. */
-  text-shadow: var(--halo-mapa);
-  opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
-.mp-pn small { color: color-mix(in srgb, var(--mio-tinta) 82%, var(--mio)); font-size: var(--fs-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
-.mp-pn.der { left: 10px; top: 0; transform: translateY(-50%); }
-.mp-pn.izq { right: 10px; top: 0; transform: translateY(-50%); align-items: flex-end; }
-.mp-pn.arr { bottom: 8px; left: 0; transform: translateX(-50%); align-items: center; }
-.mp-pn.aba { top: 8px; left: 0; transform: translateX(-50%); align-items: center; }
-.mp-parada.ve { visibility: visible; transition-delay: 0s; will-change: transform; }
-.mp-parada.ve .mp-pn { opacity: 1; }
-/* Rótulo de país: solo texto sobre el mapa, sin pastilla. Sale al acercarse. */
-.mp-rotulo { position: absolute; left: 0; top: 0; text-align: center; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); line-height: 1.25; color: var(--mut); white-space: nowrap; opacity: 0; visibility: hidden;
-  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg), 0 1px 1px var(--bg); transition: opacity var(--t-press) var(--ease-out), visibility 0s linear var(--t-press); }
-.mp-rotulo b { display: block; font: 600 var(--fs-nota)/1.2 var(--font-display); letter-spacing: var(--ls-nota); color: var(--tx); font-variant-numeric: tabular-nums; }
-.mp-rotulo.ve { opacity: 1; visibility: visible; transition-delay: 0s; will-change: transform; }
-/* Resumen (SPEC 3.22): tres cifras con su rótulo, directamente sobre el mapa. El halo del fondo las separa del dibujo. */
-.mp-alto { position: absolute; top: 6px; left: var(--pad-screen); right: calc(var(--pad-screen) + var(--touch) + 8px); pointer-events: none; }
-.mp-titulo { display: none; margin: 0 0 12px; font: 600 var(--fs-h1)/var(--touch) var(--font-display); letter-spacing: var(--ls-h1); text-shadow: 0 0 8px var(--bg), 0 0 2px var(--bg); }
-.mp-resumen { margin: 0; display: flex; gap: 22px; }
-.mp-resumen div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
-.mp-resumen dd { margin: 0; font: 600 var(--fs-h1)/1.1 var(--font-display); letter-spacing: var(--ls-h1); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 8px var(--bg), 0 0 2px var(--bg); }
-.mp-resumen dt { font-size: var(--fs-caption); letter-spacing: var(--ls-caption); color: var(--mut); text-shadow: 0 0 6px var(--bg); }
-.mp-recuerdo { gap: 12px; }
-.mp-recuerdo .letra { opacity: .6; }
-.round.mp-quita { width: var(--touch); height: var(--touch); flex: none; margin-right: -8px; background: none; box-shadow: none; color: var(--mut); }
-.round.mp-quita .ico { width: 16px; height: 16px; }
-.mp-botones { position: absolute; top: 10px; right: var(--pad-screen); display: grid; gap: 10px; }
-.mp-botones [hidden] { display: none; }
-#mp-entero .ico + .ico, #mp-entero[aria-pressed="true"] .ico { display: none; }
-#mp-entero[aria-pressed="true"] .ico + .ico { display: block; }
 /* El + de Inicio, en la lista y en el mapa (SPEC 3.1): sin barra inferior, va más abajo que el de un grupo.
    Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
 .mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
@@ -1136,66 +1094,7 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .solo-ej p { margin: 0 0 18px; font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.45; text-wrap: balance; }
 .solo-ej .btn { width: auto; padding: 0 28px; display: inline-flex; }
 
-/* «Por país» va recogido: el mapa ocupa la pantalla y la lista se despliega al tocar. */
-.mp-paises { padding: 0 var(--pad-screen); }
-.mp-paises > .mp-nota { padding-right: calc(var(--fab) + var(--fab-derecha)); } /* que el botón + no tape el texto */
-.mp-despliega { display: flex; align-items: center; gap: 8px; height: var(--touch); padding: 0 6px 0 4px; font: 600 var(--fs-body)/1 var(--font-display); letter-spacing: var(--ls-body); transition: transform var(--t-press) var(--ease-out); }
-.mp-despliega:active { transform: scale(.97); }
-.mp-despliega small { font: 500 var(--fs-small)/1 var(--font-body); letter-spacing: var(--ls-small); color: var(--mut); }
-.mp-despliega .ico { width: 20px; height: 20px; color: var(--mut); transition: transform var(--t-sheet) var(--ease-drawer); }
-.abierto .mp-despliega .ico { transform: rotate(180deg); }
-.mp-plegable { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--t-sheet) var(--ease-drawer), opacity var(--t-sheet) var(--ease-out); }
-.mp-plegable > div { min-height: 0; overflow: hidden; padding: 0 var(--pad-screen); margin: 0 calc(-1 * var(--pad-screen)); }
-.abierto .mp-plegable { grid-template-rows: 1fr; opacity: 1; }
-.mp-plegable > div > :last-child { margin-bottom: calc(var(--fab) + 40px + env(safe-area-inset-bottom)); }
-.mp-pestanas { width: 100%; margin: 4px 0 12px; }
-.mp-pestanas button { font-variant-numeric: tabular-nums; }
-.mp-lista[hidden] { display: none; }
-.mp-viaje .letra { width: 30px; height: 30px; margin: 0 -2px; }
-.mp-viaje .g, .mp-viaje .t, .mp-viaje .mut { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.mp-viaje .t, .mp-viaje .mut { display: block; white-space: nowrap; }
-.mp-lista { margin-top: 6px; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; }
-.mp-pais { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; text-align: left; transition: background var(--t-press) var(--ease-out); }
-.mp-pais + .mp-pais::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; height: 1px; background: var(--line); }
-.mp-pais:active { background: var(--field); }
-.mp-pais em { flex: none; width: 26px; font-style: normal; font-size: 24px; line-height: 1; text-align: center; }
-.mp-cifra { flex: none; min-width: 96px; text-align: right; font: 600 var(--fs-body) var(--font-display); letter-spacing: var(--ls-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Parte del total gastado en ese país */
-.mp-barra { display: block; height: 3px; margin-top: 7px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.mp-barra i { display: block; height: 100%; border-radius: 2px; background: var(--acc-fill); transform-origin: left; transform: scaleX(0); transition: transform var(--t-enter) var(--ease-out); }
-/* «Todo el viaje» (SPEC 3.37): una fila más de la lista, pero no lleva a ningún país. */
-.mp-pais.mp-resto:hover, .mp-pais.mp-resto:active { background: none; }
 .mp-nota { margin: 12px 4px 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); line-height: 1.45; color: var(--mut); }
-.mp-bandera { flex: none; font-size: 30px; line-height: 1; }
-/* Mapa de ejemplo (SPEC 3.38): el botón para verlo. Mientras se ve ocupa la pantalla y se cierra con la X. */
-#mapa.vacio .mp-caja { height: calc(100% - var(--h-mapa-vacio) - env(safe-area-inset-bottom)); } /* el mapa vacío deja sitio a la nota entera y al botón */
-.mp-ver-ejemplo { display: inline-flex; align-items: center; padding: 0 4px; }
-.mp-pie { margin-top: 4px; }
-/* A pantalla completa (22/12/2026): la cabecera de Inicio se aparta, el mapa llega a los bordes y la lista sube por encima desde abajo. */
-.inicio.mapa-entero { padding-top: 0; }
-.inicio.mapa-entero > :not(.inicio-cuerpo), .inicio.mapa-entero ~ .mas-inicio { display: none; }
-#mapa.entero { overflow: hidden; }
-#mapa.entero .mp-caja { height: 100%; }
-#mapa.entero .mp-alto { top: calc(10px + env(safe-area-inset-top)); }
-#mapa.entero .mp-titulo { display: block; }
-#mapa.entero .mp-botones { top: calc(10px + env(safe-area-inset-top)); }
-#mapa.entero .mp-paises { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 2; display: flex; flex-direction: column;
-  --asoma: calc(var(--h-por-pais) + env(safe-area-inset-bottom)); padding-top: 4px;
-  border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--bg-sheet); box-shadow: var(--shadow-sheet);
-  transform: translateY(calc(100% - var(--asoma))); transition: transform var(--t-sheet) var(--ease-drawer); }
-#mapa.entero .mp-paises.abierto { transform: none; }
-#mapa.entero .mp-despliega { position: relative; flex: none; width: 100%; height: calc(var(--h-por-pais) - 4px); padding-top: 8px; touch-action: none; }
-#mapa.entero .mp-despliega::before { content: ""; position: absolute; top: 4px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--glass-edge); }
-#mapa.entero .mp-despliega .ico { margin-left: auto; transform: rotate(180deg); }
-#mapa.entero .abierto .mp-despliega .ico { transform: none; }
-#mapa.entero .mp-plegable { flex: 1; min-height: 0; display: block; opacity: 1; visibility: hidden; transition: visibility 0s linear var(--t-sheet); }
-#mapa.entero .abierto .mp-plegable { visibility: visible; transition-delay: 0s; }
-#mapa.entero .mp-plegable > div { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-#mapa.entero .mp-plegable > div::-webkit-scrollbar { display: none; }
-#mapa.entero .mp-plegable > div > :last-child { margin-bottom: calc(24px + env(safe-area-inset-bottom)); }
-#mapa.entero.vacio .mp-paises { height: auto; transform: none; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-.mp-aviso { margin: -4px 2px 0; }
-.row.mp-de-ejemplo { gap: 12px; }
 
 /* «¿Dónde?» al crear o cambiar un grupo */
 .sec .opc { font-weight: 400; margin-left: 4px; }
@@ -1206,11 +1105,8 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 #hoja .carril > .mut { align-self: center; min-height: 40px; display: flex; align-items: center; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 
 @media (hover: hover) and (pointer: fine) {
-  .mp-pais:hover { background: var(--field); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .enter #mapa { animation: none; }
-  .mp-plegable, .mp-barra i, .mp-despliega .ico, #mapa.entero .mp-paises { transition: none; }
 }
 
 /* Moneda del gasto y del grupo (SPEC 3.25 y 3.26). El chip va encima del campo invisible del importe. */
@@ -1456,7 +1352,6 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
   @keyframes destapa { to { opacity: 1; } }
   @keyframes crece-alto { from { opacity: 0; } }
   @keyframes desliza { to { opacity: 1; } }
-  @keyframes gira-tema { to { opacity: 1; } }
   @keyframes golpe { to { opacity: 1; } }
   @keyframes deriva { to { opacity: 1; } }
   @keyframes pulso { from, to { opacity: 0; } }
@@ -1478,7 +1373,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
   .g-pista { transition: none; }
   #visor img { scale: 1; }
   #app.nav-compacta .nav { transform: none; }
-  .nav, .seg > i, .mp-despliega .ico { transition: none; }
+  .nav, .seg > i, .vista-inicio :is(button, .pal) { transition: none; }
 }
 
 /* El viaje (SPEC 3.35): el mapa de la zona con las ciudades unidas en orden, y las paradas debajo. */
@@ -1487,7 +1382,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .vj-mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .vj-tierra path { fill: var(--tierra); stroke: var(--costa); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .vj-tierra path.mio { fill: color-mix(in srgb, var(--mio) 20%, var(--tierra)); stroke: color-mix(in srgb, var(--mio) 45%, var(--costa)); }
-/* La misma línea que en el mapa de Inicio (#mp-rutas). Al abrirse se traza con una máscara (.vj-traza), que sí es continua. */
+/* Al abrirse se traza con una máscara (.vj-traza), que sí es continua. */
 .vj-camino { fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--acc) 55%, transparent)); }
 .vj-punto { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center;
   background: var(--acc-fill); color: var(--tx-on-fill); font-size: var(--fs-caption); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--card), var(--shadow-card); }

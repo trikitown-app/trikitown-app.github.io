@@ -1,17 +1,17 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.40';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.40';
-import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.40';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.40';
-import { tabGastos } from '../gastos/lista.js?v=0.9.40';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.40';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.40';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.40';
-import * as A from '../../lib/almacen.js?v=0.9.40';
-import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.40';
-import { misPaises } from './mapa.js?v=0.9.40';
-import { etiquetas } from './inicio.js?v=0.9.40';
-import { txt } from '../../lib/idioma.js?v=0.9.40';
+import { rango } from '../../lib/fechas.js?v=0.9.41';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.41';
+import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.41';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.41';
+import { tabGastos } from '../gastos/lista.js?v=0.9.41';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.41';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.41';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.41';
+import * as A from '../../lib/almacen.js?v=0.9.41';
+import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.41';
+import { misPaises } from './mapa.js?v=0.9.41';
+import { etiquetas } from './inicio.js?v=0.9.41';
+import { txt } from '../../lib/idioma.js?v=0.9.41';
 
 const PESTANAS = [
   ['gastos', txt('Gastos'), I.gastos, tabGastos],
@@ -101,22 +101,24 @@ export function hojaEditarGrupo(ED, i) {
 }
 
 /**
- * Botones de la confirmación de eliminar o salir. Si el grupo está en el mapa, dos opciones (SPEC 3.22):
- * quitarlo solo de la lista (el viaje queda en mi mapa) o de la lista y del mapa.
+ * Lo que va debajo de la pregunta al eliminar o salir. Si el viaje está en mi mapa, avisa de lo que se pierde y deja elegir si sigue allí (SPEC 3.43).
+ * @param {boolean} sale sale del grupo en vez de eliminarlo
  */
-function botonesFuera(g, accion, texto) {
+function botonesFuera(g, accion, texto, sale = false) {
   if (!A.miMapa(g)) return `<div class="botones"><button class="btn" data-a="cerrar">${txt('Cancelar')}</button><button class="btn peligro" data-a="${accion}" data-v="todo">${texto}</button></div>`;
-  return `<div class="col fuera-opciones">
-      <button class="btn peligro alto" data-a="${accion}" data-v="lista">${txt('Eliminar de la lista')}</button>
-      <p class="mut centro">${txt('El viaje sigue en tu mapa con lo que gastaste. Solo lo ves tú.')}</p>
-      <button class="btn alto rojo" data-a="${accion}" data-v="todo">${txt('Eliminar de la lista y del mapa')}</button>
-      <button class="btn alto" data-a="cerrar">${txt('Cancelar')}</button></div>`;
+  return `<p class="pierdes">${icono(I.lugar)}<span>${txt('Está en tu mapa. Perderás los nombres de tus gastos: restaurantes, hoteles, visitas…')}</span></p>
+    <div class="col fuera-opciones">
+      <button class="btn peligro alto" data-a="${accion}" data-v="lista">${sale ? txt('Salir y dejarlo en el mapa') : txt('Eliminar y dejarlo en el mapa')}</button>
+      <p class="mut centro">${txt('Quedan las ciudades y lo que gastaste en cada una. Solo lo ves tú.')}</p>
+      <button class="btn alto rojo" data-a="${accion}" data-v="todo">${sale ? txt('Salir y quitarlo del mapa') : txt('Eliminar también del mapa')}</button>
+      <button class="btn alto" data-a="cerrar">${txt('Dejarlo archivado')}</button>
+      <p class="mut centro">${txt('Así no pierdes nada.')}</p></div>`;
 }
 
 /** Confirmación de eliminar el grupo para todos. No tiene Deshacer. */
 export function hojaEliminarGrupo(g) {
   return `<div class="grab"></div><h1>${txt('¿Eliminar «{nombre}» para todos?', { nombre: esc(g.nombre) })}</h1>
-    <p class="mut peq">${txt('Se borran el grupo, sus gastos, sus saldos y sus fotos para {x}. No se puede deshacer.', { x: g.miembros.length > 1 ? `las ${g.miembros.length} personas` : 'todo el mundo' })}</p>
+    <p class="mut peq">${g.miembros.length > 1 ? txt('Se borran el grupo, sus gastos, sus saldos y sus fotos para las {n} personas. No se puede deshacer.', { n: g.miembros.length }) : txt('Se borran el grupo, sus gastos, sus saldos y sus fotos. No se puede deshacer.')}</p>
     ${botonesFuera(g, 'eliminar-grupo-si', txt('Eliminar grupo'))}`;
 }
 
@@ -124,5 +126,5 @@ export function hojaEliminarGrupo(g) {
 export function hojaSalirGrupo(g) {
   return `<div class="grab"></div><h1>${txt('¿Salir de «{nombre}»?', { nombre: esc(g.nombre) })}</h1>
     <p class="mut peq">${txt('Desaparece de tus dispositivos. El grupo, sus gastos y tu nombre siguen para los demás. Para volver necesitas el enlace del grupo.')}</p>
-    ${botonesFuera(g, 'salir-grupo-si', txt('Salir del grupo'))}`;
+    ${botonesFuera(g, 'salir-grupo-si', txt('Salir del grupo'), true)}`;
 }

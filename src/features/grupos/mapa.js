@@ -1,933 +1,556 @@
-// Mapa de Trikis (SPEC 3.21): el mundo con los países donde tengo grupos y lo que llevo gastado en cada uno.
-// El mapa se mueve como algo físico: sigue al dedo, conserva la velocidad al soltar y da la vuelta al globo de lado a lado.
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.40';
-import * as A from '../../lib/almacen.js?v=0.9.40';
-import { formato } from '../../domain/dinero.js?v=0.9.40';
-import { porPais, piezasDe, cajaDePuntos, sitiosDelRecuerdo, paisTocado } from '../../domain/mapa.js?v=0.9.40';
-import { nombresPorZoom, cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.40';
-import { partesDe } from '../../domain/saldos.js?v=0.9.40';
-import { cambioEntre } from '../../domain/monedas.js?v=0.9.40';
-import { guardados, cambios } from '../../lib/cambio.js?v=0.9.40';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.40';
-import { preparaMundo, pintaMundo, pintaCaminos, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.40';
-import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, aLat, aY, RAD } from '../../ui/globo.js?v=0.9.40';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.40';
-import { txt } from '../../lib/idioma.js?v=0.9.40';
-import { mapaDeEjemplo } from './mapa-ejemplo.js?v=0.9.40';
+// El mapa de Inicio (SPEC 3.43): el mundo con mis países, y al entrar en uno, su camino con lo que gasté en cada ciudad.
+// Se entra igual por un país que por un viaje: los dos llevan a la misma pieza, «un país dentro de un viaje» (domain/mapa.js).
+// Lo que se mueve es la cámara (ui/mapa-camara.js); el mundo, las rutas y los nombres se pintan en lienzos a partir de ella.
+import * as A from '../../lib/almacen.js?v=0.9.41';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.41';
+import { formatoCorto } from '../../domain/dinero.js?v=0.9.41';
+import { vistaDe, piezasDe, cajaDePuntos } from '../../domain/mapa.js?v=0.9.41';
+import { cambios } from '../../lib/cambio.js?v=0.9.41';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.41';
+import { preparaMundo, pintaMundo, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.41';
+import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, RAD } from '../../ui/globo.js?v=0.9.41';
+import { medidas, encuadre, enrollado, vueloEntre, enVuelo, curvas, suave, mezcla, lim, cerca, marchaNueva, anotaMarcha, paraMarcha, ZOOM_MAX, SUR, NORTE } from '../../ui/mapa-camara.js?v=0.9.41';
+import { creaPincel, COLORES } from '../../ui/mapa-rutas.js?v=0.9.41';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.41';
+import { txt } from '../../lib/idioma.js?v=0.9.41';
+import { estado, datos, misPaises, elViaje, puestoDe, cifra, cifraDePais, firma } from './mapa-datos.js?v=0.9.41';
+import { hojaMapa } from './mapa-hojas.js?v=0.9.41';
 
-/** Las partes de cada país (islas, exclaves), leídas de su dibujo una sola vez. */
-const partes = new Map();
+export { misPaises };
+
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-const FLECHA = 'M6 9l6 6 6-6';
-const ENTERO = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'; // pantalla completa
-const ENCUADRA = 'M12 3v4M12 17v4M3 12h4M17 12h4M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'; // volver a verlo todo
+const GLOBO = 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M2.5 12h19M12 2.5Q3 12 12 21.5Q21 12 12 2.5';
+const PLANO = 'M2 5l6.5-2 7 2L22 3v16l-6.5 2-7-2L2 21zM8.5 3v16M15.5 5v16';
+const ENCUADRA = 'M3 9V5q0-2 2-2h4M15 3h4q2 0 2 2v4M21 15v4q0 2-2 2h-4M9 21H5q-2 0-2-2v-4M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0';
+const LISTA = 'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1';
+const ALTO_PANEL = 150; // lo que ocupa el panel de abajo: fijo, para que el mapa no se corra al cambiar lo que dice
+/** Cuánto hay que acercarse a un país mío para entrar en él, y alejarse para salir, en veces el zoom que lo encuadra. */
+const ENTRA = 0.62, SALE = 0.34;
 
-// ---------- Datos ----------
+// El estado vive aquí, fuera de la página: Inicio se repinta a menudo y el mapa sigue donde estaba.
+const E = { cam: null, v: null, padre: null, globo: true, casa: true, manual: false, elegida: -1, ultimo: null, vuelo: null, visto: false };
+const marcha = marchaNueva(); // lo que da de sí este móvil: se recuerda mientras la app está abierta
+let turno = 0, mando = null, vigia = null, tintes = null;
+const partes = new Map(); // las islas y trozos de cada país, leídos de su dibujo una sola vez
 
-/** Mis grupos (también los archivados: son viajes que he hecho), con su lugar y lo que llevo gastado yo. El ejemplo nunca cuenta (SPEC 3.22). */
-function sitiosMios() {
-  // Lo gastado se suma en «tu moneda» (SPEC 3.25): los grupos en otra moneda, al último cambio del BCE guardado.
-  const tabla = guardados()?.tabla;
-  sinCambio = [];
-  // Solo los viajes que he llevado a mi mapa (SPEC 3.36): un sitio por país (los de sus paradas y sus destinos), con lo que gasté yo allí.
-  // En un viaje de varios países, lo que no es de ninguno llega como «Todo el viaje» (SPEC 3.37).
-  const grupos = A.grupos().filter((g) => g.yo && !A.esEjemplo(g) && A.miMapa(g)).flatMap((g) => {
-    const k = A.cuentas(g);
-    const x = cambioEntre(A.monedaDe(g), miMoneda(), tabla);
-    if (!x) sinCambio.push(g.id);
-    // `suyo`: lo mismo sin convertir, en la moneda del grupo, para el panel del país.
-    return sitiosDelViaje(g.id, A.miMapa(g), k.vivos, (v) => partesDe(v, k.orden)[g.yo] ?? 0, A.destinosDe(g)).map((s) => ({ ...s, suyo: s.mio, mio: Math.round(s.mio * x) }));
-  });
-  // Los recuerdos (grupos eliminados solo de la lista, SPEC 3.22) cuentan igual; su id lleva «r:» delante.
-  const vivos = new Set(grupos.map((s) => s.id));
-  const idos = A.recuerdos().filter((r) => !vivos.has(r.id)).flatMap((r) => {
-    const x = cambioRecuerdo(r, tabla);
-    if (!x) sinCambio.push(`r:${r.id}`);
-    return sitiosDelRecuerdo(r).map((s) => ({ ...s, id: `r:${r.id}`, suyo: s.mio, mio: Math.round(s.mio * x) }));
-  });
-  return [...grupos, ...idos];
-}
-/** El cambio de un recuerdo a «tu moneda». Los antiguos no guardaban la suya: valen tal cual, como siempre. */
-const cambioRecuerdo = (r, tabla) => (r.moneda ? cambioEntre(r.moneda, miMoneda(), tabla) : 1);
-/**
- * El camino de cada viaje que llevé a mi mapa (SPEC 3.35 y 3.36), un tramo por país: el camino une las paradas de un país
- * y no cruza de uno a otro (SPEC 3.37). Cada parada, con lo que gasté yo en ella, en «tu moneda». El ejemplo nunca cuenta.
- * Sin cambio guardado, o en una ciudad añadida a mano, la parada sale sin cifra. Un viaje de una sola parada no tiene camino.
- */
-function caminosMios() {
-  const tabla = guardados()?.tabla;
-  const mios = A.grupos().filter((g) => g.yo && !A.esEjemplo(g) && A.miMapa(g));
-  const vivos = new Set(mios.map((g) => g.id));
-  const idos = A.recuerdos().filter((r) => !vivos.has(r.id) && r.paradas?.length > 1).flatMap((r) => {
-    const x = cambioRecuerdo(r, tabla);
-    return tramos(r.paradas.map((p) => ({ ...p, mio: x && p.mio !== undefined ? Math.round(p.mio * x) : null }))).map((paradas) => ({ id: `r:${r.id}`, paradas }));
-  });
-  return [...mios.flatMap((g) => {
-    const k = A.cuentas(g);
-    const x = cambioEntre(A.monedaDe(g), miMoneda(), tabla);
-    const ps = cifrasParadas(A.miMapa(g), k.vivos, (v) => partesDe(v, k.orden)[g.yo] ?? 0).map((p) => ({ ...p, mio: x && p.gastos ? Math.round(p.total * x) : null }));
-    return ps.length > 1 ? tramos(ps).map((paradas) => ({ id: g.id, paradas })) : [];
-  }), ...idos];
-}
-/** Grupos en otra moneda que no suman porque no hay cambio guardado. */
-let sinCambio = [];
-const recuerdo = (id) => (id.startsWith('r:') ? A.recuerdos().find((r) => r.id === id.slice(2)) ?? null : null);
-/** Países en los que ya tengo Trikis. Siempre los míos de verdad, también con el mapa de ejemplo a la vista (SPEC 3.38). */
-export const misPaises = () => porPais(sitiosMios()).paises.map((p) => p.iso);
+// ---------- Página ----------
 
-// El mapa de ejemplo (SPEC 3.38): mientras se ve, el mapa saca de él sus sitios y sus caminos en vez de mis grupos.
-let delEjemplo = null;
-const ejemplo = () => (delEjemplo ??= mapaDeEjemplo());
-function misSitios() {
-  if (!E.ejemplo) return sitiosMios();
-  sinCambio = [];
-  return ejemplo().sitios;
-}
-const misCaminos = () => (E.ejemplo ? ejemplo().caminos : caminosMios());
-
-/** Los viajes del mapa, del más reciente al más antiguo: qué países y ciudades, y lo gastado. Los que no tienen país no salen. */
-function misViajes(sitios) {
-  const v = new Map();
-  for (const s of sitios) {
-    if (!v.has(s.id)) v.set(s.id, { id: s.id, gastado: 0, paises: [], ciudades: [] });
-    const x = v.get(s.id);
-    x.gastado += s.mio;
-    if (s.pais && !x.paises.includes(s.pais)) x.paises.push(s.pais);
-    x.ciudades.push(...(s.ciudades ?? [s.ciudad]).filter(Boolean));
-  }
-  const orden = [...v.values()].filter((x) => x.paises.length);
-  return E.ejemplo ? orden.reverse() : orden; // el ejemplo está escrito del primero al último; mis Trikis ya van con el último arriba
-}
-const elViaje = (id) => (E.ejemplo ? ejemplo().viajes.get(id) : A.grupo(id) ?? recuerdo(id));
-
-// ---------- HTML ----------
-
-const dibujo = (d) => `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-
-/** La vista Mapa de Inicio. Lo que se mueve lo pone `enciendeMapa` cuando ya está en la página. */
+/** La vista Mapa de Inicio. Lo que cambia al moverse lo pone `enciendeMapa` cuando ya está en la página. */
 export function pintaMapa() {
-  const sitios = misSitios();
-  const r = porPais(sitios);
-  if (sinCambio.length) cambios(); // para la próxima vez que se pinte
-  const nombre = (id) => elViaje(id)?.nombre ?? '';
-  const filas = r.paises.map((p) => `<button class="mp-pais" data-iso="${p.iso}"><em>${bandera(p.iso)}</em>
-      <span class="g"><span class="t">${esc(nombrePais(p.iso))}</span>
-      <span class="mut">${cuantos(p.grupos.length, 'Triki', 'Trikis')}${p.ciudades.length ? ` · ${esc(p.ciudades.join(', '))}` : ''}</span>
-      <span class="mp-barra"><i></i></span></span>
-      <span class="mp-cifra">${formato(p.gastado, miMoneda())}</span></button>`).join('');
-  // Lo que en un viaje de varios países no es de ninguno (SPEC 3.37): cuenta arriba, en «Gastado», y aquí tiene su fila.
-  const resto = r.todo.gastado ? `<div class="mp-pais mp-resto"><em aria-hidden="true">🌍</em>
-      <span class="g"><span class="t">${txt('Todo el viaje')}</span><span class="mut">${txt('Lo que no es de un solo país')}</span></span>
-      <span class="mp-cifra">${formato(r.todo.gastado, miMoneda())}</span></div>` : '';
-  const viajes = misViajes(sitios);
-  const filasViaje = viajes.map((v, i) => `<button class="mp-pais mp-viaje" data-viaje="${esc(v.id)}">${letraGrupo(elViaje(v.id), i)}
-      <span class="g"><span class="t">${esc(nombre(v.id))}</span><span class="mut">${v.paises.map((p) => bandera(p)).join(' ')} ${esc([...new Set(v.ciudades)].join(', ') || v.paises.map(nombrePais).join(', '))}</span></span>
-      <span class="mp-cifra">${formato(v.gastado, miMoneda())}</span></button>`).join('');
-  const verEjemplo = `<button class="enlace mp-ver-ejemplo" id="mp-ver-ejemplo">${txt('Ver un mapa de ejemplo')}</button>`;
-  const porViaje = E.lista === 'viajes';
-  const conViajes = A.grupos().some((g) => g.yo && !A.esEjemplo(g) && A.esViaje(g)); // con el mapa vacío, qué toca hacer (SPEC 3.38)
-  // El ejemplo se ve siempre a pantalla completa; el mío, al tocar su botón.
-  return `<section id="mapa" class="${E.ejemplo ? 'de-ejemplo' : r.paises.length ? '' : 'vacio'}${enMapaEntero() ? ' entero' : ''}" aria-label="${E.ejemplo ? txt('Mapa de ejemplo') : txt('Mapa de tus Trikis')}">
-    <div class="mp-caja">
-      <div class="mp-lienzo" id="mp-lienzo"><canvas id="mp-tierra" aria-hidden="true"></canvas><canvas id="mp-rutas" aria-hidden="true"></canvas><div id="mp-marcas"></div></div>
-      <div class="mp-alto"><h2 class="mp-titulo">${E.ejemplo ? txt('Mapa de ejemplo') : txt('Tu mapa')}</h2>
-      ${r.paises.length ? `<dl class="mp-resumen">
-        <div><dt>${txt('Gastado')}</dt><dd>${formato(r.total, miMoneda())}</dd></div>
-        <div><dt>${r.paises.length === 1 ? txt('País') : txt('Países')}</dt><dd>${r.paises.length}</dd></div>
-        <div><dt>${r.ciudades === 1 ? txt('Ciudad') : txt('Ciudades')}</dt><dd>${r.ciudades}</dd></div></dl>` : ''}</div>
-      <div class="mp-botones">${E.ejemplo
-        ? `<button class="round" id="mp-volver" aria-label="${txt('Cerrar el mapa de ejemplo')}">${icono(I.quitar)}</button>`
-        : `<button class="round" id="mp-entero" aria-pressed="${E.entero}" aria-label="${txt('Mapa a pantalla completa')}">${dibujo(ENTERO)}${icono(I.quitar)}</button>`}
-      <button class="round" id="mp-todo" hidden aria-label="${txt('Ver todos mis Trikis')}">${dibujo(ENCUADRA)}</button></div>
-    </div>
-    <div class="mp-paises${E.abierto && r.paises.length ? ' abierto' : ''}" id="mp-paises">${r.paises.length
-      ? `<button class="mp-despliega" aria-expanded="${E.abierto}">${txt('Países y viajes')}<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="${FLECHA}"/></svg></button>
-        <div class="mp-plegable"><div>
-        <div class="seg mp-pestanas" role="group" aria-label="${txt('Cómo ver la lista')}" data-i="${porViaje ? 1 : 0}"><i></i><button data-lista="paises" class="${porViaje ? '' : 'on'}" aria-pressed="${!porViaje}">${txt('Países')} ${r.paises.length}</button><button data-lista="viajes" class="${porViaje ? 'on' : ''}" aria-pressed="${porViaje}">${txt('Viajes')} ${viajes.length}</button></div>
-        <div class="mp-lista" data-lista="paises"${porViaje ? ' hidden' : ''}>${filas}${resto}</div>
-        <div class="mp-lista" data-lista="viajes"${porViaje ? '' : ' hidden'}>${filasViaje}</div>
-        ${sinCambio.length ? `<p class="mp-nota">${txt('{length} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.', { length: cuantos(sinCambio.length, 'Triki', 'Trikis') })}</p>` : ''}
-        ${r.sinLugar.length ? `<p class="mp-nota">${txt('{length} sin lugar: {nombre}', { length: cuantos(r.sinLugar.length, 'Triki', 'Trikis'), nombre: esc(r.sinLugar.map(nombre).join(', ')) })}</p>` : ''}
-        ${E.ejemplo ? '' : `<p class="mp-pie">${verEjemplo}</p>`}</div></div>`
-      : `<p class="mp-nota">${conViajes
-        ? txt('Lleva un viaje a tu mapa y se iluminará aquí. Al cerrar el Triki, o en Saldos con «Llevar a mi mapa».')
-        : txt('Crea tu primer Triki de viaje y llévalo a tu mapa: aquí verás los países y lo que has gastado.')}</p>${verEjemplo}`}</div>
+  const d = datos(), vacio = !d.paises.length;
+  if (d.sinCambio.length) cambios(); // para la próxima vez que se pinte
+  const conViajes = A.grupos().some((g) => g.yo && !A.esEjemplo(g) && A.esViaje(g));
+  const empieza = estado.ejemplo && !A.grupos().some((g) => g.yo && !A.esEjemplo(g)); // quien aún no tiene ninguno suyo (SPEC 3.43)
+  return `<section id="mapa" class="mn${estado.ejemplo ? ' de-ejemplo' : ''}${empieza ? ' con-empieza' : ''}${vacio ? ' vacio' : ''}" data-firma="${firma(d)}" aria-label="${estado.ejemplo ? txt('Mapa de ejemplo') : txt('Mapa de tus Trikis')}">
+    <div class="mn-lienzo" id="mp-lienzo" tabindex="0" role="group" aria-label="${txt('Mapa. Las flechas lo mueven; más y menos lo acercan y lo alejan.')}"><canvas id="mn-globo" aria-hidden="true"></canvas><canvas id="mn-plano" aria-hidden="true"></canvas><canvas id="mn-marcas" aria-hidden="true"></canvas></div>
+    <div class="mn-alto">${estado.ejemplo ? `<h2 class="mn-nombre">${txt('Mapa de ejemplo')}</h2><button class="round mn-cristal" id="mp-volver" aria-label="${txt('Cerrar el mapa de ejemplo')}">${icono(I.quitar)}</button>` : ''}
+      <button class="mn-cristal mn-volver" id="mn-volver" inert>${icono(I.atras)}<em aria-hidden="true"></em><span></span></button></div>
+    <div class="mn-lado"><button class="round mn-cristal" id="mp-todo" inert aria-label="${txt('Volver a encuadrar')}">${icono(ENCUADRA)}</button>
+      <div class="mn-cristal mn-forma" role="group" aria-label="${txt('Forma del mapa')}"><i></i><button id="mn-es-globo" aria-label="${txt('Globo')}">${icono(GLOBO)}</button><button id="mn-es-plano" aria-label="${txt('Plano')}">${icono(PLANO)}</button></div></div>
+    ${vacio ? `<div class="mn-cristal mn-vacio"><p class="mp-nota">${conViajes
+      ? txt('Lleva un viaje a tu mapa y se iluminará aquí. Al cerrar el Triki, o en Saldos con «Llevar a mi mapa».')
+      : txt('Crea tu primer Triki de viaje y llévalo a tu mapa: aquí verás los países y lo que has gastado.')}</p><button class="btn" id="mp-ver-ejemplo" data-a="mapa-ejemplo">${txt('Ver un mapa de ejemplo')}</button></div>`
+    : `<button class="mn-cristal mn-resumen" id="mn-resumen" data-a="mapa-abre" data-v="lista" aria-haspopup="dialog"><span><b>${estado.ejemplo ? txt('Países del ejemplo') : txt('Mis países')}${icono(I.abajo)}</b><small>${cuantos(d.paises.length, 'país', 'países')} · ${cuantos(d.viajes.size, 'viaje', 'viajes')}</small></span><span><small>${txt('Gastado')}</small><b>${formatoCorto(d.total, miMoneda())}</b></span></button>
+    <section class="mn-cristal mn-panel" id="mn-panel" inert aria-label="${txt('Lo que se ve en el mapa')}"><div class="mn-cab"><button class="mn-que" id="mn-que" aria-haspopup="dialog"></button><button class="mn-cuanto" id="mn-cuanto" aria-live="polite" aria-haspopup="dialog"></button><button class="round mn-lista-btn" data-a="mapa-abre" data-v="lista" aria-label="${txt('Mis países y viajes')}" aria-haspopup="dialog">${icono(LISTA)}</button></div><div class="mn-tira" id="mn-tira" role="group"></div></section>`}
+    ${empieza ? `<button class="btn pri mn-empieza" data-a="ejemplo-crea">${txt('Crear mi primer Triki')}</button>` : ''}
   </section>`;
 }
 
-/** Panel de un país: sus grupos y lo gastado en cada uno. Tocar uno lo abre; en el mapa de ejemplo, lo enseña en el mapa. */
-export function hojaPais(iso) {
-  const sitios = misSitios();
-  const p = porPais(sitios).paises.find((x) => x.iso === iso);
-  if (!p) return '';
-  const todos = A.grupos();
-  return `<div class="grab"></div><div class="fila"><span class="mp-bandera" aria-hidden="true">${bandera(iso)}</span><div class="g"><h1>${esc(nombrePais(iso))}</h1>
-    <p class="mut peq">${txt('{length} · {importe} gastados', { length: cuantos(p.grupos.length, 'Triki', 'Trikis'), importe: formato(p.gastado, miMoneda()) })}</p></div></div>
-    ${E.ejemplo ? `<p class="mut peq mp-aviso">${txt('Son viajes de ejemplo. Toca uno para verlo en el mapa.')}</p>` : ''}
-    <div class="card">${p.grupos.map((id, i) => {
-      // Un viaje del ejemplo (SPEC 3.38) no es un Triki: no se abre, pero el mapa vuela a él.
-      const v = E.ejemplo ? ejemplo().viajes.get(id) : null;
-      if (v) {
-        const s = sitios.find((x) => x.id === id && x.pais === iso);
-        return `<button class="row mp-de-ejemplo" data-a="viaje-en-mapa" data-v="${esc(id)}">${letraGrupo(v, i)}
-          <span class="g"><span class="t">${esc(v.nombre)}</span><span class="mut">${s?.ciudades?.length ? `${esc(s.ciudades.join(', '))} · ` : ''}${cuantos(v.personas, 'persona', 'personas')}</span></span>
-          <span class="r"><span class="t">${formato(s?.suyo ?? 0, miMoneda())}</span><span class="mut">${txt('gastado')}</span></span></button>`;
-      }
-      const r = recuerdo(id);
-      // Un recuerdo no se abre: el grupo ya no existe. Se puede quitar del mapa.
-      const suyo = sitios.find((x) => x.id === id && x.pais === iso);
-      if (r) return `<div class="row mp-recuerdo">${letraGrupo(r, 0)}
-        <span class="g"><span class="t">${esc(r.nombre)}</span><span class="mut"><span class="etiqueta">${txt('Eliminado')}</span>${suyo?.ciudades?.length ? esc(suyo.ciudades.join(', ')) : ''}</span></span>
-        <span class="r"><span class="t">${formato(suyo?.suyo ?? 0, r.moneda ?? miMoneda())}</span><span class="mut">${txt('gastado')}</span></span>
-        <button class="round mp-quita" data-a="quitar-recuerdo" data-v="${esc(r.id)}" aria-label="${txt('Quitar «{nombre}» del mapa', { nombre: esc(r.nombre) })}">${icono(I.quitar)}</button></div>`;
-      // De un viaje por varios países, aquí salen sus ciudades de este país y lo que gasté en él (SPEC 3.36).
-      const g = A.grupo(id);
-      const s = sitios.find((x) => x.id === id && x.pais === iso);
-      return `<button class="row" data-a="abrir-del-mapa" data-v="${g.id}">${letraGrupo(g, todos.indexOf(g))}
-        <span class="g"><span class="t">${esc(g.nombre)}</span><span class="mut">${s?.ciudades?.length ? `${esc(s.ciudades.join(', '))} · ` : ''}${cuantos(g.miembros.length, 'persona', 'personas')}</span></span>
-        <span class="r"><span class="t">${formato(s?.suyo ?? 0, A.monedaDe(g))}</span><span class="mut">${txt('gastado')}</span></span></button>`;
-    }).join('')}</div>`;
-}
+/** Para Inicio: el mapa ya no tiene modo de pantalla completa, porque siempre lo está. Queda por el ejemplo, que esconde la cabecera. */
+export const enMapaDeEjemplo = () => estado.ejemplo;
+/** Vuela a un viaje, a un país o a un país de un viaje. */
+export const vaEnMapa = (clave) => { const [id, pais] = clave.split('~'); mando?.va({ id: id || null, pais: pais || null }); };
+/** Un paso atrás con Escape: suelta la ciudad, sale del país o cierra el ejemplo. */
+export const atrasEnMapa = () => mando?.atras() ?? false;
+/** La próxima vez que se encienda el mapa, vuela a este viaje (SPEC 3.36). */
+export function vueloA(gid) { Object.assign(E, { vuelo: gid, v: null, padre: null }); estado.ejemplo = false; }
+/** Al cambiar los Trikis, el mapa vuelve a empezar por el mundo entero. */
+export function reencuadraMapa() { Object.assign(E, { cam: null, v: null, padre: null, manual: false, elegida: -1 }); estado.ejemplo = false; }
+/** Entra en el mapa de ejemplo o vuelve al mío (SPEC 3.38). Para entrar, antes hay que tener sus datos (`cargaEjemplo`). */
+export const cambiaMapa = (aEjemplo) => mando?.cambia(aEjemplo);
+/** La próxima vez que se pinte Inicio, el mapa sale con el ejemplo: se ha pedido desde otra pantalla. */
+export function preparaEjemplo() { reencuadraMapa(); E.globo = E.casa = true; estado.ejemplo = true; }
 
-// ---------- Cámara: pantalla = mundo · k + t ----------
-// El estado vive aquí, fuera de la página: Inicio se repinta a menudo y el mapa debe seguir donde estaba.
-
-const MUNDO = { x0: 0, x1: 1000, y0: 30, y1: 700 };
-const ANCHO_MUNDO = MUNDO.x1 - MUNDO.x0;
-const MARGEN = { arriba: 14, abajo: 60, lado: 28 }; // aire alrededor de lo que se encuadra, además de lo que tapan las cifras y la lista
-// Cuánto hay que acercarse (píxeles por unidad del mundo) para ver el camino de los viajes y, después, los nombres y lo gastado.
-// Encuadrar un país grande como la India deja unos 4: ahí ya se ve el camino. Los nombres salen al acercarse más,
-// cada uno en el primer zoom en que cabe sin pisar a otro (las ciudades apiñadas, más tarde).
-// De lejos no hay puntos, solo países: salen pequeños desde K_PUNTOS y crecen con los nombres.
-const K_PUNTOS = 1.8, K_CAMINO = 2.6, K_NOMBRES = [6, 9, 13, 19, 27];
-/** Un país más pequeño que esto (en unidades del mundo: Malta, Maldivas) no se vería de lejos: conserva un punto. */
-const PAIS_DIMINUTO = 4;
-const NACE = 250; // lo que tarda en iluminarse un país nuevo
-// Más lejos del mapa plano, el mapa se enrolla y es un globo (22/12/2026, lo pide Luis). En veces el zoom que enseña el plano entero:
-// de 1 a `desde` se enrolla; de `desde` a `hasta` el globo se hace pequeño. Al soltar a medias, acaba en lo que esté más cerca.
-const GLOBO = { desde: 0.72, hasta: 0.5, suelta: 0.42, polo: (72 * Math.PI) / 180 };
-const E = { cam: { k: 1, x: 0, y: 0 }, vuelo: null, encuadrado: false, auto: null, abierto: false, pintados: new Set(), alto: 0, ancho: 0, ejemplo: false, entra: false, // `auto`: a dónde llevó el mapa el último «Ver todos»
-  entero: false, movido: false, lista: 'paises' }; // `entero`: a pantalla completa; `movido`: ya no está donde lo dejó «Ver todos»
-let vigia = null; // el que avisa de cambios de tamaño del mapa anterior
-let anim = 0;
-const apuro = { ligero: false, dpr: 3 }; // lo que hay que recortar mientras el mapa se mueve, si el móvil no llega (`ajustaDetalle`)
-let turno = 0;
-let mando = null; // lo que se le puede pedir desde fuera al mapa encendido
-
-/** ¿Ocupa el mapa toda la pantalla? El de ejemplo, siempre. */
-export const enMapaEntero = () => E.ejemplo || E.entero;
-export const enMapaDeEjemplo = () => E.ejemplo;
-/** Lleva el mapa a un viaje: su camino y sus nombres, encuadrados. */
-export const viajeEnMapa = (id) => mando?.vuelaViaje(id);
-
-const tramo = (v, desde, hasta) => Math.min(1, Math.max(0, (v - desde) / (hasta - desde))); // de 0 a 1 según se pasa de un zoom a otro
+// ---------- El mapa encendido ----------
 
 /**
- * Pone en marcha el mapa recién pintado: dibuja el mundo, coloca la cámara y escucha los gestos.
+ * Pone en marcha el mapa recién pintado.
  * @param {HTMLElement} raiz la pantalla de Inicio
- * @param {{ abrePais: (iso: string) => void, avisa: (texto: string) => void, veEjemplo: () => void }} al qué hacer al tocar un país y al abrir el ejemplo
+ * @param {{ abre: (html: string) => void, avisa: (texto: string) => void, vibra: () => void }} al lo que hace fuera de sí mismo
  */
 export function enciendeMapa(raiz, al) {
   const lienzo = raiz.querySelector('#mp-lienzo');
   if (!lienzo) return;
-  const yo = ++turno;
-  const $ = (s) => raiz.querySelector(s);
-  const seccion = $('#mapa'), marcas = $('#mp-marcas'), lista = $('#mp-paises'), inicio = seccion.closest('.inicio');
-  const tierra = $('#mp-tierra').getContext('2d'), camino = $('#mp-rutas').getContext('2d');
-  const cam = E.cam;
-  const r = porPais(misSitios());
-  const gastado = new Map(r.paises.map((p) => [p.iso, p.gastado]));
-  let mundo = null, colores = null, rutas = [], puntos = [], tocado = null, vistos = 0, tocables = { nombres: [], puntos: [] };
-  let nuevos = new Set(), nacen = 0, globo = null; // `globo`: desde dónde se mira, si está enrollado
-  let ancho = 0, alto = 0, tope = 0, pie = 0, kMin = 1, kMax = 1, pendiente = false;
-  let mx0 = 0, my0 = 0, libre = 1; // el centro de lo que se ve entre las cifras y la lista, y cuánto cabe ahí: el sitio del globo
-  const dprMax = Math.min(3, devicePixelRatio || 1);
-  let dpr = dprMax, ligero = false, ultimo = 0, ritmo = 16, reposo = 0;
-  cancelAnimationFrame(anim);
-  anim = 0;
-  inicio?.classList.toggle('mapa-entero', enMapaEntero());
+  const yo = ++turno, $ = (s) => raiz.querySelector(s), vivo = () => yo === turno && lienzo.isConnected;
+  const seccion = $('#mapa'), capas = { globo: $('#mn-globo'), plano: $('#mn-plano'), marcas: $('#mn-marcas') };
+  const pGlobo = capas.globo.getContext('2d'), pPlano = capas.plano.getContext('2d'), pincel = creaPincel(capas.marcas.getContext('2d'));
+  const d = datos(), miosTodos = d.paises.map((p) => p.iso), esMio = new Set(miosTodos), familia = getComputedStyle(document.body).fontFamily;
+  let m = null, cam = E.cam, mundo = null, colores = null, tintas = null, dpr = 1, dprMarcas = 1;
+  let vista = null, dibujo = null, saliendo = null, puntos = [];
+  let vuelo = null, cambio = null, inercia = null, pulso = 0, marco = 0, ultimo = 0, mira1 = null, pintado = '';
 
-  function mide() {
-    ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
-    const entero = seccion.classList.contains('entero'), arriba = $('.mp-alto'), asa = lista.querySelector('.mp-despliega');
-    tope = arriba.offsetTop + arriba.offsetHeight; // hasta dónde llegan el título y las cifras
-    pie = entero && asa ? asa.offsetHeight + (parseFloat(getComputedStyle(lista).paddingTop) || 0) + (parseFloat(getComputedStyle(lista).paddingBottom) || 0) : 0; // lo que asoma la lista
-    kMin = Math.max(ancho / ANCHO_MUNDO, alto / (MUNDO.y1 - MUNDO.y0)) || 1;
-    kMax = kMin * 28;
-    mx0 = ancho / 2; my0 = (tope + alto - pie) / 2; libre = Math.max(120, Math.min(ancho, alto - pie - tope));
-    return ancho > 0 && alto > 0;
-  }
-  /** Al cambiar de tamaño, el globo sigue siendo el mismo trozo de pantalla y mira al mismo sitio. */
-  function remide() {
-    const lejos = kMin > 0 && cam.k < kMin && ancho ? { s: cam.k / kMin, ...centro() } : null;
-    const bien = mide();
-    if (bien && lejos) ponCentro(lejos.cx, lejos.cy, lejos.s * kMin);
-    return bien;
-  }
-
-  // ---------- El globo ----------
-  const centro = (c = cam) => ({ cx: (mx0 - c.x) / c.k, cy: (my0 - c.y) / c.k });
-  const ponCentro = (cx, cy, k = cam.k) => Object.assign(cam, { k, x: mx0 - cx * k, y: my0 - cy * k });
-  /** Cuánto se ha enrollado a este zoom: 0, plano; 1, globo. */
-  const enrollado = (k) => tramo(1 - k / kMin, 0, 1 - GLOBO.desde);
-  const enGlobo = () => cam.k < kMin * 0.9999;
-  function vista() {
-    const { cx, cy } = centro(), t = enrollado(cam.k), s = cam.k / kMin, grande = libre * 0.455;
-    // Empieza con la escala del plano, para que el centro no dé un salto, y acaba en lo que cabe en la pantalla.
-    const plano = (RAD * kMin) / Math.max(0.4, Math.cos(aLat(cy)));
-    const r = t < 1 ? plano * (grande / plano) ** t : grande * (0.66 / 1) ** tramo(GLOBO.desde - s, 0, GLOBO.desde - GLOBO.hasta);
-    return mira({ g: t * t * (3 - 2 * t), k: cam.k, cx, cy, r, x: mx0, y: my0 });
-  }
-  /** Gira el globo lo que se ha movido el dedo, desde donde estaba al apoyarlo. */
-  function gira(desde, dx, dy) {
-    const { r } = vista(), lat = aLat(desde.cy) + dy / r, tope90 = GLOBO.polo;
-    const cede90 = lat > tope90 ? tope90 + (lat - tope90) * 0.25 : lat < -tope90 ? -tope90 + (lat + tope90) * 0.25 : lat;
-    const nueva = Math.min(1.45, Math.max(-1.45, cede90));
-    ponCentro(desde.cx - (dx * RAD) / (r * Math.max(0.5, Math.cos(nueva))), aY(nueva));
-  }
-  /** Cambia el zoom sin que se mueva lo que hay bajo los dedos. Junto al borde del globo no se puede: ahí gira alrededor del centro. */
-  function agarra(k, w, px, py) {
-    let { cx, cy } = centro();
-    ponCentro(cx, cy, k);
-    if (!w) return;
-    for (let i = 0; i < 6; i++) {
-      const v = vista(), [x, y, z] = proyecta(v, w.x, w.y);
-      if (v.g > 0.5 && z < 0.35) break;
-      const e = escala(v);
-      cx -= (px - x) / e; cy = Math.min(aY(-GLOBO.polo), Math.max(aY(GLOBO.polo), cy - (py - y) / e));
-      ponCentro(cx, cy);
-    }
-  }
-  /** De lado a lado el mapa no tiene tope: da la vuelta. Solo hay límites arriba y abajo. */
-  const limites = (k) => ({ yMin: alto - pie - MUNDO.y1 * k, yMax: -MUNDO.y0 * k });
-  function dentro(c) {
-    let { x, y } = c, k = Math.min(kMax, Math.max(kMin * GLOBO.hasta, c.k));
-    if (k < kMin) {
-      const t = enrollado(k), { cx, cy } = centro(c);
-      if (t < 1) k = kMin * (t > GLOBO.suelta ? GLOBO.desde : 1); // a medio enrollar no se queda
-      x = mx0 - cx * k;
-      y = my0 - cy * k;
-      if (k < kMin) return { k, x, y: my0 - Math.min(aY(-GLOBO.polo), Math.max(aY(GLOBO.polo), cy)) * k };
-    }
-    const l = limites(k);
-    return { k, x, y: Math.min(l.yMax, Math.max(l.yMin, y)) };
-  }
-  /** Pasado el borde de arriba o de abajo, el mapa sigue al dedo cada vez menos. */
-  const cede = (sobra, dim) => (sobra * dim * 0.55) / (dim + 0.55 * Math.abs(sobra));
-  function conGoma(x, y, k) {
-    const l = limites(k);
-    if (y > l.yMax) y = l.yMax + cede(y - l.yMax, alto);
-    else if (y < l.yMin) y = l.yMin + cede(y - l.yMin, alto);
-    return { x, y };
-  }
-
-  // ---------- Pintar ----------
-  function pinta() {
-    if (pendiente) return;
-    pendiente = true;
-    requestAnimationFrame(pintaYa);
-  }
-  /** El lienzo, del tamaño de la pantalla en píxeles de verdad. Si el móvil no llega, mientras se mueve dibuja en ligero
-   *  (y, si aún así no llega, con menos píxeles) y lo repone al parar. Lo que aprende vale para la próxima vez. */
-  function ajustaDetalle(ahora) {
-    const dt = ahora - ultimo;
-    ultimo = ahora;
-    const mueve = dt < 250;
-    if (mueve) {
-      ritmo = ritmo * 0.75 + dt * 0.25;
-      if (ritmo > 24) { if (!apuro.ligero) apuro.ligero = true; else apuro.dpr = Math.max(1, apuro.dpr / 1.5); ritmo = 16; }
-    } else ritmo = 16;
-    ligero = mueve && apuro.ligero;
-    dpr = mueve ? Math.min(dprMax, apuro.dpr) : dprMax;
-    clearTimeout(reposo);
-    if (ligero || dpr < dprMax) reposo = setTimeout(() => { if (vivo()) { ultimo = 0; pinta(); } }, 160);
-    for (const { canvas } of [tierra, camino]) {
-      const w = Math.round(ancho * dpr), h = Math.round(alto * dpr);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    }
-  }
-  function pintaYa(ahora) {
-    pendiente = false;
-    if (!vivo() || !mundo || !ancho) return;
-    ajustaDetalle(ahora);
-    colores ??= coloresMapa(seccion);
-    const { k } = cam, nace = nuevos.size && !quieto.matches ? tramo(ahora - nacen, 0, NACE) : 1;
-    const v = enGlobo() ? vista() : null;
-    const comun = { m: mundo, dpr, c: colores, mios: r.paises.map((p) => p.iso), alfa: (iso) => (nuevos.has(iso) ? nace : 1), toca: tocado, ligero };
-    globo = v;
-    if (v) pintaGlobo(tierra, { ...comun, v }); else pintaMundo(tierra, { ...comun, cam, ancho, alto });
-    const huecos = [], tapan = pintaNombres(huecos);
-    const vuelta = ANCHO_MUNDO * k, grande = tramo(k, K_NOMBRES[0] - 1, K_NOMBRES[0]), salen = tramo(k, K_PUNTOS, K_PUNTOS + 0.3);
-    const ves = [];
-    for (const p of puntos) {
-      const alfa = p.siempre && !(p.enRuta && salen) ? 1 : p.enRuta ? 0 : salen; // su sitio lo ocupa la parada del camino
-      if (!alfa) continue;
-      const [x, y, z] = enPantalla(p, vuelta);
-      if (z < 0.08) continue;
-      if (x < -10 || x > ancho + 10 || y < tope - 10 || y > alto - pie + 10) continue;
-      if (!p.nombre?._ve && tapan.some((o) => Math.abs(x - o.x) < o.w && y > o.y - 4 && y < o.y + o.h)) continue; // un punto debajo de la cifra de un país no la deja leer
-      ves.push({ iso: p.iso, x, y, alfa, r: p.parada ? (p.nombre?._ve ? 4.5 : 2.4) : 2.5 + 2.5 * grande, color: p.parada ? 'mio-tinta' : 'relleno' });
-    }
-    vistos = ves.length;
-    // Lo que se puede tocar es lo que se ve: los rótulos de país, los nombres de las paradas y los puntos.
-    tocables = { nombres: [...tapan.map((o) => ({ iso: o.iso, x: o.x - o.w, y: o.y - 4, w: 2 * o.w, h: o.h + 4 })), ...huecos], puntos: ves.filter((p) => p.alfa > 0.5) };
-    pintaCaminos(camino, { cam, ancho, alto, dpr, c: colores, rutas, fuerza: v ? 0 : 0.85 * tramo(k, K_CAMINO, K_CAMINO + 0.35), huecos, puntos: ves });
-    funde(tierra);
-    funde(camino);
-    if (nace < 1) pinta();
-    else nuevos = new Set();
-  }
-  /** El mapa se apaga por arriba, bajo las cifras, y por abajo, en vez de acabar en línea recta. */
-  function funde(ctx) {
-    const alAire = (y0, y1) => {
-      const g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, '#000');
-      g.addColorStop(1, 'transparent');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, Math.min(y0, y1), ancho, Math.abs(y1 - y0));
-    };
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = 'destination-out';
-    alAire(0, tope + 34);
-    if (!pie) alAire(alto, alto - 56);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  /** Dónde cae un punto del mundo: la copia más cercana al centro. La tercera cifra es negativa si está al otro lado del globo. */
-  function enPantalla(p, vuelta) {
-    if (globo) return proyecta(globo, p.x, p.y);
-    const x = (((p.x * cam.k + cam.x - ancho / 2 + vuelta / 2) % vuelta) + vuelta) % vuelta + ancho / 2 - vuelta / 2;
-    return [x, p.y * cam.k + cam.y, 1];
-  }
-  /** Coloca los nombres que tocan a este zoom y esconde los demás. Devuelve lo que ocupan los rótulos de país y apunta en `huecos` dónde se apaga el camino. */
-  function pintaNombres(huecos) {
-    const { k } = cam, vuelta = ANCHO_MUNDO * k, tapan = [], ahora = performance.now();
-    for (const m of marcas.children) {
-      const [x, y] = enPantalla(m._en, vuelta), rotulo = m._en.w !== undefined;
-      const cabe = !(globo?.g > 0.4) && x > -40 && x < ancho + 40 && y > tope - 4 && y < alto - pie - 12;
-      // En el globo no hay nombres: son pocos y caen sobre el país de al lado.
-      // Con el mapa acercado del todo salen todos los nombres: en una pantalla pequeña el tope queda por debajo de los últimos escalones.
-      const ve = cabe && (rotulo ? m._en.w * k >= 64 && !(k >= K_CAMINO && m._en.conCamino) : k >= K_CAMINO && k >= Math.min(m._en.k, kMax * 0.97));
-      if (ve !== !!m._ve) { m._ve = ve; m._hasta = ahora + 300; m.classList.toggle('ve', ve); }
-      if (!ve && ahora > (m._hasta ?? 0)) continue; // ya no se ve: no hace falta moverlo
-      m.style.transform = rotulo ? `translate(${x}px, ${y}px) translate(-50%, 8px)` : `translate(${x}px, ${y}px)`;
-      if (!ve) continue;
-      if (rotulo) {
-        m._mide ??= { w: m.offsetWidth / 2 + 4, h: m.offsetHeight + 4 };
-        tapan.push({ iso: m._en.iso, x, y: y + 8, ...m._mide });
-      } else {
-        m._mide ??= hueco(m.firstElementChild);
-        huecos.push({ iso: m._en.iso, x: x + m._mide.x, y: y + m._mide.y, w: m._mide.w, h: m._mide.h });
-      }
-    }
-    return tapan;
-  }
-  /** Lo que ocupa el nombre de una parada, desde su punto. Debajo, el camino se apaga. */
-  function hueco(n) {
-    const w = n.offsetWidth, h = n.offsetHeight, c = 5;
-    const [x, y] = n.classList.contains('der') ? [10, -h / 2] : n.classList.contains('izq') ? [-10 - w, -h / 2] : n.classList.contains('arr') ? [-w / 2, -8 - h] : [-w / 2, 8];
-    return { x: x - c, y: y - c, w: w + 2 * c, h: h + 2 * c };
-  }
-
-  const para = () => { cancelAnimationFrame(anim); anim = 0; };
-  /** «Ver todos» solo sale cuando el mapa ya no está donde lo dejó. */
-  const mueve = (si) => { E.movido = si; $('#mp-todo').hidden = !si; };
-  mueve(E.movido);
-
-  /** Lleva la cámara a un destino. Parte siempre de donde está, así que se puede interrumpir con el dedo. */
-  function vuela(destino, ms = 700, alLlegar) {
-    para();
-    const fin = dentro(destino);
-    const ini = { ...cam }, t0 = performance.now();
-    // Del globo a un país (o al revés) el mapa se despliega por el camino: más despacio y sin salir disparado, para que se vea.
-    const larga = (ini.k < kMin) !== (fin.k < kMin) && Math.abs(Math.log(fin.k / ini.k)) > 0.5;
-    if (larga && ms) ms = Math.max(1100, ms * 1.6);
-    // Se interpola el punto del mundo que queda en el centro y el zoom en escala logarítmica: el viaje se ve recto.
-    const { cx: cx0, cy: cy0 } = centro(ini), { cx: cxFin, cy: cy1 } = centro(fin);
-    let cx1 = cxFin;
-    cx1 += ANCHO_MUNDO * Math.round((cx0 - cx1) / ANCHO_MUNDO); // por el lado más corto del globo
-    if (quieto.matches || ms === 0) {
-      ponCentro(cx1, cy1, fin.k);
-      alLlegar?.();
-      return pinta();
-    }
-    const paso = (ahora) => {
-      const p = Math.min(1, Math.max(0, ahora - t0) / ms), e = larga ? (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2) : 1 - (1 - p) ** 4;
-      ponCentro(cx0 + (cx1 - cx0) * e, cy0 + (cy1 - cy0) * e, Math.exp(Math.log(ini.k) + (Math.log(fin.k) - Math.log(ini.k)) * e));
-      pinta();
-      anim = p < 1 ? requestAnimationFrame(paso) : 0;
-      if (!anim) alLlegar?.();
-    };
-    anim = requestAnimationFrame(paso);
-  }
-  /**
-   * Caja de un país para encuadrarlo y poner su rótulo: las partes donde tengo ciudades (SPEC 3.37: Java y Bali, no Borneo).
-   * Sin ninguna ciudad con sitio en el mapa, la parte más grande (para no encuadrar islas lejanas).
-   */
-  const caja = (iso) => {
+  // ---------- Qué se ve ----------
+  const sitio = (iso, ciudad) => { const p = ciudad && posCiudad(iso, ciudad); return p ? { x: p[1], y: p[2] } : null; };
+  /** Caja de un país: las partes donde tengo ciudades (Java y Bali, no Borneo; SPEC 3.37) o, sin ellas, la más grande. */
+  function caja(iso) {
     const p = elMundo()?.[iso];
     if (!p) return null;
     if (!partes.has(iso)) partes.set(iso, piezasDe(p[0]));
-    const suyas = (r.paises.find((x) => x.iso === iso)?.ciudades ?? []).map((c) => posCiudad(iso, c)).filter(Boolean).map((c) => [c[1], c[2]]);
+    const suyas = d.estancias.filter((e) => e.pais === iso).flatMap((e) => e.paradas.map((q) => sitio(iso, q.ciudad))).filter(Boolean).map((q) => [q.x, q.y]);
     return cajaDePuntos(partes.get(iso), suyas) ?? { x0: p[1], y0: p[2], x1: p[3], y1: p[4] };
-  };
-  const juntas = (cajas) => cajas.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
-  /** Encuadra una caja del mundo en la parte del lienzo que no tapan las cifras, la lista ni los fundidos. */
-  function encuadra(c, ms, alLlegar, lado = MARGEN.lado) {
-    const w = Math.max(c.x1 - c.x0, 8), h = Math.max(c.y1 - c.y0, 8);
-    const arriba = tope + MARGEN.arriba, libreW = ancho - 2 * lado, libreH = alto - pie - arriba - MARGEN.abajo;
-    const k = Math.min(kMax / 3, Math.max(kMin, Math.min(libreW / w, libreH / h)));
-    vuela({ k, x: lado + libreW / 2 - ((c.x0 + c.x1) / 2) * k, y: arriba + libreH / 2 - ((c.y0 + c.y1) / 2) * k }, ms, alLlegar);
   }
-  function encuadraTodo(ms) {
-    const cajas = r.paises.map((p) => caja(p.iso)).filter(Boolean);
-    E.auto = null;
-    mueve(false);
-    // Sin Trikis en el mapa, Europa y África en el centro.
-    if (!cajas.length) return vuela({ k: kMin, x: ancho / 2 - 520 * kMin, y: -MUNDO.y0 * kMin }, ms);
-    encuadra(juntas(cajas), ms, () => (E.auto = { ...cam })); // dónde ha quedado de verdad (el vuelo lo ajusta a los bordes y al lado corto del globo)
-  }
-  /** Un viaje: sus paradas, y si no tiene, sus países. */
-  function vuelaViaje(id) {
-    const suyas = misCaminos().filter((c) => c.id === id).flatMap((c) => c.paradas).concat(misSitios().filter((s) => s.id === id && s.pais).flatMap((s) => (s.ciudades ?? [s.ciudad]).filter(Boolean).map((ciudad) => ({ pais: s.pais, ciudad }))));
-    const pos = suyas.map((p) => posCiudad(p.pais, p.ciudad)).filter(Boolean).map((p) => ({ x0: p[1] - 3, y0: p[2] - 3, x1: p[1] + 3, y1: p[2] + 3 }));
-    const cajas = pos.length ? pos : misSitios().filter((s) => s.id === id && s.pais).map((s) => caja(s.pais)).filter(Boolean);
-    if (!cajas.length) return;
-    mueve(true);
-    encuadra(juntas(cajas), 900, null, pos.length ? 72 : undefined); // el nombre de cada ciudad va al lado de su punto
-  }
-  let parada = 0;
-  function zoomEn(px, py, factor, ms = 260) {
-    const k = Math.min(kMax, Math.max(kMin * GLOBO.hasta, cam.k * factor));
-    mueve(true);
-    if (k >= kMin && !enGlobo()) {
-      const mx = (px - cam.x) / cam.k, my = (py - cam.y) / cam.k;
-      return vuela({ k, x: px - mx * k, y: py - my * k }, ms);
+  const centroDe = (c) => c && { x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2 };
+  /**
+   * Los puntos, los caminos y los nombres de lo que se está viendo.
+   * Un país de un viaje: sus ciudades, cada una de un color, y el camino. Un país con varios viajes: las de todos, un color por viaje.
+   * Un viaje por varios países: un punto por país y ninguna línea entre ellos (SPEC 3.37).
+   */
+  function dibuja(v) {
+    const nodos = [], caminos = [], menudos = [];
+    if (v.tipo === 'viaje') {
+      v.partes.forEach((e, j) => {
+        const ps = e.paradas.map((p) => sitio(e.pais, p.ciudad)).filter(Boolean);
+        const c = ps.length ? { x: ps.reduce((t, p) => t + p.x, 0) / ps.length, y: ps.reduce((t, p) => t + p.y, 0) / ps.length } : centroDe(caja(e.pais));
+        if (!c) return;
+        if (ps.length > 1) menudos.push(...ps.map((p) => ({ ...p, color: j })));
+        nodos.push({ ...c, nombre: nombrePais(e.pais), cifra: cifra(e, e.id, true), color: j, va: { id: v.id, pais: e.pais } });
+      });
+    } else {
+      const varios = v.tipo === 'pais', puesto = new Map();
+      v.partes.forEach((e, j) => {
+        const orden = [];
+        e.paradas.forEach((p, i) => {
+          const s = sitio(e.pais, p.ciudad);
+          if (!s) return;
+          const ya = puesto.get(p.ciudad); // la misma ciudad en dos viajes: un punto, con lo de los dos
+          if (ya === undefined) { puesto.set(p.ciudad, nodos.length); nodos.push({ ...s, nombre: p.ciudad, mio: p.mio, cifra: cifra(p, e.id, true), color: varios ? j : i, parada: i, va: varios ? { id: e.id, pais: e.pais } : null }); }
+          else if (p.mio) { nodos[ya].mio += p.mio; nodos[ya].cifra = formatoCorto(nodos[ya].mio, miMoneda()); }
+          orden.push(puesto.get(p.ciudad));
+        });
+        if (orden.length > 1) caminos.push({ orden, curvas: null });
+      });
+      if (!nodos.length) { const c = centroDe(caja(v.pais)); if (c) nodos.push({ ...c, nombre: nombrePais(v.pais), cifra: cifra(v.partes[0], v.partes[0].id, true), color: 0, parada: -1, va: null }); }
+      for (const c of caminos) c.curvas = curvas(nodos, c.orden);
     }
-    const w = desproyecta(vista(), px, py);
-    if (ms) { // doble toque en el globo: se acerca a ese sitio
-      const a = w ? { cx: w.x, cy: w.y } : centro();
-      return vuela({ k, x: mx0 - a.cx * k, y: my0 - a.cy * k }, 520);
-    }
-    // Con la rueda, el mapa se enrolla y se despliega al ritmo de la rueda, y al parar acaba de hacerlo.
-    para();
-    agarra(k, w, px, py);
-    pinta();
-    clearTimeout(parada);
-    parada = setTimeout(() => {
-      const t = enrollado(cam.k);
-      if (!vivo() || dedos.size || anim || t <= 0 || t >= 1) return;
-      const { cx, cy } = centro(), a = kMin * ((factor < 1 ? t > 0.2 : t > 0.8) ? GLOBO.desde : 1); // hacia donde iba la rueda
-      vuela({ k: a, x: mx0 - cx * a, y: my0 - cy * a }, 380);
-    }, 170);
+    return { nodos, caminos, menudos, isos: v.pais ? [v.pais] : v.partes.map((e) => e.pais) };
+  }
+  const camaraDe = (v, dib) => encuadre(v.tipo === 'viaje' ? v.partes.flatMap((e) => { const ps = e.paradas.map((p) => sitio(e.pais, p.ciudad)).filter(Boolean); return ps.length ? ps : [centroDe(caja(e.pais))].filter(Boolean); }) : dib.nodos, v.pais ? caja(v.pais) : null, m);
+  /** El mundo entero, con el último sitio visto de frente. */
+  function camaraMundo() {
+    const u = puntos.find((p) => p.iso === E.ultimo) ?? puntos[0] ?? { x: 520, y: 400 };
+    return E.globo ? { x: u.x - 18, y: lim(u.y + 15, 280, 720), k: m.kGlobo, g: 1, foco: 0 } : { x: cam?.x ?? u.x, y: 430, k: m.kPlano, g: 0, foco: 0 };
+  }
+  const destino = () => (vista ? camaraDe(vista, dibujo) : camaraMundo());
+
+  /**
+   * Cambia lo que se ve.
+   * @param {{ id?: string|null, pais?: string|null }|null} que null: el mundo
+   * @param {{ vuela?: boolean, padre?: object|null, elegida?: number }} [o] sin `vuela`, la cámara se queda donde la tienen los dedos
+   */
+  function ponVista(que, { vuela = true, padre = null, elegida = -1 } = {}) {
+    const v = que && vistaDe(d, que);
+    if (!m || !mundo || (que && !v)) return;
+    mide(); // el iPhone dice cuánto ocupa la cámara un poco después de arrancar
+    if (vista && cam.foco > 0.5 && !quieto.matches) saliendo = { dibujo, t: performance.now() };
+    vista = v;
+    dibujo = v && dibuja(v);
+    E.v = v && { id: v.id, pais: v.pais };
+    E.padre = v ? padre : null;
+    E.elegida = elegida;
+    if (v) { E.ultimo = v.pais ?? v.partes[0].pais; E.globo = false; }
+    if (vuela) {
+      if (!v) E.globo = E.casa;
+      ponManual(false);
+      if (v) cam.foco = 0; // el camino se vuelve a trazar
+      vuelaA(destino(), v ? (cam.g ? 1740 : 1350) : 1440);
+    } else cambio = { g: cam.g, foco: v ? 0 : cam.foco, t: performance.now() };
+    pintaPanel();
+    pide();
+  }
+  function va(que) {
+    const v = vistaDe(d, que);
+    if (!v) return;
+    if (vista && v.tipo === vista.tipo && v.id === vista.id && v.pais === vista.pais) { elige(-1); if (E.manual) { ponManual(false); vuelaA(destino(), 800); } return; }
+    // De dónde se viene, para el botón de volver: el viaje de varios países o el país de varios viajes desde el que se ha entrado.
+    const dentro = vista && vista.tipo !== 'estancia' && v.tipo === 'estancia' && (vista.id === v.id || vista.pais === v.pais);
+    const hermano = vista?.tipo === 'estancia' && v.tipo === 'estancia' && E.padre && (E.padre.id ? E.padre.id === v.id : E.padre.pais === v.pais);
+    ponVista({ id: v.id, pais: v.pais }, { padre: dentro ? { ...E.v } : hermano ? E.padre : null });
+  }
+  function atras() {
+    if (E.elegida >= 0) { elige(-1); return true; }
+    if (vista) { if (E.padre) ponVista(E.padre); else ponVista(null); return true; }
+    if (estado.ejemplo) { cambia(false); return true; }
+    return false;
   }
 
-  // ---------- Gestos ----------
-  const dedos = new Map();
-  let gesto = null, rastro = [], ultimoToque = 0;
-  let ancla = null; // el punto de la pantalla que hay bajo los dedos: al soltar con el zoom pasado, el mapa vuelve sin moverlo
-  let marco = null; // dónde está el lienzo: se mira al empezar el gesto, no en cada movimiento
-  const punto = (ev) => { marco ??= lienzo.getBoundingClientRect(); return { x: ev.clientX - marco.left, y: ev.clientY - marco.top }; };
-  function empiezaGesto() {
-    const ps = [...dedos.values()];
-    // Al levantar uno de los dos dedos el ancla sigue en el centro del pellizco, salvo que el que queda arrastre.
-    if (ps.length >= 2) ancla = { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 };
-    else if (ps.length && !gesto) ancla = { ...ps[0] };
-    if (ps.length === 1) gesto = { tipo: 'mueve', px: ps[0].x, py: ps[0].y, x: cam.x, y: cam.y, desde: centro(), movido: gesto ? 99 : 0, t0: performance.now() };
-    else if (ps.length >= 2) {
-      const mx = (ps[0].x + ps[1].x) / 2, my = (ps[0].y + ps[1].y) / 2;
-      gesto = { tipo: 'pellizco', d0: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, k0: cam.k, w: enGlobo() ? desproyecta(vista(), mx, my) : null, plano: !enGlobo(), wx: (mx - cam.x) / cam.k, wy: (my - cam.y) / cam.k, movido: 99 };
+  // ---------- El panel ----------
+  const ponManual = (si) => { E.manual = si; const b = $('#mp-todo'); b.classList.toggle('ve', si); b.inert = !si; };
+  function pintaForma() {
+    seccion.classList.toggle('es-globo', E.globo);
+    $('#mn-es-globo').setAttribute('aria-pressed', String(E.globo));
+    $('#mn-es-plano').setAttribute('aria-pressed', String(!E.globo));
+  }
+  const piezas = () => {
+    if (vista.tipo === 'viaje') {
+      const v = d.viajes.get(vista.id);
+      return [...vista.partes.map((e, j) => ({ dentro: `<em>${bandera(e.pais)}</em>`, texto: nombrePais(e.pais), cifra: cifra(e, e.id, true), color: j, ir: `${e.id}~${e.pais}` })),
+        ...(v.sinPaisSuyo ? [{ dentro: `<em>${icono('M3 16l7-5V4a2 2 0 0 1 4 0v7l7 5v2l-7-2v4l2 2h-8l2-2v-4l-7 2z')}</em>`, texto: txt('Todo el viaje'), cifra: cifra({ mio: v.sinPais, suyo: v.sinPaisSuyo }, v.id, true), hoja: `resto~${v.id}` }] : [])];
+    }
+    if (vista.tipo === 'pais') return vista.partes.map((e, j) => ({ dentro: letraGrupo(elViaje(e.id), puestoDe(e.id)), texto: elViaje(e.id)?.nombre ?? '', cifra: cifra(e, e.id, true), color: j, ir: `${e.id}~${e.pais}` }));
+    const e = vista.partes[0], ps = e.paradas.map((p, i) => ({ parada: i, texto: p.ciudad, color: i, hueca: !sitio(e.pais, p.ciudad), aria: `${i + 1}. ${p.ciudad}${p.suyo ? `, ${cifra(p, e.id)}` : ''}` }));
+    if (e.sueltoSuyo && ps.length) ps.push({ texto: txt('Sin ciudad'), suelta: true, hoja: `ciudad~${e.id}~${e.pais}~-1` });
+    // El viaje sigue en otro país: a un toque, sin salir al mundo.
+    const suyos = d.viajes.get(e.id).paises, n = suyos.indexOf(e.pais), vecino = (iso) => iso && { dentro: `<em>${bandera(iso)}</em>`, texto: nombrePais(iso), ir: `${e.id}~${iso}`, vecino: true };
+    return [vecino(suyos[n - 1]), ...ps, vecino(suyos[n + 1])].filter(Boolean);
+  };
+  function pintaPanel() {
+    const panel = $('#mn-panel'), resumen = $('#mn-resumen');
+    seccion.classList.toggle('dentro', !!vista);
+    if (panel) panel.inert = !vista;
+    if (resumen) resumen.inert = !!vista;
+    const volver = $('#mn-volver');
+    volver.inert = !vista;
+    pintaForma();
+    if (!vista) return;
+    const padre = E.padre;
+    const aDonde = !padre ? txt('Mundo') : padre.id ? elViaje(padre.id)?.nombre ?? '' : nombrePais(padre.pais);
+    volver.querySelector('span').textContent = aDonde;
+    volver.querySelector('em').textContent = !padre ? '' : padre.id ? elViaje(padre.id)?.icono ?? '' : bandera(padre.pais);
+    volver.setAttribute('aria-label', aDonde);
+    const esViaje = vista.tipo === 'viaje', nombre = esViaje ? elViaje(vista.id)?.nombre ?? '' : nombrePais(vista.pais);
+    const sub = esViaje ? cuantos(vista.partes.length, 'país', 'países') : vista.tipo === 'pais' ? cuantos(vista.partes.length, 'viaje', 'viajes') : elViaje(vista.id)?.nombre ?? '';
+    $('#mn-que').innerHTML = `${esViaje ? letraGrupo(elViaje(vista.id), puestoDe(vista.id)) : `<span class="mn-bandera" aria-hidden="true">${bandera(vista.pais)}</span>`}<span class="g"><strong>${esc(nombre)}</strong><small>${esc(sub)}</small></span>`;
+    const tira = $('#mn-tira'), lista = piezas(), color = (p) => `var(--parada-${((p?.color ?? 0) % COLORES) + 1})`;
+    tira.className = `mn-tira ${vista.tipo}`;
+    tira.innerHTML = lista.length ? lista.map((p, i) => {
+      const une = (q) => q?.parada !== undefined && p.parada !== undefined;
+      return `<button class="${[p.vecino && 'vecino', p.suelta && 'suelta', p.hueca && 'hueca', une(lista[i - 1]) && 'une-antes', une(lista[i + 1]) && 'une-luego'].filter(Boolean).join(' ')}" style="--c:${color(p)};--antes:${color(lista[i - 1])};--luego:${color(lista[i + 1])}"${p.parada !== undefined ? ` data-parada="${p.parada}"` : p.hoja ? ` data-a="mapa-abre" data-v="${esc(p.hoja)}"` : ` data-ir="${esc(p.ir)}"`}${p.aria ? ` aria-label="${esc(p.aria)}"` : ''}>${p.dentro ?? '<i></i>'}<span>${esc(p.texto)}</span>${p.cifra ? `<small>${p.cifra}</small>` : ''}</button>`;
+    }).join('') : `<p>${txt('Sin ciudades todavía. Ponlas en los gastos y saldrá el camino.')}</p>`;
+    tira.scrollLeft = 0;
+    pintaElegida();
+  }
+  function pintaElegida() {
+    if (!vista) return;
+    const e = vista.partes[0], p = vista.tipo === 'estancia' ? e.paradas[E.elegida] : null, viaje = vista.tipo === 'viaje' && d.viajes.get(vista.id);
+    const de = p ? txt('Ver detalle') : vista.tipo === 'estancia' && d.estancias.some((x) => x.pais === e.pais && x.id !== e.id) ? txt('En este viaje') : viaje ? txt('En total') : txt('En el país');
+    const cuanto = $('#mn-cuanto');
+    cuanto.classList.toggle('elegida', !!p);
+    cuanto.innerHTML = `<small>${de}</small><b>${p ? cifra(p, e.id, true) || '—' : viaje ? cifra({ mio: viaje.total, suyo: viaje.suyo }, viaje.id, true) : vista.tipo === 'pais' ? cifraDePais(vista, true) : cifra(e, e.id, true)}</b>`;
+    for (const b of raiz.querySelectorAll('#mn-tira [data-parada]')) {
+      const si = Number(b.dataset.parada) === E.elegida;
+      b.setAttribute('aria-pressed', String(si));
+      if (si) { const t = b.parentElement; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: quieto.matches ? 'auto' : 'smooth' }); }
     }
   }
+  const claveDe = () => (vista.tipo === 'estancia' ? `estancia~${vista.id}~${vista.pais}` : vista.tipo === 'pais' ? `pais~${vista.pais}` : `viaje~${vista.id}`);
+  const abre = (clave) => { const h = hojaMapa(clave); if (h) al.abre(h); };
+  const nodoDe = (i) => (dibujo && vista.tipo === 'estancia' && i >= 0 ? dibujo.nodos.findIndex((n) => n.parada === i || (n.nombre === vista.partes[0].paradas[i]?.ciudad && n.parada >= 0)) : -1);
+  /** Elige una ciudad del camino. Tocarla otra vez abre en qué se fue el dinero. */
+  function elige(i) {
+    if (i >= 0 && E.elegida === i) { const e = vista.partes[0]; return e.paradas[i].suyo ? abre(`ciudad~${e.id}~${e.pais}~${i}`) : undefined; }
+    if (i === E.elegida) return;
+    E.elegida = i;
+    pulso = quieto.matches ? 0 : performance.now();
+    pintaElegida();
+    const n = dibujo?.nodos[nodoDe(i)];
+    if (n && !vuelo) { // si ha quedado fuera de la pantalla, el mapa va a buscarla
+      const [x, y] = proyecta(mira1, n.x, n.y);
+      if (x < 24 || x > m.ancho - 24 || y < m.arriba + 10 || y > m.abajo - 10) { ponManual(true); vuelaA({ ...cam, x: n.x, y: n.y }, 620); }
+    }
+    pide();
+  }
+
+  // ---------- Cámara ----------
+  function mide() {
+    const w = lienzo.clientWidth, h = lienzo.clientHeight;
+    if (!w || !h) return false;
+    const suelo = parseFloat(getComputedStyle($('#mn-panel') ?? $('.mn-vacio')).bottom) || 0, techo = Math.max(...(estado.ejemplo ? [$('.mn-alto')] : [...raiz.querySelectorAll('.inicio > .fila')]).map((e) => e.offsetTop + e.offsetHeight).filter((y) => y < h / 2));
+    m = medidas(w, h, techo + 6, h - suelo - ALTO_PANEL);
+    dpr = Math.min(devicePixelRatio || 1, 2); dprMarcas = Math.min(devicePixelRatio || 1, 3); // las letras, al detalle de la pantalla; la tierra, con menos basta
+    for (const [n, c] of Object.entries(capas)) { const r = n === 'marcas' ? dprMarcas : dpr, cw = Math.round(w * r), ch = Math.round(h * r); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } }
+    pintado = '';
+    return true;
+  }
+  /** Lleva la cámara a un sitio. Sale siempre de donde está, así que se puede cambiar de idea a mitad de camino. */
+  function vuelaA(fin, ms) {
+    inercia = cambio = null;
+    if (!fin) return;
+    if (quieto.matches || !ms) { Object.assign(cam, fin, { x: cerca(fin.x, cam.x) }); vuelo = null; } else vuelo = { ...vueloEntre(cam, fin, marcha.nivel === 2 && ms > 800 ? ms * 0.6 : ms, m), t: performance.now() };
+    pide();
+  }
+  /** Un dedo coge el mapa: el vuelo se para ahí mismo y lo que faltaba por enrollar o encender se acaba solo. */
+  function coge() {
+    if (vuelo) {
+      if (cam.foco !== (vista ? 1 : 0) || cam.g !== enrollado(cam.k, m, E.globo)) cambio = { g: cam.g, foco: cam.foco, t: performance.now() };
+      vuelo = null;
+    }
+    inercia = null;
+    ponManual(true);
+  }
+  const laVista = () => mira({ cx: cam.x, cy: cam.y, k: cam.k, g: cam.g, r: cam.k * RAD, x: m.cx, y: m.cy + Math.min(32, m.alto * 0.045) * (1 - cam.foco) });
+  function desliza(dx, dy) {
+    const k = cam.k * mezcla(1, Math.max(0.4, mira1.cf), cam.g);
+    cam.x -= dx / k;
+    cam.y = lim(cam.y - dy / k, NORTE, SUR);
+  }
+  /** Cambia el zoom sin que se mueva lo que hay bajo los dedos. */
+  function acerca(k, w, px, py) {
+    cam.k = k;
+    if (!cambio) cam.g = enrollado(k, m, E.globo);
+    mira1 = laVista();
+    if (!w) return;
+    for (let i = 0; i < (cam.g ? 6 : 1); i++) {
+      const [x, y, z] = proyecta(mira1, w.x, w.y);
+      if (cam.g > 0.5 && z < 0.35) break; // junto al borde del globo no se puede: gira alrededor del centro
+      const e = escala(mira1);
+      cam.x -= (px - x) / e;
+      cam.y = lim(cam.y - (py - y) / e, NORTE, SUR);
+      mira1 = laVista();
+    }
+  }
+  const topes = (k) => { const lejos = m.kGlobo * 0.72; return k < lejos ? lejos * (k / lejos) ** 0.35 : k > ZOOM_MAX ? ZOOM_MAX * (k / ZOOM_MAX) ** 0.35 : k; };
+  /** Al soltar: el mapa no se queda a medio enrollar ni pasado de zoom. */
+  function asienta(px, py) {
+    if (cam.g > 0 && cam.g < 1) {
+      const aGlobo = cam.g > (E.globo ? 0.58 : 0.42);
+      E.globo = aGlobo;
+      vuelaA({ ...cam, k: aGlobo ? Math.min(cam.k, m.kGlobo * 1.6) : Math.max(cam.k, m.kPlano), g: aGlobo ? 1 : 0, foco: vista ? 1 : 0 }, 420);
+    } else {
+      E.globo = cam.g === 1;
+      const corto = cam.g === 1 && cam.k < m.kGlobo * 0.9;
+      if (corto) vuelaA({ ...cam, k: m.kGlobo, foco: vista ? 1 : 0 }, 420);
+      else if (cam.k > ZOOM_MAX) { const w = desproyecta(mira1, px, py), f = 1 / cam.k - 1 / ZOOM_MAX; vuelaA({ ...cam, k: ZOOM_MAX, x: cam.x + (px - m.cx) * f, y: cam.y + (py - mira1.y) * f, foco: vista ? 1 : 0 }, w ? 320 : 0); }
+    }
+    if (!vista) E.casa = E.globo;
+    pintaForma();
+  }
+  /** Al acercarse a un país mío se entra en él, y al alejarse se sale, sin tocar nada: la información llega con el zoom. */
+  function segunZoom() {
+    if (!mundo) return;
+    if (vista) { const c = camaraDe(vista, dibujo); if (c && (cam.k < c.k * SALE || cam.g > 0.2)) { E.casa = E.globo; ponVista(null, { vuela: false }); al.vibra(); } return; }
+    if (cam.g || cam.k < m.kPlano * 1.6) return;
+    const iso = paisEnMundo(mundo, ((cam.x % 1000) + 1000) % 1000, cam.y), cerquita = puntos.filter((p) => Math.hypot((cerca(p.x, cam.x) - cam.x) * cam.k, (p.y - cam.y) * cam.k) < m.ancho * 0.36).sort((a, b) => Math.hypot(a.x - cam.x, a.y - cam.y) - Math.hypot(b.x - cam.x, b.y - cam.y))[0];
+    const suyo = esMio.has(iso) ? iso : cerquita?.iso, v = suyo && vistaDe(d, { pais: suyo }), c = v && camaraDe(v, dibuja(v));
+    if (c && cam.k >= c.k * ENTRA) { ponVista({ pais: suyo }, { vuela: false }); al.vibra(); }
+  }
+
+  // ---------- Pintar ----------
+  function leeColores() {
+    colores = coloresMapa(seccion);
+    const s = getComputedStyle(seccion), v = (n) => s.getPropertyValue(`--mapa-${n}`).trim();
+    tintas = { paradas: Array.from({ length: COLORES }, (_, i) => s.getPropertyValue(`--parada-${i + 1}`).trim()), tinta: v('tx'), tinta2: v('tx2'), borde: v('borde'), halo: v('halo'), funda: v('funda'), guia: v('guia'), punto: v('punto'), puntoBorde: v('punto-borde'), latido: v('latido'), sombra: v('caida') };
+  }
+  function pintaTierra(ligero) {
+    const fino = ligero && marcha.nivel === 2 ? 1 : dpr;
+    const sale = saliendo ? 1 - suave(performance.now() - saliendo.t, 0, 350) : 0, isos = dibujo?.isos ?? [], antes = saliendo?.dibujo.isos ?? [];
+    const clave = [m.ancho, m.alto, cam.x, cam.y, cam.k, cam.g, cam.foco, isos.join(), fino, ligero].join('/');
+    if (clave === pintado && !saliendo) return;
+    pintado = clave;
+    for (const c of [capas.globo, capas.plano]) { const cw = Math.round(m.ancho * fino); if (c.width !== cw) { c.width = cw; c.height = Math.round(m.alto * fino); } }
+    const suyo = new Set(isos), previo = new Set(antes);
+    const comun = { m: mundo, dpr: fino, c: colores, ligero, mios: cam.foco === 1 && !saliendo ? isos : miosTodos,
+      alfa: (iso) => (saliendo && vista ? Math.max(previo.has(iso) ? sale : 0, suyo.has(iso) ? 1 - sale : 0, 1 - cam.foco - sale) : suyo.has(iso) ? 1 : previo.has(iso) ? Math.max(sale, 1 - cam.foco) : 1 - cam.foco) };
+    // El globo y el plano son dos dibujos que se cambian cuando aún son casi iguales. Primero aparece el globo debajo y después
+    // se va el plano: a medias los dos a la vez, la tierra se apagaba un instante.
+    const deGlobo = suave(cam.g, 0, 0.06), dePlano = 1 - suave(cam.g, 0.055, 0.115);
+    capas.globo.style.opacity = deGlobo;
+    capas.plano.style.opacity = dePlano;
+    if (deGlobo > 0) pintaGlobo(pGlobo, { ...comun, v: mira1 });
+    if (dePlano > 0) pintaMundo(pPlano, { ...comun, cam: { k: cam.k, x: m.cx - cam.x * cam.k, y: mira1.y - cam.y * cam.k }, ancho: m.ancho, alto: m.alto });
+  }
+  function pinta(ahora, dt) {
+    if (!colores) leeColores();
+    mira1 = laVista();
+    pintaTierra(marcha.nivel > 0 && !!(vuelo || inercia || dedos.size));
+    pincel.prepara(m, dprMarcas, tintas, familia);
+    const anima = { dt: quieto.matches ? 0 : dt, pulso: pulso ? 1 - suave(ahora - pulso, 0, 280) : 0 };
+    let mueve = false;
+    if (saliendo) pincel.ruta(mira1, saliendo.dibujo, { ...anima, alfa: 1 - suave(ahora - saliendo.t, 0, 350), trazo: 1, foco: 1, elegida: -1, destino: null, saliendo: true });
+    if (cam.foco < 0.72 && !(saliendo && vista)) {
+      const u = puntos.find((p) => p.iso === E.ultimo) ?? puntos[0];
+      pincel.mundo(mira1, puntos, u && { ...u, nombre: nombrePais(u.iso) }, 1 - suave(cam.foco, 0.04, 0.72));
+    }
+    if (dibujo && cam.foco > 0.22) mueve = pincel.ruta(mira1, dibujo, { ...anima, alfa: suave(cam.foco, 0.22, 0.85), trazo: suave(cam.foco, 0.42, 1), foco: cam.foco, elegida: nodoDe(E.elegida), destino: vuelo?.fin.foco === 1 ? vuelo.fin : null });
+    return mueve;
+  }
+  const pide = () => { if (!marco) marco = requestAnimationFrame(cuadro); };
+  function cuadro(ahora) {
+    marco = 0;
+    if (!vivo() || !m || !mundo || !cam) return;
+    const dt = ultimo ? Math.min(64, ahora - ultimo) : 16;
+    ultimo = ahora;
+    if (vuelo || inercia || dedos.size) anotaMarcha(marcha, dt);
+    if (cambio) {
+      const t = suave(ahora - cambio.t, 0, 430);
+      cam.g = mezcla(cambio.g, enrollado(cam.k, m, E.globo), t);
+      cam.foco = mezcla(cambio.foco, vista ? 1 : 0, t);
+      if (t === 1) cambio = null;
+    }
+    if (vuelo) {
+      const t = lim((ahora - vuelo.t) / vuelo.ms, 0, 1);
+      Object.assign(cam, t === 1 ? vuelo.fin : enVuelo(vuelo, t));
+      if (t === 1) vuelo = null;
+    }
+    if (inercia) {
+      const paso = Math.min(40, Math.max(0, ahora - inercia.t)), s = Math.exp(-paso / 185);
+      inercia.t = ahora;
+      desliza(inercia.x * 185 * (1 - s), inercia.y * 185 * (1 - s));
+      inercia.x *= s; inercia.y *= s;
+      if (Math.hypot(inercia.x, inercia.y) < 0.012) inercia = null;
+    }
+    if (saliendo && ahora - saliendo.t > 350) saliendo = null;
+    if (pulso && ahora - pulso > 280) pulso = 0;
+    const mueve = pinta(ahora, dt);
+    if (vuelo || cambio || inercia || saliendo || pulso || mueve) pide();
+    else { ultimo = 0; paraMarcha(marcha); if (marcha.nivel && !dedos.size && pintado.endsWith('true')) { pintado = ''; pide(); } }
+  }
+
+  // ---------- Dedos ----------
+  const dedos = new Map();
+  let gesto = null, hueco = null, nada = 0, rueda = 0;
+  const punto = (ev) => ({ x: ev.clientX - hueco.left, y: ev.clientY - hueco.top });
+  const junta = () => { const [a, b] = dedos.values(); return b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) } : { ...a, d: 0 }; };
+  function empieza(varios) {
+    const p = junta();
+    gesto = { ...p, x0: p.x, y0: p.y, t: performance.now(), t0: performance.now(), arrastra: varios, varios, vx: 0, vy: 0, zoom: gesto?.zoom ?? false };
+    if (p.d) { coge(); gesto.d0 = p.d; gesto.k0 = cam.k; gesto.w = desproyecta(mira1, p.x, p.y); gesto.zoom = true; }
+  }
   lienzo.addEventListener('pointerdown', (ev) => {
-    para(); // coger el mapa en pleno vuelo lo detiene donde está
-    if (!dedos.size) marco = null;
+    if (ev.button || !m || !mira1 || dedos.size > 1) return;
+    inercia = null;
+    if (!dedos.size) hueco = lienzo.getBoundingClientRect();
     lienzo.setPointerCapture(ev.pointerId);
     dedos.set(ev.pointerId, punto(ev));
-    rastro = [];
-    empiezaGesto();
-    lienzo.classList.add('arrastra');
+    if (dedos.size === 1) gesto = null;
+    empieza(dedos.size > 1);
   });
   lienzo.addEventListener('pointermove', (ev) => {
     if (!dedos.has(ev.pointerId) || !gesto) return;
-    const p = punto(ev);
-    dedos.set(ev.pointerId, p);
-    const ps = [...dedos.values()];
-    if (gesto.tipo === 'mueve') {
-      const dx = p.x - gesto.px, dy = p.y - gesto.py;
-      gesto.movido = Math.max(gesto.movido, Math.hypot(dx, dy));
-      if (enGlobo()) gira(gesto.desde, dx, dy);
-      else Object.assign(cam, conGoma(gesto.x + dx, gesto.y + dy, cam.k));
-      ancla = p;
-      rastro.push({ x: p.x, y: p.y, t: performance.now() });
-      if (rastro.length > 6) rastro.shift();
-    } else if (ps.length >= 2) {
-      const mx = (ps[0].x + ps[1].x) / 2, my = (ps[0].y + ps[1].y) / 2;
-      const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1;
-      let k = (gesto.k0 * d) / gesto.d0;
-      // Fuera de los límites el zoom cede en vez de pararse en seco.
-      const lejos = kMin * GLOBO.hasta;
-      if (k < lejos) k = lejos * (k / lejos) ** 0.35;
-      else if (k > kMax) k = kMax * (k / kMax) ** 0.35;
-      if (k < kMin || enGlobo()) agarra(k, gesto.plano ? { x: gesto.wx, y: gesto.wy } : gesto.w, mx, my); // más allá del plano se enrolla
-      else { cam.k = k; cam.x = mx - gesto.wx * k; cam.y = my - gesto.wy * k; }
-      ancla = { x: mx, y: my };
-    }
-    if (gesto.movido > 7 && !E.movido) mueve(true);
-    pinta();
+    dedos.set(ev.pointerId, punto(ev));
+    const p = junta(), ahora = performance.now(), dx = p.x - gesto.x, dy = p.y - gesto.y, dt = Math.max(6, ahora - gesto.t);
+    if (!gesto.arrastra) { if (Math.hypot(p.x - gesto.x0, p.y - gesto.y0) < 7) return; coge(); gesto.arrastra = true; }
+    if (p.d) { acerca(topes((gesto.k0 * p.d) / gesto.d0), gesto.w, p.x, p.y); if (!gesto.w) desliza(dx, dy); segunZoom(); } else desliza(dx, dy);
+    Object.assign(gesto, { x: p.x, y: p.y, t: ahora, vx: mezcla(gesto.vx, dx / dt, 0.52), vy: mezcla(gesto.vy, dy / dt, 0.52) });
+    pide();
   });
   function suelta(ev) {
-    if (!dedos.has(ev.pointerId)) return;
-    dedos.delete(ev.pointerId);
-    if (dedos.size) return empiezaGesto(); // de dos dedos a uno: sigue arrastrando sin salto
-    lienzo.classList.remove('arrastra');
+    if (!dedos.delete(ev.pointerId)) return;
     const g = gesto;
+    if (dedos.size) return empieza(true); // de dos dedos a uno: sigue arrastrando sin salto
     gesto = null;
-    if (!g) return;
-    if (ev.type === 'pointerup' && g.tipo === 'mueve' && g.movido < 7 && performance.now() - g.t0 < 400) return toque(ev);
-    // Velocidad del dedo al soltar, de los últimos movimientos.
-    let vx = 0, vy = 0;
-    const ahora = performance.now(), a = rastro.find((x) => ahora - x.t < 90), b = rastro.at(-1);
-    if (g.tipo === 'mueve' && a && b && b.t > a.t) { vx = (b.x - a.x) / (b.t - a.t); vy = (b.y - a.y) / (b.t - a.t); }
-    const d0 = dentro(cam);
-    if (enGlobo()) {
-      if (d0.k !== cam.k || Math.abs(d0.y - cam.y) > 0.5) return vuela(d0, 380);
-      if (quieto.matches || Math.hypot(vx, vy) < 0.05) return;
-      // Impulso: el globo sigue girando y frena solo, más despacio que el mapa plano.
-      const freno = Math.min(1, 1.6 / Math.hypot(vx, vy)); // un tirón fuerte da media vuelta, no cinco
-      vx *= freno; vy *= freno;
-      let t = ahora;
-      const paso = (n) => {
-        const dt = Math.max(0, Math.min(32, n - t));
-        t = n;
-        vx *= 0.9975 ** dt; vy *= 0.995 ** dt;
-        gira(centro(), vx * dt, vy * dt);
-        if (Math.abs(aLat(centro().cy)) > GLOBO.polo) { vy = 0; gira({ cx: centro().cx, cy: aY(Math.sign(aLat(centro().cy)) * GLOBO.polo) }, 0, 0); }
-        pinta();
-        anim = Math.hypot(vx, vy) > 0.015 ? requestAnimationFrame(paso) : 0;
-      };
-      anim = requestAnimationFrame(paso);
-      return;
-    }
-    if (d0.k !== cam.k || Math.abs(d0.y - cam.y) > 0.5) {
-      // Vuelve a sus límites sin mover lo que hay bajo los dedos. Con el zoom pasado del tope, conservar x e y
-      // y cambiar solo el zoom lo mandaba a otro punto del mundo: acercando la India al máximo acababa en el mar.
-      const c = ancla ?? { x: ancho / 2, y: alto / 2 }, wx = (c.x - cam.x) / cam.k, wy = (c.y - cam.y) / cam.k;
-      return vuela({ k: d0.k, x: c.x - wx * d0.k, y: c.y - wy * d0.k }, 380);
-    }
-    if (quieto.matches || Math.hypot(vx, vy) < 0.05) return;
-    // Inercia: el mapa sigue a la velocidad del dedo y frena solo.
-    let t = ahora;
-    const paso = (n) => {
-      const dt = Math.max(0, Math.min(32, n - t));
-      t = n;
-      const freno = 0.996 ** dt;
-      vx *= freno; vy *= freno;
-      const ny = cam.y + vy * dt, d = dentro({ k: cam.k, x: cam.x + vx * dt, y: ny });
-      if (d.y !== ny) vy = 0;
-      cam.x = d.x; cam.y = d.y;
-      pinta();
-      anim = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(paso) : 0;
-    };
-    anim = requestAnimationFrame(paso);
+    if (ev.type === 'pointerup' && !g.arrastra) return toque(g.x0, g.y0);
+    if (g.zoom) asienta(g.x, g.y);
+    if (!vuelo && ev.type === 'pointerup' && !g.zoom && !quieto.matches && performance.now() - g.t < 70) inercia = { x: lim(g.vx, -2, 2), y: lim(g.vy, -2, 2), t: performance.now() };
+    pide();
   }
   lienzo.addEventListener('pointerup', suelta);
   lienzo.addEventListener('pointercancel', suelta);
+  function zoomPaso(f, x, y, ms) {
+    coge();
+    const k = topes(lim(cam.k * f, m.kGlobo * 0.72, ZOOM_MAX));
+    if (ms && !cam.g && enrollado(k, m, false) === 0) { const q = 1 / cam.k - 1 / k; vuelaA({ ...cam, k, x: cam.x + (x - m.cx) * q, y: lim(cam.y + (y - mira1.y) * q, NORTE, SUR), foco: vista ? 1 : 0 }, ms); return void setTimeout(() => vivo() && segunZoom(), ms + 20); }
+    acerca(k, desproyecta(mira1, x, y), x, y);
+    segunZoom();
+    clearTimeout(rueda);
+    rueda = setTimeout(() => { if (vivo() && !dedos.size && !vuelo) { asienta(x, y); pide(); } }, 170);
+    pide();
+  }
   lienzo.addEventListener('wheel', (ev) => {
     ev.preventDefault();
-    marco = null;
+    if (!m || !mira1) return;
+    hueco = lienzo.getBoundingClientRect();
     const p = punto(ev);
-    zoomEn(p.x, p.y, Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.012 : 0.0022)), 0);
+    zoomPaso(Math.exp(lim(-ev.deltaY * (ev.ctrlKey ? 0.012 : 0.0022), -0.45, 0.45)), p.x, p.y);
   }, { passive: false });
-
-  /** País bajo un punto de la pantalla. Se busca en coordenadas del mundo para que valga en cualquier vuelta. */
-  const paisEn = (px, py) => {
-    const w = !mundo ? null : enGlobo() ? desproyecta(vista(), px, py) : { x: (px - cam.x) / cam.k, y: (py - cam.y) / cam.k };
-    return w ? paisEnMundo(mundo, ((w.x % ANCHO_MUNDO) + ANCHO_MUNDO) % ANCHO_MUNDO, w.y) : undefined;
-  };
-  function toque(ev) {
-    const p = punto(ev), ahora = performance.now();
-    if (enEntero() && lista.classList.contains('abierto')) return despliega(false); // tocar el mapa recoge la lista
-    if (ahora - ultimoToque < 300) { ultimoToque = 0; return zoomEn(p.x, p.y, 2.2); } // doble toque: acerca
-    ultimoToque = ahora;
-    const iso = paisTocado(p.x, p.y, { ...tocables, debajo: paisEn(p.x, p.y) });
-    if (!iso) return;
-    if (gastado.has(iso)) al.abrePais(iso);
-    else al.avisa(E.ejemplo ? txt('En el ejemplo no hay viajes a {iso}', { iso: nombrePais(iso) }) : txt('Aún no tienes Trikis en {iso}', { iso: nombrePais(iso) }));
-  }
-  $('#mp-todo').addEventListener('click', () => encuadraTodo(700));
-
-  // ---------- Pantalla completa y mapa de ejemplo ----------
-  const enEntero = () => seccion.classList.contains('entero');
-  /** Pasa a pantalla completa o vuelve: la cabecera se aparta y el mapa crece desde donde estaba, sin salto. */
-  function ponEntero(si) {
-    const antes = lienzo.getBoundingClientRect();
-    para();
-    E.entero = si;
-    if (lista.classList.contains('abierto')) recoge();
-    seccion.scrollTop = 0;
-    seccion.classList.toggle('entero', si);
-    inicio?.classList.toggle('mapa-entero', si);
-    $('#mp-entero')?.setAttribute('aria-pressed', String(si));
-    const ahora = lienzo.getBoundingClientRect(), lejos = enGlobo();
-    if (!remide()) return;
-    if (!lejos) {
-      cam.x += antes.left - ahora.left;
-      cam.y += antes.top - ahora.top;
+  lienzo.addEventListener('keydown', (ev) => {
+    const paso = { ArrowLeft: [50, 0], ArrowRight: [-50, 0], ArrowUp: [0, 50], ArrowDown: [0, -50] }[ev.key];
+    if (paso) { ev.preventDefault(); coge(); desliza(...paso); pide(); }
+    if ('+=-'.includes(ev.key)) zoomPaso(ev.key === '-' ? 0.7 : 1.43, m.cx, mira1.y, 290);
+  });
+  function toque(x, y) {
+    const t = pincel.tocado(x, y);
+    if (t?.i !== undefined && vista) {
+      const n = dibujo.nodos[t.i];
+      al.vibra();
+      if (n.va) return va(n.va);
+      if (n.parada >= 0) return elige(n.parada);
+      return abre(claveDe());
     }
-    E.ancho = ancho; E.alto = alto;
-    if (E.movido) vuela(cam, 380);
-    else encuadraTodo(520);
+    if (vuelo && vista) return;
+    const w = desproyecta(mira1, x, y), debajo = w && paisEnMundo(mundo, ((w.x % 1000) + 1000) % 1000, w.y), iso = t?.w ? t.iso : esMio.has(debajo) ? debajo : t?.iso ?? debajo;
+    if (iso && esMio.has(iso) && !(vista && dibujo.isos.includes(iso))) { al.vibra(); return va({ pais: iso }); }
+    if (performance.now() - nada < 300) { nada = 0; return zoomPaso(2.2, x, y, 290); } // doble toque donde no hay nada: acerca
+    nada = performance.now();
+    if (vista && E.elegida >= 0) return elige(-1);
+    if (!vista && iso) al.avisa(estado.ejemplo ? txt('En el ejemplo no hay viajes a {iso}', { iso: nombrePais(iso) }) : txt('Aún no tienes Trikis en {iso}', { iso: nombrePais(iso) }));
   }
-  $('#mp-entero')?.addEventListener('click', () => ponEntero(!E.entero));
-  // Entrar en el mapa de ejemplo y volver al mío (SPEC 3.38): se pinta de nuevo el mapa entero, con los otros datos.
-  // Antes hacen falta las ciudades: sin ellas no hay caminos ni se sabe qué parte de cada país encuadrar.
-  function cambiaMapa(aEjemplo) {
-    cargaCiudades().catch(() => {}).then(() => {
-      if (!vivo()) return;
-      cambiaDatos(aEjemplo);
-      inicio?.classList.toggle('mapa-entero', enMapaEntero());
-      seccion.outerHTML = pintaMapa();
-      enciendeMapa(raiz, al);
+
+  // ---------- Botones ----------
+  $('#mn-tira')?.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (b?.dataset.parada !== undefined) { al.vibra(); elige(Number(b.dataset.parada)); } else if (b?.dataset.ir) { al.vibra(); const [id, pais] = b.dataset.ir.split('~'); va({ id, pais }); }
+  });
+  $('#mn-que')?.addEventListener('click', () => vista && abre(claveDe()));
+  $('#mn-cuanto')?.addEventListener('click', () => { if (vista) { if (E.elegida >= 0) elige(E.elegida); else abre(claveDe()); } });
+  $('#mn-volver').addEventListener('click', () => { E.elegida = -1; atras(); });
+  $('#mp-todo').addEventListener('click', () => { ponManual(false); if (!d.paises.length) E.casa = true; /* vacío no hay botón de globo con el que recuperarlo */ if (!vista) E.globo = E.casa; pintaForma(); vuelaA(destino(), 800); });
+  const forma = (globo) => { if (vista || (E.globo === globo && !E.manual)) return; E.globo = E.casa = globo; ponManual(false); pintaForma(); vuelaA(camaraMundo(), 1100); };
+  $('#mn-es-globo').addEventListener('click', () => forma(true));
+  $('#mn-es-plano').addEventListener('click', () => forma(false));
+  $('#mp-volver')?.addEventListener('click', () => cambia(false));
+  function cambia(aEjemplo) {
+    if (!vivo() || estado.ejemplo === aEjemplo) return;
+    estado.ejemplo = aEjemplo;
+    Object.assign(E, { cam: null, v: null, padre: null, globo: true, casa: true, manual: false, elegida: -1, ultimo: null });
+    seccion.outerHTML = pintaMapa();
+    enciendeMapa(raiz, al);
+  }
+
+  // ---------- Encender ----------
+  function junto() { // un punto por ciudad distinta, del viaje más reciente al más antiguo
+    const vistas = new Set();
+    return d.estancias.flatMap((e) => {
+      const ps = e.paradas.map((p) => ({ clave: `${e.pais}|${p.ciudad}`, s: sitio(e.pais, p.ciudad) })).filter((p) => p.s && !vistas.has(p.clave) && vistas.add(p.clave)).map((p) => ({ ...p.s, iso: e.pais }));
+      return ps.length || d.estancias.some((o) => o !== e && o.pais === e.pais) ? ps : [{ ...centroDe(caja(e.pais)), iso: e.pais }].filter((p) => p.x);
     });
   }
-  $('#mp-ver-ejemplo')?.addEventListener('click', () => { al.veEjemplo(); cambiaMapa(true); });
-  $('#mp-volver')?.addEventListener('click', () => cambiaMapa(false));
-
-  // ---------- «Países y viajes» ----------
-  /** Lleva la vista a una altura. A mano, porque el desplazamiento suave de Safari se corta al abrir un panel.
-      El destino se recalcula en cada paso: mientras la lista se despliega, la página va creciendo. */
-  let desplazando = 0;
-  function desplaza(destino, ms = 300, alAcabar) {
-    const desde = seccion.scrollTop, t0 = performance.now(), vez = ++desplazando;
-    if (quieto.matches) { seccion.scrollTop = destino(); return alAcabar?.(); }
-    const paso = (n) => {
-      if (vez !== desplazando || !seccion.isConnected) return;
-      const p = Math.min(1, Math.max(0, n - t0) / ms);
-      seccion.scrollTop = desde + (destino() - desde) * (1 - (1 - p) ** 3);
-      if (p < 1) requestAnimationFrame(paso);
-      else alAcabar?.();
-    };
-    requestAnimationFrame(paso);
-  }
-  const boton = lista.querySelector('.mp-despliega');
-  function recoge() {
-    boton?.setAttribute('aria-expanded', 'false');
-    E.abierto = false;
-    lista.classList.remove('abierto');
-  }
-  /** En el mapa pequeño la lista va debajo y la página baja hasta ella; a pantalla completa sube por encima del mapa. */
-  function despliega(abrir) {
-    if (enEntero()) {
-      boton?.setAttribute('aria-expanded', String(abrir));
-      E.abierto = abrir;
-      return void lista.classList.toggle('abierto', abrir);
+  function arranca() {
+    if (!mundo || !mide()) return;
+    puntos = junto();
+    vista = E.v && vistaDe(d, E.v);
+    if (!vista) E.v = E.padre = null;
+    dibujo = vista && dibuja(vista);
+    const primera = !cam;
+    cam = E.cam ??= destino();
+    ponManual(E.manual);
+    pintaPanel();
+    if (primera && !vista && !quieto.matches && !E.visto) { // la primera vez, el globo llega girando
+      const fin = { ...cam };
+      Object.assign(cam, { x: fin.x - 70, k: fin.k * 0.82 });
+      vuelaA(fin, 1100);
     }
-    boton?.setAttribute('aria-expanded', String(abrir));
-    E.abierto = abrir;
-    if (abrir) {
-      lista.classList.add('abierto');
-      desplaza(() => Math.max(0, boton.offsetTop - 120), 420);
-    } else desplaza(() => 0, 300, () => lista.classList.remove('abierto'));
+    E.visto = true;
+    setTimeout(() => { const antes = m.arriba; if (vivo() && mide() && m.arriba !== antes && !E.manual) vuelaA(destino(), 420); }, 1200);
+    seccion.classList.add('listo');
+    pide();
+    if (E.vuelo) { const id = E.vuelo; E.vuelo = null; setTimeout(() => vivo() && va({ id }), 420); }
   }
-  // A pantalla completa la lista también se sube y se baja arrastrando su asa.
-  let asa = null;
-  boton?.addEventListener('pointerdown', (ev) => { if (enEntero()) { asa = { y: ev.clientY, hecho: false }; boton.setPointerCapture(ev.pointerId); } });
-  boton?.addEventListener('pointermove', (ev) => {
-    if (!asa || asa.hecho || Math.abs(ev.clientY - asa.y) < 18) return;
-    asa.hecho = true;
-    despliega(ev.clientY < asa.y);
-  });
-  boton?.addEventListener('pointercancel', () => (asa = null));
-  lista.addEventListener('click', (ev) => {
-    if (ev.target.closest('.mp-despliega')) {
-      if (asa?.hecho) return void (asa = null); // ya lo ha movido el arrastre
-      asa = null;
-      return despliega(!lista.classList.contains('abierto'));
-    }
-    const cual = ev.target.closest('.mp-pestanas button')?.dataset.lista;
-    if (cual) {
-      E.lista = cual;
-      lista.querySelector('.mp-pestanas').dataset.i = cual === 'viajes' ? 1 : 0;
-      for (const b of lista.querySelectorAll('.mp-pestanas button')) { b.classList.toggle('on', b.dataset.lista === cual); b.setAttribute('aria-pressed', String(b.dataset.lista === cual)); }
-      for (const l of lista.querySelectorAll('.mp-lista')) l.hidden = l.dataset.lista !== cual;
-      return;
-    }
-    const fila = ev.target.closest('.mp-pais');
-    const viaje = fila?.dataset.viaje, iso = fila?.dataset.iso;
-    const c = iso && caja(iso);
-    if (!viaje && !c) return;
-    if (enEntero()) recoge(); else desplaza(() => 0);
-    if (viaje) return vuelaViaje(viaje);
-    mueve(true);
-    encuadra(c, 700);
-    tocado = iso;
-    // En el mapa pequeño, después del vuelo se abre el panel del país. A pantalla completa se deja ver; el panel sale al tocarlo.
-    setTimeout(() => { tocado = null; pinta(); if (vivo() && !enEntero()) al.abrePais(iso); }, quieto.matches ? 0 : 620);
-  });
-  // La barra de cada país crece al aparecer, hasta su peso respecto al que más.
-  const mayor = Math.max(1, ...r.paises.map((p) => p.gastado));
-  requestAnimationFrame(() => lista.querySelectorAll('.mp-barra i').forEach((b, i) => (b.style.transform = `scaleX(${r.paises[i].gastado / mayor})`)));
-  // Al bajar hacia la lista, el mapa se funde bajo la cabecera en vez de cortarse en línea recta.
-  // Se pone en el propio elemento (no en una variable CSS) para no recalcular el estilo de cada país.
-  const fundeMax = parseFloat(getComputedStyle(seccion).getPropertyValue('--funde-bajado')) || 0;
-  const fundeAlBajar = () => {
-    const n = Math.min(seccion.scrollTop, fundeMax);
-    const m = n > 0 ? `linear-gradient(to bottom, transparent, #000 ${n}px)` : '';
-    seccion.style.webkitMaskImage = m;
-    seccion.style.maskImage = m;
-  };
-  if (E.abierto && !enEntero()) seccion.scrollTop = E.scroll ?? 0;
-  fundeAlBajar();
-  seccion.addEventListener('scroll', () => { E.scroll = seccion.scrollTop; fundeAlBajar(); }, { passive: true });
-
-  // ---------- Dibujo ----------
-  function dibuja(paises) {
-    mundo = preparaMundo(paises);
-    const conCamino = new Set(misCaminos().flatMap((c) => c.paradas.map((q) => q.pais)));
-    nuevos = new Set(r.paises.map((p) => p.iso).filter((iso) => !E.pintados.has(iso)));
-    nacen = performance.now();
-    for (const p of r.paises) {
-      if (!mundo.paises.has(p.iso)) continue;
-      const rotulo = document.createElement('div');
-      rotulo.className = 'mp-rotulo';
-      // De cerca, el país con camino deja hablar a sus paradas (SPEC 3.36): su rótulo se aparta.
-      rotulo._en = { x: 0, y: 0, w: 0, iso: p.iso, conCamino: conCamino.has(p.iso) };
-      rotulo.innerHTML = `${p.gastado ? `<b>${formato(p.gastado, miMoneda())}</b>` : ''}${esc(nombrePais(p.iso))}`;
-      marcas.append(rotulo);
-    }
-    E.pintados = new Set(r.paises.map((p) => p.iso));
-    colocaRotulos();
-    ponCiudades();
-    ponCaminos();
-    if (!mide()) return;
-    // Al entrar o salir del ejemplo, el mapa vuela desde donde estaba hasta encuadrar lo nuevo.
-    if (!E.encuadrado) { E.encuadrado = true; Object.assign(cam, dentro(cam)); encuadraTodo(E.entra ? 900 : 0); }
-    else Object.assign(cam, dentro(cam));
-    E.entra = false;
-    pinta();
-    vuelaPendiente();
-    setTimeout(() => vivo() && preparaGlobo(mundo), 900); // así el primer gesto de alejar no espera
-  }
-  /** Cada rótulo, centrado bajo lo que se encuadra de su país. */
-  function colocaRotulos() {
-    for (const { _en: en } of marcas.querySelectorAll('.mp-rotulo')) {
-      const c = caja(en.iso);
-      if (c) Object.assign(en, { x: (c.x0 + c.x1) / 2, y: c.y1, w: c.x1 - c.x0 });
-    }
-  }
-  /** «Verlo» al guardar un viaje en mi mapa (SPEC 3.36): del mundo entero al viaje. */
-  function vuelaPendiente() {
-    const gid = E.vuelo;
-    if (!gid || !ancho) return;
-    E.vuelo = null;
-    const cajas = [...new Set(misSitios().filter((s) => s.id === gid).map((s) => s.pais))].map(caja).filter(Boolean);
-    if (!cajas.length) return;
-    setTimeout(() => { if (vivo()) { mueve(true); encuadra(juntas(cajas), quieto.matches ? 0 : 1100); } }, 350);
-  }
-  /** Un punto por ciudad, que sale al acercarse. Una escrita a mano que no está en la lista cuenta, pero no tiene punto. */
-  function ponCiudades() {
-    for (const p of r.paises) {
-      const c = caja(p.iso);
-      let diminuto = !!c && Math.max(c.x1 - c.x0, c.y1 - c.y0) < PAIS_DIMINUTO; // con un punto por país basta
-      for (const ciudad of p.ciudades) {
-        const pos = posCiudad(p.iso, ciudad);
-        if (!pos) continue;
-        puntos.push({ iso: p.iso, x: pos[1], y: pos[2], siempre: diminuto });
-        diminuto = false;
-      }
-    }
-  }
-  /** El camino de cada viaje: una línea que une sus paradas y un punto por parada con su nombre y lo gastado.
-      Cada nombre sale en el primer zoom de K_NOMBRES en que no pisa a otro. */
-  function ponCaminos() {
-    if (rutas.length || puntos.some((p) => p.parada) || !hayCiudades()) return;
-    const todos = [];
-    for (const c of misCaminos()) {
-      const pts = c.paradas.map((p) => ({ ...p, pos: posCiudad(p.pais, p.ciudad) })).filter((p) => p.pos).map((p) => ({ ...p, x: p.pos[1], y: p.pos[2] }));
-      if (pts.length > 1) {
-        const trazo = new Path2D();
-        pts.forEach((p, i) => {
-          if (!i) return trazo.moveTo(p.x, p.y);
-          const a = pts[i - 1];
-          trazo.quadraticCurveTo((a.x + p.x) / 2 - (p.y - a.y) * 0.22, (a.y + p.y) / 2 + (p.x - a.x) * 0.22, p.x, p.y);
-        });
-        const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y), vuelo = 0.22 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-        rutas.push({ trazo, x0: Math.min(...xs) - vuelo, x1: Math.max(...xs) + vuelo, y0: Math.min(...ys) - vuelo, y1: Math.max(...ys) + vuelo });
-      }
-      const vistas = new Set();
-      for (const p of pts) {
-        const nuevo = !vistas.has(p.ciudad);
-        vistas.add(p.ciudad);
-        const cifra = p.mio ? formato(p.mio, miMoneda()) : '';
-        todos.push({ ...p, cifra, nuevo, an: nuevo ? Math.max(p.ciudad.length * 6.4, cifra.length * 6) + 4 : 0, al: cifra ? 28 : 14 });
-      }
-    }
-    const nombres = nombresPorZoom(todos.map((p) => ({ x: p.x, y: p.y, an: p.an, al: p.al })), 6, K_NOMBRES);
-    const enRuta = new Set();
-    todos.forEach((p, i) => {
-      const punto1 = { iso: p.pais, x: p.x, y: p.y, parada: true, nombre: null };
-      if (nombres[i]) {
-        const d = document.createElement('div');
-        d.className = 'mp-parada';
-        d._en = { iso: p.pais, x: p.x, y: p.y, k: nombres[i].k };
-        d.innerHTML = `<span class="mp-pn ${nombres[i].lado}"><b>${esc(p.ciudad)}</b>${p.cifra ? `<small>${p.cifra}</small>` : ''}</span>`;
-        marcas.append(d);
-        punto1.nombre = d;
-      }
-      puntos.push(punto1);
-      enRuta.add(`${p.x}|${p.y}`);
-    });
-    // El punto de ciudad de un grupo que ya tiene su parada en el camino se aparta al acercarse.
-    for (const p of puntos) if (!p.parada) p.enRuta = enRuta.has(`${p.x}|${p.y}`);
-  }
-  const vivo = () => yo === turno && lienzo.isConnected;
-  mando = { vuelaViaje: (id) => vivo() && vuelaViaje(id) };
-  // Para el recorrido automático (tests/recorrido): lo que hay pintado en el lienzo no se puede leer de la página.
-  lienzo.mapa = () => ({ ...cam, globo: enGlobo() ? vista().g : 0, ...(ancho ? centro() : {}), paises: mundo ? r.paises.length : 0, caminos: rutas.length, puntos: vistos, tocables });
-  if (elMundo()) dibuja(elMundo());
-  else cargaMundo().then((m) => vivo() && dibuja(m), () => vivo() && al.avisa(txt('No se ha podido cargar el mapa')));
-  cargaCiudades().then(() => {
-    if (!vivo() || !elMundo() || puntos.length) return;
-    // Las ciudades han llegado después del dibujo: con ellas se sabe qué partes de cada país encuadrar (SPEC 3.37).
-    colocaRotulos();
-    ponCiudades();
-    ponCaminos();
-    const a = E.auto;
-    if (a && ancho && !anim && Math.abs(cam.k - a.k) < 1e-6 && Math.abs(cam.x - a.x) < 0.5 && Math.abs(cam.y - a.y) < 0.5) encuadraTodo(0); // si nadie ha movido el mapa
-    pinta();
-  }, () => {});
-
+  mando = { va: (q) => vivo() && va(q), atras: () => vivo() && atras(), cambia };
+  // Para el recorrido automático (tests/recorrido): lo que hay pintado en un lienzo no se puede leer de la página.
+  // Para las pruebas: dónde está la cámara, qué hay pintado y qué punto del mundo hay en uno de la pantalla.
+  lienzo.bajo = (x, y) => (mira1 ? desproyecta(mira1, x, y) : null);
+  lienzo.mapa = () => ({ k: cam?.k, cx: cam?.x, cy: cam?.y, x: m && cam ? m.cx - cam.x * cam.k : 0, y: mira1 && cam ? mira1.y - cam.y * cam.k : 0, globo: cam?.g, foco: cam?.foco, nivel: marcha.nivel, quieto: !(vuelo || cambio || inercia || saliendo || marco), vista: E.v, elegida: E.elegida, paises: miosTodos.length, caminos: dibujo?.caminos.length ?? 0, puntos: puntos.length, tocables: pincel.toques() });
+  Promise.all([cargaMundo(), cargaCiudades().catch(() => null)]).then(([p]) => { if (vivo()) { mundo = preparaMundo(p); preparaGlobo(mundo); arranca(); } }, () => vivo() && al.avisa(txt('No se ha podido cargar el mapa')));
   vigia?.disconnect();
   vigia = new ResizeObserver(() => {
-    if (!vivo() || !elMundo() || !remide()) return;
-    // La primera vez que el mapa tiene tamaño (o si cambia mucho, al girar el móvil), se encuadra entero.
-    if (!E.encuadrado || Math.abs(ancho - E.ancho) > 40) { E.encuadrado = true; encuadraTodo(0); }
-    else if (!anim) Object.assign(cam, dentro(cam));
-    E.ancho = ancho; E.alto = alto;
-    pinta();
-    vuelaPendiente();
+    if (!vivo() || !mundo || (m && m.ancho === lienzo.clientWidth && m.alto === lienzo.clientHeight)) return;
+    if (!cam) return arranca();
+    if (!mide()) return;
+    if (!E.manual) { vuelo = null; Object.assign(cam, destino()); }
+    pide();
   });
   vigia.observe(lienzo);
   tintes?.disconnect();
-  tintes = new MutationObserver(() => { colores = null; if (vivo()) pinta(); }); // al cambiar de tema, el lienzo se pinta con los otros colores
+  tintes = new MutationObserver(() => { colores = null; pintado = ''; if (vivo()) pide(); }); // al cambiar de tema, los lienzos se pintan con los otros colores
   tintes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
-}
-let tintes = null;
-
-/** Pasa del mapa propio al de ejemplo, o al revés: el siguiente dibujo parte de cero y vuela a encuadrarlo. */
-function cambiaDatos(aEjemplo) {
-  Object.assign(E, { ejemplo: aEjemplo, entra: true, encuadrado: false, auto: null, abierto: false, scroll: 0, vuelo: null, pintados: new Set(), entero: false, movido: false, lista: 'paises' });
-}
-
-/** La próxima vez que se encienda el mapa, vuela a este viaje (SPEC 3.36). */
-export function vueloA(gid) {
-  E.vuelo = gid;
-  E.encuadrado = false;
-  E.ejemplo = false; // lo que se va a ver es mi viaje, no el ejemplo
-}
-
-/** Al cambiar los grupos con lugar (uno nuevo, otro país), el mapa vuelve a encuadrarlos todos. */
-export function reencuadraMapa() {
-  E.encuadrado = false;
-  E.ejemplo = false;
 }

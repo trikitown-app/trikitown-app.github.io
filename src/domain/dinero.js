@@ -2,8 +2,8 @@
 
 const ESPACIO = ' '; // espacio que no parte la línea entre la cifra y el símbolo
 
-import { simbolo, monedaValida } from './monedas.js?v=0.9.40';
-import { enIngles } from '../lib/idioma.js?v=0.9.40';
+import { simbolo, monedaValida } from './monedas.js?v=0.9.41';
+import { enIngles } from '../lib/idioma.js?v=0.9.41';
 
 // En inglés: «€1,234.56» (símbolo delante, coma de miles y punto decimal). Por dentro, lo escrito
 // en el teclado se guarda siempre a la española («1234,56»); solo cambia lo que se enseña y se lee.
@@ -22,6 +22,13 @@ export function formato(centimos, moneda = activa) {
   if (EN) return delante(simbolo(moneda), `${String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${String(n % 100).padStart(2, '0')}`);
   const enteros = String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return `${enteros},${String(n % 100).padStart(2, '0')}${ESPACIO}${simbolo(moneda)}`;
+}
+
+/** Para un mapa, donde no caben los céntimos: "1.860 €". Por debajo de 100 y con céntimos, entero: "12,50 €". */
+export function formatoCorto(centimos, moneda = activa) {
+  const n = Math.abs(Math.round(centimos));
+  if (n % 100 && n < 10000) return formato(n, moneda);
+  return formato(Math.round(n / 100) * 100, moneda).replace(EN ? /\.00(?=\D*$)/ : /,00(?=\D*$)/, '');
 }
 
 /** Con signo delante: "+5,00 €", "−5,00 €", "0,00 €". */

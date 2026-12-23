@@ -1,7 +1,8 @@
 // Mapa de ejemplo (SPEC 3.38): el mapa de alguien que lleva años viajando con TrikiTown, para que quien llega vea lo que
 // puede llegar a ser el suyo. No son grupos: no se guardan, no salen en la lista, no se sincronizan y no cuentan como «tus países».
-import { txt } from '../../lib/idioma.js?v=0.9.40';
-import { cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.40';
+import { gastosDeCiudad, gastosSueltos } from './gastos-ejemplo.js?v=0.9.41';
+import { txt } from '../../lib/idioma.js?v=0.9.41';
+import { cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.41';
 
 /**
  * Los viajes, del más antiguo al más reciente: [nombre, personas, [[país, ciudad, lo mío en esa ciudad]…], lo mío sin lugar].
@@ -58,8 +59,21 @@ export function mapaDeEjemplo() {
     const mio = (x) => x.importe;
     sitios.push(...sitiosDelViaje(id, orden, gastos, mio).map((s) => ({ ...s, suyo: s.mio })));
     const ps = cifrasParadas(orden, gastos, mio).map((p) => ({ ...p, mio: p.total }));
-    if (ps.length > 1) caminos.push(...tramos(ps).map((trozo) => ({ id, paradas: trozo })));
+    caminos.push(...tramos(ps).map((trozo) => ({ id, paradas: trozo })));
     viajes.set(id, { id, nombre, personas });
   });
   return { sitios, caminos, viajes };
+}
+
+/**
+ * Los gastos inventados de un sitio de un viaje del ejemplo; suman justo su cifra.
+ * @param {string} id `ej-3`
+ * @param {string | null} pais sin país, lo que no es de ninguno: los vuelos y el seguro
+ * @param {string | null} ciudad
+ * @param {number} total en céntimos
+ */
+export function gastosDeEjemplo(id, pais, ciudad, total) {
+  if (!pais || !ciudad) return gastosSueltos(total);
+  const paradas = viajesDeEjemplo()[Number(id.slice(3))][2], i = paradas.findIndex(([p, c]) => p === pais && c === ciudad);
+  return gastosDeCiudad(pais, ciudad, total, i > 0 ? { ciudad: paradas[i - 1][1] } : null);
 }

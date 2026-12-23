@@ -1,17 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.40';
-import { conSigno } from '../../domain/dinero.js?v=0.9.40';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.40';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.40';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.40';
-import { pintaMapa, misPaises, enMapaEntero } from './mapa.js?v=0.9.40';
-import { txt } from '../../lib/idioma.js?v=0.9.40';
-
-/** Atajo de tema (SPEC 3.15): el icono enseña el tema al que se va. */
-export function botonTema() {
-  const claro = document.documentElement.dataset.tema === 'claro';
-  return `<button class="round tema-btn" data-a="tema" aria-label="${claro ? txt('Cambiar a modo oscuro') : txt('Cambiar a modo claro')}">${icono(claro ? I.luna : I.sol)}</button>`;
-}
+import * as A from '../../lib/almacen.js?v=0.9.41';
+import { conSigno } from '../../domain/dinero.js?v=0.9.41';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.41';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.41';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.41';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.41';
+import { txt } from '../../lib/idioma.js?v=0.9.41';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
@@ -37,8 +31,9 @@ function tarjeta(g, i) {
 }
 
 /** «Lista | Mapa» (SPEC 3.21): la lista de siempre o el mapa del mundo con los países donde hay Trikis. Sale siempre, también sin Trikis (SPEC 3.1). */
+const LISTA = 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01';
 const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="${txt('Cómo ver tus Trikis')}"><i></i>
-  <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}">${txt('Lista')}</button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}">${txt('Mapa')}</button></div>`;
+  <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}" aria-label="${txt('Lista')}">${icono(LISTA)}<span class="pal">${txt('Lista')}</span></button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}" aria-label="${txt('Mapa')}">${icono(I.lugar)}<span class="pal">${txt('Mapa')}</span></button></div>`;
 
 /**
  * Lo que va debajo de la cabecera: la lista de grupos o el mapa. Al cambiar de vista solo se repinta esto,
@@ -85,9 +80,9 @@ export function pintaInicio(vista = 'lista') {
   // El + (SPEC 3.1), en la lista y en el mapa, con grupos o sin ellos, va fuera de lo que se desplaza: el cuerpo se anima al entrar
   // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
-  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}${mapa && enMapaEntero() ? ' mapa-entero' : ''}">
-    <div class="fila entre"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div><div class="fila">${botonTema()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
-    <div class="fila entre titular"><h1 class="titulo">${txt('Tus Tri')}<span class="acc">kis</span></h1>${selectorVista(mapa)}</div>
+  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
+    <h1 class="oculto">${txt('Tus Trikis')}</h1>
+    <div class="fila cabecera"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div>${selectorVista(mapa)}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
   </div>${botonMas()}`;
 }

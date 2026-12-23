@@ -81,7 +81,7 @@ export function coloresMapa(raiz) {
   s.hidden = true;
   raiz.append(s);
   const lee = (v) => { s.style.color = `var(--${v})`; return getComputedStyle(s).color; };
-  const c = Object.fromEntries(['tierra', 'costa', 'mio', 'mio-costa', 'mio-halo', 'mio-toca', 'mio-tinta', 'relleno', 'globo-mar', 'globo-luz', 'globo-tierra', 'globo-aire', 'globo-red', 'globo-sombra'].map((v) => [v, lee(v)]));
+  const c = Object.fromEntries(['tierra', 'costa', 'mio', 'mio-costa', 'mio-halo', 'mio-toca', 'globo-mar', 'globo-luz', 'globo-tierra', 'globo-aire', 'globo-red', 'globo-sombra'].map((v) => [v, lee(v)]));
   s.remove();
   return c;
 }
@@ -136,65 +136,4 @@ export function pintaMundo(ctx, { m, cam, ancho, alto, dpr, c, mios, alfa, toca 
     }
     ctx.globalAlpha = 1;
   }
-}
-
-/**
- * Pinta los caminos de los viajes y los puntos de las ciudades. Bajo cada nombre el camino se apaga, con el borde suave,
- * como en un mapa impreso.
- * @param {CanvasRenderingContext2D} ctx
- * @param {{ cam: { k: number, x: number, y: number }, ancho: number, alto: number, dpr: number, c: Record<string, string>,
- *   rutas: { trazo: Path2D, x0: number, y0: number, x1: number, y1: number }[], fuerza: number,
- *   huecos: { x: number, y: number, w: number, h: number }[],
- *   puntos: { x: number, y: number, r: number, color: string, alfa: number }[] }} v
- *   `rutas`, en unidades del mundo; `huecos` y `puntos`, en píxeles de la pantalla
- */
-export function pintaCaminos(ctx, { cam, ancho, alto, dpr, c, rutas, fuerza, huecos, puntos }) {
-  const { k } = cam;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  if (fuerza > 0) {
-    ctx.strokeStyle = c['mio-tinta'];
-    ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.globalAlpha = fuerza;
-    ctx.lineWidth = 2 / k;
-    ctx.setLineDash([5 / k, 5 / k]);
-    for (const x of copias(cam, ancho)) {
-      ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * x, dpr * cam.y);
-      for (const r of rutas) if (r.x1 * k + x > 0 && r.x0 * k + x < ancho && r.y1 * k + cam.y > 0 && r.y0 * k + cam.y < alto) ctx.stroke(r.trazo);
-    }
-    ctx.setLineDash([]);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = 'destination-out';
-    for (const [mas, a] of [[3, 0.35], [1.5, 0.5], [0, 1]]) {
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      for (const h of huecos) redondo(ctx, h.x - mas, h.y - mas, h.w + 2 * mas, h.h + 2 * mas, 6 + mas);
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  for (const p of puntos) {
-    ctx.globalAlpha = p.alfa;
-    ctx.fillStyle = c.mio;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r * 1.45, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = c[p.color];
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, 7);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-}
-
-/** Un rectángulo de esquinas redondas en el trazo actual (`roundRect` no está en los iPhone con iOS 15). */
-function redondo(ctx, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }

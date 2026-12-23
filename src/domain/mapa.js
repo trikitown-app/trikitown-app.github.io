@@ -1,6 +1,6 @@
 // Mapa de Trikis (SPEC 3.21): lo que lleva gastado quien mira, por país. Cálculo puro, en céntimos.
 
-import { cifrasParadas, clave, destinosLimpios, paradasLimpias, sitiosDelViaje } from './viaje.js?v=0.9.40';
+import { cifrasParadas, clave, destinosLimpios, paradasLimpias, sitiosDelViaje } from './viaje.js?v=0.9.41';
 
 /**
  * @typedef {{ id: string, pais?: string|null, ciudad?: string|null, ciudades?: string[], mio: number }} Sitio un grupo en un país: dónde es y lo que llevo gastado yo en él.
@@ -169,27 +169,55 @@ export function sitiosDelRecuerdo(r) {
 /** Lo de antes de guardar el camino: por si el servidor aún no admite un recuerdo más grande. */
 export const recuerdoCorto = ({ paradas, paises, ...r }) => r;
 
-// ---------- Tocar el mapa (SPEC 3.21) ----------
-
-const DEDO = 22; // medio dedo: la zona táctil es de 44 px
-const ENCIMA = 6; // lo que sobresale la zona de un punto cuando debajo hay tierra de otro país
+// ---------- Países y viajes en el mismo mapa (SPEC 3.43) ----------
 
 /**
- * Qué país se toca. Primero, el del nombre que hay escrito ahí. Después, el del punto más cercano: en el mar, a menos de medio
- * dedo (una isla como Malé no tiene tierra que acertar); sobre otro país, solo si está justo debajo. Si no, el país de debajo.
- * @param {number} x @param {number} y en píxeles de la pantalla, como todo lo demás
- * @param {{ nombres: { iso: string, x: number, y: number, w: number, h: number }[],
- *   puntos: { iso: string, x: number, y: number, r: number }[], debajo?: string }} que
- *   lo que se ve: `nombres`, su caja; `puntos`, su centro y su radio; `debajo`, el país que hay en ese punto (nada, si es mar)
- * @returns {string|undefined}
+ * Una estancia es un país dentro de un viaje: «Kenia, en la luna de miel». Es la pieza que comparten las dos formas de mirar el mapa:
+ * un país es la suma de sus estancias (una por viaje) y un viaje es la suma de las suyas (una por país) más lo que no es de ningún país.
+ * @typedef {{ ciudad: string, mio: number|null, suyo: number|null, desde?: string|null, hasta?: string|null }} ParadaMapa sin gastos, sin cifra
+ * @typedef {{ id: string, pais: string, mio: number, suyo: number, paradas: ParadaMapa[], suelto: number, sueltoSuyo: number }} Estancia
+ *   `mio`: lo gastado, en mi moneda; `suyo`: lo mismo, en la del viaje; `suelto`: lo gastado en el país sin ciudad
+ * @typedef {{ id: string, total: number, suyo: number, sinPais: number, sinPaisSuyo: number, paises: string[] }} ViajeMapa
  */
-export function paisTocado(x, y, { nombres, puntos, debajo }) {
-  const nombre = nombres.findLast((n) => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h);
-  if (nombre) return nombre.iso;
-  let cerca = null, lejos = Infinity;
-  for (const p of puntos) {
-    const d = Math.hypot(p.x - x, p.y - y);
-    if (d < lejos && d <= (debajo ? p.r + ENCIMA : DEDO)) { cerca = p; lejos = d; }
+
+/**
+ * Junta lo que cada viaje pone en el mapa. No reparte ni inventa nada: las sumas por país y por viaje salen de las mismas estancias.
+ * @param {(Sitio & { suyo?: number, todo?: true })[]} sitios los de `sitiosDelViaje`, en mi moneda (`mio`) y en la del viaje (`suyo`)
+ * @param {{ id: string, paradas: (ParadaMapa & { pais: string })[] }[]} caminos un tramo por viaje y país
+ * @returns {{ estancias: Estancia[], viajes: Map<string, ViajeMapa> } & ReturnType<typeof porPais>}
+ */
+export function atlas(sitios, caminos) {
+  const tramo = new Map(caminos.map((c) => [`${c.id}|${c.paradas[0]?.pais}`, c.paradas]));
+  const viajes = new Map();
+  const estancias = [];
+  for (const s of sitios) {
+    const suyo = s.suyo ?? s.mio;
+    if (!s.pais && !s.todo) continue;
+    if (!viajes.has(s.id)) viajes.set(s.id, { id: s.id, total: 0, suyo: 0, sinPais: 0, sinPaisSuyo: 0, paises: [] });
+    const v = viajes.get(s.id);
+    v.total += s.mio;
+    v.suyo += suyo;
+    if (!s.pais) { v.sinPais += s.mio; v.sinPaisSuyo += suyo; continue; }
+    v.paises.push(s.pais);
+    const paradas = (tramo.get(`${s.id}|${s.pais}`) ?? (s.ciudades ?? []).map((ciudad) => ({ ciudad })))
+      .map((p) => ({ ciudad: p.ciudad, mio: p.mio ?? null, suyo: p.suyo ?? p.mio ?? null, desde: p.desde ?? null, hasta: p.hasta ?? null }));
+    // Lo que falta se mira en la moneda del viaje, sin redondeos del cambio, y después se pasa a la mía.
+    const sueltoSuyo = Math.max(0, suyo - paradas.reduce((t, p) => t + (p.suyo ?? 0), 0));
+    estancias.push({ id: s.id, pais: s.pais, mio: s.mio, suyo, paradas, suelto: suyo ? Math.round((sueltoSuyo * s.mio) / suyo) : 0, sueltoSuyo });
   }
-  return cerca?.iso ?? debajo;
+  return { ...porPais(sitios), estancias, viajes };
+}
+
+/**
+ * Lo que se ve al entrar en un país, en un viaje o en un país de un viaje.
+ * Con una sola estancia da igual por dónde se entre: se ve esa, con sus ciudades. Con varias, se ven juntas para elegir una.
+ * @param {ReturnType<typeof atlas>} a
+ * @param {{ id?: string|null, pais?: string|null }} que
+ * @returns {{ tipo: 'estancia'|'pais'|'viaje', id: string|null, pais: string|null, total: number, partes: Estancia[] }|null} null si no hay nada
+ */
+export function vistaDe(a, { id = null, pais = null }) {
+  const partes = a.estancias.filter((e) => (!id || e.id === id) && (!pais || e.pais === pais));
+  if (!partes.length || (!id && !pais)) return null;
+  if (partes.length === 1) return { tipo: 'estancia', id: partes[0].id, pais: partes[0].pais, total: partes[0].mio, partes };
+  return id ? { tipo: 'viaje', id, pais: null, total: a.viajes.get(id).total, partes } : { tipo: 'pais', id: null, pais, total: partes.reduce((t, e) => t + e.mio, 0), partes };
 }

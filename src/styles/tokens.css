@@ -55,21 +55,9 @@
 
   /* Forma */
   --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px;
-  /* Mapa de Trikis (15/12/2026, SPEC 3.21): mar, tierra apagada, países con Trikis y su halo */
-  --mar: var(--cielo-a);
+  /* Mapa de un Triki (15/12/2026, SPEC 3.35): tierra apagada y sus países. El de Inicio lleva los suyos, más abajo */
   --tierra: color-mix(in srgb, var(--tx) 9%, var(--bg)); --costa: color-mix(in srgb, var(--tx) 16%, var(--bg));
-  --mio: var(--acc-fill); --mio-costa: color-mix(in srgb, var(--acc-fill) 70%, var(--tx)); --mio-halo: color-mix(in srgb, var(--acc-fill) 26%, transparent);
-  --mio-toca: color-mix(in srgb, var(--acc-fill) 78%, var(--tx));
-  --mio-tinta: color-mix(in srgb, var(--acc-fill) 22%, var(--tx-on-fill)); /* tinta de mapa sobre el morado: el camino de los viajes y sus nombres (SPEC 3.35) */
-  --halo-mapa: 1px 0 0 var(--mio), -1px 0 0 var(--mio), 0 1px 0 var(--mio), 0 -1px 0 var(--mio), 1px 1px 0 var(--mio), -1px -1px 0 var(--mio), 1px -1px 0 var(--mio), -1px 1px 0 var(--mio), 0 0 3px var(--mio), 0 0 5px var(--mio); /* borde de los nombres del camino, para leerlos también sobre el mar */
-  /* El globo al alejar el mapa (22/12/2026): mar con luz, tierra, aire, meridianos y sombra */
-  --globo-luz: color-mix(in srgb, var(--acc-fill) 30%, var(--bg)); --globo-mar: color-mix(in srgb, var(--acc-fill) 11%, var(--bg));
-  --globo-tierra: color-mix(in srgb, var(--acc-fill) 14%, color-mix(in srgb, var(--tx) 26%, var(--bg)));
-  --globo-aire: rgb(140 156 255 / .3); --globo-red: rgb(255 255 255 / .13); --globo-sombra: rgb(4 5 12 / .62);
-  --h-por-pais: 66px;     /* lo que asoma de «Por país» bajo el mapa */
-  --h-mapa-vacio: 148px;  /* bajo el mapa vacío caben la nota entera y «Ver un mapa de ejemplo» (SPEC 3.38) */
-  --funde-bajado: 48px;   /* fundido bajo la cabecera al bajar hacia «Por país» */
-  --funde-arriba: 96px; --funde-abajo: 56px; /* el mapa se funde con el fondo por arriba y por abajo */
+  --mio: var(--acc-fill);
   /* Estilo Revolut (14/12/2026, SPEC 3.2): cielo tras el saldo y botones redondos con etiqueta */
   --estrella: #E9EEFF; --cielo-a: #141B3F; --cielo-b: #0D1230; --h-cielo: 420px; --accion: 48px;
   /* Nieve de Navidad en tema claro (14/12/2026, SPEC 3.2) */
@@ -95,7 +83,7 @@
   --r-nav: 30px; --r-pill: 23px; --r-back: 28px;
   /* Ajustes en filas (SPEC 3.20): fila y selector fino */
   --fila-aj: 48px; --seg: 28px; --seg-pad: 2px; --r-seg: 14px; --seg-lado: 11px;
-  --seg-grande: 44px; --seg-pad-grande: 3px; --seg-lado-grande: 18px; /* «Lista | Mapa» de Inicio (SPEC 3.22) */
+  --seg-grande: 44px; --seg-pad-grande: 3px; --seg-icono: 42px; --seg-palabra: 86px; /* «Lista | Mapa» de Inicio (SPEC 3.44) */
   --seg-modos: 50px; /* Viaje | Plan | Casa al crear un Triki (SPEC 3.37): botones de 44 px */
   --nav-abajo: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); /* como Stormy: la barra se apoya en la zona del indicador de inicio */
   --inset-nav: 12px;                      /* separación de la barra flotante */
@@ -176,11 +164,7 @@ body { font-variant-numeric: tabular-nums; }
 /* Modo claro (SPEC 3.15): el crema de la marca es el fondo y el negro de marca, el texto y el botón principal.
    El morado se queda en los rellenos; como texto fino sobre crema va un punto más profundo para leerse (4,5:1). */
 :root[data-tema="claro"] {
-  --mar: var(--nieve-a);
   --tierra: color-mix(in srgb, var(--tx) 8%, var(--card)); --costa: color-mix(in srgb, var(--tx) 18%, var(--card));
-  --globo-luz: #FFFFFF; --globo-mar: color-mix(in srgb, var(--acc-fill) 30%, var(--card));
-  --globo-tierra: color-mix(in srgb, var(--tx) 13%, var(--card));
-  --globo-aire: rgb(140 156 255 / .34); --globo-red: rgb(60 72 150 / .16); --globo-sombra: rgb(50 58 120 / .3);
   color-scheme: light;
   --bg: #F2F1EC; --bg-nav: #F8F7F3; --bg-sheet: #F7F6F2;
   --card: #FDFCF9; --line: #E3E1D8; --chip: #E8E6DE;
@@ -202,6 +186,31 @@ body { font-variant-numeric: tabular-nums; }
   --shadow-btn: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 20px rgb(11 12 15 / .2);
   --ambient-a: rgb(140 158 255 / .16);
   --ambient-b: rgb(95 212 168 / .08);
+}
+/* El mapa de Inicio (SPEC 3.43): de noche, mar azul marino; de día, celeste. Solo dentro del mapa y de sus paneles. */
+.inicio.en-mapa, #hoja:has(> .mn-hoja) {
+  --mapa-mar: #182546; --mapa-lejos: #080e1d; --mapa-trama: #8b9bdb24;
+  --mapa-cristal: rgb(22 28 47 / .9); --mapa-canto: #ffffff26; --mapa-linea: #d3d9ff26; --mapa-pista: #ccd6ff15; --mapa-pastilla: #f7f8ff; --mapa-pastilla-tx: #182546;
+  --mapa-caida: rgb(2 4 21 / .5); --mapa-sombra: 0 12px 48px rgb(2 4 21 / .27), 0 2px 5px rgb(2 4 18 / .12);
+  --mapa-tx: #f7f9ff; --mapa-tx2: #d1dcfa; --mapa-mut: #bdc6dd; --mapa-borde: #151d34; --mapa-halo: #192548ed; --mapa-funda: #0c1538ad; --mapa-guia: #ccd7ff92;
+  --mapa-punto: #ffffff; --mapa-punto-borde: #4c67bc; --mapa-latido: rgb(172 186 255 / .24);
+  --parada-1: #b9c9ff; --parada-2: #56e3cb; --parada-3: #ffb057; --parada-4: #ff8db5; --parada-5: #c9a0ff; --parada-6: #76d3ff; --parada-7: #c4ed75; --parada-8: #ff976e; --parada-9: #e3defc;
+}
+.inicio.en-mapa #mapa {
+  --tierra: #28334b; --costa: #485574; --mio: #637dd9; --mio-halo: #91a7ff1c; --mio-costa: #acbeff; --mio-toca: #8ba3fc;
+  --globo-aire: rgb(107 139 255 / .55); --globo-red: #8aabff35; --globo-sombra: rgb(3 8 22 / .86); --globo-luz: #263768; --globo-mar: #101931; --globo-tierra: #3e4c69;
+}
+:root[data-tema="claro"] :is(.inicio.en-mapa, #hoja:has(> .mn-hoja)) {
+  --mapa-mar: #e5effb; --mapa-lejos: #c6dbf4; --mapa-trama: #6684bc25;
+  --mapa-cristal: rgb(252 253 255 / .89); --mapa-canto: #ffffffe3; --mapa-linea: #5b729525; --mapa-pista: #506b8b12; --mapa-pastilla: #131f40; --mapa-pastilla-tx: #e5effb;
+  --mapa-caida: rgb(24 41 83 / .22); --mapa-sombra: 0 12px 42px rgb(41 79 139 / .11), 0 2px 6px rgb(36 54 117 / .05);
+  --mapa-tx: #17244a; --mapa-tx2: #384e72; --mapa-mut: #536580; --mapa-borde: #ffffff; --mapa-halo: #edf5ffed; --mapa-funda: #ffffffdc; --mapa-guia: #44578866;
+  --mapa-punto: #3e51c7; --mapa-punto-borde: #ffffff; --mapa-latido: rgb(88 105 232 / .22);
+  --parada-1: #5554e6; --parada-2: #008c86; --parada-3: #e97918; --parada-4: #db487c; --parada-5: #8650dc; --parada-6: #2386cf; --parada-7: #789b1d; --parada-8: #ce5333; --parada-9: #55599c;
+}
+:root[data-tema="claro"] .inicio.en-mapa #mapa {
+  --tierra: #f4f7fb; --costa: #b7c9e2; --mio: #94a4f5; --mio-halo: #7384ee26; --mio-costa: #677dd6; --mio-toca: #94a4f5;
+  --globo-aire: rgb(80 125 230 / .38); --globo-red: #6885c54a; --globo-sombra: rgb(62 95 162 / .54); --globo-luz: #f3fcff; --globo-mar: #a2c9f8; --globo-tierra: #fcfeff;
 }
 /* Quien pide menos transparencia o más contraste ve superficies opacas. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

@@ -64,32 +64,6 @@ export function colocaNombres(puntos, radio, borde = null) {
   });
 }
 
-/**
- * Para un mapa con zoom: a partir de qué zoom sale cada nombre y en qué lado, para que nunca pise otro punto ni otro nombre.
- * Se prueba cada zoom de menor a mayor; un nombre que no cabe espera al siguiente. Lo que ya cabe sigue cabiendo
- * al acercarse, porque los puntos se separan y los nombres miden lo mismo.
- * @param {{ x: number, y: number, an: number, al: number }[]} puntos en unidades del mapa; `an` y `al` en píxeles (0 si no lleva nombre)
- * @param {number} radio medio lado del punto, en píxeles
- * @param {number[]} zooms píxeles por unidad, de menor a mayor
- * @returns {({ lado: string, k: number }|null)[]} null para los puntos sin nombre. Si no cabe en ninguno, sale a la derecha pasado el último.
- */
-export function nombresPorZoom(puntos, radio, zooms) {
-  const res = puntos.map(() => null);
-  for (const k of zooms) {
-    const ocupado = puntos.map((c) => ({ x0: c.x * k - radio, y0: c.y * k - radio, x1: c.x * k + radio, y1: c.y * k + radio }));
-    puntos.forEach((c, i) => { if (res[i]) ocupado.push(cajaNombre(c.x * k, c.y * k, c.an, c.al, radio, res[i].lado)); });
-    puntos.forEach((c, i) => {
-      if (res[i] || !c.an) return;
-      const lado = LADOS.find((l) => !pisa(cajaNombre(c.x * k, c.y * k, c.an, c.al, radio, l), ocupado));
-      if (!lado) return;
-      res[i] = { lado, k };
-      ocupado.push(cajaNombre(c.x * k, c.y * k, c.an, c.al, radio, lado));
-    });
-  }
-  const ultimo = zooms.at(-1) ?? 1;
-  return puntos.map((c, i) => res[i] ?? (c.an ? { lado: 'der', k: ultimo * 1.5 } : null));
-}
-
 // ---------- Llevar el viaje al mapa (SPEC 3.36) ----------
 
 const MAX_PARADAS = 40;
