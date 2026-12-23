@@ -5,8 +5,8 @@
 //                  partes: { [nombre]: céntimos } (suman el importe), categoria, original?: { moneda, importe, cambio } }
 // Un «pago» es una deuda saldada: `pagador` paga y la única persona de `partes` cobra.
 // Los saldos del borrador son los mismos que en la app de origen, céntimo a céntimo.
-import { monedaValida, MONEDAS } from './monedas.js?v=0.9.41';
-import { txt } from '../lib/idioma.js?v=0.9.41';
+import { monedaValida, MONEDAS } from './monedas.js?v=0.9.42';
+import { txt } from '../lib/idioma.js?v=0.9.42';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -1,6 +1,6 @@
 // Los gastos inventados del mapa de ejemplo (SPEC 3.38): en cada ciudad, dónde se durmió, dónde se comió, cómo se movieron y qué visitaron.
 // Hoteles y restaurantes no existen; las visitas llevan su nombre de allí, que no se traduce. Lo demás son frases con su texto en inglés.
-import { txt } from '../../lib/idioma.js?v=0.9.41';
+import { txt } from '../../lib/idioma.js?v=0.9.42';
 
 /** Por país y ciudad, tres grupos separados por «|»: hotel, sitios donde comer y visitas. */
 const SITIOS = {

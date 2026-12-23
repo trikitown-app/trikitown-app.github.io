@@ -31,6 +31,12 @@ button { border: 0; background: none; padding: 0; cursor: pointer; text-align: s
 /* Va fija y con el alto de lo que se ve de verdad (--alto lo pone app.js): así, al salir el teclado
    del iPhone, la app encoge en vez de desplazarse bajo la barra de estado. */
 html, body { overflow: hidden; overscroll-behavior: none; }
+/* Web instalada en iPhone con un icono anterior al 15/12/2026: iOS guardó la barra de estado de aquel día y no la vuelve a leer.
+   Con ella la página empieza tras la hora, pero iOS la mide sin esa zona y deja una franja abajo. Si la página pide ese alto que
+   falta, la mide entera. En los iconos de ahora la zona de la hora vale 0 y no cambia nada. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) { html { min-height: calc(100% + env(safe-area-inset-top)); } }
+}
 #app {
   position: fixed;
   top: var(--arriba, 0px);

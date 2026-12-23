@@ -1,6 +1,6 @@
 // La cámara del mapa de Inicio (SPEC 3.43): un punto del mundo en el centro, un zoom, cuánto hay de globo y cuánto de «estar dentro»
 // de un país. Cálculo puro, sin página: el vuelo y los gestos solo cambian estos cinco números y el dibujo sale de ellos.
-import { RAD } from './globo.js?v=0.9.41';
+import { RAD } from './globo.js?v=0.9.42';
 
 /** @typedef {{ x: number, y: number, k: number, g: number, foco: number }} Camara
  *  `x`, `y`: el punto del mundo en el centro; `k`: píxeles por unidad; `g`: de plano (0) a globo (1); `foco`: de ver el mundo (0) a estar en un país o un viaje (1) */

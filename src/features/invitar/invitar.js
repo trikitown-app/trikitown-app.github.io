@@ -1,11 +1,11 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.9.41';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.41';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.41';
-import { enlaceGrupo } from '../../lib/plataforma.js?v=0.9.41';
-import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.41';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.41';
-import { qrSVG } from '../../domain/qr.js?v=0.9.41';
+import * as A from '../../lib/almacen.js?v=0.9.42';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.42';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.42';
+import { enlaceGrupo } from '../../lib/plataforma.js?v=0.9.42';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.42';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.42';
+import { qrSVG } from '../../domain/qr.js?v=0.9.42';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => enlaceGrupo(g.codigo, enIngles());

@@ -1,6 +1,6 @@
 // Mapa de Trikis (SPEC 3.21): lo que lleva gastado quien mira, por país. Cálculo puro, en céntimos.
 
-import { cifrasParadas, clave, destinosLimpios, paradasLimpias, sitiosDelViaje } from './viaje.js?v=0.9.41';
+import { cifrasParadas, clave, destinosLimpios, paradasLimpias, sitiosDelViaje } from './viaje.js?v=0.9.42';
 
 /**
  * @typedef {{ id: string, pais?: string|null, ciudad?: string|null, ciudades?: string[], mio: number }} Sitio un grupo en un país: dónde es y lo que llevo gastado yo en él.

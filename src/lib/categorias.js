@@ -1,7 +1,7 @@
 // Categorías de gasto y reglas de palabras clave.
 // Es el respaldo de docs/SPEC.md sección 4, regla 6: lo que se usa sin conexión o si la IA falla.
 // Mientras no exista la función de servidor (fase 5), toda la categoría "IA automática" sale de aquí.
-import { txt, enIngles } from './idioma.js?v=0.9.41';
+import { txt, enIngles } from './idioma.js?v=0.9.42';
 
 /** id → nombre, variable de color e icono de trazo (camino SVG en rejilla de 24). */
 export const CATS = {
