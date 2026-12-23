@@ -1,16 +1,16 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.42';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.42';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.42';
-import * as Av from '../../lib/avisos.js?v=0.9.42';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.42';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.42';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.42';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.42';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.44';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.44';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.44';
+import * as Av from '../../lib/avisos.js?v=0.9.44';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.44';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.44';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.44';
+import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.44';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.44';
 
-export const VERSION = '0.9.42';
+export const VERSION = '0.9.44';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -83,9 +83,9 @@ export function hojaPerfil(AV) {
       ${AV.foto ? `<button class="btn rojo" data-a="aj-foto-quita">${txt('Quitar foto')}</button>` : ''}`;
   return `<div class="grab"></div><h1>${txt('Tu perfil')}</h1>
     <div class="yo"><span class="elige">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 44)}</span>
-      <input class="inp" id="aj-nombre" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn pri fijo" data-a="aj-nombre">${txt('Guardar')}</button></div>
+      <input class="inp" id="aj-nombre" autocorrect="off" spellcheck="false" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn pri fijo" data-a="aj-nombre">${txt('Guardar')}</button></div>
     <div class="botones">${foto}</div>
-    <p class="mut">${AV.foto ? txt('Tu foto sale en todos tus Trikis y solo la ven quienes comparten alguno contigo. Si la quitas, vuelve tu avatar.') : txt('Una foto sale en todos tus Trikis y solo la ven quienes comparten alguno contigo.')} ${txt('El nombre y el avatar se proponen al crear un grupo o al entrar en uno.')}</p>
+    <p class="mut">${AV.foto ? txt('Tu foto sale en todos tus Trikis y solo la ven quienes comparten alguno contigo. Si la quitas, vuelve tu avatar.') : txt('Una foto sale en todos tus Trikis y solo la ven quienes comparten alguno contigo.')} ${txt('El avatar también sale en todos. El nombre se propone al crear un grupo o al entrar en uno.')}</p>
     ${selectorAvatar(AV)}`;
 }
 

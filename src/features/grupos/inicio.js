@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { conSigno } from '../../domain/dinero.js?v=0.9.42';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.42';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.42';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.42';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.42';
-import { txt } from '../../lib/idioma.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { conSigno } from '../../domain/dinero.js?v=0.9.44';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.44';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.44';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.44';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.44';
+import { txt } from '../../lib/idioma.js?v=0.9.44';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
@@ -122,7 +122,7 @@ export const caraTuya = (N, AV) => (AV.avatar || AV.foto || N.yo.trim()
 /**
  * «Nuevo grupo» en dos pasos (SPEC 3.16). Paso 1, qué es: modo, icono y nombre, destinos y moneda. Paso 2, quién está.
  * Crear es igual en los tres modos, salvo que solo el viaje tiene destinos (SPEC 3.37).
- * @param {{ paso: 1|2, tipo: 'viaje'|'plan'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, destinos: string[], delNombre: boolean, aMano: boolean, donde: boolean, qPais: string, anade?: boolean, falta?: ''|'nombre'|'yo' }} N lo que lleva escrito y elegido
+ * @param {{ paso: 1|2, tipo: 'viaje'|'plan'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, destinos: string[], delNombre: boolean, aMano: boolean, donde: boolean, qPais: string, anade?: boolean, falta?: ''|'nombre'|'destinos'|'yo' }} N lo que lleva escrito y elegido
  * @param {{ avatar: string|null, cat: string, abierto: boolean }} AV el avatar de quien crea el grupo
  */
 export function hojaNuevoGrupo(N, AV) {
@@ -131,7 +131,7 @@ export function hojaNuevoGrupo(N, AV) {
     ${selectorModo(N.tipo)}
     <div class="col"><div class="yo"><button class="elige cuadro" id="ng-cara" data-a="ng-icono-abrir" aria-label="${txt('Elegir el icono del grupo')}" aria-expanded="${N.iconoAbierto}">${caraGrupo(N)}</button>
       <input class="inp${N.falta === 'nombre' ? ' falta' : ''}" id="ng-nombre" aria-label="${txt('Nombre del grupo')}" placeholder="${txt('Nombre del grupo')}" maxlength="60" autocomplete="off" value="${esc(N.nombre)}"></div>
-      ${N.falta === 'nombre' ? error('Ponle un nombre al grupo') : ''}
+      ${N.falta === 'nombre' ? error(txt('Ponle un nombre al grupo')) : ''}
       ${N.iconoAbierto ? selectorIcono(N.icono, 'ng-icono', N.iconoCat) : ''}</div>
     ${chipsDestinosMoneda(N, misPaises())}
     <div class="ng-pie"><button class="btn pri alto" data-a="ng-siguiente">${txt('Siguiente')}</button></div>`;
@@ -139,14 +139,14 @@ export function hojaNuevoGrupo(N, AV) {
   return `<div class="grab"></div><div class="ng-cab"><button class="ng-atras" data-a="ng-atras" aria-label="${txt('Volver al paso 1')}">${icono(I.atras)}</button><h1>${esc(N.nombre.trim())}</h1>${pasos(2)}</div>
     <div class="col"><div class="sec ng-quien">${txt('Quién está')}</div>
       <div class="ng-gente">
-        <div class="ng-fila"><button class="elige ng-av" id="ng-cara-yo" data-a="av-abrir" aria-label="${txt('Elegir tu avatar')}" aria-expanded="${AV.abierto}">${caraTuya(N, AV)}</button><input id="ng-yo" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(N.yo)}"><span class="ng-tu">${txt('Tú')}</span></div>
+        <div class="ng-fila"><button class="elige ng-av" id="ng-cara-yo" data-a="av-abrir" aria-label="${txt('Elegir tu avatar')}" aria-expanded="${AV.abierto}">${caraTuya(N, AV)}</button><input id="ng-yo" autocorrect="off" spellcheck="false" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(N.yo)}"><span class="ng-tu">${txt('Tú')}</span></div>
         ${AV.abierto ? `<div class="ng-avatares">${selectorAvatar(AV)}</div>` : ''}
         ${N.otros.map((n, i) => `<div class="ng-fila">${avatar({ nombre: n, color: ((i + 1) % 7) + 1 }, 28)}<span class="ng-nombre">${esc(n)}</span><button class="ng-quita" data-a="quitar-persona" data-v="${i}" aria-label="${txt('Quitar a {nombre}', { nombre: esc(n) })}">${icono(I.quitar)}</button></div>`).join('')}
         ${N.anade
-          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" aria-label="${txt('Nombre de la persona')}" placeholder="${txt('Nombre')}" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>${txt('Añadir')}</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="${txt('No añadir a nadie más')}">${icono(I.quitar)}</button></div>`
+          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" autocorrect="off" spellcheck="false" aria-label="${txt('Nombre de la persona')}" placeholder="${txt('Nombre')}" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>${txt('Añadir')}</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="${txt('No añadir a nadie más')}">${icono(I.quitar)}</button></div>`
           : `<button class="ng-fila ng-otra" id="ng-otra" data-a="otra-persona"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><span class="ng-nombre">${txt('Añadir persona')}</span></button>`}
       </div>
-      ${N.falta === 'yo' ? error('Pon tu nombre') : ''}
+      ${N.falta === 'yo' ? error(txt('Pon tu nombre')) : ''}
       <p class="mut peq ng-nota">${txt('O que entren ellos después con el enlace.')}</p></div>
     <div class="ng-pie"><button class="btn pri alto" data-a="crear-grupo">${txt('Crear grupo')}</button></div>`;
 }
@@ -154,6 +154,6 @@ export function hojaNuevoGrupo(N, AV) {
 export function hojaUnirme() {
   return `<div class="grab"></div><h1>${txt('Unirme con enlace')}</h1>
     <p class="mut peq">${txt('Pega el enlace que te han enviado.')}</p>
-    <input class="inp" id="un-enlace" aria-label="${txt('Enlace del grupo')}" placeholder="${txt('Enlace del grupo')}" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <input class="inp" id="un-enlace" autocorrect="off" aria-label="${txt('Enlace del grupo')}" placeholder="${txt('Enlace del grupo')}" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button class="btn pri alto" data-a="entrar-enlace">${txt('Entrar')}</button>`;
 }

@@ -1,7 +1,7 @@
 // Deudas saldadas (SPEC 3.5): un pago hecho es un gasto especial que paga quien debía y va entero a quien cobra.
 // Cálculo puro: sin interfaz ni red. El saldo lo aplica saldos() de saldos.js.
-import { saldos, pagosMinimos, clavePago } from './saldos.js?v=0.9.42';
-import { txt } from '../lib/idioma.js?v=0.9.42';
+import { saldos, pagosMinimos, clavePago } from './saldos.js?v=0.9.44';
+import { txt } from '../lib/idioma.js?v=0.9.44';
 
 export const CONCEPTO = txt('Deuda saldada');
 

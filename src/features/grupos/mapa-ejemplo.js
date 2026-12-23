@@ -1,8 +1,8 @@
 // Mapa de ejemplo (SPEC 3.38): el mapa de alguien que lleva años viajando con TrikiTown, para que quien llega vea lo que
 // puede llegar a ser el suyo. No son grupos: no se guardan, no salen en la lista, no se sincronizan y no cuentan como «tus países».
-import { gastosDeCiudad, gastosSueltos } from './gastos-ejemplo.js?v=0.9.42';
-import { txt } from '../../lib/idioma.js?v=0.9.42';
-import { cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.42';
+import { gastosDeCiudad, gastosSueltos } from './gastos-ejemplo.js?v=0.9.44';
+import { txt } from '../../lib/idioma.js?v=0.9.44';
+import { cifrasParadas, sitiosDelViaje, tramos } from '../../domain/viaje.js?v=0.9.44';
 
 /**
  * Los viajes, del más antiguo al más reciente: [nombre, personas, [[país, ciudad, lo mío en esa ciudad]…], lo mío sin lugar].

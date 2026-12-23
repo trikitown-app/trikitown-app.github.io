@@ -1,7 +1,7 @@
 // Lo que va dibujado encima del mapa de Inicio (SPEC 3.43): las rutas de colores, sus paradas y los nombres con lo gastado.
 // Todo en un lienzo: al mover el mapa no se toca la página, solo se vuelve a pintar.
-import { proyecta } from './globo.js?v=0.9.42';
-import { cerca, lim, mezcla, suave } from './mapa-camara.js?v=0.9.42';
+import { proyecta } from './globo.js?v=0.9.44';
+import { cerca, lim, mezcla, suave } from './mapa-camara.js?v=0.9.44';
 
 /**
  * @typedef {{ x: number, y: number, nombre: string, cifra: string, color: number }} Nodo

@@ -1,11 +1,11 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.42';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.42';
-import { enlaceGrupo } from '../../lib/plataforma.js?v=0.9.42';
-import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.42';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.42';
-import { qrSVG } from '../../domain/qr.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.44';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.44';
+import { enlaceGrupo } from '../../lib/plataforma.js?v=0.9.44';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.44';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.44';
+import { qrSVG } from '../../domain/qr.js?v=0.9.44';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => enlaceGrupo(g.codigo, enIngles());
@@ -66,7 +66,7 @@ export function pintaQuien(g, AV, buscando = false) {
     <div class="card">${g.miembros.map((m) => `<button class="row" data-a="soy" data-v="${m.id}">${avatar(m)}<span class="g t">${esc(m.nombre)}</span><span class="acc t">${txt('Soy yo')}</span></button>`).join('')}</div>
     <div class="col"><div class="sec">${txt('¿No estás en la lista?')}</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="${txt('Elegir tu avatar')}" aria-expanded="${AV.abierto}">${avatar({ nombre: AV.nombre || '?', color: (g.miembros.length % 7) + 1, avatar: AV.avatar, foto: AV.foto }, 44)}</button>
-        <input class="inp" id="q-nombre" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn fijo" data-a="soy-nuevo">${txt('Añadirme')}</button></div>
+        <input class="inp" id="q-nombre" autocorrect="off" spellcheck="false" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn fijo" data-a="soy-nuevo">${txt('Añadirme')}</button></div>
       ${AV.abierto ? selectorAvatar(AV) : `<p class="mut">${txt('Toca el círculo para elegir tu avatar.')}</p>`}</div>
     <button class="enlace" data-a="atras">${txt('Ahora no')}</button></div>`;
 }

@@ -77,6 +77,23 @@ export const serieMeses = (gastos, hoy, maximo = 6) => serie(sumaPor(gastos, (f)
 
 /** Lo mismo por semanas, de lunes a domingo. En `mes` va el lunes, 'AAAA-MM-DD'. */
 export const serieSemanas = (gastos, hoy, maximo = 8) => serie(sumaPor(gastos, lunes), lunes(hoy), (d) => mas(d, 7), maximo);
+/**
+ * Las semanas que tocan un mes, enteras aunque empiecen o acaben en otro: es adonde lleva «Por semanas» desde ese mes (SPEC 3.8).
+ * Las que aún no han llegado no salen, salvo que ya tengan gastos.
+ * @param {{fecha: string, importe: number, repite?: string}[]} gastos
+ * @param {string} mes 'AAAA-MM'
+ * @param {string} hoy
+ * @returns {{ meses: { mes: string, total: number, fijo: number }[], mayor: number }} En `mes` va el lunes.
+ */
+export function semanasDelMes(gastos, mes, hoy) {
+  const por = sumaPor(gastos, lunes), meses = [];
+  for (let l = lunes(`${mes}-01`); l < `${otroMes(mes, 1)}-01`; l = mas(l, 7)) {
+    if (l <= hoy || por.has(l)) meses.push(por.get(l) ?? { mes: l, total: 0, fijo: 0 });
+  }
+  return { meses, mayor: Math.max(0, ...meses.map((m) => m.total)) };
+}
+/** El último día con gastos de la semana que empieza ese lunes, o ''. */
+export const ultimoDiaDe = (gastos, l) => gastos.reduce((a, x) => (x.importe > 0 && lunes(x.fecha) === l && x.fecha > a ? x.fecha : a), '');
 /** El domingo de la semana que empieza ese lunes. */
 export const domingo = (iso) => mas(iso, 6);
 

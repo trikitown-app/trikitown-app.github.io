@@ -1,18 +1,19 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.42';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.42';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.42';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.42';
-import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.42';
-import { importeEscrito } from '../../domain/importe.js?v=0.9.42';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.42';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.42';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.42';
-import { filaTicket } from './ticket.js?v=0.9.42';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.42';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.42';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.44';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.44';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.44';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.44';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.44';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.44';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.44';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.44';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.44';
+import { filaTicket } from './ticket.js?v=0.9.44';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.44';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.44';
+import { entreDe } from './lista.js?v=0.9.44';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.44';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -271,7 +272,7 @@ export function hojaGasto(g, F, usadas = []) {
 /** La línea de un gasto en revisión: quién lo editó (SPEC 3.6) o, en las peticiones antiguas, el motivo. */
 function enRevision(g, x) {
   const r = x.revision;
-  if (r.tipo === 'edicion') return txt('En revisión: {x}.', { x: r.autor === g.yo ? 'lo editaste' : `lo editó ${esc(A.miembro(g, r.autor).nombre)}` });
+  if (r.tipo === 'edicion') return r.autor === g.yo ? txt('En revisión: lo editaste.') : txt('En revisión: lo editó {nombre}.', { nombre: esc(A.miembro(g, r.autor).nombre) });
   return txt('En revisión{x}', { x: r.mensaje ? `: «${esc(r.mensaje)}»` : '.' });
 }
 
@@ -281,7 +282,7 @@ export function hojaDetalle(g, k, x) {
   return `<div class="grab"></div>
     <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(x.concepto)}</h1><div class="mut">${diaLargo(x.fecha)} · ${esc(c.n)}${x.categoria === 'ia' ? ` ${txt('· automática')}` : ` ${txt('· elegida a mano')}`}</div></div></div>
     <div class="big centro">${formato(x.importe)}</div>
-    ${x.original ? `<p class="mut peq centro">${txt('Pagado en otra moneda: {importe} · cambio {nombre}', { importe: formato(x.original.importe, x.original.moneda), nombre: esc(textoCambio(x.original.cambio)) })}${x.original.fecha ? txt(' (BCE {join})', { join: x.original.fecha.split('-').reverse().join('/') }) : ' (escrito a mano)'}</p>` : ''}
+    ${x.original ? `<p class="mut peq centro">${txt('Pagado en otra moneda: {importe} · cambio {nombre}', { importe: formato(x.original.importe, x.original.moneda), nombre: esc(textoCambio(x.original.cambio)) })}${x.original.fecha ? txt(' (BCE {join})', { join: x.original.fecha.split('-').reverse().join('/') }) : txt(' (escrito a mano)')}</p>` : ''}
     ${x.ticket ? `<button class="ticket-mini" data-a="ver-ticket" data-v="${x.id}" aria-label="${txt('Ver la foto del ticket')}"><span class="mut peq">${txt('Cargando la foto…')}</span></button>` : ''}
     <div class="card"><div class="row entre"><span class="mut peq">${txt('Pagó')}</span><b>${esc(A.quien(g, x.pagador))}</b></div>
       ${x.fijos ? `<div class="row entre"><span class="mut peq">${txt('Reparto')}</span><span class="peq">${txt('a medida · el resto, a partes iguales')}</span></div>` : ''}
@@ -295,7 +296,7 @@ export function hojaDetalle(g, k, x) {
 const tarjetaGasto = (g, x) => {
   const c = catInfo(g, A.catDe(x));
   return `<div class="card"><div class="row"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span>
-    <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? txt('Pagaste tú') : txt('Pagó {nombre}', { nombre: esc(A.miembro(g, x.pagador).nombre) })} · ${x.fijos ? txt('a medida') : `entre ${x.participantes.length}`}</span></span>
+    <span class="g"><span class="t">${esc(x.concepto)}</span><span class="mut">${x.pagador === g.yo ? txt('Pagaste tú') : txt('Pagó {nombre}', { nombre: esc(A.miembro(g, x.pagador).nombre) })} · ${entreDe(x)}</span></span>
     <b>${formato(x.importe)}</b></div></div>`;
 };
 

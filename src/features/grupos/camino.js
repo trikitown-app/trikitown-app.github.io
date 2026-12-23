@@ -1,14 +1,14 @@
 // Llevar el viaje al mapa (SPEC 3.36): «El camino del viaje» (quien cierra el Triki lo ordena para todos)
 // y «Tu viaje en el mapa» (cada uno lo lleva al suyo). Las paradas se ordenan arrastrando desde el asa.
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { formato } from '../../domain/dinero.js?v=0.9.42';
-import { partesDe } from '../../domain/saldos.js?v=0.9.42';
-import { cifrasParadas, colocaNombres, tramos } from '../../domain/viaje.js?v=0.9.42';
-import { cargaMundo, cargaCiudades, elMundo, hayCiudades, posCiudad, bandera, nombrePais } from '../../lib/lugares.js?v=0.9.42';
-import { rango } from '../../lib/fechas.js?v=0.9.42';
-import { editaLugar } from './lugar.js?v=0.9.42';
-import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.42';
-import { txt } from '../../lib/idioma.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { formato } from '../../domain/dinero.js?v=0.9.44';
+import { partesDe } from '../../domain/saldos.js?v=0.9.44';
+import { cifrasParadas, colocaNombres, tramos } from '../../domain/viaje.js?v=0.9.44';
+import { cargaMundo, cargaCiudades, elMundo, hayCiudades, posCiudad, bandera, nombrePais } from '../../lib/lugares.js?v=0.9.44';
+import { rango } from '../../lib/fechas.js?v=0.9.44';
+import { editaLugar } from './lugar.js?v=0.9.44';
+import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.44';
+import { txt } from '../../lib/idioma.js?v=0.9.44';
 
 const ASPECTO = 5 / 4;      // ancho / alto del mapa del viaje (el mismo que .vj-mapa en app.css)
 const ANCHO_PX = 360;       // ancho aproximado del mapa en pantalla, para que el trazo mida unos 2,5 px
@@ -117,7 +117,7 @@ export function hojaCamino(g, C, mios = []) {
       <button class="round cm-quita" data-a="camino-quita" data-v="${i}" aria-label="${txt('Quitar {ciudad}', { ciudad: esc(p.ciudad) })}">${icono(I.quitar)}</button></li>`).join('');
   const anade = C.anade
     ? `<div class="col cm-anade">${editaLugar(C.anade, mios)}
-        ${C.anade.pais && C.anade.ciudad ? `<button class="btn pri" data-a="camino-anade-ok">${txt('Añadir {ciudad}', { ciudad: esc(C.anade.ciudad) })}</button>` : ''}
+        ${C.anade.pais && C.anade.ciudad ? `<button class="btn pri alto" data-a="camino-anade-ok">${txt('Añadir {ciudad}', { ciudad: esc(C.anade.ciudad) })}</button>` : ''}
         <button class="enlace" data-a="camino-anade">${txt('Cancelar')}</button></div>`
     : `<button class="btn alto cm-mas" data-a="camino-anade">${icono(I.mas)}${txt('Añadir ciudad')}</button>`;
   const ejemplo = A.esEjemplo(g);

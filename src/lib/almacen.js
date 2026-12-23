@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.42';
-import { monedaValida } from '../domain/monedas.js?v=0.9.42';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.42';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.42';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.44';
+import { monedaValida } from '../domain/monedas.js?v=0.9.44';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.44';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.44';
 export { propuesta };
 
 /**
@@ -16,19 +16,19 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.42';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.42';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.42';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.42';
-import * as N from './nube.js?v=0.9.42';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.42';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.42';
-import { grupoDemo } from './demo.js?v=0.9.42';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.42';
-import { hoy } from './fechas.js?v=0.9.42';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.42';
-import { txt } from './idioma.js?v=0.9.42';
-import { ISOS } from './lugares.js?v=0.9.42';
+import { fusiona } from '../domain/fusion.js?v=0.9.44';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.44';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.44';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.44';
+import * as N from './nube.js?v=0.9.44';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.44';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.44';
+import { grupoDemo } from './demo.js?v=0.9.44';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.44';
+import { hoy } from './fechas.js?v=0.9.44';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.44';
+import { txt } from './idioma.js?v=0.9.44';
+import { ISOS } from './lugares.js?v=0.9.44';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -625,6 +625,7 @@ const EL_VIAJE = ['demo-india', 'demo-lisboa']; // el de Lisboa es el primer eje
 function preparado(g) {
   for (const x of g.gastos) x.catIA = categoriaPorReglas(x.concepto);
   if (g.yo) ponFotoEn(g); // mi foto de perfil va dentro de los ejemplos (SPEC 3.24)
+  if (g.yo && E.ajustes.miAvatar) ponAvatarEn(g);
   return g;
 }
 
@@ -661,13 +662,40 @@ export function estrenaEjemplos(enlace = null) {
   else cargaEjemplos({ faltan: true });
 }
 
-/** Quien usa este dispositivo cambia su avatar en un grupo. Vacío vuelve a la inicial. */
-export function ponAvatar(gid, avatar) {
-  const g = grupo(gid);
-  const yo = g?.miembros.find((m) => m.id === g.yo);
-  if (!yo) return;
-  yo.avatar = avatar || null;
+/** Pone mi avatar en el miembro que soy de un grupo. Devuelve si ha cambiado. */
+function ponAvatarEn(g) {
+  const yo = g.miembros.find((m) => m.id === g.yo), avatar = E.ajustes.miAvatar ?? null;
+  if (!yo || (yo.avatar ?? null) === avatar) return false;
+  yo.avatar = avatar;
+  return true;
+}
+
+/** Cambia mi cara (foto o avatar) en los grupos que diga `cambia`. Es un cambio de aspecto: sube sin avisar a nadie al móvil. */
+function cambiaMiCara(cambia) {
+  for (const g of E.grupos) {
+    const limpio = enNube(g) && !g.sucio && subido.get(g.id) === JSON.stringify(paraNube(g));
+    if (cambia(g) && limpio) callados.set(g.id, g.historial.length);
+  }
   guarda();
+}
+
+/** Mi avatar. En un dispositivo que aún no lo tiene apuntado, el que ya llevo en mis grupos. */
+export function miAvatar() {
+  if (E.ajustes.miAvatar !== undefined) return E.ajustes.miAvatar;
+  return E.grupos.filter((g) => !esEjemplo(g)).map((g) => g.miembros.find((m) => m.id === g.yo)?.avatar).find(Boolean) ?? null;
+}
+
+/** Cambia mi avatar, el mismo en todos mis grupos (SPEC 3.24). Vacío vuelve a la inicial. */
+export function ponMiAvatar(avatar) {
+  E.ajustes.miAvatar = avatar || null;
+  cambiaMiCara(ponAvatarEn);
+}
+
+/** Quien eligió su avatar antes de la 0.9.44 lo tenía solo en Ajustes: se pone, una vez, en los grupos donde aún sale su inicial. */
+export function estrenaAvatar() {
+  if (E.ajustes.avatarEnTodos) return;
+  E.ajustes.avatarEnTodos = true;
+  if (E.ajustes.miAvatar) cambiaMiCara((g) => !g.miembros.find((m) => m.id === g.yo)?.avatar && ponAvatarEn(g));
 }
 
 /**
@@ -696,11 +724,7 @@ function ponFotoEn(g) {
  */
 export function ponMiFoto(foto) {
   E.ajustes.miFoto = foto?.ruta || foto?.datos ? foto : null;
-  for (const g of E.grupos) {
-    const limpio = enNube(g) && !g.sucio && subido.get(g.id) === JSON.stringify(paraNube(g));
-    if (ponFotoEn(g) && limpio) callados.set(g.id, g.historial.length);
-  }
-  guarda();
+  cambiaMiCara(ponFotoEn);
 }
 
 /** @param {{ nombre: string, yo: string, otros: string[], avatar?: string|null, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `avatar`: el de quien crea el grupo; `icono`: el del grupo; `lugar`: dónde es, para el mapa (SPEC 3.21) */
@@ -803,6 +827,7 @@ export function unirse(gid, { id, nombre, avatar = null }) {
   }
   g.yo = id;
   ponFotoEn(g); // mi foto de perfil también en este grupo (SPEC 3.24)
+  if (E.ajustes.miAvatar) ponAvatarEn(g); // y mi avatar, si tengo: quien dice «Soy yo» entraba con la inicial
   anota(g, 'miembro', null);
   guarda();
   return { id };

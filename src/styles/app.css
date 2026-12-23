@@ -663,6 +663,11 @@ p.tk-fila:active { transform: none; }
 @keyframes destapa { from { clip-path: inset(calc(-1 * var(--glow-r)) 100% calc(-1 * var(--glow-r)) calc(-1 * var(--glow-r))); } to { clip-path: inset(calc(-1 * var(--glow-r))); } }
 @keyframes asoma { from { opacity: 0; } }
 /* Casa, por mes o por semana: una barra por cada, con los gastos fijos abajo. Tocar una enseña su cifra arriba. */
+/* El enlace para bajar un escalón (SPEC 3.8), a la derecha de la cifra y del ancho de su texto: está, pero no llama. */
+.meses .linea-cab { position: relative; }
+.meses .linea-cab b { padding-right: 116px; } /* el sitio del enlace, a la altura de la cifra: la frase de encima usa todo el ancho */
+.casa-ver { position: absolute; right: -12px; bottom: -8px; display: inline-flex; align-items: center; gap: 2px; font-weight: 500; }
+.casa-ver .ico { width: 14px; height: 14px; }
 .meses-plano { display: flex; gap: 8px; height: calc(var(--graf-alto) + var(--fs-caption) * 1.5); }
 .meses-plano button { position: relative; flex: 1; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end; justify-items: center; gap: 6px; font-size: var(--fs-caption); line-height: 1.2; letter-spacing: var(--ls-caption); color: var(--mut); white-space: nowrap; }
 .meses-plano button::after { content: ""; position: absolute; inset: 0 -4px; } /* y aquí el hueco entre barras */
@@ -1010,7 +1015,7 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .cab > .g > .sub-cab > span { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .con-viaja > .cab > [data-a="atras"] { margin-right: auto; }
 /* «Gastos» y su lupa, encima de la lista. */
-.tit-gastos { min-height: var(--touch); margin-bottom: -12px; padding-left: 4px; }
+.tit-gastos { min-height: var(--touch); margin-bottom: -12px; padding-left: 4px; scroll-margin-top: calc(var(--touch) + 50px); } /* al buscar sube y queda bajo la cabecera con el saldo (app.js) */
 .tit-gastos .inp::-webkit-search-cancel-button { display: none; } /* ya hay una X a su derecha, que cierra y borra */
 .tit-gastos h2 { margin: 0; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 700; }
 .lupa { width: var(--touch); height: var(--touch); flex: none; display: flex; align-items: center; justify-content: center; margin-right: -8px; }
@@ -1197,7 +1202,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .seg.modos .ico { width: 18px; height: 18px; }
 .modo-frase { margin: 0 4px; text-align: center; }
 /* Destinos del viaje: los países se marcan; la lista no empuja el botón fuera de la pantalla. */
-#dt-q { scroll-margin-top: var(--pad-screen); } /* al escribir sube a lo alto del panel, con aire encima (app.js) */
+#dt-q, #lg-pais, #lg-ciudad, .mn-busca { scroll-margin-top: var(--pad-screen); } /* al escribir sube a lo alto del panel, con aire encima (app.js) */
 .destinos { max-height: calc(var(--touch) * 4.5 + 32px); overflow-y: auto; overscroll-behavior: contain; } /* cuatro filas y media: se ve que hay más */
 
 /* Desplegables (gastos que se repiten): el selector del sistema, con forma de chip y su flecha. */

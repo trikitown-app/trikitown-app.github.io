@@ -1,14 +1,14 @@
 // Pestaña Gráficas, distinta para cada tipo de Triki. Viaje: el orden del viaje y el gasto por día. Plan: en qué se fue y lo más caro.
 // Casa: el gasto por mes, por semana o por día, con los gastos fijos aparte. En los tres, quién ha pagado y el rosco de categorías.
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { catInfo } from '../../lib/categorias.js?v=0.9.42';
-import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.42';
-import { formato } from '../../domain/dinero.js?v=0.9.42';
-import { serieDias, serieMeses, serieSemanas, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.42';
-import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.42';
-import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.42';
-import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.42';
-import { txt } from '../../lib/idioma.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { catInfo } from '../../lib/categorias.js?v=0.9.44';
+import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.44';
+import { formato } from '../../domain/dinero.js?v=0.9.44';
+import { serieDias, serieMeses, serieSemanas, semanasDelMes, ultimoDiaDe, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.44';
+import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.44';
+import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.44';
+import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.44';
+import { txt } from '../../lib/idioma.js?v=0.9.44';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde
@@ -66,31 +66,57 @@ const REPITE = 'M5 12a7 7 0 107-7H8M11 2L8 5l3 3';
 
 // ---------- Casa: por mes, por semana o por día ----------
 
-/** Cómo se mira el gasto de una casa. Empieza siempre por meses, que es lo que usa casi todo el mundo (Luis, 22/12/2026). */
-const casa = { por: 'mes', mes: '' };
-/** Cambia entre mes, semana y día, o el mes que enseña el mapa de días. */
-export const miraCasa = (cambio) => Object.assign(casa, cambio);
+/**
+ * Cómo se mira el gasto de una casa. Empieza siempre por meses, que es lo que usa casi todo el mundo (Luis, 22/12/2026).
+ * `mes`: el que se está mirando en Semana o en Día ('' = las últimas ocho semanas, o este mes). `elegida`: la barra o el día marcado.
+ */
+const casa = { por: 'mes', mes: '', elegida: '' };
+/** Cambia entre mes, semana y día. Al volver a Mes queda marcado el que se estaba mirando. */
+export const porCasa = (por) => Object.assign(casa, por === 'mes' ? { mes: '', elegida: casa.mes } : { elegida: '' }, { por });
+/** Pasa al mes de antes o al de después, en Semana o en Día. */
+export const mesCasa = (mes) => Object.assign(casa, { mes, elegida: '' });
+/**
+ * El enlace que hay junto a la cifra (SPEC 3.8): de un mes a sus semanas y de una semana a sus días.
+ * Devuelve adónde ha ido, o '' si ya era un día: entonces toca enseñar sus gastos.
+ */
+export function bajaCasa(gastos, clave) {
+  if (casa.por === 'mes') Object.assign(casa, { por: 'semana', mes: clave, elegida: '' });
+  else if (casa.por === 'semana') {
+    const dia = ultimoDiaDe(gastos, clave);
+    Object.assign(casa, { por: 'dia', mes: dia.slice(0, 7), elegida: dia });
+  } else return '';
+  return casa.por;
+}
 const RATOS = [['mes', txt('Mes')], ['semana', txt('Semana')], ['dia', txt('Día')]];
 
+/** La barra o el día que sale marcado: el que se había tocado o, si no está, `otro`. */
+const marcada = (meses, otro) => { const i = meses.findIndex((m) => m.mes === casa.elegida); return i < 0 ? otro : i; };
+
+/** Las flechas que pasan de mes, en las semanas de un mes y en el mapa de días. */
+function pasaMes(gastos, mes) {
+  const primero = gastos.reduce((a, x) => (x.fecha < a ? x.fecha : a), hoy()).slice(0, 7);
+  const ultimo = gastos.reduce((a, x) => (x.fecha > a ? x.fecha : a), hoy()).slice(0, 7);
+  const elMes = mes >= primero && mes <= ultimo ? mes : hoy().slice(0, 7);
+  const flecha = (a, dibujo, nombre) => `<button class="round" data-a="casa-mes" data-v="${a}" aria-label="${nombre}"${a < primero || a > ultimo ? ' disabled' : ''}>${icono(dibujo)}</button>`;
+  return [elMes, `<div class="fila entre dias-mes">${flecha(otroMes(elMes, -1), I.atras, txt('Mes anterior'))}<b>${mesLargo(elMes)}</b>${flecha(otroMes(elMes, 1), I.sig, txt('Mes siguiente'))}</div>`];
+}
+
 /** Barras por mes o por semana: abajo los gastos fijos y encima el resto. Tocar una enseña su cifra. */
-function barras({ meses, mayor }, nombre, pie) {
-  const u = meses.length - 1;
-  if (u < 0) return { filas: [], html: '' };
-  return { filas: meses.map((m) => [nombre(m.mes), m.total, m.fijo]), elegido: u,
-    html: `<div class="meses-plano">${meses.map((m, i) => `<button data-mes="${i}" aria-pressed="${i === u}" aria-label="${esc(`${nombre(m.mes)}, ${formato(m.total)}`)}"><span style="--h:${((m.total / (mayor || 1)) * 100).toFixed(1)}%">${m.total > m.fijo ? `<i class="resto" style="--p:${m.total - m.fijo}"></i>` : ''}${m.fijo ? `<i style="--p:${m.fijo}"></i>` : ''}</span>${pie(m.mes, i)}</button>`).join('')}</div>
+function barras({ meses, mayor }, nombre, pie, cabeza = '') {
+  if (!meses.length) return { filas: [], html: '' };
+  const u = marcada(meses, cabeza ? Math.max(0, meses.findLastIndex((m) => m.total > 0)) : meses.length - 1);
+  return { filas: meses.map((m) => [nombre(m.mes), m.total, m.fijo, m.mes]), elegido: u,
+    html: `${cabeza}<div class="meses-plano">${meses.map((m, i) => `<button data-mes="${i}" aria-pressed="${i === u}" aria-label="${esc(`${nombre(m.mes)}, ${formato(m.total)}`)}"><span style="--h:${((m.total / (mayor || 1)) * 100).toFixed(1)}%">${m.total > m.fijo ? `<i class="resto" style="--p:${m.total - m.fijo}"></i>` : ''}${m.fijo ? `<i style="--p:${m.fijo}"></i>` : ''}</span>${pie(m.mes, i)}</button>`).join('')}</div>
     ${meses.some((m) => m.fijo) ? `<div class="meses-ley peq mut"><span><i></i>${txt('Gastos fijos')}</span><span><i class="resto"></i>${txt('El resto')}</span></div>` : ''}` };
 }
 
 /** El mapa de días: un mes como en un calendario, más oscuro cuanto más se gastó. Las flechas pasan de mes. */
 function calendario(gastos) {
-  const este = hoy().slice(0, 7), primero = gastos.reduce((a, x) => (x.fecha < a ? x.fecha : a), hoy()).slice(0, 7);
-  const ultimo = gastos.reduce((a, x) => (x.fecha > a ? x.fecha : a), hoy()).slice(0, 7);
-  const mes = casa.mes >= primero && casa.mes <= ultimo ? casa.mes : este;
+  const [mes, cabeza] = pasaMes(gastos, casa.mes);
   const { hueco, dias } = mapaDias(gastos, mes);
-  const elegido = Math.max(0, dias.findLastIndex((d) => d.total > 0)); // el último día con gasto
-  const flecha = (a, dibujo, nombre) => `<button class="round" data-a="casa-mes" data-v="${a}" aria-label="${nombre}"${a < primero || a > ultimo ? ' disabled' : ''}>${icono(dibujo)}</button>`;
-  return { filas: dias.map((d) => [diaLargo(d.mes), d.total, d.fijo]), elegido,
-    html: `<div class="fila entre dias-mes">${flecha(otroMes(mes, -1), I.atras, txt('Mes anterior'))}<b>${mesLargo(mes)}</b>${flecha(otroMes(mes, 1), I.sig, txt('Mes siguiente'))}</div>
+  const elegido = marcada(dias, Math.max(0, dias.findLastIndex((d) => d.total > 0))); // el último día con gasto
+  return { filas: dias.map((d) => [diaLargo(d.mes), d.total, d.fijo, d.mes]), elegido,
+    html: `${cabeza}
     <div class="dias-mapa"><span class="dias-sem" aria-hidden="true">${semana().map((l) => `<span>${l}</span>`).join('')}</span>${dias.map((d, i) => `<button data-mes="${i}" aria-pressed="${i === elegido}" aria-label="${esc(`${diaLargo(d.mes)}, ${formato(d.total)}`)}" data-n="${d.nivel}" style="--orden:${i}${i ? '' : `;grid-column:${hueco + 1}`}"${d.mes === hoy() ? ' class="hoy"' : ''}>${i + 1}</button>`).join('')}</div>
     <div class="dias-ley peq mut" aria-hidden="true">${txt('Menos')}<i data-n="0"></i><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i>${txt('Más')}</div>` };
 }
@@ -98,8 +124,10 @@ function calendario(gastos) {
 /** Lo que cambia al elegir mes, semana o día. */
 export function cuerpoRatos(gastos) {
   let antes = '';
+  const deSemana = [(l) => rango(l, domingo(l)), (l) => { const m = l.slice(0, 7), nuevo = m !== antes; antes = m; return nuevo ? diaMes(l) : Number(l.slice(8)); }];
+  const [mes, cabeza] = casa.mes ? pasaMes(gastos, casa.mes) : ['', ''];
   const { filas, elegido, html } = casa.por === 'dia' ? calendario(gastos)
-    : casa.por === 'semana' ? barras(serieSemanas(gastos, hoy()), (l) => rango(l, domingo(l)), (l) => { const m = l.slice(0, 7), nuevo = m !== antes; antes = m; return nuevo ? diaMes(l) : Number(l.slice(8)); })
+    : casa.por === 'semana' ? barras(mes ? semanasDelMes(gastos, mes, hoy()) : serieSemanas(gastos, hoy()), ...deSemana, cabeza)
       : barras(serieMeses(gastos, hoy()), (m) => mesCorto(m), (m) => mesCorto(m));
   return `<div class="meses-cuerpo" data-meses="${esc(JSON.stringify(filas))}">${filas.length ? `<div class="linea-cab">${cabMes(filas[elegido])}</div>${html}` : ''}</div>`;
 }
@@ -111,7 +139,8 @@ function tarjetaRatos(gastos) {
       <div class="seg" role="group" aria-label="${txt('Gasto por')}" data-n="3" data-i="${i}"><i></i>${RATOS.map(([id, n], j) => `<button class="${i === j ? 'on' : ''}" data-a="casa-por" data-v="${id}" aria-pressed="${i === j}">${n}</button>`).join('')}</div></div>
     ${cuerpoRatos(gastos)}</div>`;
 }
-const cabMes = ([mes, total, fijo]) => `<span class="mut peq">${mes}${fijo ? ` · ${txt('{importe} en gastos fijos', { importe: formato(fijo) })}` : ''}</span><b>${formato(total)}</b>`;
+/** La cifra de lo elegido y, a su derecha, el enlace para bajar un escalón: de mes a semanas, de semana a días y de día a sus gastos. */
+const cabMes = ([nombre, total, fijo, clave]) => `<span class="mut peq">${nombre}${fijo ? ` · ${txt('{importe} en gastos fijos', { importe: formato(fijo) })}` : ''}</span><b>${formato(total)}</b>${total > 0 ? `<button class="enlace casa-ver" data-a="casa-ver" data-v="${clave}">${{ mes: txt('Por semanas'), semana: txt('Por días'), dia: txt('Ver gastos') }[casa.por]}${icono(I.sig)}</button>` : ''}`;
 
 // ---------- Las tarjetas que se repiten ----------
 
@@ -196,6 +225,16 @@ export function hojaCategoria(g, k, cat) {
     <div class="botones"><button class="btn" data-a="cerrar">${txt('Cerrar')}</button></div>`;
 }
 
+/** Los gastos de un día en un Triki de casa (SPEC 3.8), de mayor a menor. Tocar uno abre su detalle. */
+export function hojaDia(g, k, dia) {
+  const suyos = k.vivos.filter((x) => x.fecha === dia).sort(deMayorAMenor);
+  const total = suyos.reduce((a, x) => a + x.importe, 0);
+  return `<div class="grab"></div>
+    <div class="fila"><div class="g"><h1>${diaLargo(dia)}</h1><div class="mut">${cuantos(suyos.length, 'gasto', 'gastos')}</div></div><b class="t">${formato(total)}</b></div>
+    <div class="card">${suyos.map((x) => filaGasto(g, x, total)).join('')}</div>
+    <div class="botones"><button class="btn" data-a="cerrar">${txt('Cerrar')}</button></div>`;
+}
+
 // ---------- Gasto por día: una línea que se recorre con el dedo (SPEC 3.8) ----------
 
 /** Posición de un día en el lienzo, en % del ancho y del alto. */
@@ -276,7 +315,9 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest?.('.meses [data-mes]'), c = b?.closest('.meses-cuerpo');
     if (!b) return;
-    c.querySelector('.linea-cab').innerHTML = cabMes(JSON.parse(c.dataset.meses)[b.dataset.mes]);
+    const fila = JSON.parse(c.dataset.meses)[b.dataset.mes];
+    casa.elegida = fila[3]; // sigue marcada si la pantalla se repinta: al sincronizar o al volver de un gasto
+    c.querySelector('.linea-cab').innerHTML = cabMes(fila);
     for (const o of c.querySelectorAll('[data-mes]')) o.setAttribute('aria-pressed', String(o === b));
   });
   document.addEventListener('keydown', (ev) => {

@@ -1,12 +1,12 @@
 // Los paneles del mapa (SPEC 3.43): la lista de países y viajes, y el detalle de un país, un viaje, una ciudad o lo que no es de ningún país.
 // Cada panel tiene una clave («pais~KE», «viaje~id», «estancia~id~KE», «ciudad~id~KE~2», «resto~id»…); desde uno se pasa a otro y se vuelve atrás.
-import * as A from '../../lib/almacen.js?v=0.9.42';
-import { vistaDe } from '../../domain/mapa.js?v=0.9.42';
-import { rango, diaMes } from '../../lib/fechas.js?v=0.9.42';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.42';
-import { nombrePais, bandera, llano } from '../../lib/lugares.js?v=0.9.42';
-import { txt } from '../../lib/idioma.js?v=0.9.42';
-import { estado, datos, elViaje, puestoDe, cifra, cifraDePais, cifraSuya, enOtraMoneda, desglose, enSuMoneda, recuerdo } from './mapa-datos.js?v=0.9.42';
+import * as A from '../../lib/almacen.js?v=0.9.44';
+import { vistaDe } from '../../domain/mapa.js?v=0.9.44';
+import { rango, diaMes } from '../../lib/fechas.js?v=0.9.44';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.44';
+import { nombrePais, bandera, llano } from '../../lib/lugares.js?v=0.9.44';
+import { txt } from '../../lib/idioma.js?v=0.9.44';
+import { estado, datos, elViaje, puestoDe, cifra, cifraDePais, cifraSuya, enOtraMoneda, desglose, enSuMoneda, recuerdo } from './mapa-datos.js?v=0.9.44';
 
 const AVION = 'M3 16l7-5V4a2 2 0 0 1 4 0v7l7 5v2l-7-2v4l2 2h-8l2-2v-4l-7 2z';
 export const avion = () => `<span class="mn-sello" aria-hidden="true">${icono(AVION)}</span>`;
@@ -53,7 +53,7 @@ function hojaLista(d) {
   const i = L.cual === 'viajes' ? 1 : 0;
   const pestana = (cual, texto, n) => `<button data-a="mapa-pestana" data-v="${cual}" class="${L.cual === cual ? 'on' : ''}" aria-pressed="${L.cual === cual}">${texto} ${n}</button>`;
   return `<div class="seg mn-pestanas" role="group" aria-label="${txt('Cómo ver la lista')}" data-i="${i}"><i></i>${pestana('paises', txt('Países'), d.paises.length)}${pestana('viajes', txt('Viajes'), d.viajes.size)}</div>
-    <label class="mn-busca">${icono(I.buscar)}<input class="inp" id="mn-q" type="search" autocomplete="off" enterkeyhint="search" value="${esc(L.q)}" placeholder="${txt('País, ciudad o viaje')}" aria-label="${txt('País, ciudad o viaje')}"></label>
+    <label class="mn-busca">${icono(I.buscar)}<input class="inp" id="mn-q" autocorrect="off" spellcheck="false" type="search" autocomplete="off" enterkeyhint="search" value="${esc(L.q)}" placeholder="${txt('País, ciudad o viaje')}" aria-label="${txt('País, ciudad o viaje')}"></label>
     <div class="card mn-lista" id="mn-lista">${cuerpoLista(d)}</div>
     ${d.sinCambio.length ? `<p class="mut peq">${txt('{length} en otra moneda no suman: falta el cambio del BCE. Se trae con conexión.', { length: cuantos(d.sinCambio.length, 'Triki', 'Trikis') })}</p>` : ''}
     ${d.sinLugar.length ? `<p class="mut peq">${txt('{length} sin lugar: {nombre}', { length: cuantos(d.sinLugar.length, 'Triki', 'Trikis'), nombre: esc(d.sinLugar.map(nombreViaje).join(', ')) })}</p>` : ''}`;
