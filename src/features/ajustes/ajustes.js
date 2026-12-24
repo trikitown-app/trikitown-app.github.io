@@ -1,16 +1,17 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.44';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.44';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.44';
-import * as Av from '../../lib/avisos.js?v=0.9.44';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.44';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.44';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.44';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.44';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.44';
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.45';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.45';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.45';
+import * as Av from '../../lib/avisos.js?v=0.9.45';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.45';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.45';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.45';
+import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.45';
+import { nombreRuleta } from '../ruleta/ruleta.js?v=0.9.45';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.45';
 
-export const VERSION = '0.9.44';
+export const VERSION = '0.9.45';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -138,7 +139,7 @@ export function pintaAjustes(AV) {
       <div class="card"><button class="row aj" data-a="aj-perfil">${avatar({ nombre: AV.nombre || '?', color: 1, avatar: AV.avatar, foto: AV.foto }, 30)}<span class="g corta">${esc(AV.nombre) || txt('Tu nombre')}</span><span class="mut peq">${txt('Editar')}</span>${icono(I.sig)}</button>
         ${enlace(txt('Cuenta'), 'aj-cuenta', estadoCuenta())}</div></div>
     <div class="col"><div class="sec">${txt('Apariencia')}</div>
-      <div class="card">${ajuste(txt('Tema'), 'aj-tema', TEMAS, tema)}${ajuste(txt('Vibración'), 'aj-vibra', SI_NO, vibra)}${ajuste(txt('Idioma'), 'aj-idioma', IDIOMAS, elegido() ?? 'auto')}${enlace(txt('Tu moneda'), 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}</div></div>
+      <div class="card">${ajuste(txt('Tema'), 'aj-tema', TEMAS, tema)}${ajuste(txt('Vibración'), 'aj-vibra', SI_NO, vibra)}${ajuste(txt('Idioma'), 'aj-idioma', IDIOMAS, elegido() ?? 'auto')}${enlace(txt('Tu moneda'), 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}${enlace(txt('Ruleta'), 'aj-ruleta', nombreRuleta())}</div></div>
     <div class="col"><div class="sec">${txt('Avisos')}</div>${avisos()}</div>
     ${app()}
     <div class="col"><div class="sec">${txt('Mejoras')}</div>

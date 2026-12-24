@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.44';
-import { monedaValida } from '../domain/monedas.js?v=0.9.44';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.44';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.44';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.45';
+import { monedaValida } from '../domain/monedas.js?v=0.9.45';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.45';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.45';
 export { propuesta };
 
 /**
@@ -16,19 +16,19 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.44';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.44';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.44';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.44';
-import * as N from './nube.js?v=0.9.44';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.44';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.44';
-import { grupoDemo } from './demo.js?v=0.9.44';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.44';
-import { hoy } from './fechas.js?v=0.9.44';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.44';
-import { txt } from './idioma.js?v=0.9.44';
-import { ISOS } from './lugares.js?v=0.9.44';
+import { fusiona } from '../domain/fusion.js?v=0.9.45';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.45';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.45';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.45';
+import * as N from './nube.js?v=0.9.45';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.45';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.45';
+import { grupoDemo } from './demo.js?v=0.9.45';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.45';
+import { hoy } from './fechas.js?v=0.9.45';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.45';
+import { txt } from './idioma.js?v=0.9.45';
+import { ISOS } from './lugares.js?v=0.9.45';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -1170,6 +1170,30 @@ export function cierraRevision(gid, id) {
   gasto.revision = null;
   anota(g, mia ? 'revision-retirada' : 'revision-cerrada', gasto);
   guarda();
+}
+
+/** Una tirada de verdad de la ruleta queda en Actividad (tipo `ruleta`). `invita`: quien ha salido lo paga todo. No avisa a nadie. */
+export function anotaRuleta(gid, miembroId, invita) {
+  const g = grupo(gid);
+  if (!g?.miembros.some((m) => m.id === miembroId)) return;
+  anota(g, 'ruleta', null, null, null, null, { miembro: miembroId, invita });
+  guarda();
+}
+
+/**
+ * Avisa a los demás móviles de lo que ha salido, solo si quien ha tirado lo pide (tipo `ruleta-aviso`).
+ * Devuelve a cuántos móviles ha llegado, o null si no se ha podido saber (sin conexión, un ejemplo o el servidor aún no sabe de la ruleta).
+ */
+export async function avisaRuleta(gid, miembroId, invita) {
+  const g = grupo(gid);
+  if (!g || !enNube(g) || !g.miembros.some((m) => m.id === miembroId)) return null;
+  anota(g, 'ruleta-aviso', null, null, null, null, { miembro: miembroId, invita });
+  guarda();
+  N.frenaAviso(gid);
+  let vueltas = 0;
+  do await sincroniza(); while (grupo(gid)?.sucio && !falloNube && ++vueltas < 3); // si ya había una pasada en marcha, hace falta otra
+  const l = grupo(gid);
+  return !l || l.sucio ? null : N.avisaRuleta(gid);
 }
 
 /**

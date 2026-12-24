@@ -1,17 +1,17 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.44';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.44';
-import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.44';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.44';
-import { tabGastos } from '../gastos/lista.js?v=0.9.44';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.44';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.44';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.44';
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.44';
-import { misPaises } from './mapa.js?v=0.9.44';
-import { etiquetas } from './inicio.js?v=0.9.44';
-import { txt } from '../../lib/idioma.js?v=0.9.44';
+import { rango } from '../../lib/fechas.js?v=0.9.45';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.45';
+import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.45';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.45';
+import { tabGastos } from '../gastos/lista.js?v=0.9.45';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.45';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.45';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.45';
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.45';
+import { misPaises } from './mapa.js?v=0.9.45';
+import { etiquetas } from './inicio.js?v=0.9.45';
+import { txt } from '../../lib/idioma.js?v=0.9.45';
 
 const PESTANAS = [
   ['gastos', txt('Gastos'), I.gastos, tabGastos],
@@ -75,9 +75,13 @@ export function hojaOpciones(g) {
   const fuera = !archivado || ejemplo ? '' : mio
     ? fila('eliminar-grupo', I.borrar, txt('Eliminar para todos'), txt('Se borra el grupo y sus gastos para todo el mundo.'), 'aviso')
     : fila('salir-grupo', I.atras, txt('Salir del grupo'), txt('Dejas de verlo; el resto sigue igual.'), 'aviso');
+  // Lo mismo que al final de Saldos, más a mano (SPEC 3.45): solo en viajes con gastos.
+  const alMapa = !A.esViaje(g) || !A.conGastos(g) ? '' : A.miMapa(g)
+    ? fila('mi-mapa', I.lugar, txt('Editar en mi mapa'), txt('Cambia las ciudades o su orden.'), 'mapa')
+    : fila('mi-mapa', I.lugar, txt('Llevar a mi mapa'), archivado ? txt('Sus ciudades en orden y lo que gastaste tú.') : txt('Mejor cuando termine el viaje: así salen todas las ciudades.'), 'mapa');
   return `<div class="grab"></div><h1 class="op-tit">${esc(g.nombre)}</h1>
     <div class="op-atajos">${atajos}</div>
-    <div class="op-filas">${fila('ajustes', I.ajustes, txt('Ajustes'), txt('Tu perfil, tema, avisos y cuenta.'))}${archivado
+    <div class="op-filas">${alMapa}${fila('ajustes', I.ajustes, txt('Ajustes'), txt('Tu perfil, tema, avisos y cuenta.'))}${archivado
       ? fila('desarchivar', I.archivar, txt('Desarchivar'), txt('Vuelve a contar en tu saldo total y en tus deudas.'))
       : fila('archivar', I.archivar, txt('Archivar'), txt('Saldado para ti, no para el resto. Vuelve con un gasto nuevo.'))}
     ${ejemplo ? fila('quitar-ejemplo', I.quitar, txt('Quitar el ejemplo'), txt('Borra este grupo de prueba de tu móvil.'), 'aviso') : ''}${fuera}</div>`;

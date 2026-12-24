@@ -1,12 +1,12 @@
 // Los paneles del mapa (SPEC 3.43): la lista de países y viajes, y el detalle de un país, un viaje, una ciudad o lo que no es de ningún país.
 // Cada panel tiene una clave («pais~KE», «viaje~id», «estancia~id~KE», «ciudad~id~KE~2», «resto~id»…); desde uno se pasa a otro y se vuelve atrás.
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { vistaDe } from '../../domain/mapa.js?v=0.9.44';
-import { rango, diaMes } from '../../lib/fechas.js?v=0.9.44';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.44';
-import { nombrePais, bandera, llano } from '../../lib/lugares.js?v=0.9.44';
-import { txt } from '../../lib/idioma.js?v=0.9.44';
-import { estado, datos, elViaje, puestoDe, cifra, cifraDePais, cifraSuya, enOtraMoneda, desglose, enSuMoneda, recuerdo } from './mapa-datos.js?v=0.9.44';
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { vistaDe } from '../../domain/mapa.js?v=0.9.45';
+import { rango, diaMes } from '../../lib/fechas.js?v=0.9.45';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.45';
+import { nombrePais, bandera, llano } from '../../lib/lugares.js?v=0.9.45';
+import { txt } from '../../lib/idioma.js?v=0.9.45';
+import { estado, datos, elViaje, puestoDe, cifra, cifraDePais, cifraSuya, enOtraMoneda, desglose, enSuMoneda, recuerdo } from './mapa-datos.js?v=0.9.45';
 
 const AVION = 'M3 16l7-5V4a2 2 0 0 1 4 0v7l7 5v2l-7-2v4l2 2h-8l2-2v-4l-7 2z';
 export const avion = () => `<span class="mn-sello" aria-hidden="true">${icono(AVION)}</span>`;

@@ -4,15 +4,15 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.44';
-import { fotoValida } from './perfil.js?v=0.9.44';
-import { propiasValidas } from './propias.js?v=0.9.44';
-import { lugarLimpio } from './mapa.js?v=0.9.44';
-import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.44';
-import { MONEDAS } from './monedas.js?v=0.9.44';
-import { reglaLimpia } from './repetir.js?v=0.9.44';
-import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.44';
-import { txt } from '../lib/idioma.js?v=0.9.44';
+import { ticketValido } from './tickets.js?v=0.9.45';
+import { fotoValida } from './perfil.js?v=0.9.45';
+import { propiasValidas } from './propias.js?v=0.9.45';
+import { lugarLimpio } from './mapa.js?v=0.9.45';
+import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.45';
+import { MONEDAS } from './monedas.js?v=0.9.45';
+import { reglaLimpia } from './repetir.js?v=0.9.45';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.45';
+import { txt } from '../lib/idioma.js?v=0.9.45';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -165,6 +165,8 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
         hora: hora(h.hora),
       };
       if (h.quitar !== undefined) limpio.quitar = id(h.quitar);
+      if (h.miembro !== undefined) limpio.miembro = id(h.miembro); // a quién le ha tocado en la ruleta
+      if (h.invita !== undefined) limpio.invita = h.invita === true;
       if (h.pago !== undefined) limpio.pago = esObjeto(h.pago) ? { de: id(h.pago.de), a: id(h.pago.a) } : null;
       for (const k of ['id', 'autor', 'gasto', 'concepto', 'antes', 'despues', 'nota', 'hora']) if (!(k in h)) delete limpio[k];
       return limpio;

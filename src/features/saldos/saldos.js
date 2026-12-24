@@ -1,14 +1,14 @@
-// Pestaña Saldos (SPEC 3.5): arriba lo tuyo (lo que te toca pagar o te deben), debajo el resto de pagos
-// del grupo en un desplegable, con su avance, y al final el saldo de cada persona. Marcar un pago pide confirmación.
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.44';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.44';
-import { txt } from '../../lib/idioma.js?v=0.9.44';
+// Pestaña Saldos (SPEC 3.5 y 3.45): lo tuyo, tus pagos, los del resto del grupo con su avance, el saldo de cada persona
+// y cerrar el Triki. Marcar un pago pide confirmación o mantener pulsado.
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.45';
+import { esc, avatar, cls, cuantos, icono, I, partido } from '../../ui/html.js?v=0.9.45';
+import { txt } from '../../lib/idioma.js?v=0.9.45';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);
 
-// Grupos con el desplegable de cuentas abierto: se recuerda para que no se cierre al marcar un pago.
+// Grupos con los pagos hechos desplegados: se recuerda para que no se cierre al marcar un pago.
 const abiertos = new Set();
 if (typeof document !== 'undefined') {
   document.addEventListener('toggle', (ev) => {
@@ -20,10 +20,10 @@ if (typeof document !== 'undefined') {
 }
 
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
-// La persona que está abierta en «lo tuyo» (la clave de su pago): se recuerda para que no se cierre al repintar.
+// El pago que está abierto enseñando sus botones (su clave): se recuerda para que no se cierre al repintar.
 let abierta = '';
 
-/** Toca a una persona: salen sus botones debajo y se recogen los de la anterior. Se pliega sin repintar, para que se vea. */
+/** Toca un pago: salen sus botones debajo y se recogen los del anterior. Se pliega sin repintar, para que se vea. */
 export function abreDeuda(clave) {
   abierta = abierta === clave ? '' : clave;
   for (const b of document.querySelectorAll('.deuda > [data-a="abre-deuda"]')) {
@@ -35,60 +35,70 @@ export function abreDeuda(clave) {
   }
 }
 
-/** Un pago pendiente mío: la persona y el importe en una fila; al tocarla salen los botones. */
+/** Grupos con los pagos de los demás desplegados del todo. */
+const enteros = new Set();
+export const verTodos = (gid) => void (enteros.has(gid) ? enteros.delete(gid) : enteros.add(gid));
+/** Cuántos pagos de los demás se ven sin tocar nada. Uno más también cabe: «Ver los 4 pagos» para enseñar uno solo sobra. */
+const VISTOS = 3;
+
+/** Un pago pendiente, mío o de otros: quién paga a quién y cuánto; al tocar la fila salen sus botones. */
 function deuda(g, p) {
-  const debo = p.de === g.yo;
-  const otro = debo ? p.a : p.de;
+  const debo = p.de === g.yo, meDeben = p.a === g.yo;
   const si = p.clave === abierta;
-  return `<div class="deuda${si ? ' abierta' : ''}"><button class="fila" data-a="abre-deuda" data-v="${p.clave}" aria-expanded="${si}">${avatar(A.miembro(g, otro), 32)}<span class="g t">${debo ? txt('A {nombre}', { nombre: nombre(g, otro) }) : nombre(g, otro)}</span><b>${formato(p.importe)}</b>${icono(I.abajo)}</button>
-    <div class="pliega"><div class="chicos">${debo ? '' : `<button class="chico" data-a="recordar" data-v="${p.clave}" aria-label="${txt('Recordar a {nombre}', { nombre: nombre(g, otro) })}">${icono(I.mensaje)}${txt('Recordar')}</button>`}<button class="chico${debo ? ' pri' : ''} mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${debo ? txt('Mantén: ya he pagado') : txt('Mantén: pagado')}</span></button></div></div></div>`;
+  const frase = debo ? txt('Pagas a {nombre}', { nombre: nombre(g, p.a) }) : meDeben ? txt('{nombre} te paga', { nombre: nombre(g, p.de) }) : txt('{de} paga a {a}', { de: nombre(g, p.de), a: nombre(g, p.a) });
+  const recordar = meDeben ? `<button class="chico" data-a="recordar" data-v="${p.clave}" aria-label="${txt('Recordar a {nombre}', { nombre: nombre(g, p.de) })}">${icono(I.mensaje)}${txt('Recordar')}</button>` : '';
+  const marcar = debo || meDeben
+    ? `<button class="chico${debo ? ' pri' : ''} mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${debo ? txt('Mantén: ya he pagado') : txt('Mantén: pagado')}</span></button>`
+    : `<button class="chico" data-a="pagar" data-v="${p.clave}">${txt('Marcar pagado')}</button>`;
+  return `<div class="deuda${si ? ' abierta' : ''}"><button class="fila" data-a="abre-deuda" data-v="${p.clave}" aria-expanded="${si}">${avatar(A.miembro(g, debo ? p.a : p.de), 36)}<span class="g t dos-lineas">${frase}</span><b>${formato(p.importe)}</b>${icono(I.abajo)}</button>
+    <div class="pliega"><div class="chicos">${recordar}${marcar}</div></div></div>`;
 }
 
-/** Lo tuyo: qué te toca pagar, qué te deben o que estás en paz. */
-function loTuyo(g, k) {
-  const pago = k.pagos.filter((p) => !p.hecho && p.de === g.yo);
-  const cobro = k.pagos.filter((p) => !p.hecho && p.a === g.yo);
-  const partes = [];
-  const porQue = `<button class="enlace explica" data-a="explica" data-v="${esc(g.yo)}">${txt('¿De dónde sale?')}</button>`;
-  if (pago.length) {
-    partes.push(`<div class="card aire tuyo"><div><div class="mut peq">${txt('Te toca pagar')}</div><div class="big neg" data-count="${suma(pago)}">${formato(suma(pago))}</div></div>${porQue}
-      ${pago.map((p) => deuda(g, p)).join('')}</div>`);
-  }
-  if (cobro.length) {
-    partes.push(`<div class="card aire tuyo"><div><div class="mut peq">${txt('Te deben')}</div><div class="big pos" data-count="${suma(cobro)}">${formato(suma(cobro))}</div></div>${pago.length ? '' : porQue}
-      ${cobro.map((p) => deuda(g, p)).join('')}</div>`);
-  }
-  if (!partes.length) {
-    partes.push(`<div class="card aire tuyo paz"><span class="ok">${icono(I.hecho)}</span><div><div class="t">${txt('Estás en paz')}</div><p class="mut peq">${k.pagos.length ? txt('No debes nada y no te deben nada.') : txt('No hay nada que liquidar en el grupo.')}</p></div></div>`);
-  }
-  return partes.join('');
+/** Lo tuyo: cuánto te toca pagar, cuánto te deben o que estás en paz. Toda la tarjeta explica de dónde sale (SPEC 3.31). */
+function loTuyo(g, mios) {
+  const debo = mios[0]?.de === g.yo; // los pagos son los mínimos: o pagas o cobras, nunca las dos cosas
+  const total = suma(mios);
+  const cifra = mios.length
+    ? `<span class="mut-t peq">${debo ? txt('Te toca pagar') : txt('Te deben')}</span><span class="big ${debo ? 'neg' : 'pos'}" data-count="${total}" data-partido>${partido(formato(total))}</span>`
+    : `<span class="t">${txt('Estás en paz')}</span>`;
+  return `<button class="card resumen-yo" data-a="explica" data-v="${esc(g.yo)}">${mios.length ? '' : `<span class="ok">${icono(I.hecho)}</span>`}
+    <span class="g">${cifra}<span class="mut-t peq">${txt('¿De dónde sale?')}</span></span>${icono(I.sig)}</button>`;
 }
 
+/** Los pagos entre los demás, a la vista. Con muchos, los primeros y un botón para el resto. */
+function restoDelGrupo(g, otros) {
+  if (!otros.length) return '';
+  const muchos = otros.length > VISTOS + 1, todos = !muchos || enteros.has(g.id);
+  const boton = muchos ? `<button class="row ver-todos" data-a="ver-pagos" aria-expanded="${todos}">${todos ? txt('Ver menos') : txt('Ver los {n} pagos', { n: otros.length })}</button>` : '';
+  return `<div class="sec fuerte">${txt('Resto del grupo')}</div><div class="card pagos">${(todos ? otros : otros.slice(0, VISTOS)).map((p) => deuda(g, p)).join('')}${boton}</div>`;
+}
+
+/** «1 de 5 pagos» en una línea fina. Con alguno hecho se toca y salen, para poder desmarcarlos. */
+function avance(g, pagos) {
+  if (!pagos.length) return '';
+  const hechos = pagos.filter((p) => p.hecho);
+  const linea = `<span class="pal">${hechos.length === pagos.length ? txt('Todo pagado') : txt('{hechos} de {total}', { hechos: hechos.length, total: cuantos(pagos.length, 'pago', 'pagos') })}</span><span class="track avance" role="progressbar" aria-valuemin="0" aria-valuemax="${pagos.length}" aria-valuenow="${hechos.length}" aria-label="${txt('Pagos hechos')}"><i style="--w:${(hechos.length / pagos.length) * 100}%;--c:var(--pos)"></i></span>`;
+  if (!hechos.length) return `<div class="linea-pagos">${linea}</div>`;
+  return `<details class="mas linea-pagos" data-g="${esc(g.id)}"${abiertos.has(g.id) ? ' open' : ''}><summary>${linea}${icono(I.abajo)}</summary>
+    <div class="card">${hechos.map((p) => `<div class="row pago hecho"><span class="g"><span class="t dos-lineas">${esc(A.quien(g, p.de))} → ${esc(A.quien(g, p.a))}</span><span class="mut peq">${formato(p.importe)}</span></span>
+      <button class="chip t44 hecho" data-a="pagar" data-v="${p.clave}" aria-pressed="true">${txt('Pagado{hecho}', { hecho: icono(I.hecho) })}</button></div>`).join('')}</div></details>`;
+}
+
+/** El orden de la pantalla lo puso Luis (SPEC 3.45). */
 export function tabSaldos(g, k) {
+  const pendientes = k.pagos.filter((p) => !p.hecho);
+  const mios = pendientes.filter((p) => p.de === g.yo || p.a === g.yo);
   const mayor = Math.max(1, ...k.orden.map((id) => Math.abs(k.saldo[id])));
   const orden = [...k.orden].sort((a, b) => k.saldo[b] - k.saldo[a]);
-  const hechos = k.pagos.filter((p) => p.hecho).length;
-  // El resto: los pagos que no son míos y los míos que ya están hechos (para poder desmarcarlos).
-  const resto = k.pagos.filter((p) => p.hecho || (p.de !== g.yo && p.a !== g.yo));
-  const avance = k.pagos.length
-    ? `<div class="fila entre base"><div class="t">${txt('Para quedar en paz')}</div><div class="mut">${hechos === k.pagos.length ? txt('Todo pagado') : txt('{hechos} de {total}', { hechos, total: cuantos(k.pagos.length, 'pago hecho', 'pagos hechos') })}</div></div>
-      <span class="track avance" role="progressbar" aria-valuemin="0" aria-valuemax="${k.pagos.length}" aria-valuenow="${hechos}" aria-label="${txt('Pagos hechos')}"><i style="--w:${Math.max(2, (hechos / k.pagos.length) * 100)}%;--c:var(--pos)"></i></span>`
-    : '';
-  const pendientes = resto.filter((p) => !p.hecho).length;
-  const lista = resto.length
-    ? `<details class="mas" data-g="${esc(g.id)}"${abiertos.has(g.id) ? ' open' : ''}><summary><span class="g">${txt('Cuentas del resto del grupo')}</span><span class="mut">${pendientes ? cuantos(pendientes, 'pendiente', 'pendientes') : txt('Todo pagado')}</span>${icono(I.abajo)}</summary>
-      <div class="card">${resto.map((p) => `<div class="row pago ${p.hecho ? 'hecho' : ''}">
-      <span class="g"><span class="t dos-lineas">${esc(A.quien(g, p.de))} → ${esc(A.quien(g, p.a))}</span><span class="mut peq">${formato(p.importe)}</span></span>
-      <button class="chip t44 ${p.hecho ? 'hecho' : ''}" data-a="pagar" data-v="${p.clave}" aria-pressed="${p.hecho}">${p.hecho ? txt('Pagado{hecho}', { hecho: icono(I.hecho) }) : txt('Marcar pagado')}</button></div>`).join('')}</div></details>`
-    : '';
-  return `${loTuyo(g, k)}${avance}${lista}
-    <div class="sec">${txt('Saldo de cada uno')}</div>
-    <div class="card">${orden.map((id) => `<button class="row" data-a="persona" data-v="${id}">${avatar(A.miembro(g, id), 32)}
-      <span class="g"><span class="fila entre"><b>${esc(A.quien(g, id))}</b><b class="${cls(k.saldo[id])}">${k.saldo[id] ? conSigno(k.saldo[id]) : txt('en paz')}</b></span>
-      <span class="track"><i style="--w:${Math.max(2, (Math.abs(k.saldo[id]) / mayor) * 100)}%;--c:var(${k.saldo[id] < 0 ? '--neg' : '--pos'})"></i></span></span></button>`).join('')}</div>
-    <p class="mut">${txt('El cálculo reduce los pagos al mínimo posible. Si cambia un gasto, se recalculan.')} <button class="enlace en-linea" data-a="explica" data-v="${esc(g.yo)}">${txt('Ver cómo salen tus cuentas')}</button></p>
-    ${k.vivos.length ? `<button class="btn alto cierre" data-a="informe">${icono(I.invitar)}${txt('Cerrar Triki y exportar informe')}</button>` : ''}
-    ${k.vivos.length && A.esViaje(g) ? `<button class="btn alto cierre" data-a="mi-mapa">${icono(I.lugar)}${A.miMapa(g) ? txt('Editar en mi mapa') : txt('Llevar a mi mapa')}</button>` : ''}`;
+  return `${loTuyo(g, mios)}
+    ${mios.length ? `<div class="sec fuerte">${txt('Para quedar en paz')}</div><div class="card pagos mios">${mios.map((p) => deuda(g, p)).join('')}</div>` : ''}
+    ${restoDelGrupo(g, pendientes.filter((p) => !mios.includes(p)))}${avance(g, k.pagos)}
+    <div class="sec fuerte">${txt('Saldo de cada uno')}</div>
+    <div class="card">${orden.map((id) => `<button class="row" data-a="persona" data-v="${id}">${avatar(A.miembro(g, id), 36)}
+      <span class="g"><span class="fila entre"><b>${esc(A.quien(g, id))}</b><b class="${k.saldo[id] ? cls(k.saldo[id]) : 'mut-t'}">${k.saldo[id] ? conSigno(k.saldo[id]) : txt('en paz')}</b></span>
+      <span class="track"><i style="--w:${k.saldo[id] ? Math.max(2, (Math.abs(k.saldo[id]) / mayor) * 100) : 0}%;--c:var(${k.saldo[id] < 0 ? '--neg' : '--pos'})"></i></span></span></button>`).join('')}</div>
+    ${k.vivos.length ? `<div class="cierres"><button class="btn alto cierre" data-a="informe">${icono(I.invitar)}${txt('Cerrar Triki y exportar informe')}</button>
+      ${A.esViaje(g) ? `<button class="btn alto cierre" data-a="mi-mapa">${icono(I.lugar)}${A.miMapa(g) ? txt('Editar en mi mapa') : txt('Llevar a mi mapa')}</button>` : ''}</div>` : ''}`;
 }
 
 /** Segunda comprobación antes de marcar un pago (SPEC 3.5): la pregunta cambia según seas quien paga o quien cobra. */

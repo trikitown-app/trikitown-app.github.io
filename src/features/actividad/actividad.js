@@ -1,12 +1,13 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.44';
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { momento } from '../../lib/fechas.js?v=0.9.44';
-import { formato } from '../../domain/dinero.js?v=0.9.44';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.44';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.44';
-import { catInfo } from '../../lib/categorias.js?v=0.9.44';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.44';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.45';
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { momento } from '../../lib/fechas.js?v=0.9.45';
+import { formato } from '../../domain/dinero.js?v=0.9.45';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.45';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.45';
+import { catInfo } from '../../lib/categorias.js?v=0.9.45';
+import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.45';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.45';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
@@ -48,6 +49,11 @@ function textoDe(g, h, yo) {
     case 'lugar': return h.nota ? txtYo(yo, 'puso el grupo en {nombre}', 'pusiste el grupo en {nombre}', { c, nombre: esc(h.nota.replace(/(^|, )([A-Z]{2})$/, (_, antes, iso) => antes + nombrePais(iso))) }) : txtYo(yo, 'quitó el lugar del grupo', 'quitaste el lugar del grupo', { c });
     case 'destinos': return h.nota ? txtYo(yo, 'puso los destinos del viaje: {nombre}', 'pusiste los destinos del viaje: {nombre}', { c, nombre: esc(h.nota.split(' ').map(nombrePais).join(', ')) }) : txtYo(yo, 'quitó los destinos del viaje', 'quitaste los destinos del viaje', { c });
     case 'importado': return txtYo(yo, 'trajo el grupo de {app}{apuntes}', 'trajiste el grupo de {app}{apuntes}', { c, app: esc(h.nota ?? txt('otra app')), apuntes: h.despues ? txt(' con {n}', { n: cuantos(h.despues, 'apunte', 'apuntes') }) : '' });
+    case 'ruleta': {
+      const quien = esc(A.quien(g, h.miembro));
+      const que = h.invita ? (h.miembro === g.yo ? txt('<b>invitas tú</b>') : txt('invita <b>{quien}</b>', { quien })) : h.miembro === g.yo ? txt('<b>te toca pagar</b>') : txt('le toca pagar a <b>{quien}</b>', { quien });
+      return h.veces > 1 ? txtYo(yo, 'tiró {n} veces de la ruleta: {que}', 'tiraste {n} veces de la ruleta: {que}', { n: h.veces, que }) : txtYo(yo, 'tiró de la ruleta: {que}', 'tiraste de la ruleta: {que}', { que });
+    }
     case 'miembro': return txtYo(yo, 'se unió al grupo con el enlace', 'te uniste al grupo con el enlace', { c });
     case 'grupo': return h.despues
       ? txtYo(yo, 'creó el grupo y añadió a {personas}', 'creaste el grupo y añadiste a {personas}', { c, personas: cuantos(h.despues, 'persona', 'personas') })
@@ -103,7 +109,7 @@ function tarjetaEdicion(g, x) {
 
 export function tabActividad(g, k) {
   const pendientes = k.vivos.filter((x) => x.revision);
-  const historial = g.historial.map((h, i) => [h, i]).sort((a, b) => Date.parse(b[0].hora) - Date.parse(a[0].hora) || b[1] - a[1]).map(([h]) => h);
+  const historial = agrupaTiradas(g.historial.map((h, i) => [h, i]).sort((a, b) => Date.parse(b[0].hora) - Date.parse(a[0].hora) || b[1] - a[1]).map(([h]) => h));
   // Un gasto eliminado se restaura desde su última entrada de borrado.
   const restaurable = new Set();
   const vistos = new Set();

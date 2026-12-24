@@ -6,11 +6,11 @@
 // y la pantalla se repinta) y después se mueve, con copias sueltas que se quitan solas. Si algo falla, la app sigue igual.
 // Con «reducir movimiento» no se anima nada: solo queda «mantener pulsado», que es una forma de confirmar y no un adorno.
 // Los tiempos están en tokens.css (--mv-*).
-import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.44';
-import { recolocaSaldo } from './saldo-arriba.js?v=0.9.44';
-import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.44';
-import { importeEscrito } from '../domain/importe.js?v=0.9.44';
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.44';
+import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.45';
+import { recolocaSaldo } from './saldo-arriba.js?v=0.9.45';
+import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.45';
+import { importeEscrito } from '../domain/importe.js?v=0.9.45';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.45';
 
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 const OUT = 'cubic-bezier(.23,1,.32,1)', MUEVE = 'cubic-bezier(.65,0,.35,1)', CAJON = 'cubic-bezier(.32,.72,0,1)', MUELLE = 'cubic-bezier(.34,1.5,.64,1)';
@@ -90,6 +90,63 @@ function sitios(sel, clave) {
     return nuevas;
   };
 }
+
+// ---------- La lista de Inicio (SPEC 3.45): filtro y píldora de Archivados ----------
+
+const PILDORA = '#v-inicio .ini-arch', TARJETAS = '#v-inicio .ini-lista .tarjeta';
+const claveTarjeta = (e) => q('[data-a="abrir"]', e)?.dataset.v ?? 'pildora';
+const centro = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+const enPildora = () => Number(q(`${PILDORA} i`)?.textContent ?? 0);
+/** El número de la píldora rueda de `era` al de ahora cuando la tarjeta llega (o en cuanto sale), y la píldora cede. */
+function cuentaPildora(era, ms) {
+  const p = q(PILDORA), i = p && q('i', p), es = enPildora();
+  if (!p || es === era) return;
+  if (!era) return void an(p, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], 240, { delay: ms * 0.4, fill: 'backwards' }); // es la primera: aparece
+  i.textContent = era;
+  setTimeout(() => {
+    if (!i.isConnected) return;
+    late(p, 1.07, 280);
+    i.innerHTML = `<span>${es}</span>`;
+    an(i.firstChild, [{ transform: `translateY(${es > era ? 9 : -9}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 200, { fill: 'none' });
+  }, ms);
+}
+/**
+ * Se archiva, vuelve una o se filtra: cada tarjeta va a donde va a vivir. `hace` cambia la lista.
+ * Con Archivados cerrado, la que se archiva se encoge hasta la píldora y la que vuelve sale de ella; abierto, vuela a su sitio.
+ */
+function mueveTarjetas(hace, filtra = false) {
+  const foto = () => new Map(qa(TARJETAS).map((e) => { const f = q('.grupo', e); return [claveTarjeta(e), { e, f, r: caja(f), archivada: f.classList.contains('archivado') }]; }));
+  const antes = foto(), nAntes = enPildora(), pAntes = q(PILDORA);
+  for (const x of antes.values()) if (seVe(x.r)) x.c = copia(x.f);
+  const cPildora = pAntes && seVe(caja(pAntes)) ? copia(pAntes) : null;
+  const recoloca = sitios(`${TARJETAS}, ${PILDORA}`, claveTarjeta);
+  hace();
+  const ahora = foto(), p = q(PILDORA), rp = p && caja(p), sube = enPildora() > nAntes, baja = enPildora() < nAntes, ms = t('viaje');
+  const cambia = [...ahora].find(([k, x]) => antes.has(k) && antes.get(k).archivada !== x.archivada)?.[0] ?? null; // la que pasa de una lista a la otra
+  const nuevas = recoloca({ menos: cambia }).filter((e) => e !== p);
+  if (cPildora) p ? cPildora.remove() : funde(cPildora, 140);
+  for (const [k, { r, c }] of antes) {
+    if (!c) continue;
+    const a = ahora.get(k);
+    if (a && k !== cambia) c.remove(); // sigue en su lista: la ha movido `recoloca`
+    else if (a && seVe(a.r)) {
+      a.e.style.opacity = 0;
+      const x = a.r.left - r.left, y = a.r.top - r.top;
+      luego(an(c, [{ transform: 'none' }, { transform: `translate(${x / 2}px,${y * 0.45}px) scale(.88)`, offset: 0.45 }, { transform: `translate(${x}px,${y}px)` }], ms, { easing: MUEVE }), () => { a.e.style.opacity = ''; funde(c, 140); });
+    } else if (!filtra && (a || (p && sube))) { // a la píldora o, si no se ve su sitio, hacia él
+      const de = centro(r), d = centro(a ? a.r : rp), x = d.x - de.x, y = Math.max(-r.height, Math.min(innerHeight + 40, d.y)) - de.y;
+      luego(an(c, [{ transform: 'none', opacity: 1 }, { transform: `translate(${x * 0.45}px,${y * 0.3}px) scale(.82)`, opacity: 1, offset: 0.4 }, { opacity: 1, offset: 0.78 }, { transform: `translate(${x}px,${y}px) scale(.2)`, opacity: 0 }], ms, { easing: MUEVE }), () => c.remove());
+    } else luego(an(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.97)' }], 140), () => c.remove());
+  }
+  nuevas.forEach((e, i) => {
+    const r = ahora.get(claveTarjeta(e)).r;
+    if (filtra || !baja || !cPildora) return void an(e, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 240, { delay: 60 + Math.min(i, 5) * 30, fill: 'backwards' });
+    const de = centro(rp ?? caja(cPildora)), a = centro(r); // sale de la píldora
+    e.style.zIndex = 3;
+    luego(an(e, [{ transform: `translate(${de.x - a.x}px,${de.y - a.y}px) scale(.2)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1 }], ms, { easing: OUT, fill: 'none' }), () => (e.style.zIndex = ''));
+  });
+  if (!filtra) cuentaPildora(nAntes, sube ? ms * 0.8 : 0);
+}
 /** Las filas nuevas de la lista: entra igual la que llega de otro móvil que la que apuntas tú. */
 const entran = (nuevas) => nuevas.forEach((e) => { if (!e.parentElement.closest('.mv-entra')) e.classList.add('mv-entra'), luego(an(e, [{ opacity: 0, transform: 'translateY(-13px) scale(.97)' }, { opacity: 1, transform: 'none' }], 250), () => e.classList.remove('mv-entra')); });
 const claveLista = (e) => e.querySelector('.row')?.dataset.v ?? e.firstElementChild?.textContent;
@@ -97,7 +154,7 @@ const LISTA = '#lista > div, #lista .sw';
 /** El botón se encoge a un círculo (O4). Devuelve la copia, que es la que se mueve. */
 function gota(b, { clase = '', lado = 58 } = {}) {
   const r = caja(b);
-  const g = pon(`<div class="mv-gota ${clase}" aria-hidden="true" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"><span>${esc(b.textContent.trim())}</span></div>`);
+  const g = pon(`<div class="mv-gota ${clase}" aria-hidden="true" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"><span>${esc((b.matches('.op-fila') ? q('b', b) : b).textContent.trim())}</span></div>`); // de una fila con explicación, solo su título
   an(g.firstElementChild, [{ opacity: 1 }, { opacity: 0 }], 120);
   g.lista = an(g, [{ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` }, { left: `${r.left + r.width / 2 - lado / 2}px`, top: `${r.top + r.height / 2 - lado / 2}px`, width: `${lado}px`, height: `${lado}px` }], t('gota'), { easing: MUEVE }).finished;
   return g;
@@ -247,7 +304,7 @@ const vivos = (g) => g.gastos.filter((x) => !x.eliminado && !x.saldada);
 /** Llegan cambios de fuera (G4, G2). `pinta` los pone en pantalla; si son gastos nuevos de otra persona, se cuentan. */
 export function llegan(pinta) {
   const g = grupo(), sabia = g && vistos.get(g.id);
-  const lugar = g && D.V.pestana === 'gastos' && !D.V.q && !document.hidden && !D.app.classList.contains('hoja');
+  const lugar = g && D.V.pestana === 'gastos' && !document.hidden && !D.app.classList.contains('hoja');
   if (reduce.matches || !lugar || !sabia) return pinta();
   const autor = (x) => g.historial.find((h) => h.gasto === x.id)?.autor;
   const nuevos = vivos(g).filter((x) => !sabia.has(x.id) && autor(x) && autor(x) !== g.yo);
@@ -333,7 +390,7 @@ function sueltaMano(hecho = false) {
   luego(an(lleno, [{ clipPath: c }, { clipPath: 'inset(0 100% 0 0)' }], 200), () => lleno.remove());
 }
 function mantiene(ev) {
-  const b = ev.target.closest?.('.tuyo .mv-mantener');
+  const b = ev.target.closest?.('.mv-mantener');
   if (!b || !ev.isPrimary || ev.button) return;
   const m = (mano = { b, x: ev.clientX, y: ev.clientY, id: ev.pointerId });
   // Un toque corto abre el panel de siempre: solo empieza a llenarse si el dedo se queda.
@@ -356,18 +413,18 @@ function mantiene(ev) {
 }
 function pagado(v, hace) {
   const g = grupo();
-  const k = '#v-grupo .tuyo .deuda', claveD = (e) => e.querySelector('.fila .t')?.textContent ?? e.className + (e.dataset.v ?? e.textContent.slice(0, 14));
-  const d = q(`.tuyo [data-a="pagar"][data-v="${CSS.escape(v)}"]`)?.closest('.deuda');
-  const big = d && q('.big', d.closest('.tuyo')), era = big && centimos(big.textContent), bar = q('#v-grupo .track.avance i');
-  if (!g || !d) return hace();
+  const k = '#v-grupo .mios .deuda', claveD = (e) => e.querySelector('.fila .t')?.textContent ?? e.className + (e.dataset.v ?? e.textContent.slice(0, 14));
+  const d = q(`.mios [data-a="pagar"][data-v="${CSS.escape(v)}"]`)?.closest('.deuda');
+  const big = d && q('#v-grupo .resumen-yo .big'), era = big && centimos(big.textContent), bar = q('#v-grupo .track.avance i');
+  if (!g || !big) return hace();
   const c = copia(q('.av', d)), w0 = bar ? caja(bar).width : 0, neg = big.classList.contains('neg');
-  const recoloca = sitios(`${k}, #v-grupo .scroll > :not(.cab):not(.tuyo), #v-grupo .contenido > *`, claveD);
+  const recoloca = sitios(`${k}, #v-grupo .scroll > :not(.cab):not(.resumen-yo), #v-grupo .contenido > *`, claveD);
   hace();
   // Se mide antes de mover nada: con las filas ya en marcha, la barra estaría en otro sitio.
   const b2 = q('#v-grupo .track.avance'), i2 = b2 && q('i', b2), r = b2 && caja(b2), w1 = i2 ? caja(i2).width : 0;
   recoloca();
-  const n = q(`#v-grupo .tuyo .big.${neg ? 'neg' : 'pos'}`);
-  if (n) rueda(n, era, centimos(n.textContent), t('cifra'), dinero(g));
+  const n = q(`#v-grupo .resumen-yo .big.${neg ? 'neg' : 'pos'}`);
+  if (n) rueda(n, era, centimos(n.textContent), t('cifra'), (c) => partido(formato(c, D.A.monedaDe(g))));
   if (!r || !seVe(r) || r.top > (q('#v-grupo nav') ? caja(q('#v-grupo nav')).top : innerHeight)) return void funde(c);
   const y = r.top + r.height / 2;
   const a = an(i2, [{ width: `${w0}px` }, { width: `${w1}px` }], t('cifra'), { delay: t('viaje'), easing: MUELLE });
@@ -784,8 +841,23 @@ export function enciende(dep) {
   const soy = X.soy; // sin `envuelve`: el aviso de «Ya está dentro» sale también con movimiento reducido
   X.soy = (v) => (yaEsta(v) ? undefined : soy(v));
 
+  // La lista de Inicio (SPEC 3.45): al filtrar, lo que no toca se va y el resto se recoloca; lo que se archiva entra en su píldora
+  envuelve('ini-filtro', (_, hace) => {
+    const era = q('#v-inicio .ini-pil')?.offsetWidth;
+    mueveTarjetas(hace, true);
+    const b = q('#v-inicio .ini-pil');
+    if (!b || !era || era === b.offsetWidth) return;
+    an(b, [{ width: `${era}px` }, { width: `${b.offsetWidth}px` }], 200, { fill: 'none' });
+    an(q('span', b), [{ opacity: 0 }, { opacity: 1 }], 200, { fill: 'none' });
+  });
+  envuelve('archivar', (_, hace) => {
+    const era = enPildora();
+    hace();
+    cuentaPildora(era, t('viaje')); // al volver a Inicio, cuando la pantalla ya ha entrado
+  });
   // Al cajón (D3, D4)
   envuelve('archivar-inicio', (v, hace) => {
+    if (q('#v-inicio #ini-lista')) return mueveTarjetas(hace);
     const sel = `[data-a="abrir"][data-v="${CSS.escape(v)}"]`, f = q(sel), clave = (e) => q('[data-a="abrir"]', e)?.dataset.v ?? e.className + e.textContent.slice(0, 9);
     if (!f) return hace();
     const recoloca = sitios('#inicio-cuerpo .tarjeta', clave), c = copia(f), de = caja(f);
@@ -803,6 +875,7 @@ export function enciende(dep) {
     if (!b) return hace();
     const g = gota(b, { clase: 'acento', lado: 46 });
     b.style.visibility = 'hidden';
+    if (b.closest('#hoja')) X.cerrar(); // desde los tres puntos: ese panel baja y el del mapa sube, como desde Saldos
     an(pon(icono(I.lugar), g), [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'none' }], 160, { delay: 180 });
     g.lista.then(async () => {
       hace();
@@ -815,23 +888,6 @@ export function enciende(dep) {
     });
   });
 
-  // La lupa se estira (A1): está a la derecha de «Gastos»; el campo crece desde ella hacia la izquierda y al cerrar vuelve a ella.
-  envuelve('buscar', (_, hace) => {
-    const b = tocado('buscar'), i0 = q('#q'), cierra = !!i0, r = b && caja(b), d0 = i0 && caja(i0), radio0 = i0 && getComputedStyle(i0).borderRadius;
-    const recoloca = sitios('#lista > div, #v-grupo .banner', claveLista);
-    hace();
-    const i = q('#q'), b2 = q('#v-grupo [data-a="buscar"]');
-    if (!r || !b2 || (!cierra && !i)) return;
-    recoloca({ ms: t('estira') });
-    const campo = (x, radio) => ({ left: `${x.left}px`, top: `${x.top}px`, width: `${x.width}px`, height: `${x.height}px`, borderRadius: radio });
-    const de = cierra ? campo(d0, radio0) : campo(r, '22px'), a = cierra ? campo(caja(b2), '22px') : campo(caja(i), getComputedStyle(i).borderRadius);
-    const g = pon('<div class="mv-gota suave" aria-hidden="true"></div>'), ic = pon(icono(I.buscar), g), nuevo = cierra ? b2 : i;
-    ic.classList.add('mv-lupa');
-    an(nuevo, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], t('estira'), { fill: 'none' });
-    if (cierra) an(q('.tit-gastos h2'), [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], 240, { delay: 120, fill: 'backwards' });
-    luego(an(g, [de, a], t('estira'), { easing: CAJON }), () => funde(g, 160));
-  });
-
   // Deshacer con reloj (D4, D5)
   envuelve('eliminar-si', (v, hace) => {
     const f = q(`#lista .row[data-v="${CSS.escape(v)}"]`), c = f && seVe(caja(f)) ? copia(f) : null, recoloca = sitios(LISTA, claveLista);
@@ -840,6 +896,7 @@ export function enciende(dep) {
     if (c) luego(an(c, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-104%)', opacity: 0 }], 200), () => c.remove());
   });
   envuelve('deshacer', (_, hace) => {
+    if (q('#v-inicio.on #ini-lista')) return mueveTarjetas(hace);
     const recoloca = sitios(LISTA, claveLista);
     hace();
     if (q('#v-grupo.on #lista')) recoloca().forEach((e) => an(e, [{ opacity: 0, transform: 'translateY(-13px) scale(.97)' }, { opacity: 1, transform: 'none' }], 250, { fill: 'none' }));

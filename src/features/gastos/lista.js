@@ -1,12 +1,12 @@
-// Pestaña Gastos: título con la lupa (o el buscador abierto), aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { catInfo } from '../../lib/categorias.js?v=0.9.44';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.44';
-import { partesDe } from '../../domain/saldos.js?v=0.9.44';
-import { formato } from '../../domain/dinero.js?v=0.9.44';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.44';
-import { listaFijos } from './fijos.js?v=0.9.44';
-import { txt } from '../../lib/idioma.js?v=0.9.44';
+// Pestaña Gastos: título con la ruleta, aviso de revisiones y lista por día.
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { catInfo } from '../../lib/categorias.js?v=0.9.45';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.45';
+import { partesDe } from '../../domain/saldos.js?v=0.9.45';
+import { formato } from '../../domain/dinero.js?v=0.9.45';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.45';
+import { listaFijos } from './fijos.js?v=0.9.45';
+import { txt } from '../../lib/idioma.js?v=0.9.45';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? txt('a medida') : (x.participantes.length === 1 ? txt('entre 1') : txt('entre {x}', { x: x.participantes.length })));
@@ -30,13 +30,9 @@ export function filaSaldada(g, x) {
     <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${txt('pagado')}</span></span></button>`;
 }
 
-/** La lista sola, para refrescarla mientras se escribe en el buscador. */
-export function listaGastos(g, k, V) {
-  const q = V.q.trim().toLowerCase();
-  let lista = [...k.vivos, ...k.saldadas];
-  const cat = (x) => (x.saldada ? `${A.quien(g, x.participantes[0])} ${A.miembro(g, x.participantes[0]).nombre}` : catInfo(g, A.catDe(x)).n);
-  if (q) lista = lista.filter((x) => `${x.concepto} ${cat(x)} ${A.quien(g, x.pagador)} ${A.miembro(g, x.pagador).nombre}`.toLowerCase().includes(q));
-  if (!lista.length) return `<p class="mut peq">${q ? txt('Ningún gasto coincide.') : txt('Sin gastos todavía. Toca + para añadir el primero.')}</p>`;
+function listaGastos(g, k) {
+  const lista = [...k.vivos, ...k.saldadas];
+  if (!lista.length) return `<p class="mut peq">${txt('Sin gastos todavía. Toca + para añadir el primero.')}</p>`;
   const dias = [...new Set(lista.map((x) => x.fecha))].sort().reverse();
   return dias
     .map((d) => {
@@ -52,22 +48,21 @@ export function listaGastos(g, k, V) {
     .join('');
 }
 
-/** «Gastos» con la lupa a la derecha; al tocarla, el buscador ocupa la misma línea. Sin gastos no hay nada que buscar. */
-function tituloGastos(k, V) {
-  if (V.buscando || V.q) {
-    return `<div class="fila tit-gastos"><input class="inp" id="q" autocorrect="off" spellcheck="false" type="search" enterkeyhint="search" placeholder="${txt('Buscar gasto')}" aria-label="${txt('Buscar gastos por concepto, categoría o persona')}" value="${esc(V.q)}">
-      <button class="lupa" data-a="buscar" aria-label="${txt('Cerrar el buscador')}">${icono(I.quitar)}</button></div>`;
-  }
-  return k.vivos.length ? `<div class="fila tit-gastos"><h2 class="g">${txt('Gastos')}</h2><button class="lupa" data-a="buscar" aria-label="${txt('Buscar gasto')}">${icono(I.buscar)}</button></div>` : '';
+/**
+ * «Gastos» y, a la derecha, la ruleta. Sin nadie más no hay nada que sortear, y en Casa no hay ruleta. El buscador se quitó: nadie lo usaba (Luis, 24/12/2026).
+ */
+function tituloGastos(g, k) {
+  const ruleta = g.miembros.length > 1 && !A.esCasa(g) ? `<button class="a-ruleta" data-a="ruleta" aria-label="${txt('Ruleta: quién paga la próxima')}"><i class="rueda" aria-hidden="true"></i></button>` : '';
+  return k.vivos.length || ruleta ? `<div class="fila entre tit-gastos"><h2>${txt('Gastos')}</h2>${ruleta}</div>` : '';
 }
 
-export function tabGastos(g, k, V) {
+export function tabGastos(g, k) {
   const enRevision = k.vivos.filter((x) => x.revision).length;
   const ofrecerAcceso = A.ajuste('primerGasto') && !A.ajuste('accesoVisto');
   return `${ofrecerAcceso ? `<div class="card aire"><div><div class="t">${txt('Guarda tu acceso')}</div><p class="mut peq">${txt('Entra con correo o Google para tener este grupo en cualquier dispositivo.')}</p></div><div class="botones"><button class="btn pri" data-a="acceso">${txt('Guardar acceso')}</button><button class="btn" data-a="no-acceso">${txt('Ahora no')}</button></div></div>` : ''}
-    ${tituloGastos(k, V)}
+    ${tituloGastos(g, k)}
     ${enRevision ? `<button class="row banner" data-a="pestana" data-v="actividad"><span class="g">${cuantos(enRevision, 'gasto en revisión', 'gastos en revisión')}</span><span class="neg">${txt('Ver')}</span></button>` : ''}
-    ${A.esCasa(g) && !V.q ? listaFijos(g) : ''}
-    <div id="lista" class="col" style="gap:var(--gap)">${listaGastos(g, k, V)}</div>
+    ${A.esCasa(g) ? listaFijos(g) : ''}
+    <div id="lista" class="col" style="gap:var(--gap)">${listaGastos(g, k)}</div>
     ${k.vivos.length && !A.ajuste('gestoVisto') ? `<p class="mut centro">${txt('Desliza un gasto: a la izquierda para eliminarlo, a la derecha para editarlo.')}</p>` : ''}`;
 }

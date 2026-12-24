@@ -40,6 +40,7 @@
   --fs-body: 16px;   --ls-body: -.31px;   /* Body */
   --fs-input: 16px;  --ls-input: -.31px;  /* los campos no bajan de 16 px: por debajo, el iPhone amplía la pantalla al escribir */
   --fs-small: 14px;  --ls-small: -.15px;  /* Subheadline: línea secundaria */
+  --fs-titulin: 17px; --ls-titulin: -.41px; /* «Tus Trikis», encima de la lista de Inicio (SPEC 3.45) */
   --fs-callout: 15px; --ls-callout: -.23px; /* Callout: nombre y precio de cada línea del ticket (17/12/2026) */
   --fs-detalle: 13px; --ls-detalle: -.08px; /* Footnote estándar: «Entre todos, a 0,90 €» bajo cada línea del ticket */
   --fs-nota: 12px;   --ls-nota: 0px;      /* Footnote: chips, botones pequeños, control segmentado */
@@ -105,16 +106,18 @@
   --ease-out: cubic-bezier(.23, 1, .32, 1);     /* entradas y salidas */
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);  /* paneles y pantallas, curva de iOS */
   --t-tab: 220ms; --tab-shift: 22px;            /* cambio de pestaña */
+  --t-cajon: 320ms;                             /* al cerrar Archivados, lo que tarda la lista en volver (SPEC 3.45) */
   --t-menu: 180ms;                              /* menú corto que se despliega desde su botón */
   --t-iman: 420ms; --t-arriba: 520ms; --freno-saldo: 26px; --blur-velo: 14px; /* saldo arriba al bajar (SPEC 3.2): soltar a medias, volver arriba, frenada y cristal bajo la cabecera */
   --t-press: 150ms; --t-toast: 300ms; --t-screen: 380ms; --t-pill: 250ms;
   --t-sheet: 420ms; --t-enter: 250ms; --t-count: 650ms; --t-bars: 500ms;
   --t-row: 250ms; --t-bubble: 250ms; --t-swipe: 250ms;
   --stagger-block: 30ms; --stagger-row: 40ms;
+  --ru-azul: #5B6FE6; --ru-aro: #1B2040; --ru-noche: #11152C; --ru-foco: #27305F; --ru-negro: #0C0F20; --ru-coral: #FF6E6E; /* la ruleta, igual en los dos temas */
   --papel: #F2F1EC; --tinta: #0B0C0F;            /* el ticket que sale al cerrar: papel claro en los dos temas */
   --foto-fondo: rgb(0 0 0 / .72);                /* detrás de la foto del ticket mientras se lee */
   /* Microanimaciones (ui/movimiento.js): lo que se toca viaja al sitio donde va a vivir */
-  --mv-gota: 300ms; --mv-hueco: 300ms; --mv-salto: 420ms; --mv-viaje: 460ms; --mv-caida: 560ms; --mv-estira: 380ms; --mv-carta: 440ms;
+  --mv-gota: 300ms; --mv-hueco: 300ms; --mv-salto: 420ms; --mv-viaje: 460ms; --mv-caida: 560ms; --mv-carta: 440ms;
   --mv-cifra: 520ms; --mv-no: 260ms; --mv-ia: 800ms; --mv-lee: 900ms; --mv-mantener: 1200ms; --mv-viaje-entero: 4200ms; --mv-rebobina: 1000ms; --mv-tacha: 1320ms;
   --mv-abre: 520ms; --mv-chip: 2000ms; --mv-luz: 1700ms; --mv-moneda: 850ms;
   --mv-qr: 900ms; --mv-papel: 115ms; --mv-amanece: 620ms; --mv-entra: 260ms; --mv-orbita: 900ms;

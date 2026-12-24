@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.44';
-import { conSigno } from '../../domain/dinero.js?v=0.9.44';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.44';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.44';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.44';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.44';
-import { txt } from '../../lib/idioma.js?v=0.9.44';
+import * as A from '../../lib/almacen.js?v=0.9.45';
+import { conSigno } from '../../domain/dinero.js?v=0.9.45';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.45';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.45';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.45';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.45';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.45';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
@@ -35,6 +35,38 @@ const LISTA = 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01';
 const selectorVista = (mapa) => `<div class="seg vista-inicio" data-i="${mapa ? 1 : 0}" role="group" aria-label="${txt('Cómo ver tus Trikis')}"><i></i>
   <button class="${mapa ? '' : 'on'}" data-a="vista-inicio" data-v="lista" aria-pressed="${!mapa}" aria-label="${txt('Lista')}">${icono(LISTA)}<span class="pal">${txt('Lista')}</span></button><button class="${mapa ? 'on' : ''}" data-a="vista-inicio" data-v="mapa" aria-pressed="${mapa}" aria-label="${txt('Mapa')}">${icono(I.lugar)}<span class="pal">${txt('Mapa')}</span></button></div>`;
 
+// ---------- La lista: título, filtro y píldora de Archivados (SPEC 3.45) ----------
+
+/** Qué se ve de la lista. No se guarda: al abrir la app salen todos y Archivados cerrado. */
+export const LI = { filtro: 'todos', archivados: false };
+const CUADROS = 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z';
+const pasa = (g) => LI.filtro === 'todos' || A.modoDe(g) === LI.filtro;
+
+/** Las opciones del filtro con cuántos Trikis activos tiene cada una. Con un solo tipo no hay nada que filtrar: lista vacía. */
+function tiposDeLista(activos) {
+  const hay = MODOS.map(([id, n, , ic]) => [id, n, ic, activos.filter((g) => A.modoDe(g) === id).length]).filter(([, , , cuantosHay]) => cuantosHay);
+  // «Todos» ya es «Everyone» en inglés (las personas de un gasto): aquí son los Trikis.
+  return hay.length > 1 ? [['todos', enIngles() ? 'All' : 'Todos', CUADROS, activos.length], ...hay] : [];
+}
+
+/** «Tus Trikis» y, a la derecha del todo, el desplegable. El título de verdad está en la cabecera (h1): este es solo dibujo. */
+function cabeceraLista(tipos) {
+  const elegido = tipos.find(([id]) => id === LI.filtro);
+  const filtro = elegido ? `<span class="ini-menu"><button class="ini-pil${LI.filtro === 'todos' ? '' : ' on'}" data-a="ini-menu" aria-haspopup="menu" aria-expanded="false" aria-label="${txt('Filtrar por tipo')}: ${elegido[1]}"><span>${elegido[1]}</span>${icono(I.abajo)}</button></span>` : '';
+  return `<div class="ini-cab"><p class="ini-tit" aria-hidden="true">${txt('Tus Trikis').replace('Trikis', '<b>Tri<span>kis</span></b>')}</p>${filtro}</div>`;
+}
+
+/** El menú del filtro: crece desde su botón. */
+export const menuFiltro = () => `<div class="menu-mon menu-filtro" id="menu-filtro" role="menu" aria-label="${txt('Filtrar por tipo')}">${tiposDeLista(A.grupos().filter((g) => !A.archivado(g))).map(([id, n, ic, cuantosHay]) => `<button type="button" class="mm-fila" role="menuitemradio" aria-checked="${id === LI.filtro}" data-a="ini-filtro" data-v="${id}"><span class="mm-marca" aria-hidden="true">${icono(ic)}</span><span class="g">${n}</span><span class="mut-t">${cuantosHay}</span></button>`).join('')}</div>`;
+
+/** Archivados: una píldora con su número y, si está abierta, las tarjetas debajo. `--i` las hace entrar una detrás de otra. */
+function cajonArchivados(tarjetas) {
+  if (!tarjetas.length) return '';
+  const si = LI.archivados;
+  return `<button class="ini-arch${si ? ' on' : ''}" data-a="ini-archivados" aria-expanded="${si}">${icono(I.archivar)}<span>${txt('Archivados')}</span><i>${tarjetas.length}</i>${icono(I.abajo)}</button>
+    ${si ? `<div class="ini-cajon">${tarjetas.map((t, i) => t.replace('class="tarjeta', `style="--i:${Math.min(i, 6)}" class="tarjeta`)).join('')}</div>` : ''}`;
+}
+
 /**
  * Lo que va debajo de la cabecera: la lista de grupos o el mapa. Al cambiar de vista solo se repinta esto,
  * para que el selector se deslice sin volver a nacer (SPEC 3.22).
@@ -46,15 +78,22 @@ export function cuerpoInicio(vista) {
   // El color de cada tarjeta sale de su posición en la lista completa, para que no cambie al archivar.
   const enLista = gs.map((g, i) => [g, i]);
   const activos = enLista.filter(([g]) => !A.archivado(g));
-  const tarjetas = activos.map(([g, i]) => tarjeta(g, i));
   // Los ejemplos archivados van detrás de los Trikis de verdad (SPEC 3.41).
-  const archivados = enLista.filter(([g]) => A.archivado(g)).sort(([a], [b]) => A.esEjemplo(a) - A.esEjemplo(b)).map(([g, i]) => tarjeta(g, i));
-  const sinPropios = !gs.some((g) => !A.esEjemplo(g));
-  return `${tarjetas.join('') || `<p class="mut peq">${!sinPropios ? txt('Todos tus grupos están archivados.') : txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
+  const archivados = enLista.filter(([g]) => A.archivado(g)).sort(([a], [b]) => A.esEjemplo(a) - A.esEjemplo(b));
+  const pinta = (lista) => lista.map(([g, i]) => tarjeta(g, i));
+  const hueco = '<div class="mas-hueco" aria-hidden="true"></div>'; // al final de todo, también de los archivados: el + no tapa sus botones
+  if (gs.some((g) => !A.esEjemplo(g))) {
+    const tipos = tiposDeLista(activos.map(([g]) => g));
+    if (!tipos.some(([id]) => id === LI.filtro)) LI.filtro = 'todos'; // ya no queda ninguno del tipo elegido
+    const deTipo = (lista) => pinta(lista.filter(([g]) => pasa(g)));
+    return `${cabeceraLista(tipos)}<div class="ini-lista" id="ini-lista">${deTipo(activos).join('') || `<p class="mut peq">${txt('Todos tus grupos están archivados.')}</p>`}${cajonArchivados(deTipo(archivados))}</div>${hueco}`;
+  }
+  // Sin Trikis propios, todo a la vista: los ejemplos son lo primero que se prueba (SPEC 3.41).
+  return `${pinta(activos).join('') || `<p class="mut peq">${txt('Sin grupos todavía. Toca + para crear el primero o unirte con el enlace que te enviaron.')}</p>`}
     ${gs.length ? '' : `<button class="btn fijo" data-a="demo">${txt('Ver los ejemplos')}</button>`}
-    ${sinPropios && activos.length === 1 ? soloEjemplo() : ''}
-    ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${archivados.join('')}` : ''}
-    <div class="mas-hueco" aria-hidden="true"></div>`; // al final de todo, también de los archivados: el + no tapa sus botones
+    ${activos.length === 1 ? soloEjemplo() : ''}
+    ${archivados.length ? `<div class="sec">${txt('Archivados')}</div>${pinta(archivados).join('')}` : ''}
+    ${hueco}`;
 }
 
 /** Con un Triki de ejemplo activo y nada más (SPEC 3.1): para qué sirve y cómo empezar el propio. */

@@ -16,7 +16,7 @@ self.addEventListener('push', (ev) => {
     await self.registration.showNotification(d.titulo || 'TrikiTown', {
       body: d.texto || '',
       icon: 'iconos/icono-192.png',
-      tag: d.grupo || 'trikitown',
+      tag: d.tag || d.grupo || 'trikitown', // la ruleta trae el suyo: un gasto no la sustituye
       renotify: true,
       lang: 'es',
       data: { grupo: d.grupo || null },

@@ -3,8 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.44';
-import { txt } from './idioma.js?v=0.9.44';
+import { esApp, WEB } from './plataforma.js?v=0.9.45';
+import { txt } from './idioma.js?v=0.9.45';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -254,10 +254,15 @@ export const quitaSuscripcion = (endpoint) => rpc('quita_suscripcion', { p_endpo
 const ESPERA_AVISO = 2500;
 const porAvisar = new Map();
 
-function envia(grupo) {
+/** Quita la espera de un grupo, para que el aviso salga con la próxima petición y no antes. */
+export function frenaAviso(grupo) {
   clearTimeout(porAvisar.get(grupo));
   porAvisar.delete(grupo);
-  if (!token) return;
+}
+
+function envia(grupo) {
+  frenaAviso(grupo);
+  if (!token) return null;
   const pide = (keepalive) =>
     fetch(`${DIRECCION}/functions/v1/avisa`, {
       method: 'POST',
@@ -266,7 +271,14 @@ function envia(grupo) {
       body: JSON.stringify({ grupo }),
     });
   // keepalive deja terminar la llamada aunque se cierre la app; si el navegador no lo admite aquí, sin él.
-  pide(true).catch(() => pide(false)).catch(() => {});
+  return pide(true).catch(() => pide(false)).catch(() => null);
+}
+
+/** Pide ya el aviso de la ruleta. Devuelve a cuántos móviles ha llegado, o null si no se sabe. */
+export async function avisaRuleta(grupo) {
+  const r = await envia(grupo);
+  const d = r?.ok ? await r.json().catch(() => null) : null;
+  return Number.isInteger(d?.ruleta) ? d.ruleta : null;
 }
 
 /** Pide avisar a los demás miembros de un grupo de lo que se acaba de subir. */
