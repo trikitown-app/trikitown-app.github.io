@@ -39,10 +39,10 @@ html, body { overflow: hidden; overscroll-behavior: none; }
 }
 #app {
   position: fixed;
-  top: var(--arriba, 0px);
+  top: calc(var(--arriba, 0px) + var(--franja, 0px));
   left: 50%;
   width: min(100%, var(--w-app));
-  height: var(--alto, 100dvh);
+  height: calc(var(--alto, 100dvh) - var(--franja, 0px));
   transform: translateX(-50%);
   background: var(--bg);
   overflow: hidden;

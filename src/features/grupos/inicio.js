@@ -1,11 +1,11 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.45';
-import { conSigno } from '../../domain/dinero.js?v=0.9.45';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.45';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.45';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.45';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.45';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.45';
+import * as A from '../../lib/almacen.js?v=0.9.46';
+import { conSigno } from '../../domain/dinero.js?v=0.9.46';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.46';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.46';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.46';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.46';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.46';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */

@@ -1,5 +1,5 @@
 // Lo que alguien escribe o pega como importe → la forma de dentro («1234,56»). Sin red ni interfaz.
-import { enIngles } from '../lib/idioma.js?v=0.9.45';
+import { enIngles } from '../lib/idioma.js?v=0.9.46';
 
 /** El signo de los miles en lo que se enseña: «.» en español, «,» en inglés. */
 const MILES = enIngles() ? ',' : '.';

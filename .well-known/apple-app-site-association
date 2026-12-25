@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["H66S737626.app.trikitown"],
+        "components": [
+          { "/": "/", "?": { "g": "?*" }, "comment": "Enlace de invitación" },
+          { "/": "/src/en/", "?": { "g": "?*" }, "comment": "Enlace de invitación en inglés" }
+        ]
+      }
+    ]
+  }
+}

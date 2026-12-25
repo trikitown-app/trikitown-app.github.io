@@ -1,8 +1,8 @@
 // La lista completa de monedas (SPEC 3.26): una caja fija que se desliza por dentro, con el rótulo y una lupa encima.
 // La usan el panel del gasto (prefijo «f») y «Tu moneda» en Ajustes (prefijo «aj»).
-import { esc, icono, I } from './html.js?v=0.9.45';
-import { nombreMoneda, banderaMoneda } from '../domain/monedas.js?v=0.9.45';
-import { txt } from '../lib/idioma.js?v=0.9.45';
+import { esc, icono, I } from './html.js?v=0.9.46';
+import { nombreMoneda, banderaMoneda } from '../domain/monedas.js?v=0.9.46';
+import { txt } from '../lib/idioma.js?v=0.9.46';
 
 /** Las filas: marca si es la elegida, bandera, nombre y código. `accion`: la que se lanza al tocar una. */
 export function filasMoneda(lista, actual, accion) {

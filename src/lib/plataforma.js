@@ -1,6 +1,6 @@
 // ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
-import { txt } from './idioma.js?v=0.9.45';
+import { txt } from './idioma.js?v=0.9.46';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
@@ -93,3 +93,23 @@ export const baseWeb = (l = location) => (esProtocoloApp(l.protocol) ? WEB : `${
 
 /** Enlace de invitación a un grupo. En inglés pasa por src/en/, que tiene la vista previa de WhatsApp en inglés y lleva al mismo grupo. */
 export const enlaceGrupo = (codigo, ingles = false, base = baseWeb()) => `${base}${ingles ? 'src/en/' : ''}?g=${codigo}`;
+
+/**
+ * La invitación tal como la recibe la web dentro de la app de iPhone (SPEC 3.47): `?g=<código>`, con `&mapa=1` si es la del informe.
+ * Llega por el camino de los widgets, que reparte identificadores de Triki: el `?g=` del principio la distingue de uno de ellos.
+ */
+const invitacionApp = (codigo, mapa = false) => `?g=${encodeURIComponent(codigo)}${mapa ? '&mapa=1' : ''}`;
+
+/** Dirección que abre la app instalada en una invitación, desde el navegador del iPhone. La entiende desde la 1.0 (ios/TrikiTown/Widgets.swift). */
+export const enlaceApp = (codigo, mapa = false) => `trikitown-widget://abre?accion=grupo&grupo=${encodeURIComponent(invitacionApp(codigo, mapa))}`;
+
+/**
+ * Lo contrario: qué invitación trae lo que ha entregado la app, o null si no es una invitación.
+ * @param {string} texto
+ * @returns {{ codigo: string, mapa: boolean } | null}
+ */
+export function leeInvitacion(texto) {
+  if (!String(texto).startsWith('?g=')) return null;
+  const p = new URLSearchParams(texto), codigo = p.get('g') ?? '';
+  return /^[\w-]{6,64}$/.test(codigo) ? { codigo, mapa: p.has('mapa') } : null;
+}

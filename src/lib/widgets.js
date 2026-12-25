@@ -2,7 +2,7 @@
 // la web pasa el resumen (domain/widgets.js) por `webkit.messageHandlers.widgets` y la app (ios/TrikiTown/Widgets.swift)
 // lo guarda en el espacio compartido con los widgets y les pide que se repinten. Al tocar un widget, la app
 // llama a `window.__trikiWidget(grupoId, accion)`.
-import { esApp } from './plataforma.js?v=0.9.45';
+import { esApp } from './plataforma.js?v=0.9.46';
 
 /** @typedef {{ postMessage: (m: object) => unknown }} Puente */
 /** @typedef {'grupo'|'gasto'|'saldos'} AccionWidget */

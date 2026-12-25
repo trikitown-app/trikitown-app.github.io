@@ -1,11 +1,11 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.9.45';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.45';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.45';
-import { enlaceGrupo } from '../../lib/plataforma.js?v=0.9.45';
-import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.45';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.45';
-import { qrSVG } from '../../domain/qr.js?v=0.9.45';
+import * as A from '../../lib/almacen.js?v=0.9.46';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.46';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.46';
+import { enlaceGrupo, enlaceApp } from '../../lib/plataforma.js?v=0.9.46';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.46';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.46';
+import { qrSVG } from '../../domain/qr.js?v=0.9.46';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => enlaceGrupo(g.codigo, enIngles());
@@ -48,6 +48,10 @@ export function hojaInvitar(g, m, vista = 'menu') {
     <div class="card mensaje">${esc(frase)}<br><span class="acc">${esc(enlace)}</span></div>
     <div class="comparte-mas">${frasesDe(g) > 1 ? `<button class="enlace" data-a="otra-invita">${txt('Otra frase')}</button>` : ''}${g.yo === g.creador ? `<button class="enlace" data-a="regenerar">${txt('Cambiar el enlace')}</button>` : ''}</div></div>`;
 }
+
+/** Franja de arriba en el navegador del iPhone, para quien ya tiene la app y ha llegado por una invitación (SPEC 3.47). */
+export const pintaFranja = (codigo, mapa) => `<button class="franja-x" data-a="franja-fuera" aria-label="${txt('Cerrar')}">${icono(I.quitar)}</button>
+  <span class="g">${txt('¿Ya tienes la app?')}</span><a class="btn pri fijo" href="${esc(enlaceApp(codigo, mapa))}">${txt('Abrir en la app')}</a>`;
 
 /** Pantalla "¿Quién eres?" al abrir el enlace de un grupo. `g` es null si aún no se ha encontrado; `buscando`, si se está pidiendo al servidor. */
 export function pintaQuien(g, AV, buscando = false) {

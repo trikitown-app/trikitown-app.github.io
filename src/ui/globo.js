@@ -1,7 +1,7 @@
 // El mundo visto de lejos (22/12/2026, lo pide Luis): al alejar más allá del mapa plano, el mapa se enrolla sobre una esfera
 // y pasa a ser un globo que se gira con el dedo. Es el mismo dibujo de mundo.js: cada punto va de su sitio en el plano a su sitio
 // en la esfera según `g`, de 0 (plano) a 1 (globo). Sin WebGL: unos miles de puntos por fotograma, en el mismo lienzo.
-import { aligera } from './mundo.js?v=0.9.45';
+import { aligera } from './mundo.js?v=0.9.46';
 
 const ANCHO_MUNDO = 1000;
 /** Unidades del mundo por radián: el mapa es un Mercator de 1000 de ancho con el ecuador en 500. */

@@ -69,6 +69,7 @@
   --touch: 44px; --hueco-hoja: 60px; --hueco-gasto: 14px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
   --w-app: 440px;         /* ancho máximo de la app en escritorio; 440 es el iPhone más ancho (Pro Max), para que llegue a los bordes */
   --h-nav: 66px;          /* barra inferior */
+  --h-franja: 56px;       /* franja «Abrir en la app» sobre la app (SPEC 3.47) */
   --shadow-fab: 0 10px 28px rgb(0 0 0 / .6);
   --shade: .6;            /* oscurecido detrás de un panel inferior */
 

@@ -1452,4 +1452,6 @@ export default {
   "Nadie más tiene los avisos activados.": "Nobody else has notifications on.",
   "{nombre} no tiene los avisos activados.": "{nombre} doesn't have notifications on.",
   "Decirlo por WhatsApp": "Tell them on WhatsApp",
+  "¿Ya tienes la app?": "Already have the app?",
+  "Abrir en la app": "Open in the app",
 };

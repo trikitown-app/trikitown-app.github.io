@@ -6,11 +6,11 @@
 // y la pantalla se repinta) y después se mueve, con copias sueltas que se quitan solas. Si algo falla, la app sigue igual.
 // Con «reducir movimiento» no se anima nada: solo queda «mantener pulsado», que es una forma de confirmar y no un adorno.
 // Los tiempos están en tokens.css (--mv-*).
-import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.45';
-import { recolocaSaldo } from './saldo-arriba.js?v=0.9.45';
-import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.45';
-import { importeEscrito } from '../domain/importe.js?v=0.9.45';
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.45';
+import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.46';
+import { recolocaSaldo } from './saldo-arriba.js?v=0.9.46';
+import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.46';
+import { importeEscrito } from '../domain/importe.js?v=0.9.46';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.46';
 
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 const OUT = 'cubic-bezier(.23,1,.32,1)', MUEVE = 'cubic-bezier(.65,0,.35,1)', CAJON = 'cubic-bezier(.32,.72,0,1)', MUELLE = 'cubic-bezier(.34,1.5,.64,1)';

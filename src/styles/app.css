@@ -60,6 +60,22 @@
 @keyframes entra-der { from { opacity: 0; transform: translateX(var(--tab-shift)); } }
 @keyframes entra-izq { from { opacity: 0; transform: translateX(calc(-1 * var(--tab-shift))); } }
 
+/* ---------- Franja «Abrir en la app» ---------- */
+/* Fuera de la app y por encima: la app empieza debajo (--franja, en base.css), así no tapa nada. */
+.con-franja { --franja: var(--h-franja); }
+#franja {
+  position: fixed; top: var(--arriba, 0px); left: 50%; transform: translateX(-50%); width: min(100%, var(--w-app)); height: var(--h-franja);
+  display: flex; align-items: center; gap: 4px; padding-right: var(--pad-screen);
+  background: var(--card); border-bottom: 1px solid var(--line);
+  font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600;
+}
+#franja:empty { display: none; }
+#franja .g { flex: 1; min-width: 0; }
+#franja .franja-x { width: var(--touch); height: var(--touch); display: grid; place-items: center; color: var(--mut); }
+#franja .franja-x .ico { width: 18px; height: 18px; }
+#franja .btn { position: relative; height: 36px; padding: 0 16px; font-size: var(--fs-small); letter-spacing: var(--ls-small); text-decoration: none; box-shadow: none; }
+#franja .btn::after { content: ""; position: absolute; inset: -4px 0; } /* 44 de zona táctil */
+
 /* ---------- Texto ---------- */
 h1 { margin: 0; font: 600 var(--fs-h1)/1.2 var(--font-display); letter-spacing: var(--ls-h1); }
 h1.titulo { font-size: var(--fs-title); font-weight: 700; letter-spacing: var(--ls-title); }
