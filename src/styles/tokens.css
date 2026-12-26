@@ -122,6 +122,7 @@
   --mv-cifra: 520ms; --mv-no: 260ms; --mv-ia: 800ms; --mv-lee: 900ms; --mv-mantener: 1200ms; --mv-viaje-entero: 4200ms; --mv-rebobina: 1000ms; --mv-tacha: 1320ms;
   --mv-abre: 520ms; --mv-chip: 2000ms; --mv-luz: 1700ms; --mv-moneda: 850ms;
   --mv-qr: 900ms; --mv-papel: 115ms; --mv-amanece: 620ms; --mv-entra: 260ms; --mv-orbita: 900ms;
+  --mv-ruleta: 1400ms; --mv-ruleta-espera: 400ms; /* la rueda de «Gastos»: dos vueltas al entrar en el Triki, con la pantalla ya en su sitio (SPEC 3.46) */
   --sube-y: 8px;                                /* lo que entra al navegar sube solo esto */
   --pulsa-redondo: .95;                         /* lo más que encoge un botón al pulsarlo (círculos y avatares) */
   --t-camino: 1600ms;                           /* el camino del viaje se traza la primera vez que se ve (SPEC 3.35) */

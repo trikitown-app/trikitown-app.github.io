@@ -1,8 +1,8 @@
 // El botón «?» de Inicio (SPEC 3.48). Va aparte de la pantalla para que Inicio no dependa de ella.
-import * as A from '../../lib/almacen.js?v=0.9.48';
-import { icono, I } from '../../ui/html.js?v=0.9.48';
-import { NUMERO } from './contenido.js?v=0.9.48';
-import { txt } from '../../lib/idioma.js?v=0.9.48';
+import * as A from '../../lib/almacen.js?v=0.9.49';
+import { icono, I } from '../../ui/html.js?v=0.9.49';
+import { NUMERO } from './contenido.js?v=0.9.49';
+import { txt } from '../../lib/idioma.js?v=0.9.49';
 
 /** ¿Hay novedades que esta persona no ha visto? Quien estrena la app no ve el punto: para ella todo es nuevo. */
 export const hayNovedades = () => (A.ajuste('novedades') ?? 0) < NUMERO;

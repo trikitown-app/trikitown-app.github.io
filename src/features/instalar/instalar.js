@@ -1,10 +1,10 @@
 // Guía de instalación: la primera vez que se abre la app en el navegador de un móvil enseña a
 // ponerla en la pantalla de inicio (SPEC 3.10). En Android usa la ventana de instalar del sistema
-// si el navegador la ofrece; en iPhone solo se puede desde el menú Compartir de Safari.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.48';
-import { esApp } from '../../lib/plataforma.js?v=0.9.48';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.48';
-import { txt } from '../../lib/idioma.js?v=0.9.48';
+// si el navegador la ofrece; en iPhone ofrece primero la App Store, y a mano, el menú Compartir de Safari.
+import { esc, icono, I } from '../../ui/html.js?v=0.9.49';
+import { esApp, TIENDA } from '../../lib/plataforma.js?v=0.9.49';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.49';
+import { txt } from '../../lib/idioma.js?v=0.9.49';
 
 const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
 export const esAndroid = /Android/.test(ua);
@@ -116,8 +116,9 @@ function pasos(G) {
   const hola = {
     dibujo: bienvenida(),
     titulo: txt('Reparte gastos en tres toques'),
-    texto: esIOS ? txt('Ponla en tu pantalla de inicio y se abrirá como una app más.') : txt('Instálala en tu móvil y se abrirá como una app más.'),
-    boton: !esIOS && !G.manual && puedeInstalarYa() ? ['g-instalar', txt('Instalar TrikiTown')] : ['g-sigue', txt('Ver los pasos')],
+    texto: !esIOS ? txt('Instálala en tu móvil y se abrirá como una app más.')
+      : G.codigo ? txt('Descárgala en la App Store. Después vuelve aquí y toca «Abrir en la app».') : txt('Descárgala en la App Store y entra sin registrarte.'),
+    boton: esIOS ? ['tienda', txt('Descargar la app')] : !G.manual && puedeInstalarYa() ? ['g-instalar', txt('Instalar TrikiTown')] : ['g-sigue', txt('Ver los pasos')],
   };
   if (G.hecha) return [hola, final];
   const una = { una: true, boton: ['g-sigue', txt('Ya la he añadido')] };
@@ -151,8 +152,9 @@ export function pieGuia(G) {
   const [accion, texto] = lista[paso].boton;
   const otra = paso > 0
     ? `<button class="enlace" data-a="g-atras">${txt('Atrás')}</button>`
-    : !esIOS && puedeInstalarYa() && !G.manual ? `<button class="enlace" data-a="g-manual">${txt('Prefiero hacerlo a mano')}</button>` : '<span class="g-hueco"></span>';
+    : esIOS ? `<button class="enlace" data-a="g-sigue">${txt('Prefiero ponerla en inicio')}</button>`
+    : puedeInstalarYa() && !G.manual ? `<button class="enlace" data-a="g-manual">${txt('Prefiero hacerlo a mano')}</button>` : '<span class="g-hueco"></span>';
   return `<div class="g-puntos" role="img" aria-label="${txt('Paso {x} de {n}', { x: paso + 1, n: lista.length })}">${lista.map((_, i) => `<i class="${i === paso ? 'on' : ''}"></i>`).join('')}</div>
-      <button class="btn pri alto" data-a="${accion}">${esc(texto)}</button>
+      ${accion === 'tienda' ? `<a class="btn pri alto" href="${TIENDA}">${esc(texto)}</a>` : `<button class="btn pri alto" data-a="${accion}">${esc(texto)}</button>`}
       ${otra}`;
 }

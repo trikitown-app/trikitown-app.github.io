@@ -1,9 +1,11 @@
 // ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
-import { txt } from './idioma.js?v=0.9.48';
+import { txt } from './idioma.js?v=0.9.49';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
+/** Página de la app en la App Store. Sin país: Apple abre la tienda de cada uno. */
+export const TIENDA = 'https://apps.apple.com/app/id6847200943';
 
 /** @param {string} protocolo el de `location`, para poder probarlo */
 export const esProtocoloApp = (protocolo) => protocolo === 'trikitown:';

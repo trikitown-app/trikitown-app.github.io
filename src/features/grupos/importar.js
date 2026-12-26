@@ -1,14 +1,14 @@
 // «Traer un grupo» de otra app: Tricount (pegando su enlace) o Splitwise (subiendo su CSV).
 // Primero se enseña cómo quedará (gente, gastos, saldos y gastos fijos que parece haber) y se elige quién eres.
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.48';
-import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.48';
-import { textoCorto } from '../../domain/repetir.js?v=0.9.48';
-import { rango } from '../../lib/fechas.js?v=0.9.48';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.48';
-import { selectorModo } from './inicio.js?v=0.9.48';
-import { textoDestinos, editaDestinos } from './lugar.js?v=0.9.48';
-import { misPaises } from './mapa.js?v=0.9.48';
-import { txt } from '../../lib/idioma.js?v=0.9.48';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.49';
+import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.49';
+import { textoCorto } from '../../domain/repetir.js?v=0.9.49';
+import { rango } from '../../lib/fechas.js?v=0.9.49';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.49';
+import { selectorModo } from './inicio.js?v=0.9.49';
+import { textoDestinos, editaDestinos } from './lugar.js?v=0.9.49';
+import { misPaises } from './mapa.js?v=0.9.49';
+import { txt } from '../../lib/idioma.js?v=0.9.49';
 
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 

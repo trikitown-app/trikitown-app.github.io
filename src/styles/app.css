@@ -60,21 +60,26 @@
 @keyframes entra-der { from { opacity: 0; transform: translateX(var(--tab-shift)); } }
 @keyframes entra-izq { from { opacity: 0; transform: translateX(calc(-1 * var(--tab-shift))); } }
 
-/* ---------- Franja «Abrir en la app» ---------- */
+/* ---------- Franja «Abrir en la app» y «Descargar la app» ---------- */
 /* Fuera de la app y por encima: la app empieza debajo (--franja, en base.css), así no tapa nada. */
 .con-franja { --franja: var(--h-franja); }
 #franja {
   position: fixed; top: var(--arriba, 0px); left: 50%; transform: translateX(-50%); width: min(100%, var(--w-app)); height: var(--h-franja);
-  display: flex; align-items: center; gap: 4px; padding-right: var(--pad-screen);
+  display: flex; align-items: center; gap: 8px; padding-right: var(--pad-screen);
   background: var(--card); border-bottom: 1px solid var(--line);
   font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600;
 }
 #franja:empty { display: none; }
-#franja .g { flex: 1; min-width: 0; }
-#franja .franja-x { width: var(--touch); height: var(--touch); display: grid; place-items: center; color: var(--mut); }
+#franja .g { display: none; min-width: 0; }
+#franja .franja-x { flex: none; margin-right: -4px; width: var(--touch); height: var(--touch); display: grid; place-items: center; color: var(--mut); }
 #franja .franja-x .ico { width: 18px; height: 18px; }
-#franja .btn { position: relative; height: 36px; padding: 0 16px; font-size: var(--fs-small); letter-spacing: var(--ls-small); text-decoration: none; box-shadow: none; }
+#franja .btn { flex: 1; min-width: 0; position: relative; height: 36px; padding: 0 8px; font-size: var(--fs-small); letter-spacing: var(--ls-small); text-decoration: none; box-shadow: none; }
 #franja .btn::after { content: ""; position: absolute; inset: -4px 0; } /* 44 de zona táctil */
+#franja .btn:not(.pri) { color: var(--tx); }
+/* La guía de instalar ya tiene «Descargar la app» en grande: con ella delante, aquí solo queda abrirla. */
+html:has(#guia.ver) #franja .g { display: block; flex: 1; }
+html:has(#guia.ver) #franja .btn { flex: none; padding: 0 16px; }
+html:has(#guia.ver) #franja .baja { display: none; }
 
 /* ---------- Texto ---------- */
 h1 { margin: 0; font: 600 var(--fs-h1)/1.2 var(--font-display); letter-spacing: var(--ls-h1); }
@@ -842,6 +847,7 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
   background: var(--bg); visibility: hidden; opacity: 0; transform: scale(1.04);
   transition: opacity var(--t-guia) var(--ease-out), transform var(--t-guia) var(--ease-out), visibility 0s linear var(--t-guia);
 }
+#guia:focus { outline: none; } /* recibe el foco al abrirse, pero no es un botón */
 #guia.ver { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .g-fondo { position: absolute; inset: 0; pointer-events: none; }
 .g-fondo i {
@@ -857,12 +863,15 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
 .g-paso { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 var(--pad-screen); }
 .g-dibujo { position: relative; height: min(290px, 36vh); display: grid; place-items: center; }
 @media (max-height: 720px) { .g-dibujo > * { scale: .8; } .g-paso { gap: 18px; } }
+/* iPhone SE en Safari, con sus barras y la franja de la invitación: el dibujo cede para que los puntos no pisen el texto. */
+@media (max-height: 600px) { .g-dibujo { height: 28vh; grid-template-rows: 100%; } .g-dibujo > * { scale: .55; } .g-paso { gap: 12px; } }
 .g-texto { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .g-texto h1 { font-size: var(--fs-title); letter-spacing: var(--ls-title); line-height: 1.15; max-width: 16ch; }
 .g-texto p { color: var(--mut); font-size: var(--fs-body); letter-spacing: var(--ls-body); line-height: 1.5; max-width: 32ch; }
 .g-paso.on .g-texto > * { animation: sube var(--t-enter) var(--ease-out) both; }
 .g-paso.on .g-texto > :nth-child(2) { animation-delay: var(--stagger-block); }
 .g-pie { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px var(--pad-screen) calc(12px + env(safe-area-inset-bottom)); }
+.g-pie a.btn { text-decoration: none; }
 .g-hueco { height: var(--touch); }
 .g-puntos { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
 .g-puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--glass-edge); transition: width var(--t-guia) var(--ease-drawer), background var(--t-guia); }
@@ -1047,9 +1056,8 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .tit-gastos { min-height: var(--touch); margin-bottom: -12px; padding-left: 4px; }
 .tit-gastos h2 { margin: 0; font-size: var(--fs-h1); letter-spacing: var(--ls-h1); font-weight: 700; }
 .a-ruleta { width: var(--touch); height: var(--touch); flex: none; display: flex; align-items: center; justify-content: flex-end; margin-right: -8px; padding: 0 15px 0 0; } /* su borde, con el de los importes; se toca en 44 px */
-.rueda { display: block; position: relative; width: 21px; height: 21px; border-radius: 50%; background: conic-gradient(var(--acc-fill) 0 60deg, var(--papel) 0 120deg, var(--ru-azul) 0 180deg, var(--acc-fill) 0 240deg, var(--papel) 0 300deg, var(--ru-azul) 0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tx) 82%, transparent); animation: ru-invita 9s 1.4s cubic-bezier(.2, .7, .1, 1) infinite; }
+.rueda { display: block; position: relative; width: 21px; height: 21px; border-radius: 50%; background: conic-gradient(var(--acc-fill) 0 60deg, var(--papel) 0 120deg, var(--ru-azul) 0 180deg, var(--acc-fill) 0 240deg, var(--papel) 0 300deg, var(--ru-azul) 0); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tx) 82%, transparent); }
 .rueda::after { content: ""; position: absolute; inset: 7.5px; border-radius: 50%; background: var(--tinta); }
-@keyframes ru-invita { 0% { transform: none; } 16%, 100% { transform: rotate(720deg); } } /* gira sola cada 9 s y se queda quieta */
 /* Con nieve, el bosque y el abeto tienen su franja entre «Mi ficha» y «Gastos» (cielo.js, sueloDe). */
 [data-tema="claro"][data-nieve] .con-viaja .tit-gastos { margin-top: 26px; }
 [data-tema="claro"][data-nieve] .con-viaja:not(:has(.tit-gastos)) #lista { margin-top: 52px; }
@@ -1131,12 +1139,13 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .ini-tit span { color: var(--acc); }
 .ini-lista, .ini-cajon { display: flex; flex-direction: column; gap: 12px; }
 .ini-menu { position: relative; }
-.ini-pil, .ini-arch { position: relative; display: inline-flex; align-items: center; height: 36px; border-radius: var(--r-pill); background: var(--card); box-shadow: var(--shadow-card); font-size: var(--fs-detalle); letter-spacing: var(--ls-detalle); font-weight: 600; white-space: nowrap; transition: transform var(--t-press) var(--ease-out); }
+.ini-pil, .ini-arch { position: relative; display: inline-flex; align-items: center; height: 36px; color: var(--mut); font-size: var(--fs-detalle); letter-spacing: var(--ls-detalle); font-weight: 600; white-space: nowrap; transition: transform var(--t-press) var(--ease-out); }
 .ini-pil::after, .ini-arch::after { content: ""; position: absolute; inset: -4px 0; } /* se ven de 36 px y se tocan en 44 */
 .ini-pil:active, .ini-arch:active { transform: scale(.96); }
-.ini-pil { justify-content: flex-end; gap: 5px; padding: 0 10px 0 14px; color: var(--tx); }
-.ini-pil.on { background: color-mix(in srgb, var(--acc) 16%, var(--card)); color: var(--acc); }
-.ini-arch { align-self: center; gap: 7px; margin-top: 6px; padding: 0 10px 0 12px; color: var(--mut); }
+/* El filtro es solo texto y flecha (26/12/2026): gris, y morado mientras filtra. */
+.ini-pil { justify-content: flex-end; gap: 5px; padding: 0 2px 0 12px; font-weight: 500; }
+.ini-pil.on { color: var(--acc); font-weight: 600; }
+.ini-arch { align-self: center; gap: 7px; margin-top: 6px; padding: 0 10px 0 12px; border-radius: var(--r-pill); background: var(--card); box-shadow: var(--shadow-card); }
 .ini-arch .ico { width: 16px; height: 16px; }
 .ini-arch > i { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill); display: inline-grid; place-items: center; overflow: hidden; background: var(--chip); color: var(--tx); font: 600 var(--fs-nota)/1 var(--font-sistema); }
 .ini-pil .ico, .ini-arch .ico:last-child { width: 14px; height: 14px; opacity: .7; transition: transform var(--t-menu) var(--ease-out); }
@@ -1754,4 +1763,4 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .ru-corro > span { margin: 0 3px; animation: ru-salta .62s calc(var(--i) * -.11s) cubic-bezier(.3, 0, .7, 1) infinite alternate; }
 @keyframes ru-salta { to { transform: translateY(-15px); } }
 .ru-conf { position: absolute; top: 42%; width: 9px; height: 14px; border-radius: 2px; z-index: 9; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .rueda, .f-aro i, .ru-rayos, .ru-corro > span, .ru.duelo .ru-esc, .ru-gente .sube, .ru-gente .baja { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .f-aro i, .ru-rayos, .ru-corro > span, .ru.duelo .ru-esc, .ru-gente .sube, .ru-gente .baja { animation: none; } }

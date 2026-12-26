@@ -1,9 +1,9 @@
 // Destinos del viaje (SPEC 3.37): varios países con buscador, al crear un viaje o al cambiarlo.
 // País y ciudad (SPEC 3.21): para añadir una parada al camino.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.48';
-import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.48';
-import { paises, nombrePais, bandera, llano, ciudadesDe, nombresCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.48';
-import { txt } from '../../lib/idioma.js?v=0.9.48';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.49';
+import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.49';
+import { paises, nombrePais, bandera, llano, ciudadesDe, nombresCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.49';
+import { txt } from '../../lib/idioma.js?v=0.9.49';
 
 /** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
 const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];

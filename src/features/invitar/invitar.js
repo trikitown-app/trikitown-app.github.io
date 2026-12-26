@@ -1,11 +1,11 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.9.48';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.48';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.48';
-import { enlaceGrupo, enlaceApp } from '../../lib/plataforma.js?v=0.9.48';
-import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.48';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.48';
-import { qrSVG } from '../../domain/qr.js?v=0.9.48';
+import * as A from '../../lib/almacen.js?v=0.9.49';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.49';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.49';
+import { enlaceGrupo, enlaceApp, TIENDA } from '../../lib/plataforma.js?v=0.9.49';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.49';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.49';
+import { qrSVG } from '../../domain/qr.js?v=0.9.49';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => enlaceGrupo(g.codigo, enIngles());
@@ -49,9 +49,11 @@ export function hojaInvitar(g, m, vista = 'menu') {
     <div class="comparte-mas">${frasesDe(g) > 1 ? `<button class="enlace" data-a="otra-invita">${txt('Otra frase')}</button>` : ''}${g.yo === g.creador ? `<button class="enlace" data-a="regenerar">${txt('Cambiar el enlace')}</button>` : ''}</div></div>`;
 }
 
-/** Franja de arriba en el navegador del iPhone, para quien ya tiene la app y ha llegado por una invitación (SPEC 3.47). */
+/** Franja de arriba en el navegador del iPhone, para quien ha llegado por una invitación: abrir la app o descargarla (SPEC 3.47).
+ *  Con la guía de instalar delante, que ya tiene su botón de descargar, app.css la deja en la pregunta y «Abrir en la app». */
 export const pintaFranja = (codigo, mapa) => `<button class="franja-x" data-a="franja-fuera" aria-label="${txt('Cerrar')}">${icono(I.quitar)}</button>
-  <span class="g">${txt('¿Ya tienes la app?')}</span><a class="btn pri fijo" href="${esc(enlaceApp(codigo, mapa))}">${txt('Abrir en la app')}</a>`;
+  <span class="g">${txt('¿Ya tienes la app?')}</span><a class="btn" href="${esc(enlaceApp(codigo, mapa))}">${txt('Abrir en la app')}</a>
+  <a class="btn pri baja" href="${TIENDA}">${txt('Descargar la app')}</a>`;
 
 /** Pantalla "¿Quién eres?" al abrir el enlace de un grupo. `g` es null si aún no se ha encontrado; `buscando`, si se está pidiendo al servidor. */
 export function pintaQuien(g, AV, buscando = false) {

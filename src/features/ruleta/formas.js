@@ -4,9 +4,9 @@
 //   libra(i)                  en «Invitar», esa persona se ha librado
 //   duelo(a, b)               (opcional) quedan dos
 // `cx`: { anda, espera, tic, juega, para, ocupada, invita } del panel (ruleta.js). Elegidas por Luis el 24/12/2026: sale la de feria.
-import { avatar, esc } from '../../ui/html.js?v=0.9.48';
-import { porcentajes } from '../../domain/ruleta.js?v=0.9.48';
-import { txt } from '../../lib/idioma.js?v=0.9.48';
+import { avatar, esc } from '../../ui/html.js?v=0.9.49';
+import { porcentajes } from '../../domain/ruleta.js?v=0.9.49';
+import { txt } from '../../lib/idioma.js?v=0.9.49';
 
 const $ = (s, r) => r.querySelector(s);
 const $$ = (s, r) => [...r.querySelectorAll(s)];
@@ -112,7 +112,7 @@ export const FORMAS = {
         cara.style.transform = `scale(${Math.min(1, ancho / 22)})`;
         nombre.style.opacity = Math.max(0, Math.min(1, (ancho - 28) / 6));
         cifra.style.opacity = Math.max(0, Math.min(1, (ancho - 16) / 6));
-        cifra.textContent = `${pc[i]} %`;
+        cifra.textContent = txt('{x} %', { x: pc[i] });
       });
     };
     reparte(w);

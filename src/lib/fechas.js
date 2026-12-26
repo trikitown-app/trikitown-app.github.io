@@ -1,5 +1,5 @@
 // Fechas en español, sin librerías. Los días se guardan como 'AAAA-MM-DD' en hora local.
-import { txt, enIngles } from './idioma.js?v=0.9.48';
+import { txt, enIngles } from './idioma.js?v=0.9.49';
 
 const DIAS = [txt('Domingo'), txt('Lunes'), txt('Martes'), txt('Miércoles'), txt('Jueves'), txt('Viernes'), txt('Sábado')];
 const MESES = enIngles()

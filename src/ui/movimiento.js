@@ -6,11 +6,11 @@
 // y la pantalla se repinta) y después se mueve, con copias sueltas que se quitan solas. Si algo falla, la app sigue igual.
 // Con «reducir movimiento» no se anima nada: solo queda «mantener pulsado», que es una forma de confirmar y no un adorno.
 // Los tiempos están en tokens.css (--mv-*).
-import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.48';
-import { recolocaSaldo } from './saldo-arriba.js?v=0.9.48';
-import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.48';
-import { importeEscrito } from '../domain/importe.js?v=0.9.48';
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.48';
+import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.49';
+import { recolocaSaldo } from './saldo-arriba.js?v=0.9.49';
+import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.49';
+import { importeEscrito } from '../domain/importe.js?v=0.9.49';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.49';
 
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 const OUT = 'cubic-bezier(.23,1,.32,1)', MUEVE = 'cubic-bezier(.65,0,.35,1)', CAJON = 'cubic-bezier(.32,.72,0,1)', MUELLE = 'cubic-bezier(.34,1.5,.64,1)';
@@ -801,6 +801,20 @@ function saltaRevision(g) {
     luego(an(s.firstElementChild, [{ transform: 'translateY(12px) scale(.6)', opacity: 0 }, { transform: 'translateY(-5px) scale(1.25)', opacity: 1 }, { transform: 'none' }], 480, { fill: 'none' }), () => (s.innerHTML = texto));
     an(b, [{ boxShadow: '0 0 0 0 color-mix(in srgb, var(--neg) 55%, transparent)' }, { boxShadow: '0 0 0 12px transparent' }], 900, { fill: 'none' });
   }, 700);
+}
+
+// ---------- La rueda de la ruleta ----------
+
+let giroDesde = -Infinity;
+/**
+ * La rueda que hay junto a «Gastos» da dos vueltas al entrar en el Triki y se queda quieta (Luis, 26/12/2026): ni cada cierto tiempo,
+ * ni al volver, ni al cambiar de pestaña. Si llegan datos mientras gira y la pantalla se repinta, sigue por donde iba.
+ */
+export function giraRueda(raiz, entra) {
+  if (entra) giroDesde = performance.now();
+  const r = q('.rueda', raiz), ms = t('ruleta'), delay = t('ruleta-espera'), va = performance.now() - giroDesde;
+  if (!r || reduce.matches || va >= delay + ms) return;
+  an(r, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(720deg)' }], ms, { delay, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'none' }).currentTime = va;
 }
 
 // ---------- Enganche ----------
