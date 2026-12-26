@@ -3,8 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.46';
-import { txt } from './idioma.js?v=0.9.46';
+import { esApp, WEB } from './plataforma.js?v=0.9.47';
+import { txt } from './idioma.js?v=0.9.47';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';

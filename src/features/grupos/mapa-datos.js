@@ -1,14 +1,14 @@
 // De dónde saca el mapa lo que enseña (SPEC 3.43): mis viajes llevados al mapa, los recuerdos y, si se está viendo, el ejemplo.
 // Los tres salen con la misma forma (`atlas`, en domain/mapa.js), así que el mapa no sabe de cuál viene cada cosa.
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.46';
-import * as A from '../../lib/almacen.js?v=0.9.46';
-import { formato, formatoCorto } from '../../domain/dinero.js?v=0.9.46';
-import { atlas, porPais, sitiosDelRecuerdo } from '../../domain/mapa.js?v=0.9.46';
-import { cifrasParadas, sitiosDelViaje, tramos, clave } from '../../domain/viaje.js?v=0.9.46';
-import { partesDe } from '../../domain/saldos.js?v=0.9.46';
-import { cambioEntre } from '../../domain/monedas.js?v=0.9.46';
-import { guardados } from '../../lib/cambio.js?v=0.9.46';
-import { catInfo } from '../../lib/categorias.js?v=0.9.46';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.47';
+import * as A from '../../lib/almacen.js?v=0.9.47';
+import { formato, formatoCorto } from '../../domain/dinero.js?v=0.9.47';
+import { atlas, porPais, sitiosDelRecuerdo } from '../../domain/mapa.js?v=0.9.47';
+import { cifrasParadas, sitiosDelViaje, tramos, clave } from '../../domain/viaje.js?v=0.9.47';
+import { partesDe } from '../../domain/saldos.js?v=0.9.47';
+import { cambioEntre } from '../../domain/monedas.js?v=0.9.47';
+import { guardados } from '../../lib/cambio.js?v=0.9.47';
+import { catInfo } from '../../lib/categorias.js?v=0.9.47';
 
 export const recuerdo = (id) => (id.startsWith('r:') ? A.recuerdos().find((r) => r.id === id.slice(2)) ?? null : null);
 const mios = () => A.grupos().filter((g) => g.yo && !A.esEjemplo(g) && A.miMapa(g));

@@ -1,12 +1,12 @@
 // La ruleta (24/12/2026): se entra por la rueda que hay junto a «Gastos». Dos modos: «Pagar» (quien salga adelanta y se reparte)
 // y «Invitar» (lo paga todo quien salga), que va por eliminación: cada tirada libra a alguien y sube la probabilidad de los demás.
 // Tocar la ruleta es jugar; «Probar» enseña quién habría salido y no deja rastro; «Tirar» queda en Actividad. Nadie recibe un aviso si no se pulsa el botón.
-import * as A from '../../lib/almacen.js?v=0.9.46';
-import { ESTILOS, estiloValido, pesos, porcentajes, sortea, ordenDeSalvados, rondas } from '../../domain/ruleta.js?v=0.9.46';
-import { avatar, esc, icono, I } from '../../ui/html.js?v=0.9.46';
-import { FORMAS } from './formas.js?v=0.9.46';
-import { mini } from './minis.js?v=0.9.46';
-import { txt, txtN, enIngles } from '../../lib/idioma.js?v=0.9.46';
+import * as A from '../../lib/almacen.js?v=0.9.47';
+import { ESTILOS, estiloValido, pesos, porcentajes, sortea, ordenDeSalvados, rondas } from '../../domain/ruleta.js?v=0.9.47';
+import { avatar, esc, icono, I } from '../../ui/html.js?v=0.9.47';
+import { FORMAS } from './formas.js?v=0.9.47';
+import { mini } from './minis.js?v=0.9.47';
+import { txt, txtN, enIngles } from '../../lib/idioma.js?v=0.9.47';
 
 const NOMBRES = { feria: txt('De feria'), cuenta: txt('La cuenta caliente'), botella: txt('La botella'), foco: txt('El foco'), tragaperras: txt('La tragaperras') };
 const FRASES = {
@@ -107,12 +107,14 @@ export function creaRuleta(al) {
     if (bandeja) for (const x of $('.ru-pie').children) x.inert = !x.matches('.ru-estilos');
   }
 
-  /** La ruleta mide 348 px; si el hueco es menor (móvil pequeño, mucha gente), encoge entera. */
+  /** La ruleta mide 348 px; si el hueco es menor (móvil pequeño, mucha gente), encoge entera. El margen de arriba es de la chincheta, que asoma por encima. */
   function encaja() {
     const c = $('.ru > .ru-centro');
     if (!c) return;
-    const textos = [...c.children].filter((x) => !x.matches('.ru-esc, .ru-rayos')).reduce((a, x) => a + x.offsetHeight + 6, 0);
-    const k = Math.max(0.5, Math.min(1, c.clientWidth / 348, (c.clientHeight - textos - 14) / 348));
+    c.classList.toggle('justo', c.clientHeight < 260);
+    const textos = [...c.children].filter((x) => !x.matches('.ru-esc, .ru-rayos') && x.offsetHeight).reduce((a, x) => a + x.offsetHeight + 6, 0);
+    const alto = c.clientHeight - parseFloat(getComputedStyle(c).paddingTop);
+    const k = Math.max(0.36, Math.min(1, c.clientWidth / 348, (alto - textos - 8) / 348));
     $('.ru-esc').style.cssText = k < 1 ? `transform:scale(${k});margin:${-174 * (1 - k)}px` : '';
   }
   addEventListener('resize', () => al.abierta() && encaja());

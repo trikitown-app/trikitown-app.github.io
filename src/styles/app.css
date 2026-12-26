@@ -1605,6 +1605,8 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .ru-modo [aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 3px; border-radius: 2px; background: var(--acc-fill); }
 .gasto-barra .ru-salta { justify-self: end; text-align: end; }
 .ru-centro { flex: 1; min-height: 0; display: grid; place-items: center; align-content: center; gap: 6px; position: relative; }
+.ru > .ru-centro { padding-top: 14px; } /* lo que asoma la chincheta: sin este hueco la tapa la barra de arriba */
+.ru-centro.justo .ru-pista { display: none; }
 .ru-esc { width: 348px; height: 348px; position: relative; flex: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ru-dedo { touch-action: none; cursor: grab; }
 .ru-esc { cursor: pointer; }

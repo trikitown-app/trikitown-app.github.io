@@ -3,7 +3,7 @@
 // Hace falta porque la app del iPhone no tiene el gesto del navegador (VistaWeb.swift lo apaga: la app lleva su historial).
 // Donde sí lo hay (Safari, Android) manda él: al empezar corta el toque (touchcancel) y este se retira.
 
-import { variosDedos } from './dedos.js?v=0.9.46';
+import { variosDedos } from './dedos.js?v=0.9.47';
 
 export const BORDE = 30; // px desde la izquierda en los que puede empezar
 const PARTE = 0.35; // de la pantalla: soltando más allá, vuelve

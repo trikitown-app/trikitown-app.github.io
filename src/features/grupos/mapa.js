@@ -1,20 +1,20 @@
 // El mapa de Inicio (SPEC 3.43): el mundo con mis países, y al entrar en uno, su camino con lo que gasté en cada ciudad.
 // Se entra igual por un país que por un viaje: los dos llevan a la misma pieza, «un país dentro de un viaje» (domain/mapa.js).
 // Lo que se mueve es la cámara (ui/mapa-camara.js); el mundo, las rutas y los nombres se pintan en lienzos a partir de ella.
-import * as A from '../../lib/almacen.js?v=0.9.46';
-import { miMoneda } from '../ajustes/ajustes.js?v=0.9.46';
-import { formatoCorto } from '../../domain/dinero.js?v=0.9.46';
-import { vistaDe, piezasDe, cajaDePuntos } from '../../domain/mapa.js?v=0.9.46';
-import { cambios } from '../../lib/cambio.js?v=0.9.46';
-import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.46';
-import { preparaMundo, pintaMundo, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.46';
-import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, RAD } from '../../ui/globo.js?v=0.9.46';
-import { medidas, encuadre, enrollado, vueloEntre, enVuelo, curvas, suave, mezcla, lim, cerca, marchaNueva, anotaMarcha, paraMarcha, ZOOM_MAX, SUR, NORTE } from '../../ui/mapa-camara.js?v=0.9.46';
-import { creaPincel, COLORES } from '../../ui/mapa-rutas.js?v=0.9.46';
-import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.46';
-import { txt } from '../../lib/idioma.js?v=0.9.46';
-import { estado, datos, misPaises, elViaje, puestoDe, cifra, cifraDePais, firma } from './mapa-datos.js?v=0.9.46';
-import { hojaMapa } from './mapa-hojas.js?v=0.9.46';
+import * as A from '../../lib/almacen.js?v=0.9.47';
+import { miMoneda } from '../ajustes/ajustes.js?v=0.9.47';
+import { formatoCorto } from '../../domain/dinero.js?v=0.9.47';
+import { vistaDe, piezasDe, cajaDePuntos } from '../../domain/mapa.js?v=0.9.47';
+import { cambios } from '../../lib/cambio.js?v=0.9.47';
+import { esc, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.47';
+import { preparaMundo, pintaMundo, paisEnMundo, coloresMapa } from '../../ui/mundo.js?v=0.9.47';
+import { mira, proyecta, desproyecta, escala, preparaGlobo, pintaGlobo, RAD } from '../../ui/globo.js?v=0.9.47';
+import { medidas, encuadre, enrollado, vueloEntre, enVuelo, curvas, suave, mezcla, lim, cerca, marchaNueva, anotaMarcha, paraMarcha, ZOOM_MAX, SUR, NORTE } from '../../ui/mapa-camara.js?v=0.9.47';
+import { creaPincel, COLORES } from '../../ui/mapa-rutas.js?v=0.9.47';
+import { nombrePais, bandera, cargaMundo, cargaCiudades, elMundo, posCiudad } from '../../lib/lugares.js?v=0.9.47';
+import { txt } from '../../lib/idioma.js?v=0.9.47';
+import { estado, datos, misPaises, elViaje, puestoDe, cifra, cifraDePais, firma } from './mapa-datos.js?v=0.9.47';
+import { hojaMapa } from './mapa-hojas.js?v=0.9.47';
 
 export { misPaises };
 

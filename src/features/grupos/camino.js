@@ -1,14 +1,14 @@
 // Llevar el viaje al mapa (SPEC 3.36): «El camino del viaje» (quien cierra el Triki lo ordena para todos)
 // y «Tu viaje en el mapa» (cada uno lo lleva al suyo). Las paradas se ordenan arrastrando desde el asa.
-import * as A from '../../lib/almacen.js?v=0.9.46';
-import { formato } from '../../domain/dinero.js?v=0.9.46';
-import { partesDe } from '../../domain/saldos.js?v=0.9.46';
-import { cifrasParadas, colocaNombres, tramos } from '../../domain/viaje.js?v=0.9.46';
-import { cargaMundo, cargaCiudades, elMundo, hayCiudades, posCiudad, bandera, nombrePais } from '../../lib/lugares.js?v=0.9.46';
-import { rango } from '../../lib/fechas.js?v=0.9.46';
-import { editaLugar } from './lugar.js?v=0.9.46';
-import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.46';
-import { txt } from '../../lib/idioma.js?v=0.9.46';
+import * as A from '../../lib/almacen.js?v=0.9.47';
+import { formato } from '../../domain/dinero.js?v=0.9.47';
+import { partesDe } from '../../domain/saldos.js?v=0.9.47';
+import { cifrasParadas, colocaNombres, tramos } from '../../domain/viaje.js?v=0.9.47';
+import { cargaMundo, cargaCiudades, elMundo, hayCiudades, posCiudad, bandera, nombrePais } from '../../lib/lugares.js?v=0.9.47';
+import { rango } from '../../lib/fechas.js?v=0.9.47';
+import { editaLugar } from './lugar.js?v=0.9.47';
+import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.47';
+import { txt } from '../../lib/idioma.js?v=0.9.47';
 
 const ASPECTO = 5 / 4;      // ancho / alto del mapa del viaje (el mismo que .vj-mapa en app.css)
 const ANCHO_PX = 360;       // ancho aproximado del mapa en pantalla, para que el trazo mida unos 2,5 px

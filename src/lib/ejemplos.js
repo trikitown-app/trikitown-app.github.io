@@ -1,11 +1,11 @@
 // Los otros dos Trikis de ejemplo (SPEC 3.41): una casa con sus gastos fijos y un plan de un fin de semana.
 // El viaje está en demo.js. Son datos inventados, con importes en céntimos. Las fechas se calculan desde el día en
 // que se cargan: así «Este mes» y «la semana pasada» tienen algo que enseñar siempre.
-import { saldos, pagosMinimos } from '../domain/saldos.js?v=0.9.46';
-import { nuevaSaldada } from '../domain/saldadas.js?v=0.9.46';
-import { fechasEntre, textoRegla } from '../domain/repetir.js?v=0.9.46';
-import { hoy } from './fechas.js?v=0.9.46';
-import { txt } from './idioma.js?v=0.9.46';
+import { saldos, pagosMinimos } from '../domain/saldos.js?v=0.9.47';
+import { nuevaSaldada } from '../domain/saldadas.js?v=0.9.47';
+import { fechasEntre, textoRegla } from '../domain/repetir.js?v=0.9.47';
+import { hoy } from './fechas.js?v=0.9.47';
+import { txt } from './idioma.js?v=0.9.47';
 
 const DIA_MS = 86_400_000;
 const dos = (n) => String(n).padStart(2, '0');
