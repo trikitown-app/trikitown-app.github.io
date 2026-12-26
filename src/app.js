@@ -1,63 +1,65 @@
 // TrikiTown: arranque, navegación entre pantallas, paneles, avisos, gestos y acciones.
 // Las pantallas se pintan como HTML en src/features; aquí se decide qué pasa al tocar.
-import * as A from './lib/almacen.js?v=0.9.47';
-import { formato, aCentimos, aTeclado, aCasilla, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.47';
-import { importeEscrito, limpiaImporte, seEntiende, esCuenta, IMPORTE_MAXIMO } from './domain/importe.js?v=0.9.47';
-import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.47';
-import { cambios, guardados } from './lib/cambio.js?v=0.9.47';
-import { esc, partido } from './ui/html.js?v=0.9.47';
-import { hojaImportar, paisesImportar } from './features/grupos/importar.js?v=0.9.47';
-import { deTricount, deSplitwise, claveTricount, buscaFijos, nombreDeFichero } from './domain/importa.js?v=0.9.47';
-import { pintaInicio, cuerpoInicio, tengoTrikis, hojaNuevoGrupo, caraGrupo, caraTuya, fraseModo, hojaUnirme, menuMas, LI, menuFiltro } from './features/grupos/inicio.js?v=0.9.47';
-import { enciendeMapa, reencuadraMapa, misPaises, vueloA, vaEnMapa, atrasEnMapa, cambiaMapa, preparaEjemplo, enMapaDeEjemplo } from './features/grupos/mapa.js?v=0.9.47';
-import { cargaEjemplo } from './features/grupos/mapa-datos.js?v=0.9.47';
-import { hojaMapa, pestanaMapa, buscaMapa, despliegaGastos } from './features/grupos/mapa-hojas.js?v=0.9.47';
-import { hojaCamino, enciendeCamino } from './features/grupos/camino.js?v=0.9.47';
-import { propuesta, paradasLimpias, destinosLimpios, indiceDestinos, destinosDelNombre } from './domain/viaje.js?v=0.9.47';
-import { restoLugar, chipsCiudades, chipsMonedaGrupo, chipsDestinos, chipsDestinosMoneda } from './features/grupos/lugar.js?v=0.9.47';
-import { cargaCiudades, hayCiudades, lugaresDelMundo } from './lib/lugares.js?v=0.9.47';
-import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.47';
-import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.47';
-import { hoy } from './lib/fechas.js?v=0.9.47';
-import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.47';
-import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, largoImporte, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.47';
-import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.47';
-import { hojaCategoria, hojaDia, porCasa, mesCasa, bajaCasa, cuerpoRatos } from './features/graficas/graficas.js?v=0.9.47';
-import { enciendeCielo } from './ui/cielo.js?v=0.9.47';
-import { enciendeSaldo, alPrincipio } from './ui/saldo-arriba.js?v=0.9.47';
-import { buscaOAnade } from './domain/propias.js?v=0.9.47';
-import { CATS, catInfo } from './lib/categorias.js?v=0.9.47';
-import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.47';
-import * as T from './lib/tickets.js?v=0.9.47';
-import * as P from './lib/perfil.js?v=0.9.47';
-import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.47';
-import { pintaPersona } from './features/personas/ficha.js?v=0.9.47';
-import { hojaInvitar, pintaQuien, pintaFranja, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.47';
-import { otraInvitacion } from './domain/invitacion.js?v=0.9.47';
-import * as Mv from './ui/movimiento.js?v=0.9.47';
-import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.47';
-import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, hojaSugiere, hojaSugerida, LARGO_SUGERENCIA, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.47';
-import * as Av from './lib/avisos.js?v=0.9.47';
-import { intro } from './features/intro/intro.js?v=0.9.47';
-import { hojaPagar, abreDeuda, verTodos } from './features/saldos/saldos.js?v=0.9.47';
-import { hojaExplica } from './features/saldos/explica.js?v=0.9.47';
-import { alternaTodos } from './domain/reparto.js?v=0.9.47';
-import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.47';
-import { creaRuleta, hojaRuletas } from './features/ruleta/ruleta.js?v=0.9.47';
-import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.47';
-import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.47';
-import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.47';
-import * as N from './lib/nube.js?v=0.9.47';
-import * as U from './lib/uso.js?v=0.9.47';
-import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo, hayActualizaciones, ponActualizaciones, leeInvitacion } from './lib/plataforma.js?v=0.9.47';
-import { resumenWidgets } from './domain/widgets.js?v=0.9.47';
-import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.47';
-import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.47';
-import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, esIOS, instalada } from './features/instalar/instalar.js?v=0.9.47';
-import { variosDedos } from './ui/dedos.js?v=0.9.47';
-import { enciendeVolver } from './ui/volver.js?v=0.9.47';
-import { tipoError } from './lib/errores.js?v=0.9.47';
-import { txt, eligeIdioma, idioma } from './lib/idioma.js?v=0.9.47';
+import * as A from './lib/almacen.js?v=0.9.48';
+import { formato, aCentimos, aTeclado, aCasilla, ponMoneda, monedaActiva } from './domain/dinero.js?v=0.9.48';
+import { importeEscrito, limpiaImporte, seEntiende, esCuenta, IMPORTE_MAXIMO } from './domain/importe.js?v=0.9.48';
+import { cambioEntre, leeCambio, convierteFijos, MONEDAS, nombreMoneda } from './domain/monedas.js?v=0.9.48';
+import { cambios, guardados } from './lib/cambio.js?v=0.9.48';
+import { esc, partido } from './ui/html.js?v=0.9.48';
+import { hojaImportar, paisesImportar } from './features/grupos/importar.js?v=0.9.48';
+import { deTricount, deSplitwise, claveTricount, buscaFijos, nombreDeFichero } from './domain/importa.js?v=0.9.48';
+import { pintaInicio, cuerpoInicio, tengoTrikis, hojaNuevoGrupo, caraGrupo, caraTuya, fraseModo, hojaUnirme, menuMas, LI, menuFiltro } from './features/grupos/inicio.js?v=0.9.48';
+import { enciendeMapa, reencuadraMapa, misPaises, vueloA, vaEnMapa, atrasEnMapa, cambiaMapa, preparaEjemplo, enMapaDeEjemplo } from './features/grupos/mapa.js?v=0.9.48';
+import { cargaEjemplo } from './features/grupos/mapa-datos.js?v=0.9.48';
+import { hojaMapa, pestanaMapa, buscaMapa, despliegaGastos } from './features/grupos/mapa-hojas.js?v=0.9.48';
+import { hojaCamino, enciendeCamino } from './features/grupos/camino.js?v=0.9.48';
+import { propuesta, paradasLimpias, destinosLimpios, indiceDestinos, destinosDelNombre } from './domain/viaje.js?v=0.9.48';
+import { restoLugar, chipsCiudades, chipsMonedaGrupo, chipsDestinos, chipsDestinosMoneda } from './features/grupos/lugar.js?v=0.9.48';
+import { cargaCiudades, hayCiudades, lugaresDelMundo } from './lib/lugares.js?v=0.9.48';
+import { pintaGrupo, hojaOpciones, hojaEditarGrupo, hojaEliminarGrupo, hojaSalirGrupo } from './features/grupos/grupo.js?v=0.9.48';
+import { bloqueRepite, hojaFijo, esVariable } from './features/gastos/fijos.js?v=0.9.48';
+import { hoy } from './lib/fechas.js?v=0.9.48';
+import { reglaPorDefecto, diaPara, MAXIMOS } from './domain/repetir.js?v=0.9.48';
+import { hojaGasto, hojaDetalle, hojaEliminar, repartoTexto, importeHtml, largoImporte, cuadreDe, textoCuadre, autoDe, partesTexto, botonCategoria, botonFoto, propiasDe, importeDe, lineaCambio, listaMonedas, filasMonedas, menuMoneda, monedaPanel } from './features/gastos/hojas.js?v=0.9.48';
+import { ticketPorLineas } from './features/gastos/ticket-acciones.js?v=0.9.48';
+import { hojaCategoria, hojaDia, porCasa, mesCasa, bajaCasa, cuerpoRatos } from './features/graficas/graficas.js?v=0.9.48';
+import { enciendeCielo } from './ui/cielo.js?v=0.9.48';
+import { enciendeSaldo, alPrincipio } from './ui/saldo-arriba.js?v=0.9.48';
+import { buscaOAnade } from './domain/propias.js?v=0.9.48';
+import { CATS, catInfo } from './lib/categorias.js?v=0.9.48';
+import { abreVisor, cierraVisor, visorAbierto } from './features/gastos/visor.js?v=0.9.48';
+import * as T from './lib/tickets.js?v=0.9.48';
+import * as P from './lib/perfil.js?v=0.9.48';
+import { selectorAvatar, categoriaDe } from './lib/avatares.js?v=0.9.48';
+import { pintaPersona } from './features/personas/ficha.js?v=0.9.48';
+import { hojaInvitar, pintaQuien, pintaFranja, enlaceDe, mensajeDe, frasesDe, codigoDe } from './features/invitar/invitar.js?v=0.9.48';
+import { otraInvitacion } from './domain/invitacion.js?v=0.9.48';
+import * as Mv from './ui/movimiento.js?v=0.9.48';
+import { pintaAcceso, montaGoogle } from './features/acceso/acceso.js?v=0.9.48';
+import { pintaAjustes, hojaTuMoneda, listaTuMoneda, cajaTuMoneda, miMoneda, hojaBorrarDatos, hojaBorrarCuenta, hojaAvisos, hojaCuenta, hojaPerfil, hojaSugiere, hojaSugerida, LARGO_SUGERENCIA, vistaFormato, VERSION } from './features/ajustes/ajustes.js?v=0.9.48';
+import * as Av from './lib/avisos.js?v=0.9.48';
+import { intro } from './features/intro/intro.js?v=0.9.48';
+import { hojaPagar, abreDeuda, verTodos } from './features/saldos/saldos.js?v=0.9.48';
+import { hojaExplica } from './features/saldos/explica.js?v=0.9.48';
+import { alternaTodos } from './domain/reparto.js?v=0.9.48';
+import { hojaInforme, pintaInforme, archivoDe } from './features/saldos/informe.js?v=0.9.48';
+import { pintaNovedades, enciendeNovedades, creaNovedades } from './features/novedades/novedades.js?v=0.9.48';
+import { NUMERO as NOVEDADES } from './features/novedades/contenido.js?v=0.9.48';
+import { creaRuleta, hojaRuletas } from './features/ruleta/ruleta.js?v=0.9.48';
+import { recordatorio, otraFrase, FRASES as FRASES_RECUERDA, NIVELES, nivelDe, anotaEnvio, OLVIDO } from './domain/recordatorio.js?v=0.9.48';
+import { hojaRecordar, pintaTarjeta, ponTexto, archivoRecordatorio } from './features/saldos/recordar.js?v=0.9.48';
+import { ESCENAS, pintaElefante } from './features/saldos/elefantes.js?v=0.9.48';
+import * as N from './lib/nube.js?v=0.9.48';
+import * as U from './lib/uso.js?v=0.9.48';
+import { pideAccesoNativo, esApp, hayTricount, leeTricountNativo, hayActualizaciones, ponActualizaciones, leeInvitacion } from './lib/plataforma.js?v=0.9.48';
+import { resumenWidgets } from './domain/widgets.js?v=0.9.48';
+import { csvGastos, nombreCsv } from './domain/exporta.js?v=0.9.48';
+import { publica, alAbrirDesdeWidget } from './lib/widgets.js?v=0.9.48';
+import { pintaGuia, pieGuia, pintaUna, navInicial, cuantosPasos, instalaYa, enMovil, esIOS, instalada } from './features/instalar/instalar.js?v=0.9.48';
+import { variosDedos } from './ui/dedos.js?v=0.9.48';
+import { enciendeVolver } from './ui/volver.js?v=0.9.48';
+import { tipoError } from './lib/errores.js?v=0.9.48';
+import { txt, eligeIdioma, idioma } from './lib/idioma.js?v=0.9.48';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -90,13 +92,15 @@ const TOPE_GESTO = 110; // a partir de aquí la fila cede cada vez menos
 const PESTANAS = ['gastos', 'saldos', 'graficas', 'actividad'];
 
 // Dónde está la persona. Niveles: Inicio (0) → Grupo, Acceso o ¿Quién eres? (1) → Ficha de persona (2).
-const V = { vista: 'inicio', gid: null, pestana: 'gastos', persona: null, codigo: null };
+const V = { vista: 'inicio', gid: null, pestana: 'gastos', persona: null, codigo: null, deNovedades: null };
 /** Cómo se ve Inicio: 'lista' o 'mapa' (SPEC 3.21). Va aparte de V para que volver atrás no lo cambie. */
 let vistaInicio = 'lista';
 let mapaSinTrikis = false; // el mapa de ejemplo se abrió sin tener ningún Triki (SPEC 3.38)
-const NIVEL = { inicio: 0, grupo: 1, acceso: 1, quien: 1, persona: 2, ajustes: 3 };
+const NIVEL = { inicio: 0, grupo: 1, acceso: 1, quien: 1, persona: 2, ajustes: 3, novedades: 1 };
+/** Detrás de un grupo está Inicio; o «Novedades y dudas», si es el ejemplo que se abrió desde allí (SPEC 3.48). */
+const detrasDeGrupo = () => (V.gid && V.deNovedades === V.gid ? 'novedades' : 'inicio');
 /** Qué pantalla queda detrás de la actual. A Ajustes se llega desde Inicio o desde un grupo; a Acceso, desde Inicio, un grupo o Ajustes. */
-const padre = () => ({ grupo: 'inicio', quien: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio', acceso: V.desdeAcceso ?? 'inicio' }[V.vista] ?? null);
+const padre = () => ({ grupo: detrasDeGrupo(), novedades: 'inicio', quien: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio', acceso: V.desdeAcceso ?? 'inicio' }[V.vista] ?? null);
 let profundidad = 0; // pasos hacia delante en el historial del navegador, para saber si "volver" puede usarlo
 
 let F = null; // formulario de gasto abierto
@@ -241,6 +245,7 @@ function pinta(nombre) {
   ponMoneda(nombre === 'inicio' ? 'EUR' : A.monedaDe(g)); // SPEC 3.25: los importes del grupo, en su moneda
   if (nombre === 'inicio') return pintaInicio(vistaInicio);
   if (nombre === 'acceso') return pintaAcceso(C);
+  if (nombre === 'novedades') return pintaNovedades();
   if (nombre === 'ajustes') {
     if (AV?.donde !== 'ajustes') AV = { ...avatarNuevo('ajustes', A.miAvatar()), nombre: A.ajuste('miNombre') ?? '' };
     return pintaAjustes(AV);
@@ -276,7 +281,7 @@ function refresca(anim = false) {
   for (let p = padre(), vista = V.vista; p; ) {
     detrasDe.add(p);
     vista = p;
-    p = { grupo: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio' }[vista] ?? null;
+    p = { grupo: detrasDeGrupo(), novedades: 'inicio', persona: 'grupo', ajustes: V.desde ?? 'inicio' }[vista] ?? null;
   }
   for (const nombre of Object.keys(NIVEL)) {
     const el = $(`#v-${nombre}`);
@@ -286,12 +291,21 @@ function refresca(anim = false) {
       const arriba = el.querySelector('.scroll')?.scrollTop ?? 0;
       if (nombre === 'inicio') {
         if (pintaInicioEn(el, anim && actual)) enciendeMapa(el, alMapa);
+      } else if (nombre === 'novedades') {
+        // No depende de los datos: solo se pinta al entrar. Así, al llegar cambios o al volver del ejemplo, la duda sigue abierta (SPEC 3.48).
+        if ((anim && actual) || !el.firstElementChild) {
+          el.innerHTML = pinta(nombre);
+          enciendeNovedades(el);
+        }
       } else el.innerHTML = pinta(nombre);
       const sc = el.querySelector('.scroll');
       if (sc && !(anim && actual)) sc.scrollTop = arriba;
     }
     // `anim` puede ser 'der' o 'izq': cambio de pestaña, el contenido entra desde ese lado.
-    el.className = `view${actual ? ' on' : detras ? ' back' : ''}${anim && actual ? ` enter${typeof anim === 'string' ? ` cambio ${anim}` : ''}` : ''}`;
+    // «Novedades y dudas» se recoge en su botón, salvo si se vuelve deslizando: entonces se va con el dedo, como las demás.
+    const recoge = nombre === 'novedades' && !actual && !detras && !sinMovimiento.matches
+      && (el.classList.contains('recoge') || (el.classList.contains('on') && V.vista === 'inicio' && !volver.yendo() && !app.classList.contains('quieto')));
+    el.className = `view${actual ? ' on' : detras ? ' back' : ''}${recoge ? ' recoge' : ''}${anim && actual ? ` enter${typeof anim === 'string' ? ` cambio ${anim}` : ''}` : ''}`;
     el.inert = !actual || app.classList.contains('hoja');
   }
   // El enlace del informe (SPEC 3.36): al entrar en ese Triki, «Tu viaje en el mapa».
@@ -794,14 +808,15 @@ async function hazInforme(g) {
   if (blob) informeArchivo = new File([blob], archivoDe(g), { type: 'image/png' });
 }
 
-function abreGrupo(gid, pestana = 'gastos') {
+/** `deNovedades`: es el ejemplo que se abre desde una duda; al volver, se vuelve a ella (SPEC 3.48). */
+function abreGrupo(gid, pestana = 'gastos', deNovedades = false) {
   const g = A.grupo(gid);
   if (!g) return;
   if (!g.yo) return ir({ vista: 'quien', codigo: g.codigo });
   A.apuntaRepetidos(); // los gastos fijos que han llegado se apuntan solos (grupos Casa)
   A.ponAjuste('ultimoGrupo', gid); // por defecto, los widgets enseñan el último grupo usado (SPEC 3.23)
   if (LI.filtro !== A.modoDe(g)) LI.filtro = 'todos'; // recién creado, por un enlace o un aviso: al volver a Inicio se tiene que ver (SPEC 3.45)
-  ir({ vista: 'grupo', gid, pestana });
+  ir({ vista: 'grupo', gid, pestana, deNovedades: deNovedades ? gid : null });
 }
 
 async function abreCodigo(codigo) {
@@ -2787,6 +2802,28 @@ Object.assign(acciones, creaRuleta({
   },
 }));
 
+// Novedades y dudas (SPEC 3.48).
+Object.assign(acciones, creaNovedades({
+  pantalla: $('#v-novedades'),
+  boton: () => $('#v-inicio [data-a="novedades"]'),
+  entra: () => ir({ vista: 'novedades', gid: null, deNovedades: null }),
+  mueveSelector,
+  quieto: () => sinMovimiento.matches,
+  abreEjemplo: (gid, tipo) => {
+    abreGrupo(gid, 'gastos', true);
+    // Cuando el Triki ya está en su sitio, el panel del que habla la duda.
+    setTimeout(() => {
+      if (V.vista !== 'grupo' || V.gid !== gid || app.classList.contains('hoja')) return;
+      if (tipo === 'viaje') acciones.opciones();
+      else if (tipo === 'plan') acciones.ruleta();
+      else {
+        acciones.nuevo();
+        acciones.frepite('si');
+      }
+    }, sinMovimiento.matches ? 250 : 450);
+  },
+}));
+
 // Repartir el ticket por líneas (SPEC 3.30).
 const lineasTicket = ticketPorLineas({
   gasto: () => F, grupo: grupoActual, hoja, leeGasto, aviso,
@@ -2827,7 +2864,7 @@ document.addEventListener('click', (ev) => {
   // Un panel que ya se está cerrando no atiende más toques: el segundo de un toque doble no repite la acción.
   if (hoja.contains(b) && !app.classList.contains('hoja')) return;
   haptico();
-  acciones[b.dataset.a](b.dataset.v);
+  acciones[b.dataset.a](b.dataset.v, b);
 });
 
 document.addEventListener('input', (ev) => ev.target.id === 'mn-q' && buscaMapa(ev.target.value));
@@ -3167,7 +3204,9 @@ if (!vuelveDeCuenta) history.replaceState({ ...V }, '', location.pathname);
 // Primera vez en el dispositivo (SPEC 7): bienvenida con Google, correo o invitado. No a quien ya tiene grupos ni en las pruebas.
 const primeraVez = !A.ajuste('accesoVisto') && !demo && !vuelveDeCuenta && !A.grupos().some((g) => !A.esEjemplo(g));
 // Los ejemplos son para quien estrena la app: a quien ya la usaba no le aparecen solos (SPEC 3.41).
-if (!demo && A.ajuste('ejemplos') === undefined) A.ponAjuste('ejemplos', primeraVez || (vuelveDeCuenta && !A.ajuste('accesoVisto')) ? 'pendiente' : 'no');
+const estrena = primeraVez || (vuelveDeCuenta && !A.ajuste('accesoVisto'));
+if (!demo && A.ajuste('ejemplos') === undefined) A.ponAjuste('ejemplos', estrena ? 'pendiente' : 'no');
+if (estrena && A.ajuste('novedades') === undefined) A.ponAjuste('novedades', NOVEDADES); // para quien estrena, nada es «nuevo» (SPEC 3.48)
 if (primeraVez) {
   C = { modo: 'entrar', correo: '', primera: true, despues: codigo };
   V.vista = 'acceso';

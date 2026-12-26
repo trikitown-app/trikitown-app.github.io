@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.47';
-import { monedaValida } from '../domain/monedas.js?v=0.9.47';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.47';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.47';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.48';
+import { monedaValida } from '../domain/monedas.js?v=0.9.48';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.48';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.48';
 export { propuesta };
 
 /**
@@ -16,19 +16,19 @@ export function comparaEdicion(antes, ahora) {
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
   return { ...c, lineas, hay: c.hay || !!lineas };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.47';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.47';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.47';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.47';
-import * as N from './nube.js?v=0.9.47';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.47';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.47';
-import { grupoDemo } from './demo.js?v=0.9.47';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.47';
-import { hoy } from './fechas.js?v=0.9.47';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.47';
-import { txt } from './idioma.js?v=0.9.47';
-import { ISOS } from './lugares.js?v=0.9.47';
+import { fusiona } from '../domain/fusion.js?v=0.9.48';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.48';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.48';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.48';
+import * as N from './nube.js?v=0.9.48';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.48';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.48';
+import { grupoDemo } from './demo.js?v=0.9.48';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.48';
+import { hoy } from './fechas.js?v=0.9.48';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.48';
+import { txt } from './idioma.js?v=0.9.48';
+import { ISOS } from './lugares.js?v=0.9.48';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -640,10 +640,11 @@ export function cargaDemo({ invitado = false } = {}) {
 
 /**
  * Carga los tres ejemplos, viaje, casa y plan, archivados (SPEC 3.41). Los que ya estuvieran se cambian por uno nuevo,
- * salvo con `faltan`, que los deja como están.
+ * salvo con `faltan`, que los deja como están. Con `solo`, únicamente el de ese modo (SPEC 3.48).
+ * @param {{ faltan?: boolean, solo?: 'viaje'|'casa'|'plan'|null }} [o]
  */
-export function cargaEjemplos({ faltan = false } = {}) {
-  const nuevos = [grupoDemo(), grupoCasa(), grupoPlan()].filter((g) => !faltan || !grupo(g.id));
+export function cargaEjemplos({ faltan = false, solo = null } = {}) {
+  const nuevos = [grupoDemo(), grupoCasa(), grupoPlan()].filter((g) => (!faltan || !grupo(g.id)) && (!solo || modoDe(g) === solo));
   const ids = new Set(nuevos.map((g) => g.id));
   E.grupos = [...E.grupos.filter((x) => !ids.has(x.id)), ...nuevos.map(preparado)];
   const ahora = new Date().toISOString();

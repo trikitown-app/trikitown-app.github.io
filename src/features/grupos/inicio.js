@@ -1,11 +1,12 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.47';
-import { conSigno } from '../../domain/dinero.js?v=0.9.47';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.47';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.47';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.47';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.47';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.47';
+import * as A from '../../lib/almacen.js?v=0.9.48';
+import { conSigno } from '../../domain/dinero.js?v=0.9.48';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.48';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.48';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.48';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.48';
+import { botonNovedades } from '../novedades/boton.js?v=0.9.48';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.48';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
@@ -121,7 +122,7 @@ export function pintaInicio(vista = 'lista') {
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
   return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
     <h1 class="oculto">${txt('Tus Trikis')}</h1>
-    <div class="fila cabecera"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div>${selectorVista(mapa)}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div>
+    <div class="fila cabecera"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div>${selectorVista(mapa)}<div class="cab-der">${botonNovedades()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
   </div>${botonMas()}`;
 }
@@ -136,11 +137,14 @@ const elModo = (tipo) => MODOS.find(([id]) => id === tipo) ?? MODOS[0];
 /** Para qué sirve un modo, en una frase. */
 export const fraseModo = (tipo) => elModo(tipo)[2];
 
+/** Solo la barra Viaje | Plan | Casa: también elige las dudas de «Novedades y dudas» (SPEC 3.48). */
+export const segModos = (tipo, accion) => `<div class="seg modos" role="group" aria-label="${txt('Tipo de Triki')}" data-n="3" data-i="${MODOS.indexOf(elModo(tipo))}"><i></i>${MODOS.map(([id, n, , ic]) => `<button class="${elModo(tipo)[0] === id ? 'on' : ''}" data-a="${accion}" data-v="${id}" aria-pressed="${elModo(tipo)[0] === id}">${icono(ic)}${n}</button>`).join('')}</div>`;
+
 /**
  * El selector de tres para elegir el modo y, debajo, para qué sirve el elegido.
  * `accion`: la que se lanza al tocar uno (nuevo grupo o traer de otra app). El relleno se mueve con `mueveSelector`, sin repintar.
  */
-export const selectorModo = (tipo, accion = 'ng-tipo') => `<div class="col modo"><div class="seg modos" role="group" aria-label="${txt('Tipo de Triki')}" data-n="3" data-i="${MODOS.indexOf(elModo(tipo))}"><i></i>${MODOS.map(([id, n, , ic]) => `<button class="${elModo(tipo)[0] === id ? 'on' : ''}" data-a="${accion}" data-v="${id}" aria-pressed="${elModo(tipo)[0] === id}">${icono(ic)}${n}</button>`).join('')}</div>
+export const selectorModo = (tipo, accion = 'ng-tipo') => `<div class="col modo">${segModos(tipo, accion)}
     <p class="mut peq modo-frase" id="modo-frase">${fraseModo(tipo)}</p></div>`;
 
 /** Las dos rayitas de arriba: en qué paso va. */
