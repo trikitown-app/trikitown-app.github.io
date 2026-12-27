@@ -1,16 +1,18 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.49';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.49';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.49';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.49';
-import * as Av from '../../lib/avisos.js?v=0.9.49';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.49';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.49';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.49';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.49';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.49';
+import * as A from '../../lib/almacen.js?v=0.9.50';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.50';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.50';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.50';
+import * as Av from '../../lib/avisos.js?v=0.9.50';
+import * as Ub from '../../lib/ubicacion.js?v=0.9.50';
+import { textoNegado } from '../gastos/ciudad.js?v=0.9.50';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.50';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.50';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.50';
+import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.50';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.50';
 
-export const VERSION = '0.9.49';
+export const VERSION = '0.9.50';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -119,6 +121,17 @@ function avisos() {
 /** Vista previa del aviso, para cambiarla sin repintar la pantalla. */
 export const vistaFormato = vistaAviso;
 
+/** «Viajes» (SPEC 3.35): apuntar la ciudad al guardar un gasto. No sale donde no se puede saber (la app 1.0 de iPhone). */
+function viajes() {
+  if (!Ub.hay) return '';
+  const negado = Ub.permiso() === 'denied';
+  const si = A.ajuste('ubicacion') !== false && (Ub.permiso() === 'granted' || A.ajuste('ubicacionDijo') === 'si');
+  return `<div class="col"><div class="sec">${txt('Viajes')}</div>
+      <div class="card">${negado ? '' : ajuste(txt('Apuntar la ciudad'), 'aj-ubicacion', SI_NO, si ? 'si' : 'no')}
+        <p class="mut nota-aj">${negado ? textoNegado() : txt('Al guardar un gasto en un viaje, la app mira en qué ciudad estás y la apunta. Nunca el punto exacto.')}</p>
+        ${negado && Ub.puedeAjustes ? enlace(txt('Abrir Ajustes del iPhone'), 'aj-ub-iphone') : ''}</div></div>`;
+}
+
 /** «App» (SPEC 3.33): solo en la app de iPhone que se actualiza sola. Encendido por defecto. */
 function app() {
   if (!hayActualizaciones()) return '';
@@ -140,6 +153,7 @@ export function pintaAjustes(AV) {
     <div class="col"><div class="sec">${txt('Apariencia')}</div>
       <div class="card">${ajuste(txt('Tema'), 'aj-tema', TEMAS, tema)}${ajuste(txt('Vibración'), 'aj-vibra', SI_NO, vibra)}${ajuste(txt('Idioma'), 'aj-idioma', IDIOMAS, elegido() ?? 'auto')}${enlace(txt('Tu moneda'), 'aj-moneda', esc(etiquetaMoneda(miMoneda())))}</div></div>
     <div class="col"><div class="sec">${txt('Avisos')}</div>${avisos()}</div>
+    ${viajes()}
     ${app()}
     <div class="col"><div class="sec">${txt('Mejoras')}</div>
       <div class="card">${enlace(txt('Cajón de sugerencias'), 'sugiere')}${ajuste(txt('Ayudar a mejorar la app'), 'aj-uso', SI_NO, uso)}

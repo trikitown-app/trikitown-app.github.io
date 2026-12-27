@@ -1,12 +1,12 @@
 // «Novedades y dudas» (SPEC 3.48): se abre con la «?» de Inicio. Arriba, lo nuevo; debajo, cómo se hace cada cosa, por tipo de Triki.
 // Nada de esta pantalla depende de los datos: se pinta al entrar y después solo cambia lo que se toca (app.js no la repinta).
-import * as A from '../../lib/almacen.js?v=0.9.49';
-import { icono, I } from '../../ui/html.js?v=0.9.49';
-import { segModos } from '../grupos/inicio.js?v=0.9.49';
-import { novedades, dudas } from './contenido.js?v=0.9.49';
-import { ESCENAS, escena } from './escenas.js?v=0.9.49';
-import { botonNovedades, vistas } from './boton.js?v=0.9.49';
-import { txt } from '../../lib/idioma.js?v=0.9.49';
+import * as A from '../../lib/almacen.js?v=0.9.50';
+import { icono, I } from '../../ui/html.js?v=0.9.50';
+import { segModos } from '../grupos/inicio.js?v=0.9.50';
+import { novedades, dudas } from './contenido.js?v=0.9.50';
+import { ESCENAS, escena } from './escenas.js?v=0.9.50';
+import { botonNovedades, vistas } from './boton.js?v=0.9.50';
+import { txt } from '../../lib/idioma.js?v=0.9.50';
 
 const ORDEN = ['viaje', 'plan', 'casa'];
 /** Empieza en el tipo del último Triki abierto. */

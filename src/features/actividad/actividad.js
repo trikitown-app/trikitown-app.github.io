@@ -1,13 +1,13 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.49';
-import * as A from '../../lib/almacen.js?v=0.9.49';
-import { momento } from '../../lib/fechas.js?v=0.9.49';
-import { formato } from '../../domain/dinero.js?v=0.9.49';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.49';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.49';
-import { catInfo } from '../../lib/categorias.js?v=0.9.49';
-import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.49';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.49';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.50';
+import * as A from '../../lib/almacen.js?v=0.9.50';
+import { momento, diaMes } from '../../lib/fechas.js?v=0.9.50';
+import { formato } from '../../domain/dinero.js?v=0.9.50';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.50';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.50';
+import { catInfo } from '../../lib/categorias.js?v=0.9.50';
+import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.50';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.50';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
@@ -88,6 +88,7 @@ function edicionDe(g, x) {
   return `<div class="cambio-propuesto">
     ${c.concepto ? fila(txt('Concepto'), esc(c.concepto[0]), esc(c.concepto[1])) : ''}
     ${c.importe ? fila(txt('Importe'), formato(c.importe[0]), formato(c.importe[1])) : ''}
+    ${c.fecha ? fila(txt('Día'), diaMes(c.fecha[0]), diaMes(c.fecha[1])) : ''}
     ${c.pagador ? fila(txt('Pagó'), quien(c.pagador[0]), quien(c.pagador[1])) : ''}
     ${c.personas ? fila(txt('Personas'), txt('entre {x}', { x: c.personas.cuantas[0] }), txt('entre {x}, {personas}', { x: c.personas.cuantas[1], personas })) : ''}
     ${c.reparto ? fila(txt('Reparto'), c.reparto[0] ? txt('a medida') : txt('a partes iguales'), c.reparto[1] ? txt('a medida') : txt('a partes iguales')) : ''}

@@ -1206,6 +1206,40 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 @media (prefers-reduced-motion: reduce) { .menu-mon { animation-name: menu-mon-suave; } @keyframes menu-mon-suave { from { opacity: 0; } } }
 .chip-mon.on { color: var(--acc); }
 .chip-mon:active { transform: scale(.96); }
+
+/* La ciudad de un gasto (SPEC 3.35): la pantalla que pide la ubicación y la fila del detalle. */
+.ub { display: flex; flex-direction: column; gap: 14px; }
+.ub h1, .ub p { text-align: center; }
+.ub p { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
+.ub ul { display: grid; gap: 12px; margin: 2px 0 4px; padding: 0; list-style: none; }
+.ub li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
+.ub li .ico { width: 20px; height: 20px; color: var(--acc); }
+.fila-ciudad { width: 100%; }
+.fc-der { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; text-align: end; }
+.fc-der > .ico { width: 14px; height: 14px; flex: none; color: var(--mut); }
+.fc-ciudad { display: flex; flex-direction: column; min-width: 0; }
+.fc-ciudad b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-ciudad .mut { font-size: var(--fs-nota); letter-spacing: var(--ls-nota); }
+.fc-der .enlaza { color: var(--acc); font-weight: 600; }
+
+/* El día del gasto (SPEC 3.3): su botón va junto a la moneda y abre una rueda. El giro y el freno son los del navegador. */
+.chips-importe { display: flex; justify-content: center; width: 100%; }
+.chips-importe > :first-child, .chip-fecha > :not(.cf-ciudad) { flex: none; }
+.chip-fecha { gap: 5px; white-space: nowrap; }
+.chip-fecha .ico:first-child { width: 14px; height: 14px; }
+.menu-fecha { --h-dia: var(--touch); padding: 0 6px; }
+.menu-fecha::before { content: ''; position: absolute; inset: calc(50% - var(--h-dia) / 2) 6px auto; height: var(--h-dia); border-radius: 10px; background: var(--glass-pill); }
+.rueda-dias { position: relative; height: calc(var(--h-dia) * 5); padding-block: calc(var(--h-dia) * 2); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y; }
+.rueda-dias::-webkit-scrollbar { display: none; }
+.rd-dia { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--h-dia); scroll-snap-align: center; font-size: var(--fs-body); letter-spacing: var(--ls-body); font-variant-numeric: tabular-nums; color: var(--mut); }
+.rd-dia[aria-selected="true"] { color: var(--tx); font-weight: 600; }
+/* En un viaje, el día a la izquierda y su ciudad a la derecha (SPEC 3.35). */
+.menu-fecha.con-ciudad { width: 300px; left: calc(50% - 150px); }
+.con-ciudad .rd-dia { justify-content: space-between; gap: 14px; padding: 0 12px; }
+.con-ciudad .rd-dia span:first-child { flex: none; }
+.rd-ciudad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-dia[aria-selected="true"] .rd-ciudad { color: var(--acc); }
+.cf-ciudad { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: -2px; }
 .cambio-linea { align-self: center; text-align: center; margin-top: -4px; }
 div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .cambio-in { width: 9em; text-align: center; }

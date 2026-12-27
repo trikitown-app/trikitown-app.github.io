@@ -1,34 +1,36 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.49';
-import { monedaValida } from '../domain/monedas.js?v=0.9.49';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.49';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.49';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.50';
+import { monedaValida } from '../domain/monedas.js?v=0.9.50';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.50';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.50';
 export { propuesta };
 
 /**
- * Antes y después de una edición (SPEC 3.6), con las líneas del ticket (3.30): `lineas` es [había, hay] si cambiaron.
- * Las líneas se comparan aquí y no en saldos.js, que tiene una copia idéntica en el servidor.
+ * Antes y después de una edición (SPEC 3.6), con las líneas del ticket (3.30) y la fecha (3.3): `lineas` es [había, hay] si cambiaron.
+ * Se comparan aquí y no en saldos.js, que tiene una copia idéntica en el servidor. En las ediciones de antes de la 0.9.50 no hay fecha.
  */
 export function comparaEdicion(antes, ahora) {
   const c = comparaCampos(antes, ahora);
   const lineas = mismasLineas(antes.porLineas, ahora.porLineas) ? null : [!!antes.porLineas, !!ahora.porLineas];
-  return { ...c, lineas, hay: c.hay || !!lineas };
+  const fecha = antes.fecha && ahora.fecha && antes.fecha !== ahora.fecha ? [antes.fecha, ahora.fecha] : null;
+  return { ...c, lineas, fecha, hay: c.hay || !!lineas || !!fecha };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.49';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.49';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.49';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.49';
-import * as N from './nube.js?v=0.9.49';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.49';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.49';
-import { grupoDemo } from './demo.js?v=0.9.49';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.49';
-import { hoy } from './fechas.js?v=0.9.49';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.49';
-import { txt } from './idioma.js?v=0.9.49';
-import { ISOS } from './lugares.js?v=0.9.49';
+import { fusiona } from '../domain/fusion.js?v=0.9.50';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.50';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.50';
+import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.50';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.50';
+import * as N from './nube.js?v=0.9.50';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.50';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.50';
+import { grupoDemo } from './demo.js?v=0.9.50';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.50';
+import { hoy } from './fechas.js?v=0.9.50';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.50';
+import { txt } from './idioma.js?v=0.9.50';
+import { ISOS } from './lugares.js?v=0.9.50';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -371,10 +373,14 @@ function automatica(concepto) {
 }
 export const catDe = (gasto) => (gasto.categoria === 'ia' ? automatica(gasto.concepto) : gasto.categoria);
 
-/** Saldos y pagos mínimos del grupo, con la marca de cuáles están hechos. */
+/**
+ * Saldos y pagos mínimos del grupo, con la marca de cuáles están hechos. En un viaje, los `vivos` sin ciudad llevan la de los
+ * demás gastos de su día (SPEC 3.35): son copias, solo para enseñar.
+ */
 export function cuentas(g) {
   const s = saldos(g.miembros.map((m) => m.id), g.gastos);
-  const vivos = g.gastos.filter((x) => !x.eliminado && !esSaldada(x));
+  const sin = g.gastos.filter((x) => !x.eliminado && !esSaldada(x));
+  const vivos = esViaje(g) ? conCiudadDelDia(sin) : sin;
   // Deudas saldadas (SPEC 3.5): los pagos ya hechos. No cuentan como gastos.
   const saldadas = g.gastos.filter((x) => !x.eliminado && esSaldada(x)).sort((a, b) => (a.creado < b.creado ? -1 : 1));
   const pagos = [
@@ -939,6 +945,8 @@ export function regeneraEnlace(gid) {
  * @param {{ concepto: string, importe: number, pagador: string, participantes: string[], fijos?: Record<string, number>|null, categoria: string, ticket?: string|null, nueva?: { id: string, n: string, c: number }|null }} datos
  *   `fijos`: importes a mano en céntimos (SPEC 3.3); sin ellos, a partes iguales. `ticket`: la foto (SPEC 3.3); null la quita.
  *   `nueva`: categoría escrita a mano en el panel; si es la elegida, se añade a las del grupo (o se usa la que ya tenga ese nombre).
+ *   `fecha`: el día elegido en la rueda (SPEC 3.3); sin él, hoy, o el que ya tenía al editar.
+ *   `ciudad`: la que se ha dejado marcada al elegir otro día (SPEC 3.35); `aMano` si se ha tocado. Sin ella, no se dice nada de la ciudad.
  * @param {string|null} [id] si viene, se edita ese gasto
  */
 /**
@@ -947,7 +955,7 @@ export function regeneraEnlace(gid) {
 export function guardaGasto(gid, datos, id = null, extra = {}) {
   const g = grupo(gid);
   const catIA = categoriaPorReglas(datos.concepto);
-  const { nueva, ...resto } = datos;
+  const { nueva, fecha, ciudad, ...resto } = datos;
   datos = resto;
   if (nueva && datos.categoria === nueva.id) {
     const fijas = Object.entries(CATS).map(([cid, c]) => ({ id: cid, n: c.n }));
@@ -963,10 +971,16 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
   if (id) {
     gasto = g.gastos.find((x) => x.id === id);
     const foto = fotoDe(gasto);
-    if (!comparaEdicion(foto, { ...foto, ...datos }).hay) return gasto; // guardar sin cambiar nada no es una edición
+    if (!comparaEdicion(foto, { ...foto, ...datos, fecha: fecha ?? foto.fecha }).hay) return gasto; // guardar sin cambiar nada no es una edición
     // Toda edición a mano queda en revisión (SPEC 3.6). Si ya lo estaba, se compara con cómo era antes de la primera.
     const enRevision = gasto.revision?.tipo === 'edicion' ? gasto.revision.antes : null;
     Object.assign(gasto, datos, { catIA, editado: true });
+    if (fecha && fecha !== gasto.fecha) {
+      gasto.fecha = fecha;
+      // La ciudad que puso el móvil era la del otro día: manda la de este. Si se vuelve al de antes, vuelve la suya.
+      if (gasto.ciudadPor !== 'mano') ponCiudad(gasto, enRevision?.fecha === fecha ? enRevision : {});
+    }
+    if (ciudad) ponCiudad(gasto, { lugar: ciudad.lugar, ciudadPor: ciudad.aMano ? 'mano' : null });
     if (!gasto.ticket) delete gasto.ticket;
     if (!gasto.original) delete gasto.original;
     if (!gasto.porLineas) delete gasto.porLineas;
@@ -975,7 +989,8 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
     gasto.revision = g.miembros.length > 1 && comparaEdicion(original, fotoDe(gasto)).hay ? { tipo: 'edicion', autor: g.yo, antes: original } : null;
     anota(g, 'edicion', gasto, foto.importe, gasto.importe);
   } else {
-    gasto = { id: nuevoId(), ...datos, catIA, fecha: hoy(), creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, ...extra };
+    gasto = { id: nuevoId(), ...datos, catIA, fecha: fecha ?? hoy(), creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, ...extra };
+    if (ciudad) ponCiudad(gasto, { lugar: ciudad.lugar, ciudadPor: ciudad.aMano ? 'mano' : null });
     if (!gasto.ticket) delete gasto.ticket;
     if (!gasto.original) delete gasto.original;
     if (!gasto.porLineas) delete gasto.porLineas;
@@ -985,6 +1000,32 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
   recalculaPagos(g);
   guarda();
   return gasto;
+}
+
+/** Deja un gasto con esa ciudad y esa marca, o sin ellas. */
+function ponCiudad(gasto, { lugar = null, ciudadPor = null }) {
+  if (lugar?.ciudad) gasto.lugar = { pais: lugar.pais, ciudad: lugar.ciudad };
+  else delete gasto.lugar;
+  if (ciudadPor) gasto.ciudadPor = ciudadPor;
+  else delete gasto.ciudadPor;
+}
+
+/**
+ * La ciudad de un gasto (SPEC 3.35), sin anotar nada en Actividad, sin revisión y sin avisar a nadie: no cambia las cuentas.
+ * `mano`: la pone o la quita (null) una persona, y manda siempre. `movil`: la que ha visto el móvil al guardar, o null si estaba fuera
+ * de los países del viaje; llega unos segundos después y no pisa nada de lo que ya se sepa.
+ * @param {{ pais: string, ciudad: string }|null} lugar
+ * @param {'mano'|'movil'} por
+ * @returns {boolean} si ha cambiado algo
+ */
+export function ponCiudadGasto(gid, id, lugar, por) {
+  const gasto = grupo(gid)?.gastos.find((x) => x.id === id);
+  if (!gasto || gasto.eliminado) return false;
+  if (por === 'movil' && (gasto.lugar || gasto.ciudadPor)) return false;
+  ponCiudad(gasto, { lugar, ciudadPor: por === 'mano' ? 'mano' : lugar ? null : 'fuera' });
+  gasto.modificado = new Date().toISOString();
+  guarda();
+  return true;
 }
 
 /** Borrado lógico: el gasto se queda guardado y se puede restaurar desde el historial. */
@@ -1004,7 +1045,7 @@ export function creaRepetido(gid, datos, cada) {
   if (!esCasa(g) || !cadaValido(cada.cada, cada.unidad, cada.dia)) return guardaGasto(gid, datos);
   const rid = nuevoId();
   const fecha = hoy();
-  const gasto = guardaGasto(gid, datos, null, { id: `${rid}-${fecha}`, repite: rid });
+  const gasto = guardaGasto(gid, datos, null, { id: `${rid}-${fecha}`, repite: rid, fecha }); // aquí el día lo pone la regla
   const ahora = new Date().toISOString();
   const regla = { id: rid, concepto: gasto.concepto, importe: gasto.importe, variable: !!cada.variable, cada: cada.cada, unidad: cada.unidad, dia: cada.dia, desde: fecha, hasta: fecha,
     pagador: gasto.pagador, participantes: [...gasto.participantes], fijos: gasto.fijos ?? null, categoria: gasto.categoria, activa: true, creado: ahora, modificado: ahora };
@@ -1108,7 +1149,8 @@ export function restauraGasto(gid, id) {
 
 /** Lo que se guarda del gasto para compararlo después y poder volver a él (SPEC 3.6). */
 function fotoDe(gasto) {
-  const f = Object.fromEntries([...CAMPOS_EDICION, 'porLineas'].map((k) => [k, structuredClone(gasto[k] ?? null)]));
+  const f = Object.fromEntries([...CAMPOS_EDICION, 'porLineas', 'fecha', 'lugar', 'ciudadPor'].map((k) => [k, structuredClone(gasto[k] ?? null)]));
+  for (const k of ['fecha', 'lugar', 'ciudadPor']) if (f[k] == null) delete f[k];
   if (f.ticket == null) delete f.ticket; // sin foto, el campo no se guarda
   if (f.original == null) delete f.original; // en la moneda del grupo, tampoco
   if (f.porLineas == null) delete f.porLineas; // sin repartir por líneas, tampoco (al volver atrás se quitan aparte)
@@ -1135,7 +1177,9 @@ export function deshaceEdicion(gid, id) {
   const gasto = g.gastos.find((x) => x.id === id);
   if (gasto?.revision?.tipo !== 'edicion' || gasto.revision.autor === g.yo) return false;
   const despues = gasto.importe;
-  const antes = gasto.revision.antes;
+  const { lugar, ciudadPor, ...antes } = gasto.revision.antes;
+  // Si vuelve a otro día, vuelve con la ciudad que tenía. La puesta a mano se queda, y la que llegó mientras tanto también.
+  if (antes.fecha && antes.fecha !== gasto.fecha && gasto.ciudadPor !== 'mano') ponCiudad(gasto, { lugar, ciudadPor });
   Object.assign(gasto, structuredClone(antes), { catIA: categoriaPorReglas(antes.concepto), revision: null });
   if (!antes.porLineas) delete gasto.porLineas; // las líneas puestas en la edición se van con ella
   gasto.fijos = fijosValidos(gasto.importe, gasto.participantes, gasto.fijos);

@@ -4,15 +4,15 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.49';
-import { fotoValida } from './perfil.js?v=0.9.49';
-import { propiasValidas } from './propias.js?v=0.9.49';
-import { lugarLimpio } from './mapa.js?v=0.9.49';
-import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.49';
-import { MONEDAS } from './monedas.js?v=0.9.49';
-import { reglaLimpia } from './repetir.js?v=0.9.49';
-import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.49';
-import { txt } from '../lib/idioma.js?v=0.9.49';
+import { ticketValido } from './tickets.js?v=0.9.50';
+import { fotoValida } from './perfil.js?v=0.9.50';
+import { propiasValidas } from './propias.js?v=0.9.50';
+import { lugarLimpio } from './mapa.js?v=0.9.50';
+import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.50';
+import { MONEDAS } from './monedas.js?v=0.9.50';
+import { reglaLimpia } from './repetir.js?v=0.9.50';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.50';
+import { txt } from '../lib/idioma.js?v=0.9.50';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -52,6 +52,14 @@ function lineasLimpias(x, esMiembro) {
   return r && r.gente.every((p) => esMiembro(p)) ? paraGuardar(r) : null;
 }
 
+/** De dónde sale que un gasto tenga o no ciudad (SPEC 3.35): puesta o quitada a mano, o que el móvil estaba fuera del viaje. */
+const CIUDAD_POR = ['mano', 'fuera'];
+/** La ciudad de un gasto en su forma, o null. Un país sin ciudad no vale. */
+const conCiudad = (l) => {
+  const limpio = lugarLimpio(l);
+  return limpio?.ciudad ? limpio : null;
+};
+
 /** El gasto de antes de una edición: solo los campos que se comparan, en su forma. Null si no tiene a nadie en el reparto. */
 function limpiaFoto(a, esMiembro, categorias, grupo) {
   const participantes = [...new Set(Array.isArray(a.participantes) ? a.participantes.filter(esMiembro) : [])];
@@ -69,6 +77,9 @@ function limpiaFoto(a, esMiembro, categorias, grupo) {
     ...(a.ticket != null ? { ticket: ticketValido(a.ticket, grupo) } : {}),
     ...(a.original != null ? { original: originalLimpio(a.original) } : {}),
     ...(a.porLineas != null && lineasLimpias(a.porLineas, esMiembro) ? { porLineas: lineasLimpias(a.porLineas, esMiembro) } : {}),
+    ...(typeof a.fecha === 'string' && FECHA.test(a.fecha) ? { fecha: a.fecha } : {}), // desde la 0.9.50; con ella va su ciudad
+    ...(conCiudad(a.lugar) ? { lugar: conCiudad(a.lugar) } : {}),
+    ...(CIUDAD_POR.includes(a.ciudadPor) ? { ciudadPor: a.ciudadPor } : {}),
   };
 }
 
@@ -136,10 +147,8 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
         if (l) limpio.porLineas = l;
         else delete limpio.porLineas;
       }
-      if (x.lugar !== undefined) { // la ciudad del gasto (SPEC 3.35): país en dos letras y ciudad
-        const l = lugarLimpio(x.lugar);
-        limpio.lugar = l?.ciudad ? l : null;
-      }
+      if (x.lugar !== undefined) limpio.lugar = conCiudad(x.lugar); // la ciudad del gasto (SPEC 3.35): país en dos letras y ciudad
+      if (x.ciudadPor !== undefined && !CIUDAD_POR.includes(x.ciudadPor)) delete limpio.ciudadPor;
       if (x.repite !== undefined) limpio.repite = id(x.repite); // sale de un gasto que se repite (grupos Casa)
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
       for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
