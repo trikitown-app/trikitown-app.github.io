@@ -1,13 +1,13 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.50';
-import * as A from '../../lib/almacen.js?v=0.9.50';
-import { momento, diaMes } from '../../lib/fechas.js?v=0.9.50';
-import { formato } from '../../domain/dinero.js?v=0.9.50';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.50';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.50';
-import { catInfo } from '../../lib/categorias.js?v=0.9.50';
-import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.50';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.50';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.51';
+import * as A from '../../lib/almacen.js?v=0.9.51';
+import { momento, diaMes } from '../../lib/fechas.js?v=0.9.51';
+import { formato } from '../../domain/dinero.js?v=0.9.51';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.51';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.51';
+import { catInfo } from '../../lib/categorias.js?v=0.9.51';
+import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.51';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.51';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {

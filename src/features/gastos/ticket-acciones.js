@@ -1,14 +1,14 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.50';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.50';
-import { aTeclado, aCasilla, aCentimos } from '../../domain/dinero.js?v=0.9.50';
-import { usaCentimos } from '../../domain/monedas.js?v=0.9.50';
-import { leeFoto } from '../../lib/lector.js?v=0.9.50';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.50';
-import { abreVisor } from './visor.js?v=0.9.50';
-import { monedaPanel } from './hojas.js?v=0.9.50';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.50';
-import { txt } from '../../lib/idioma.js?v=0.9.50';
+import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.51';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.51';
+import { aTeclado, aCasilla, aCentimos } from '../../domain/dinero.js?v=0.9.51';
+import { usaCentimos } from '../../domain/monedas.js?v=0.9.51';
+import { leeFoto } from '../../lib/lector.js?v=0.9.51';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.51';
+import { abreVisor } from './visor.js?v=0.9.51';
+import { monedaPanel } from './hojas.js?v=0.9.51';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.51';
+import { txt } from '../../lib/idioma.js?v=0.9.51';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -30,8 +30,9 @@ const CURVA = css.getPropertyValue('--ease-out').trim();
  * @param {(texto: string, deshacer?: () => void) => void} app.aviso
  * @param {() => void} app.quitaAviso
  * @param {() => boolean} app.quieto se pide menos movimiento
+ * @param {() => void} app.alLeer la foto ya está leída: se puede preparar su animación (SPEC 3.49)
  */
-export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, aviso, quitaAviso, quieto }) {
+export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, aviso, quitaAviso, quieto, alLeer }) {
   const $ = (s) => hoja.querySelector(s);
   const tk = () => gasto()?.tk ?? null;
   const linea = (v) => R.lineaDe(tk().reparto, v);
@@ -57,8 +58,9 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     t.dec = usaCentimos(monedaPanel(F)) ? 2 : 0;
     const l = leeTicket(t.trozos, { dec: t.dec });
     t.reparto = l.lineas.length ? R.nuevoReparto(l, gente, t.dec ? 1 : 100) : null;
-    t.renglones = t.reparto ? renglones(t.trozos, l.lineas, t.alto, t.dec) : []; // dónde está cada línea en la foto (ui/movimiento.js)
+    t.renglones = t.reparto ? renglones(t.trozos, l.lineas, t.ancho, t.alto, t.dec) : []; // dónde está cada línea en la foto (ui/lecturas/)
     Object.assign(t, { estado: t.reparto ? 'listo' : 'nada', abre: 0, edita: 0, puesto: null });
+    alLeer();
   }
 
   /** Cambia solo la fila del gasto, sin repintar el panel. */
@@ -77,7 +79,7 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
     pintaFila();
     try {
       const foto = await leeFoto(archivo);
-      Object.assign(t, { trozos: foto.trozos, alto: foto.alto });
+      Object.assign(t, { trozos: foto.trozos, ancho: foto.ancho, alto: foto.alto });
       reparte(t, F, F.participantes);
     } catch {
       F.tk = F.tk === t ? null : F.tk; // no se ha podido abrir: ya lo dice el aviso de la foto
@@ -281,6 +283,10 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       Object.assign(t, { abre: 0, edita: l.id });
       pinta({ foco: Number(v) ? '#tk-n' : '#tk-c', elige: true });
     },
+    // El IVA que falta, y la respuesta a si el total ya lo lleva (28/12/2026).
+    'tk-iva': () => conDeshacer(txt('IVA añadido'), (r) => R.anadeIva(r)),
+    'tk-iva-suma': () => conDeshacer(txt('IVA añadido'), (r) => R.respondeIva(r, false)),
+    'tk-iva-dentro': () => (R.respondeIva(tk().reparto, true), pinta()),
     'tk-suma': () => (R.usaSuma(tk().reparto), pinta()),
     'tk-pon': (v) => (R.ponCuenta(tk().reparto, linea(v)), pinta({ fija: Number(v) })),
     'tk-bien': (v) => (R.daPorBuena(tk().reparto, linea(v)), pinta({ fija: Number(v) })),

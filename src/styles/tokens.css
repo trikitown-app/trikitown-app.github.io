@@ -117,10 +117,11 @@
   --ru-azul: #5B6FE6; --ru-aro: #1B2040; --ru-noche: #11152C; --ru-foco: #27305F; --ru-negro: #0C0F20; --ru-coral: #FF6E6E; /* la ruleta, igual en los dos temas */
   --papel: #F2F1EC; --tinta: #0B0C0F;            /* el ticket que sale al cerrar: papel claro en los dos temas */
   --foto-fondo: rgb(0 0 0 / .72);                /* detrás de la foto del ticket mientras se lee */
+  --tijera: #AEB6C9; --tijera-eje: #4A5166; --hueco: #14161C; --visto: #5FD4A8; /* al leer un ticket (SPEC 3.49), igual en los dos temas: tijeras, lo recortado y el tic */
   /* Microanimaciones (ui/movimiento.js): lo que se toca viaja al sitio donde va a vivir */
   --mv-gota: 300ms; --mv-hueco: 300ms; --mv-salto: 420ms; --mv-viaje: 460ms; --mv-caida: 560ms; --mv-carta: 440ms;
   --mv-cifra: 520ms; --mv-no: 260ms; --mv-ia: 800ms; --mv-lee: 900ms; --mv-mantener: 1200ms; --mv-viaje-entero: 4200ms; --mv-rebobina: 1000ms; --mv-tacha: 1320ms;
-  --mv-abre: 520ms; --mv-chip: 2000ms; --mv-luz: 1700ms; --mv-moneda: 850ms;
+  --mv-abre: 520ms; --mv-chip: 2000ms; --mv-luz: 1700ms; --mv-rotulador: 1950ms; --mv-enfoque: 1850ms; --mv-recortes: 1900ms; --mv-moneda: 850ms;
   --mv-qr: 900ms; --mv-papel: 115ms; --mv-amanece: 620ms; --mv-entra: 260ms; --mv-orbita: 900ms;
   --mv-ruleta: 1400ms; --mv-ruleta-espera: 400ms; /* la rueda de «Gastos»: dos vueltas al entrar en el Triki, con la pantalla ya en su sitio (SPEC 3.46) */
   --sube-y: 8px;                                /* lo que entra al navegar sube solo esto */

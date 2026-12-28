@@ -1,0 +1,56 @@
+/* Las animaciones al leer un ticket (SPEC 3.49, ui/lecturas/). Colores y tiempos, de tokens.css. */
+
+/* Seis van con la foto por encima de la pantalla */
+.lt-foto { position: absolute; z-index: 90; inset: 0; display: grid; place-items: center; overflow: hidden; background: var(--foto-fondo); }
+.lt-papel { position: relative; z-index: 1; width: fit-content; border-radius: 10px; box-shadow: var(--shadow-fab); }
+.lt-papel > img { display: block; max-width: min(74vw, 326px); max-height: min(78dvh, 640px); border-radius: 10px; }
+.es-luz > .lt-papel { overflow: hidden; }
+.es-luz > .lt-papel > img { max-width: min(62vw, 273px); }
+.lt-papel.sinfondo { box-shadow: none; }
+.lt-marca { position: absolute; border-radius: 4px; background: color-mix(in srgb, var(--c) 45%, transparent); opacity: 0; mix-blend-mode: multiply; }
+.lt-marca.fina { background: color-mix(in srgb, var(--c) 30%, transparent); }
+.lt-tira { position: absolute; overflow: hidden; border-radius: 3px; }
+.lt-tira img { position: absolute; max-width: none; max-height: none; }
+
+/* Luz */
+.lt-luz { position: absolute; inset: 0 0 auto; height: 70px; background: linear-gradient(transparent, color-mix(in srgb, var(--acc) 65%, transparent) 90%, white); }
+
+/* Rotulador */
+.lt-marca.rotu { opacity: 1; background: color-mix(in srgb, var(--c) 78%, transparent); transform-origin: 0 50%; border-radius: 3px 6px 4px 7px / 6px 4px 7px 3px; }
+.lt-boli { position: absolute; left: 0; top: 0; z-index: 3; width: 34px; height: 102px; margin: -101px 0 0 -17px; transform-origin: 50% 100%; filter: drop-shadow(0 12px 10px rgb(0 0 0 / .4)); }
+.lt-boli svg { display: block; width: 100%; height: 100%; }
+.lt-boli .pun, .lt-boli .tap { fill: currentColor; }
+.lt-boli .cue { fill: var(--hueco); }
+.lt-boli .bri { stroke: rgb(255 255 255 / .5); stroke-width: 3; stroke-linecap: round; }
+.lt-trazo { position: absolute; inset: 4px 0; z-index: 3; transform-origin: 100% 50%; background: var(--c); border-radius: 6px; pointer-events: none; }
+
+/* Enfoque */
+.lt-esq { position: absolute; left: 0; top: 0; z-index: 2; width: 16px; height: 16px; color: var(--papel); }
+.lt-esq::before { content: ""; position: absolute; inset: 0; border: solid currentColor; border-width: 3px 0 0 3px; border-radius: 5px 0 0 0; transform: scale(var(--gx), var(--gy)); filter: drop-shadow(0 1px 2px rgb(0 0 0 / .55)); }
+.lt-tic { position: absolute; border-radius: 50%; background: var(--visto); display: grid; place-items: center; }
+.lt-tic svg { width: 68%; height: 68%; fill: none; stroke: var(--tinta); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.lt-flash { position: absolute; inset: 0; z-index: 95; background: white; pointer-events: none; }
+
+/* Recortes */
+.lt-tijera { position: absolute; left: 0; top: 0; z-index: 6; width: 64px; height: 44px; margin: -22px 0 0 -52px; transform-origin: 52px 50%; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .4)); }
+.lt-tijera svg { width: 100%; height: 100%; overflow: visible; }
+.lt-tijera g { transform-origin: 25px 22px; }
+.lt-tijera .hoja-t { fill: var(--tijera); stroke: var(--tijera-eje); stroke-width: 1.2; stroke-linejoin: round; }
+.lt-tijera .ojo-t { fill: none; stroke: var(--ru-azul); stroke-width: 4.6; stroke-linecap: round; }
+.lt-tijera .eje { fill: var(--tijera-eje); }
+.lt-corte { position: absolute; height: 0; border-top: 1.5px dashed color-mix(in srgb, var(--tinta) 55%, transparent); }
+.lt-marca.hueco { background: var(--hueco); mix-blend-mode: normal; border-radius: 1px; box-shadow: inset 0 2px 4px black; }
+.lt-tira.recorte { z-index: 4; border-radius: 1px; opacity: 0; box-shadow: 0 7px 14px rgb(0 0 0 / .42); }
+#app > .lt-tira.recorte { z-index: 91; pointer-events: none; } /* vuela a su fila */
+
+/* Chispas */
+.lt-lienzo { position: absolute; inset: 0; z-index: 94; width: 100%; height: 100%; pointer-events: none; }
+.lt-sombra { position: absolute; inset: 0; z-index: 2; border-radius: 10px; background: color-mix(in srgb, var(--tinta) 60%, transparent); }
+.lt-borra { position: absolute; background: var(--c); box-shadow: 0 0 3px 1px var(--c); opacity: 0; }
+
+/* Mordiscos */
+.lt-svg { position: absolute; inset: 0; display: block; filter: drop-shadow(0 12px 18px rgb(0 0 0 / .5)); }
+.lt-miga { position: absolute; z-index: 4; background: var(--papel); border-radius: 2px 3px 1px 3px; }
+
+/* Las otras nueve: todo pasa dentro de un lienzo */
+.lt-gl { position: absolute; inset: 0; z-index: 90; display: block; width: 100%; height: 100%; }

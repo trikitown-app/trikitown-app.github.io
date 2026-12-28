@@ -1,10 +1,10 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.50';
-import { monedaValida } from '../domain/monedas.js?v=0.9.50';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.50';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.50';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.51';
+import { monedaValida } from '../domain/monedas.js?v=0.9.51';
+import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.51';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.51';
 export { propuesta };
 
 /**
@@ -17,20 +17,20 @@ export function comparaEdicion(antes, ahora) {
   const fecha = antes.fecha && ahora.fecha && antes.fecha !== ahora.fecha ? [antes.fecha, ahora.fecha] : null;
   return { ...c, lineas, fecha, hay: c.hay || !!lineas || !!fecha };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.50';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.50';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.50';
-import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.50';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.50';
-import * as N from './nube.js?v=0.9.50';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.50';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.50';
-import { grupoDemo } from './demo.js?v=0.9.50';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.50';
-import { hoy } from './fechas.js?v=0.9.50';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.50';
-import { txt } from './idioma.js?v=0.9.50';
-import { ISOS } from './lugares.js?v=0.9.50';
+import { fusiona } from '../domain/fusion.js?v=0.9.51';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.51';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.51';
+import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.51';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.51';
+import * as N from './nube.js?v=0.9.51';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.51';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.51';
+import { grupoDemo } from './demo.js?v=0.9.51';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.51';
+import { hoy } from './fechas.js?v=0.9.51';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.51';
+import { txt } from './idioma.js?v=0.9.51';
+import { ISOS } from './lugares.js?v=0.9.51';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });

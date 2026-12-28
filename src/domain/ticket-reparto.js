@@ -1,9 +1,10 @@
 // Repartir un ticket por líneas (SPEC 3.30): de quién es cada línea, cuánto toca a cada persona y si la lectura es de fiar.
 // Puro: sin interfaz ni red. Importes en céntimos enteros. Las funciones que cambian algo lo hacen sobre el reparto que reciben.
-import { aCentimos } from './dinero.js?v=0.9.50';
-import { importeEscrito } from './importe.js?v=0.9.50';
-import { verificaTicket } from './ticket-lector.js?v=0.9.50';
-import { txt } from '../lib/idioma.js?v=0.9.50';
+import { aCentimos } from './dinero.js?v=0.9.51';
+import { importeEscrito } from './importe.js?v=0.9.51';
+import { verificaTicket } from './ticket-lector.js?v=0.9.51';
+import { tipoQueFalta } from './ticket-iva.js?v=0.9.51';
+import { txt } from '../lib/idioma.js?v=0.9.51';
 
 /**
  * @typedef {import('./ticket-lector.js').Lectura} Lectura
@@ -19,6 +20,7 @@ import { txt } from '../lib/idioma.js?v=0.9.50';
  * @property {PegaLinea[]} pegas lo que hay que mirar
  * @property {boolean} tuya corregida a mano
  * @property {boolean} [fuera] ya pagada aparte (18/12/2026): tachada, cuenta para comprobar el ticket pero no se reparte
+ * @property {boolean} [iva] es el IVA que va aparte (28/12/2026): si es de todos, se reparte según lo que lleva cada uno
  * @typedef {object} Reparto
  * @property {string[]} gente entre quién se reparte, en el orden del grupo
  * @property {LineaReparto[]} lineas
@@ -26,6 +28,7 @@ import { txt } from '../lib/idioma.js?v=0.9.50';
  * @property {boolean} deTicket el total se ha leído o se ha escrito mirando el ticket; si sale de la suma, no comprueba nada
  * @property {number|null} articulos los que dice el ticket, mientras no cuadren con los leídos
  * @property {string|null} suelto un importe que no es de ninguna línea
+ * @property {number|null} dudaIva un IVA impreso que no se sabe si el total ya lleva; se pregunta
  * @property {boolean} tocado se ha corregido algo a mano
  * @property {number} sig siguiente id
  */
@@ -34,9 +37,9 @@ export const MAX_NOMBRE = 40;
 export const SIN_NOMBRE = txt('Sin nombre');
 const MAX_UDS = 99;
 
-/** «ENTRECOT 300G  10,00%» → «Entrecot 300g»: sin el IVA de detrás y sin gritar. */
+/** «ENTRECOT 300G  10,00%» o «ENTRECOT (IVA incl.)» → «Entrecot 300g»: sin el IVA de detrás y sin gritar. */
 export function nombreLegible(texto) {
-  const t = texto.replace(/\s+\d{1,2}(?:[.,]\s?\d{1,2})?\s?%.*$/, '').replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+|[\s.,:;*-]+$/gu, '');
+  const t = texto.replace(/\s+\d{1,2}(?:[.,]\s?\d{1,2})?\s?%.*$/, '').replace(/(\p{L}{3}.*?)\s+\W?(?:i\.?v\.?a|igic)\b.*$/iu, '$1').replace(/\s+/g, ' ').replace(/^[^\p{L}\d]+|[\s.,:;*-]+$/gu, '');
   const gritado = t === t.toUpperCase() ? t.toLowerCase() : t;
   return (gritado.charAt(0).toUpperCase() + gritado.slice(1)).slice(0, MAX_NOMBRE).trim();
 }
@@ -58,16 +61,19 @@ export function nuevoReparto(lectura, gente, factor = 1) {
   const lineas = lectura.lineas.map((l, i) => ({
     id: i + 1, n: nombreLegible(l.n) || SIN_NOMBRE, uds: l.uds, cent: l.cent * factor, uni: por(l.uni), q: l.q, de: [], pegas: v.lineas[i], tuya: false,
   }));
-  // El servicio o el descuento de entre el subtotal y el total, solo si con ellos sale la cuenta.
+  // El servicio, un descuento o el IVA que va aparte, solo si con ellos sale la cuenta. Sin total a la vista, el IVA entra
+  // igual: el lector ya ha comprobado que los productos suman la base impresa.
   const extra = sumaDe(lectura.ajustes);
-  if (extra && sumaDe(lectura.lineas) + extra === lectura.total) {
-    for (const a of lectura.ajustes) lineas.push({ id: lineas.length + 1, n: nombreLegible(a.n) || SIN_NOMBRE, uds: 1, cent: a.cent * factor, uni: null, q: null, de: [], pegas: [], tuya: false });
+  const sale = extra && sumaDe(lectura.lineas) + extra === lectura.total;
+  for (const a of lectura.ajustes) {
+    if (!sale && !(a.iva && lectura.total === null)) continue;
+    lineas.push({ id: lineas.length + 1, n: a.iva ? a.n : nombreLegible(a.n) || SIN_NOMBRE, uds: 1, cent: a.cent * factor, uni: null, q: null, de: [], pegas: [], tuya: false, ...(a.iva ? { iva: true } : {}) });
   }
   return {
     gente: [...gente], lineas, total: por(lectura.total), deTicket: lectura.total !== null,
     articulos: v.pegas.includes('articulos') ? lectura.articulos : null,
     suelto: v.pegas.includes('suelto') ? lectura.sueltos.find((s) => s.por !== 'sin precio').t : null,
-    tocado: false, sig: lineas.length + 1,
+    dudaIva: lectura.dudaIva ? por(lectura.dudaIva) : null, tocado: false, sig: lineas.length + 1,
   };
 }
 
@@ -76,6 +82,10 @@ export const lineaDe = (r, id) => r.lineas.find((l) => l.id === Number(id));
 export const dentro = (r) => r.lineas.filter((l) => !l.fuera);
 /** Las líneas de todos (sin las ya pagadas). */
 export const comunes = (r) => dentro(r).filter((l) => !l.de.length);
+/** Lo que se paga a partes iguales: las de todos, sin el IVA, que va según lo de cada uno. */
+export const aIguales = (r) => (todoComun(r) ? comunes(r) : comunes(r).filter((l) => !l.iva));
+/** ¿No hay nada de nadie en concreto? Entonces el IVA también va a partes iguales. */
+export const todoComun = (r) => comunes(r).length === dentro(r).length;
 /** Lo que ya se pagó aparte: las líneas tachadas. */
 export const pagadoAparte = (r) => sumaDe(r.lineas.filter((l) => l.fuera));
 /** Lo que queda por repartir: el total del ticket menos lo ya pagado; null sin total. */
@@ -87,7 +97,7 @@ const mcd = (a, b) => (b ? mcd(b, a % b) : a);
 
 /**
  * Lo de cada persona, exacto y sin perder ningún céntimo: se suma en fracciones y al final los céntimos que sobran van
- * a quien más cerca se queda del siguiente. Los descuentos de todos se reparten en proporción a lo que paga cada uno.
+ * a quien más cerca se queda del siguiente. Los descuentos y el IVA de todos se reparten en proporción a lo que paga cada uno.
  * @param {Reparto} r
  * @returns {Record<string, number>} suma siempre lo mismo que las líneas. Negativo: un descuento suyo pasa de lo que paga
  */
@@ -99,10 +109,10 @@ export function cadaUno(r) {
   let den = 1n;
   for (let i = 2n; i <= BigInt(n); i++) den = (den * i) / mcd(den, i);
   const x = new Map(gente.map((id) => [id, 0n]));
-  let descuento = 0n;
+  let proporcional = 0n; // descuentos e IVA de todos
   for (const l of dentro(r)) {
-    if (!l.de.length && l.cent < 0) {
-      descuento += BigInt(l.cent);
+    if (!l.de.length && (l.cent < 0 || l.iva)) {
+      proporcional += BigInt(l.cent);
       continue;
     }
     const de = l.de.length ? l.de : gente;
@@ -110,10 +120,10 @@ export function cadaUno(r) {
   }
   const base = [...x.values()].reduce((a, b) => a + b, 0n);
   let partes = [...x.values()];
-  if (descuento && base > 0n) {
-    partes = partes.map((p) => p * (base + descuento * den));
+  if (proporcional && base > 0n) {
+    partes = partes.map((p) => p * (base + proporcional * den));
     den *= base;
-  } else if (descuento) partes = partes.map((p) => p + (descuento * den) / BigInt(n));
+  } else if (proporcional) partes = partes.map((p) => p + (proporcional * den) / BigInt(n));
 
   const suelo = partes.map((p) => (p >= 0n ? p / den : -((-p + den - 1n) / den)));
   const resto = partes.map((p, i) => p - suelo[i] * den);
@@ -133,6 +143,21 @@ export const enNegativo = (r) => Object.entries(cadaUno(r)).find(([, c]) => c < 
 export const diferencia = (r) => (r.total === null ? null : r.total - sumaDe(r.lineas));
 export const cuadra = (r) => r.total !== null && r.total > 0 && diferencia(r) === 0;
 
+/**
+ * Si sobra justo lo de una línea, esa: quitarla cuadra el ticket. Antes la última, que es donde se cuela un impuesto.
+ * @returns {LineaReparto|null}
+ */
+export function laQueSobra(r) {
+  const d = diferencia(r);
+  return d < 0 && r.lineas.length > 1 ? r.lineas.findLast((l) => !l.fuera && l.cent === -d) ?? null : null;
+}
+
+/** Si lo que falta es justo un IVA de aquí (4, 7, 10 o 21 %) sobre los productos, cuál. Solo si no hay ya una línea de IVA. */
+export function ivaQueFalta(r) {
+  const d = diferencia(r);
+  return d > 0 && !r.lineas.some((l) => l.iva) ? tipoQueFalta(sumaDe(r.lineas), d) : null;
+}
+
 /** ¿Sigue sin coincidir el número de artículos? Deja de contar en cuanto sale, por unidades o por líneas. */
 function faltanArticulos(r) {
   if (r.articulos === null) return false;
@@ -143,12 +168,13 @@ function faltanArticulos(r) {
 /**
  * Cómo está la lectura, de lo más grave a lo que no lo es.
  * @param {Reparto} r
- * @returns {'sin-total'|'falta'|'sobra'|'marcadas'|'articulos'|'suelto'|'tuyo'|'bien'}
+ * @returns {'sin-total'|'falta'|'sobra'|'iva'|'marcadas'|'articulos'|'suelto'|'tuyo'|'bien'}
  */
 export function estadoDe(r) {
   if (r.total === null) return 'sin-total';
   const d = diferencia(r);
   if (d) return d > 0 ? 'falta' : 'sobra';
+  if (r.dudaIva) return 'iva';
   if (r.lineas.some((l) => l.pegas.length)) return 'marcadas';
   if (faltanArticulos(r)) return 'articulos';
   if (r.suelto !== null) return 'suelto';
@@ -227,6 +253,26 @@ export function alternaFuera(r, l) {
   return true;
 }
 
+const ponIva = (r, cent, tipo) => r.lineas.push({ id: r.sig++, n: tipo ? `IVA ${tipo} %` : 'IVA', uds: 1, cent, uni: null, q: null, de: [], pegas: [], tuya: true, iva: true });
+
+/** Añade el IVA que falta, propuesto por `ivaQueFalta`. */
+export function anadeIva(r) {
+  const tipo = ivaQueFalta(r);
+  if (!tipo) return;
+  ponIva(r, diferencia(r), tipo);
+  corregido(r);
+}
+
+/** La respuesta a si el total ya lleva el IVA: si no lo lleva, se suma a las líneas y al total. */
+export function respondeIva(r, incluido) {
+  if (!r.dudaIva) return;
+  if (!incluido) {
+    ponIva(r, r.dudaIva, tipoQueFalta(r.total, r.dudaIva));
+    r.total += r.dudaIva;
+  }
+  Object.assign(r, { dudaIva: null, tocado: true });
+}
+
 export function quitaLinea(r, l) {
   r.lineas.splice(r.lineas.indexOf(l), 1);
   corregido(r);
@@ -291,8 +337,8 @@ const PEGAS = ['cuenta', 'pareja', 'sin-nombre', 'cantidad'];
  */
 export function paraGuardar(r) {
   return {
-    gente: [...r.gente], total: r.total, deTicket: r.deTicket, articulos: r.articulos, suelto: r.suelto, tocado: r.tocado, sig: r.sig,
-    lineas: r.lineas.map(({ id, n, uds, cent, uni, q, de, pegas, tuya, fuera }) => ({ id, n, uds, cent, uni, q, de: [...de], pegas: [...pegas], tuya, ...(fuera ? { fuera: true } : {}) })),
+    gente: [...r.gente], total: r.total, deTicket: r.deTicket, articulos: r.articulos, suelto: r.suelto, ...(r.dudaIva ? { dudaIva: r.dudaIva } : {}), tocado: r.tocado, sig: r.sig,
+    lineas: r.lineas.map(({ id, n, uds, cent, uni, q, de, pegas, tuya, fuera, iva }) => ({ id, n, uds, cent, uni, q, de: [...de], pegas: [...pegas], tuya, ...(fuera ? { fuera: true } : {}), ...(iva ? { iva: true } : {}) })),
   };
 }
 
@@ -325,14 +371,14 @@ export function desdeGuardado(x) {
     lineas.push({
       id: l.id, n: l.n.slice(0, MAX_NOMBRE) || SIN_NOMBRE, uds: l.uds, cent: l.cent, uni: ent(l.uni) ? l.uni : null,
       q: Number.isFinite(l.q) ? l.q : null, de: [...new Set(l.de)], pegas: Array.isArray(l.pegas) ? l.pegas.filter((p) => PEGAS.includes(p)) : [], tuya: !!l.tuya,
-      ...(l.fuera === true ? { fuera: true } : {}),
+      ...(l.fuera === true ? { fuera: true } : {}), ...(l.iva === true ? { iva: true } : {}),
     });
   }
   // Tiene que quedar alguna por repartir: si llegan todas tachadas, ninguna lo está.
   if (lineas.every((l) => l.fuera)) lineas.forEach((l) => delete l.fuera);
   return {
     gente: [...new Set(x.gente)], lineas, total: ent(x.total) ? x.total : null, deTicket: !!x.deTicket,
-    articulos: ent(x.articulos) ? x.articulos : null, suelto: typeof x.suelto === 'string' ? x.suelto : null, tocado: !!x.tocado,
+    articulos: ent(x.articulos) ? x.articulos : null, suelto: typeof x.suelto === 'string' ? x.suelto : null, ...(ent(x.dudaIva) && x.dudaIva > 0 ? { dudaIva: x.dudaIva } : {}), tocado: !!x.tocado,
     sig: Math.max(ent(x.sig) ? x.sig : 0, ...lineas.map((l) => l.id + 1)),
   };
 }

@@ -1628,11 +1628,6 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .mv-crece { position: fixed; z-index: 7; background: var(--bg-sheet); pointer-events: none; }
 .fino > i.mv-solo, i.mv-vuelo.mv-solo { width: 18px; height: 18px; background: none; color: var(--acc); display: grid; place-items: center; }
 .mv-solo .ico { width: 18px; height: 18px; }
-.mv-foto { position: fixed; z-index: 90; inset: 0; display: grid; place-items: center; background: var(--foto-fondo); }
-.mv-foto > div { position: relative; overflow: hidden; width: fit-content; border-radius: 10px; box-shadow: var(--shadow-fab); }
-.mv-foto img { display: block; max-width: 62vw; max-height: 80vh; }
-.mv-luz { position: absolute; inset: 0 0 auto; height: 70px; background: linear-gradient(transparent, color-mix(in srgb, var(--acc) 65%, transparent) 90%, #fff); }
-.mv-leida { position: absolute; left: 5%; right: 5%; border-radius: 4px; background: color-mix(in srgb, var(--acc) 45%, transparent); opacity: 0; mix-blend-mode: multiply; }
 .mv-vuelo.mv-cara { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--acc-fill); color: var(--tx-on-fill); box-shadow: 0 0 0 2.5px var(--bg-sheet); }
 .mv-cara .ico { width: 11px; height: 11px; stroke-width: 3.5; }
 .mv-numero { display: inline-block; }

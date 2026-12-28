@@ -1,10 +1,10 @@
 // Repartir el ticket por líneas (SPEC 3.30): la fila de «Nuevo gasto» que lo abre y su panel.
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
-import * as A from '../../lib/almacen.js?v=0.9.50';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.50';
-import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.50';
-import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.50';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.50';
+import * as A from '../../lib/almacen.js?v=0.9.51';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.51';
+import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.51';
+import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.51';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.51';
 
 /**
  * @typedef {object} TicketAbierto lo que guarda el formulario de gasto en `F.tk` mientras tiene una foto leída
@@ -31,9 +31,9 @@ export const huella = (F) => JSON.stringify([F.importe, F.aMano, F.fijos, F.part
 
 /** Cómo queda dicho en el gasto: «3 líneas entre todos, 42,00 €». */
 export function resumenComun(r, moneda) {
-  const c = R.comunes(r);
+  const c = R.aIguales(r);
   const pagado = R.pagadoAparte(r);
-  const base = !c.length ? txt('Cada línea, de alguien') : c.length === R.dentro(r).length ? txt('Todo entre todos') : txt('{length} entre todos, {importe}', { length: lineas(c.length), importe: formato(R.sumaDe(c), moneda) });
+  const base = !c.length ? txt('Cada línea, de alguien') : R.todoComun(r) ? txt('Todo entre todos') : txt('{length} entre todos, {importe}', { length: lineas(c.length), importe: formato(R.sumaDe(c), moneda) });
   return pagado ? txt('{base} · {importe} ya pagado aparte', { base, importe: formato(pagado, moneda) }) : base;
 }
 
@@ -78,6 +78,7 @@ export function hojaTicket(g, t, moneda, foto) {
   const quien = (l) => {
     if (l.fuera) return `<span class="mut-t">${txt('Ya pagado · fuera de las cuentas')}</span>`;
     const n = l.de.length;
+    if (!n && l.iva) return `<span class="mut-t">${txt('Según lo de cada uno')}</span>`;
     if (!n) return `<span class="mut-t">${txt('Entre todos, a {fmt}', { fmt: fmt(Math.round(l.cent / r.gente.length)) })}</span>`;
     const caras = l.de.slice(0, n > CARAS_JUNTAS ? CARAS_JUNTAS - 1 : n).map((id) => cara(id, 28)).join('');
     const sobran = n > CARAS_JUNTAS ? `<span class="av tk-sobran">+${n - CARAS_JUNTAS + 1}</span>` : '';
@@ -135,6 +136,7 @@ function sello(r, fmt) {
     'sin-total': ['neg', '!', txt('Falta el total')],
     falta: ['neg', '!', txt('Faltan {d}', { d: fmt(d) })],
     sobra: ['neg', '!', txt('Sobran {fmt}', { fmt: fmt(-d) })],
+    iva: ['neg', '!', txt('¿Y el IVA?')],
     marcadas: ['neg', '!', txt('{n} por revisar', { n: cuantos(n, 'línea', 'líneas') })],
     articulos: ['neg', '!', txt('¿Está todo?')],
     suelto: ['neg', '!', txt('Revisa el ticket')],
@@ -151,11 +153,17 @@ function estado(r, { fmt, chip, verFoto }) {
   const ir = chip('tk-ir', txt('Ir a la marcada'), '', 'acento on');
   const suma = fmt(R.sumaDe(r.lineas));
   const unidades = r.lineas.reduce((a, l) => a + (l.cent > 0 ? l.uds : 0), 0);
+  // Los arreglos del IVA de un toque (28/12/2026): si con uno sale la cuenta justa, va por delante de lo demás.
+  const deMas = R.laQueSobra(r);
+  const iva = R.ivaQueFalta(r);
   const aviso = (titulo, texto, botones) => ['neg', '!', titulo, texto, botones];
   const [color, marca, titulo, texto, botones = ''] = {
     'sin-total': () => aviso(txt('No se ve el total'), txt('Si la foto está cortada, pueden faltar líneas.'), chip('tk-edita', txt('Escribir el total'), 'total', 'acento on') + chip('tk-suma', txt('Usar la suma'))),
-    falta: () => aviso(txt('Faltan {d} para el total', { d: fmt(d) }), marcadas ? txt('Empieza por la línea marcada.') : txt('Falta una línea o hay un precio mal leído.'), marcadas ? ir + verFoto : verFoto + chip('tk-anade', txt('Añadir {d}', { d: fmt(d) }), d, 'acento on') + chip('tk-suma', txt('Usar {suma} como total', { suma }))),
-    sobra: () => aviso(txt('Sobran {fmt}', { fmt: fmt(-d) }), marcadas ? txt('Empieza por la línea marcada.') : txt('Hay un precio mal leído o una línea de más.'), marcadas ? ir + verFoto : verFoto + chip('tk-suma', txt('Usar {suma} como total', { suma }))),
+    falta: () => iva ? aviso(txt('Faltan {d} para el total', { d: fmt(d) }), txt('Es justo el {iva} % de lo leído: puede ser el IVA.', { iva }), chip('tk-iva', txt('Añadir el IVA'), '', 'acento on') + chip('tk-anade', txt('Es otra cosa'), d) + verFoto)
+      : aviso(txt('Faltan {d} para el total', { d: fmt(d) }), marcadas ? txt('Empieza por la línea marcada.') : txt('Falta una línea o hay un precio mal leído.'), marcadas ? ir + verFoto : verFoto + chip('tk-anade', txt('Añadir {d}', { d: fmt(d) }), d, 'acento on') + chip('tk-suma', txt('Usar {suma} como total', { suma }))),
+    sobra: () => deMas ? aviso(txt('Sobran {fmt}', { fmt: fmt(-d) }), txt('Es justo lo de «{nombre}». Si no es un producto, quítala.', { nombre: esc(deMas.n) }), chip('tk-quita', txt('Quitarla'), deMas.id, 'acento on') + verFoto)
+      : aviso(txt('Sobran {fmt}', { fmt: fmt(-d) }), marcadas ? txt('Empieza por la línea marcada.') : txt('Hay un precio mal leído o una línea de más.'), marcadas ? ir + verFoto : verFoto + chip('tk-suma', txt('Usar {suma} como total', { suma }))),
+    iva: () => aviso(txt('¿El IVA ya va incluido?'), txt('El total es {total} y el ticket pone {iva} de IVA.', { total: fmt(r.total), iva: fmt(r.dudaIva) }), chip('tk-iva-suma', txt('Sumar {iva}', { iva: fmt(r.dudaIva) }), '', 'acento on') + chip('tk-iva-dentro', txt('Ya va incluido')) + verFoto),
     marcadas: () => aviso(txt('Suma bien, pero mira lo marcado'), txt('Hay algo en esas líneas que no está claro.'), ir + verFoto),
     articulos: () => aviso(txt('¿Está todo?'), txt('El ticket cuenta {articulos} y aquí hay {unidades}.', { articulos: cuantos(r.articulos, 'artículo', 'artículos'), unidades }), verFoto + chip('tk-bien-todo', txt('Está bien'))),
     suelto: () => aviso(txt('Hay algo que no es de ninguna línea'), txt('En la foto se lee «{nombre}».', { nombre: esc(r.suelto) }), verFoto + chip('tk-bien-todo', txt('Está bien'))),
@@ -174,7 +182,7 @@ function bandeja(r, t, { fmt, cifra, nombre, cara }) {
   const l = t.abre ? R.lineaDe(r, t.abre) : null;
   const suyo = R.cadaUno(r);
   if (l) {
-    const c = R.comunes(r);
+    const c = R.aIguales(r);
     // En inglés, «All»: «Everyone» no cabe bajo el círculo y saldría cortado.
     const elige = (v, dibujo, texto, on, cuanto, neg = false) => `<button class="tk-cara${on ? ' on' : ''}" data-a="tk-cara" data-v="${l.id}:${v}" aria-pressed="${on}">${dibujo}<span class="corta">${texto}</span><span class="tk-lleva corta${neg ? ' neg' : ''}">${cuanto}</span></button>`;
     return `<section class="tk-bloque tk-bandeja eligiendo" aria-label="${txt('De quién es {nombre}', { nombre: esc(l.n) })}">
@@ -186,14 +194,14 @@ function bandeja(r, t, { fmt, cifra, nombre, cara }) {
 
 /** La bandeja sin línea elegida: lo que sigue entre todos, lo de cada persona y «Listo». */
 function pie(r, { fmt, nombre, cara, suyo }) {
-  const c = R.comunes(r);
+  const c = R.aIguales(r);
   const menos = R.enNegativo(r);
   const d = R.diferencia(r);
   const pagado = R.pagadoAparte(r);
   // El aviso de arriba puede no estar a la vista: lo que falla se dice también aquí.
   const falla = R.cuadra(r) ? '' : `<span class="neg">${r.total === null ? txt('Falta el total') : d > 0 ? txt('Faltan {d}', { d: fmt(d) }) : txt('Sobran {fmt}', { fmt: fmt(-d) })}</span>`;
   const marcador = menos ? `<span class="neg">${txt('El descuento deja a {menos} en negativo', { menos: nombre(menos) })}</span>`
-    : `<span>${c.length ? `${txt('Entre todos')} <b>${fmt(R.sumaDe(c))}</b>` : txt('Nada entre todos')}</span>${falla || `<span class="mut-t">${pagado ? txt('{importe} ya pagado', { importe: fmt(pagado) }) : c.length === r.lineas.length ? txt('Toca lo que no sea de todos') : lineas(c.length)}</span>`}`;
+    : `<span>${c.length ? `${txt('Entre todos')} <b>${fmt(R.sumaDe(c))}</b>` : txt('Nada entre todos')}</span>${falla || `<span class="mut-t">${pagado ? txt('{importe} ya pagado', { importe: fmt(pagado) }) : R.comunes(r).length === r.lineas.length ? txt('Toca lo que no sea de todos') : lineas(c.length)}</span>`}`;
   // El total va en gris dentro de «Listo» (18/12/2026, opción 4 de prototype/ticket-total/): lo que queda por repartir,
   // que es el del ticket si no hay nada ya pagado aparte.
   const queda = R.aRepartir(r);

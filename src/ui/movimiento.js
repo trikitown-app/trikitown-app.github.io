@@ -6,11 +6,12 @@
 // y la pantalla se repinta) y después se mueve, con copias sueltas que se quitan solas. Si algo falla, la app sigue igual.
 // Con «reducir movimiento» no se anima nada: solo queda «mantener pulsado», que es una forma de confirmar y no un adorno.
 // Los tiempos están en tokens.css (--mv-*).
-import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.50';
-import { recolocaSaldo } from './saldo-arriba.js?v=0.9.50';
-import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.50';
-import { importeEscrito } from '../domain/importe.js?v=0.9.50';
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.50';
+import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.51';
+import { recolocaSaldo } from './saldo-arriba.js?v=0.9.51';
+import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.51';
+import { importeEscrito } from '../domain/importe.js?v=0.9.51';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.51';
+import { saca } from '../domain/sorteo.js?v=0.9.51';
 
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 const OUT = 'cubic-bezier(.23,1,.32,1)', MUEVE = 'cubic-bezier(.65,0,.35,1)', CAJON = 'cubic-bezier(.32,.72,0,1)', MUELLE = 'cubic-bezier(.34,1.5,.64,1)';
@@ -28,6 +29,8 @@ const seVe = (r) => r.width > 0 && r.bottom > 0 && r.top < innerHeight;
 const pon = (html, padre = document.body) => { const p = document.createElement('template'); p.innerHTML = html.trim(); const e = p.content.firstElementChild; padre.append(e); return e; };
 const late = (e, k = 1.14, ms = 260) => e?.animate([{ scale: 1 }, { scale: k }, { scale: 1 }], { duration: ms, easing: OUT });
 const funde = (e, ms = 160) => luego(an(e, [{ opacity: 1 }, { opacity: 0 }], ms), () => e.remove());
+
+export { q, qa, espera, an, pon, OUT, MUEVE, MUELLE }; // también las usan las animaciones del ticket (ui/lecturas/)
 
 /** Copia suelta de un elemento, en su mismo sitio, para moverla sin tocar la pantalla. */
 function copia(e) {
@@ -753,31 +756,28 @@ export async function alCajon(texto, cajon) {
   await espera(300);
 }
 
-// ---------- El ticket que se lee ----------
+// ---------- El ticket que se lee (SPEC 3.49) ----------
 
-/**
- * Una luz recorre la foto y marca cada línea leída (O1). Se puede saltar tocando.
- * @param {string} url la foto
- * @param {[number, number][]} lineas dónde está cada línea en la foto: arriba y alto, de 0 a 1
- * @returns {Promise<() => void>} qué hacer con la lista ya en pantalla: quita la foto y deja caer sus líneas
- */
-async function escanea(url, lineas) {
-  const c = pon(`<div class="mv-foto" aria-hidden="true"><div><img alt="" src="${esc(url)}"><i class="mv-luz"></i></div></div>`), papel = c.firstElementChild, img = q('img', c);
-  const salta = new Promise((ok) => c.addEventListener('click', ok, { once: true }));
-  const barre = async () => {
-    await img.decode().catch(() => {});
-    if (!img.naturalWidth) return; // la foto no se puede enseñar
-    await an(c, [{ opacity: 0 }, { opacity: 1 }], 220).finished;
-    const h = papel.offsetHeight, dura = t('luz');
-    for (const [y, alto] of lineas) an(pon(`<i class="mv-leida" style="top:${y * 100}%;height:${alto * 100}%"></i>`, papel), [{ opacity: 0 }, { opacity: 1 }], 180, { delay: dura * y + 60 });
-    await an(q('.mv-luz', c), [{ transform: 'translateY(-70px)' }, { transform: `translateY(${h}px)` }], dura, { easing: 'linear' }).finished;
-  };
-  await Promise.race([barre(), salta, espera(4000)]);
-  return () => {
-    funde(c, 280);
-    qa('#hoja .tk-ln').forEach((x, i) => an(x, [{ opacity: 0, transform: 'translateY(-26px) scale(.96)' }, { opacity: 1, transform: 'none' }], 380, { delay: 120 + Math.min(i, 12) * 100, easing: MUELLE, fill: 'backwards' }));
-  };
+// Las animaciones se cargan al leer el primer ticket, con la misma versión que este módulo.
+const version = new URL(import.meta.url).search;
+let pideLecturas = null;
+const cargaLecturas = () => (pideLecturas ??= import(`./lecturas/lecturas.js${version}`).catch((e) => ((pideLecturas = null), Promise.reject(e))));
+/** ¿Está la foto a la vista y se sabe dónde está cada línea? Una vez por foto. */
+const seLee = (f) => !reduce.matches && !!f?.tk?.renglones?.length && !f.tk.barrido && !!f.ticketUrl;
+/** La que toca en el sorteo. No se gasta hasta que se enseña. */
+const leeToca = (L) => saca(L.CUALES, D.A.ajuste('lecturas'));
+
+/** Deja preparada la próxima animación, sin prisa, en cuanto están la foto y sus líneas. Se llama al llegar cualquiera de las dos. */
+export async function preparaLectura() {
+  const f = D?.F(), k = f?.tk;
+  if (!seLee(f)) return;
+  try {
+    const L = await cargaLecturas();
+    if (D.F() === f && f.tk === k && seLee(f)) await L.prepara(D.app, f.ticketUrl, k.renglones, leeToca(L).sale);
+  } catch (e) { console.error(e); } // sin animación, la lista se abre igual
 }
+/** Al cerrar el gasto o cambiar la foto: lo preparado ya no sirve. */
+export const olvidaLectura = () => void pideLecturas?.then((L) => L.suelta(), () => {});
 
 // ---------- Hay algo por revisar: el aviso de Gastos ----------
 
@@ -1025,13 +1025,18 @@ export function enciende(dep) {
 
   envuelve('explica', (_, hace) => { hace(); monedas(); });
 
-  // El ticket se lee (O1): la primera vez que se abre el reparto por líneas, una luz recorre la foto.
+  // El ticket se lee (O1): la primera vez que se abre el reparto por líneas de una foto, con la animación que toque.
   envuelve('tk-abre', (_, hace) => {
     const f = D.F(), k = f?.tk;
-    if (!k?.renglones?.length || k.barrido || !f.ticketUrl || f.participantes.length < 2) return hace();
+    if (!seLee(f) || f.participantes.length < 2) return hace();
     k.barrido = true; // una vez por foto
     document.activeElement?.blur?.();
-    escanea(f.ticketUrl, k.renglones).then((acaba) => { if (D.F() === f && f.tk === k && q('#f-lineas')) hace(); acaba(); });
+    const vale = () => D.F() === f && f.tk === k, abre = () => { if (vale() && q('#f-lineas')) hace(); };
+    cargaLecturas().then((L) => {
+      const { sale, bolsa } = leeToca(L);
+      D.A.ponAjuste('lecturas', bolsa);
+      return L.lectura({ raiz: D.app, url: f.ticketUrl, lineas: k.renglones, cual: sale, abre, vale });
+    }).catch((e) => { console.error(e); abre(); });
   });
 
   // Amanece (A1). Donde no hay View Transitions, cambia de golpe como antes.

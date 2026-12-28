@@ -1,13 +1,14 @@
 // Leer un ticket (SPEC 3.30): de los trozos de texto que da el lector del iPhone a líneas con su precio,
 // y las reglas que dicen si la lectura es de fiar. Puro: sin interfaz ni red. Importes en enteros:
 // céntimos o, con `dec: 0`, la unidad de las monedas que no usan céntimos.
-// Los casos salen de fotos reales; resultados y límites, en prototype/ticket/PRUEBAS.md.
+// Los casos salen de fotos reales; resultados y límites, en prototype/ticket/PRUEBAS.md. El IVA, en ticket-iva.js.
+import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.51';
 
 /**
  * @typedef {[number, number]} Punto en píxeles, con la y hacia abajo
  * @typedef {{ t: string, tl: Punto, tr: Punto, bl: Punto, br: Punto }} Trozo texto leído y sus cuatro esquinas
- * @typedef {{ v: number, i: number, f: number }} Cifra importe dentro de un texto: valor, y dónde empieza y acaba
- * @typedef {{ t: string, b: string, cifras: Cifra[], duda: number }} Fila una fila del ticket; `b`, sin acentos ni mayúsculas
+ * @typedef {{ v: number, i: number, f: number, rota?: true }} Cifra importe dentro de un texto: valor, y dónde empieza y acaba; `rota`: no se ha leído su último número
+ * @typedef {{ t: string, b: string, cifras: Cifra[], duda: number }} Fila una fila del ticket; `b`, sin acentos ni mayúsculas y con las siglas del IVA siempre igual
  * @typedef {object} Linea
  * @property {string} n nombre, o vacío si no se ha leído
  * @property {number} uds unidades (1 si va a peso)
@@ -19,29 +20,32 @@
  * @property {boolean} calc el importe no se ha leído: sale de cantidad por precio
  * @property {boolean} ambigua puede que la cifra del final o del principio sean unidades
  * @property {number} duda 0 a 1: lo cerca que queda el precio de ser de otra fila
- * @typedef {{ lineas: Linea[], ajustes: { n: string, cent: number }[], total: number|null, articulos: number|null, sueltos: { t: string, por: 'sin precio'|'raro'|'cantidad suelta' }[] }} Lectura
+ * @typedef {{ lineas: Linea[], ajustes: { n: string, cent: number, iva?: true }[], dudaIva: number|null, total: number|null, articulos: number|null, sueltos: { t: string, por: 'sin precio'|'raro'|'cantidad suelta' }[], esBase?: true }} Lectura
+ *   `ajustes`: lo que se suma o se resta a las líneas para dar el total: el servicio, un descuento o el IVA que va aparte.
+ *   `dudaIva`: un IVA que no se sabe si va ya dentro del total. `esBase`: el total no se lee, y lo que lo parecía es la base del IVA
  */
 
 // ---------- Palabras de los tickets (español, catalán, francés, italiano, portugués, alemán, neerlandés, inglés e indonesio) ----------
 
-const TOTAL = /(?<![a-z0-9])[t!][o0][t!1]al ttc|\b(tota[l1i]e?|[t!][o0][t!]al|totaux|gesamtsumme|rechnungsbetrag|tot|a pagar|a payer|payer|importe total|net ttc|summe|gesamt|zu zahlen|grand ?total|totaal|amount due|suma)\b/;
-const NO_TOTAL = /\bsub\W{0,2}t|sous ?-?total|zwischensumme|total ?ht|total ?tva|total (de )?(articul|art\b|ligne|iva|impuesto|qty|item)|total (remise|descuento|dto)|base|cuota|nombre|num\b|economi|ahorr|restant|points|puntos/;
+const TOTAL = /(?<![a-z0-9])[t!][o0][t!1]al ttc|\b(tota[l1i]e?|[a-z0-9]otal|t[a-z0-9]tal|to[a-z0-9]al|tot[a-z0-9]l|[t!][o0][t!]al|totaux|gesamtsumme|rechnungsbetrag|tot|a pagar|a payer|payer|importe total|net ttc|summe|gesamt|zu zahlen|grand ?total|totaal|amount due|suma|ukupno)\b/;
+const NO_TOTAL = /\bsub\W{0,2}t|\bsu[a-z]tota|sous ?-?total|zwischensumme|total ?ht|total ?tva|total (de )?(articul|art\b|ligne|qty|item)|total (remise|descuento|dto)|base|cuota|nombre|num\b|economi|ahorr|restant|points|puntos/;
 /**
  * Red de seguridad (18/12/2026): una línea cuyo nombre dice «total» nunca es un gasto, aunque se haya colado
  * (por ejemplo «TOTAL (IMPUESTOS INC.)», que parece de impuestos). Si no se encontró total, es el total.
  */
 const DICE_TOTAL = /\b(sub\W{0,2})?(tota[l1i]e?|totaux|totaal|gesamt\w*|summe|grand ?total|a pagar|a payer|zu zahlen|amount due)\b/;
-const SUBTOTAL = /\bsub\W{0,2}t|sous ?-?total|zwischens|\btotal ?ht\b/;
+const SUBTOTAL = /\bsub\W{0,2}t|\bsu[a-z]tota|sous ?-?total|zwischens|\btotal ?ht\b/;
 const PAGO = /tarjeta|tarj\b|efectivo|contado|entregado|cambio|metalico|visa|mastercard|carte|cartes|\bcb\b|especes|rendu|bancari|credit|debit|cash|change|tunai|kembali|\bcard\b|\bedc\b|bizum|contactless|pago diferido|venta\b|recu|paiement|reglement|bargeld|contanti|resto/;
 const ENTREGADO = /entreg|cambio|rendu|efectivo|cash|tunai/;
 const IVA = /\b(iva|tva|mwst|vat|btw|igic|ust|base imp|cuota|bimp|b\.? ?imp|ht|ttc|tipo|taux)\b|impuesto/;
-const IVA_DENTRO = /pagar|payer|ttc|incl/;
-const IMPUESTO = /^\W*(?:ht|tva|iva|igic|hors taxe|mwst|taux|tx ?tva|impuesto|base(?= ?(?:imp|\d|$)))\b/;
-const AJUSTE = /serv(ice|icio|\b)|\btax\b|\bpb ?1\b|pajak|ppn|redondeo|round|pembulatan|propina|suplemento|cubierto|delivery|gastos de envio/;
-const DESCUENTO = /descuento|\boffert|\bdto\b|\bdcto\b|desc\b|promo|ahorro|remise|reduction|rabatt|sconto|discount|\bdisc\b|cupon|vale\b|oferta|bonific/;
+const PAGA = /pagar|payer/;
+const AJUSTE = /serv(ice|icio|\b)|redondeo|round|pembulatan|propina|suplemento|cubierto|delivery|gastos de envio/;
+const DESCUENTO = /descuen|\boffert|\bdto\b|\bdcto\b|desc\b|promo|ahorro|remise|reduction|rabatt|sconto|discount|\bdisc\b|cupon|vale\b|oferta|bonific/;
+/** Un total con propina no es otro total: es una sugerencia. */
+const CON_PROPINA = /propina|\btip\b|pourboire|gratuity|serv/;
 const DESCUENTO_SEGURO = /desc|dto|dcto|remise|reduct|rabatt|sconto|disc/;
 const POR_PERSONA = /par personne|par couvert|por persona|por comensal|per person|(?:cv|couvert|ticket|panier) moyen|total restant/;
-const CABECERA = /descripc|descriz|prezzo|designation|\bimporte\b|p\. ?unit|precio|\bqte\b|\bund\b|\beuros?\b.*tot|libelle|iva incluido|quantite|\bp\.?u\b|produit|articulo/;
+const CABECERA = /descripc|descriz|denomina|prezzo|\bpreco\b|designation|\bimporte\b|p\. ?unit|precio|\bqte\b|\bund\b|\beuros?\b.*tot|libelle|iva incluido|quantite|\bp\.?u\b|produit|articulo/;
 const CABECERA_ENTERA = /(descripci|descrizi|designation|libell|produ[ck]t|article|articulo|concepto).*(total|precio|import|pvp|\bp\.? ?u|prix|montant|unit|preis|prez)/;
 const COLUMNA_UDS = /\b(qte|quan|quant|quantite|cant|cantidad|uds?|unid|unidades|menge|qta)\b/;
 const LOCAL = /\b(tel|tlf|telf|telefon\w*|cif|nif|siret|rcs|rue|avda|av|calle|c\/|tva fr|lote)\b|c\.josep/;
@@ -49,8 +53,8 @@ const ARTICULOS = /(\d{1,3}) ?(?:art\b|art\.|articul|article|items?\b|ligne)|(?:
 
 // ---------- Formas de escribir cantidades ----------
 
-/** «2 x Caña», «3 Caña», «1.000 x». */
-const CANTIDAD = /^\W{0,2}(\d{1,3})(?:[.,]0{1,3})?\s*(?:[xX×*]|uds?\b|pcs\b|\s)\s*/;
+/** «2 x Caña», «3 Caña», «1.000 x». El 7 de «7 Up» no es una cantidad. */
+const CANTIDAD = /^\W{0,2}(?!7\s?[uU][pP]\b)(\d{1,3})(?:[.,]0{1,3})?\s*(?:[xX×*]|uds?\b|pcs\b|\s)\s*/;
 /** «x4 Bola de helado». */
 const POR_DELANTE = /^\W{0,2}[xX×](\d{1,2})\s+(?=[\p{L}\d])/u;
 /** «Bola de helado x 4». */
@@ -100,8 +104,9 @@ export function endereza(trozos) {
 /**
  * Junta los trozos que están a la misma altura, siguiendo la inclinación de cada uno: aguanta el papel girado o curvado.
  * @param {Trozo[]} trozos
+ * @param {number} [giro] inclinación de más, para probar otra lectura del papel torcido
  */
-export function enFilas(trozos) {
+export function enFilas(trozos, giro = 0) {
   const cajas = trozos.map((l) => {
     const ancho = l.tr[0] - l.tl[0] || 1;
     return {
@@ -117,6 +122,7 @@ export function enFilas(trozos) {
   // Los trozos cortos no dicen bien su inclinación: se les pone la de la mayoría.
   const inclina = medio(cajas.filter((c) => c.ancho > c.h * 4).map((c) => c.m));
   for (const c of cajas) if (c.ancho < c.h * 4 || Math.abs(c.m - inclina) > 0.12) c.m = inclina;
+  for (const c of cajas) c.m += giro;
 
   cajas.sort((a, b) => a.x0 - b.x0);
   /** @type {(typeof cajas)[]} */
@@ -138,28 +144,60 @@ export function enFilas(trozos) {
       mejor.fila.push(c);
     } else filas.push([c]);
   }
-  const alto = (f) => f[0].y0 - inclina * f[0].x0;
+  const alto = (f) => f[0].y0 - (inclina + giro) * f[0].x0;
   return filas.sort((a, b) => alto(a) - alto(b));
 }
 
 /**
- * Dónde está cada línea en la foto: arriba y alto, de 0 a 1. Vacío si la foto está tumbada (ahí las líneas van de lado).
+ * El sitio de una línea en la foto, de 0 a 1: de `x0` a `x1`, el medio de la letra a la izquierda (`yi`) y a la derecha (`yd`), y su alto.
+ * @typedef {{ x0: number, x1: number, yi: number, yd: number, h: number }} Marca
+ */
+
+/** Si de una línea solo se ha leído el precio (o solo el nombre), cuánto margen puede faltarle antes de estirarla. */
+const FALTA = 0.12;
+
+/**
+ * Dónde está cada línea en la foto: una marca por línea, en su orden. Vacío si la foto está tumbada (ahí las líneas van de lado)
+ * o si no se encuentra ninguna. Las que no se encuentran (el precio salió de multiplicar) se ponen entre sus vecinas, y a las que
+ * les falta un lado se las estira hasta el margen de las demás.
  * @param {Trozo[]} trozos
  * @param {Linea[]} lineas las que se han leído: solo se marcan sus filas, no la dirección ni los impuestos
- * @param {number} alto de la foto, en los píxeles de los trozos
+ * @param {number} ancho de la foto, en los píxeles de los trozos
+ * @param {number} alto
  * @param {number} dec
- * @returns {[number, number][]}
+ * @returns {Marca[]}
  */
-export function renglones(trozos, lineas, alto, dec = 2) {
-  if (!alto || endereza(trozos) !== trozos) return [];
-  const precios = new Set(lineas.map((l) => Math.abs(l.cent)));
-  return enFilas(trozos)
-    .filter((f) => precios.has(Math.abs(cifrasDe(limpia(f.map((c) => c.t).join('  ')), dec).at(-1)?.v)))
-    .map((f) => {
-      const arriba = Math.min(...f.map((c) => Math.min(c.y0, c.y1) - c.h / 2));
-      const abajo = Math.max(...f.map((c) => Math.max(c.y0, c.y1) + c.h / 2));
-      return [arriba / alto, (abajo - arriba) / alto];
-    });
+export function renglones(trozos, lineas, ancho, alto, dec = 2) {
+  if (!alto || !ancho || endereza(trozos) !== trozos) return [];
+  const filas = enFilas(trozos).map((f) => ({ f, precio: Math.abs(cifrasDe(limpia(f.map((c) => c.t).join('  ')), dec).at(-1)?.v ?? NaN) }));
+  let desde = 0;
+  /** @type {(Marca|null)[]} */
+  const marcas = lineas.map((l) => {
+    const i = filas.findIndex((x, j) => j >= desde && x.precio === Math.abs(l.cent));
+    if (i < 0) return null;
+    desde = i + 1;
+    const { f } = filas[i];
+    return { x0: Math.min(...f.map((c) => c.x0)) / ancho, x1: Math.max(...f.map((c) => c.x1)) / ancho, yi: f[0].y0 / alto, yd: f.at(-1).y1 / alto, h: Math.max(...f.map((c) => c.h)) / alto };
+  });
+  const vistas = marcas.flatMap((m) => m ?? []);
+  if (!vistas.length) return [];
+
+  const izq = medio(vistas.map((m) => m.x0)), der = medio(vistas.map((m) => m.x1)), h = medio(vistas.map((m) => m.h));
+  const cae = medio(vistas.map((m) => (m.yd - m.yi) / (m.x1 - m.x0)));
+  for (const m of vistas) {
+    if (m.x0 > izq + FALTA) { m.yi = m.yd - cae * (m.x1 - izq); m.x0 = izq; }
+    if (m.x1 < der - FALTA) { m.yd = m.yi + cae * (der - m.x0); m.x1 = der; }
+  }
+  /** A qué altura está una línea en el margen izquierdo: con el papel torcido, solo ahí se pueden comparar. */
+  const altura = (m) => m.yi - cae * (m.x0 - izq);
+  const sabidas = marcas.flatMap((m, i) => (m ? [[i, altura(m)]] : []));
+  const [a, z] = [sabidas[0], sabidas.at(-1)], paso = z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) : h * 1.6;
+  return marcas.map((m, i) => {
+    if (m) return m;
+    const antes = sabidas.findLast(([j]) => j < i), luego = sabidas.find(([j]) => j > i);
+    const y = antes && luego ? antes[1] + ((luego[1] - antes[1]) * (i - antes[0])) / (luego[0] - antes[0]) : antes ? antes[1] + paso * (i - antes[0]) : luego[1] - paso * (luego[0] - i);
+    return { x0: izq, x1: der, yi: y, yd: y + cae * (der - izq), h };
+  });
 }
 
 const CON_CENTIMOS = /(-\s?)?(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d{1,4})?\s?[.,]\s?(\d{2})(?![\d]|\s?%|[.,]\d|(?:l|L|cl|ml|kg|gr?|cm)\b)(\s?-(?!\s?\d))?/g;
@@ -188,8 +226,16 @@ export function cifrasDe(t, dec = 2) {
   return r;
 }
 
+/** «102,9ął»: el lector no ha sabido leer el último número, cosa que le pasa con los ceros que llevan una raya por dentro. */
+const ROTA = /(?<![\d.,])(\d{1,4}[.,]\s?\d)(?:[^\x00-\x7F€\s]|[zeosQODS]){1,5}(?=\s|$)/g;
+/** «10,00ąłął»: lo que sobra detrás de un importe entero. */
+const RESTOS = /(\d[.,]\s?\d{2})[^\x00-\x7F€\s]{1,5}(?=\s|$)/g;
+
 /** El texto de una fila, sin símbolos de moneda y con las confusiones típicas del lector arregladas. */
-const limpia = (t) => t
+const limpia = (t) => conTantos(t)
+  .replace(/(\d[.,]\s?\d)(?:₴(?=\s|$)|[€₴](?=[^\x00-\x7F€\s]))/g, '$1ø')
+  .replace(/(?<![\p{L}\d.,])[eеoOоО€]([.,]\s?\d{2})(?![\d.,])/gu, '0$1') // «e,90»: el cero con una raya por dentro
+  .replace(/(\d)[.,]{2}(?=\d{2}(?!\d))/g, '$1,') // «55..20»
   .replace(/[Rr][PprR]\.?\s?(?=\d)/g, '') // rupias: «Rp 12.000»
   .replace(/(\d)[oO](?=[\d.,]|\b)/g, '$10') // «1O,50»
   .replace(/(\d)\s?€\s?(\d{2})(?!\d|\s?[.,€])/g, '$1,$2') // «4€50»
@@ -199,11 +245,12 @@ const limpia = (t) => t
 
 // ---------- Qué dice cada fila ----------
 
-const esTotal = (f) => TOTAL.test(f.b) && !NO_TOTAL.test(f.b) && !(IVA.test(f.b) && !IVA_DENTRO.test(f.b));
+const esTotal = (f) => TOTAL.test(f.b) && !NO_TOTAL.test(f.b) && (f.cifras.length > 0 || !COLUMNA_UDS.test(f.b)) && (!IVA.test(f.b) || PAGA.test(f.b) || YA_DENTRO.test(f.b));
 const esSubtotal = (f) => SUBTOTAL.test(f.b);
 /** «Número de artículos: 12», pero no «2 artículos de limpieza 3,00». */
 const cuentaArticulos = (f) => ARTICULOS.test(f.b) && /^\W*(n|\d|total|item|articul)/.test(f.b) && !/^\W*\d+\W+(?!art|lign|item)\w/.test(f.b);
 /** La cabecera de la tabla de impuestos («Base  IVA  Total»), que ya no es de los artículos. */
+const esIva = (f) => (DESCUENTO.test(f.b) || esTotal(f) ? null : impuestoDe(f));
 const cabeceraIva = (f) => IVA.test(f.b) && !/\d/.test(f.b) && letras(f.t) < 30 && !/incl/.test(f.b);
 
 /** La primera fila de los artículos: la de después de la dirección y de la cabecera de la tabla. */
@@ -224,6 +271,7 @@ function dondeEmpieza(filas, primera) {
 function buscaTotal(filas, ini, primera) {
   let fin = -1;
   let total = null;
+  let donde = filas.length; // la fila del total
   let sub = null;
   const ajustes = [];
   /**
@@ -250,19 +298,74 @@ function buscaTotal(filas, ini, primera) {
       const v = importeDe(i);
       if (v > 0) {
         total = v;
+        donde = i;
         break;
       }
       continue;
     }
-    if (sub !== null && f.cifras.length && (AJUSTE.test(f.b) || DESCUENTO.test(f.b))) {
+    if (sub !== null && !f.cifras.length && AJUSTE.test(f.b) && filas[i + 1]?.cifras.length === 1 && letras(filas[i + 1].t) < 2) {
+      ajustes.push({ n: f.t, cent: filas[i + 1].cifras[0].v, rota: false }); // su importe, en la fila de debajo
+    }
+    if (sub !== null && f.cifras.length && !esIva(f) && (AJUSTE.test(f.b) || DESCUENTO.test(f.b) || f.cifras.at(-1).v < 0)) {
       const c = f.cifras.at(-1);
-      ajustes.push({ n: f.t.slice(0, c.i).trim(), cent: DESCUENTO.test(f.b) ? -Math.abs(c.v) : c.v });
+      ajustes.push({ n: f.t.slice(0, c.i).trim(), cent: DESCUENTO.test(f.b) ? -Math.abs(c.v) : c.v, rota: !!c.rota });
     }
   }
   if (fin < 0) fin = filas.length;
   // Algunos tickets ponen el total arriba, antes de los artículos.
   if (total === null) total = filas.slice(0, ini).find((f) => esTotal(f) && f.cifras.length)?.cifras.at(-1).v ?? null;
-  return { fin, total, ajustes };
+  return { fin, total, donde, ajustes };
+}
+
+/** Las filas de impuestos de debajo de los artículos, estén antes o después del total. Su importe puede ir en la fila de debajo. */
+function impuestosDelPie(filas, fin, donde) {
+  /** @type {ImpuestoLeido[]} */
+  const r = [];
+  for (let i = fin; i < filas.length; i++) {
+    let f = filas[i];
+    if (esTotal(f) || DESCUENTO.test(f.b) || LOCAL.test(f.b)) continue;
+    if (!f.cifras.length && impuestoDe(f) && filas[i + 1]?.cifras.length && letras(filas[i + 1].t) < 2 && !tablaDe(filas[i + 1])) f = juntas(f, filas[++i]);
+    const x = impuestoDe(f) ?? tablaDe(f); // también «IVA 10%» sin su importe: dice que hay un impuesto
+    if (x) r.push({ ...x, fila: f, tras: -1, antes: i < donde });
+  }
+  return r;
+}
+
+/** Los importes a los que les falta el último número y que no salen enteros en otra fila. */
+function rotosDe(filas) {
+  const cifras = filas.flatMap((f) => f.cifras);
+  const enteras = new Set(cifras.filter((c) => !c.rota).map((c) => Math.abs(c.v)));
+  return new Set(cifras.filter((c) => c.rota).map((c) => Math.abs(c.v)).filter((v) => !enteras.has(v)));
+}
+
+/** Dos filas como una sola: el nombre arriba y su importe debajo. */
+const juntas = (f, g) => ({ t: `${f.t}  ${g.t}`, b: `${f.b}  ${g.b}`, cifras: g.cifras.map((c) => ({ ...c, i: c.i + f.t.length + 2, f: c.f + f.t.length + 2 })), duda: Math.max(f.duda, g.duda) });
+
+/** Los demás importes impresos que pueden ser lo que se paga: `totales`, los de una fila de total; `cobros`, lo que se ha cobrado. */
+function otrosTotales(filas, fin, impuestos) {
+  const totales = [];
+  const pagos = [];
+  const entregas = []; // «Efectivo 50,00» y «Cambio 13,60»
+  const cobros = [];
+  /** Los importes de una fila de pago o, si va sin ellos, el de la fila de debajo que solo lleva una cifra. */
+  const importesDe = (i) => (filas[i].cifras.length || filas[i + 1]?.cifras.length !== 1 || letras(filas[i + 1].t) > 1 ? filas[i] : filas[i + 1]).cifras.map((c) => c.v);
+  for (const [i, f] of filas.entries()) {
+    if (i < fin) continue;
+    if (esTotal(f) && !CON_PROPINA.test(f.b)) totales.push(...f.cifras.map((c) => c.v));
+    else if (PAGO.test(f.b)) (ENTREGADO.test(f.b) ? entregas : cobros).push(...importesDe(i));
+    if (esTotal(f) && PAGA.test(f.b)) cobros.push(...f.cifras.map((c) => c.v));
+  }
+  for (const a of entregas) for (const b of entregas) if (a > b && b > 0) cobros.push(a - b);
+  pagos.push(...cobros);
+  // De la tabla de impuestos, solo la cifra que ya los lleva: la base no es lo que se paga.
+  const brutos = impuestos.filter(({ base, cuota, fila }) => base !== null && cuota !== null && fila.cifras.some((c) => c.v === base + cuota)).map((x) => x.base + x.cuota);
+  pagos.push(...brutos);
+  // Una cifra suelta por debajo del total y algo mayor: con el papel torcido, el total de verdad. No, si es de «Efectivo» o «Cambio».
+  const deEntrega = (f) => !!f && !f.cifras.length && ENTREGADO.test(f.b);
+  const sueltas = filas.flatMap((f, i) => (i >= fin && f.cifras.length === 1 && letras(f.t) < 2 && !deEntrega(filas[i - 1]) && !deEntrega(filas[i + 1]) ? [f.cifras[0].v] : []));
+  // Todo lo impreso por debajo, menos lo entregado: si uno es justo el total más el IVA, es lo que se paga.
+  const resto = filas.flatMap((f, i) => (i >= fin && !ENTREGADO.test(f.b) && !deEntrega(filas[i - 1]) ? f.cifras.map((c) => c.v) : [])).filter((v) => v > 0);
+  return { totales: totales.filter((v) => v > 0), pagos: pagos.filter((v) => v > 0), cobros, sueltas, resto, brutos: suma([...new Set(brutos)].map((cent) => ({ cent }))) };
 }
 
 /**
@@ -289,8 +392,9 @@ function detalleDe(f, dec) {
   }
   const m = f.t.match(UDS_POR_PRECIO);
   // En «1 x Pizza 14,90» la x no multiplica: entre ella y el precio hay un nombre.
-  if (!m || !f.cifras.length || letras(f.t.slice(m.index + m[0].length).split(/\d/)[0]) > 1) return null;
+  if (!m || !f.cifras.length) return null;
   const c = tras(m);
+  if (c.length && letras(f.t.slice(m.index + m[0].length).slice(0, c[0].i)) > 1) return null;
   return c.length ? { uds: num(m[1]), uni: c[0].v, imp: c.length > 1 ? c.at(-1).v : null, resto: f.t.slice(0, m.index) } : null;
 }
 
@@ -310,12 +414,18 @@ function separaUnidades(t, hayColumna) {
 
 const entero = (n) => (Number.isInteger(n) ? n : 1);
 
-/** Las líneas de la zona de artículos. */
-function buscaLineas(zona, dec, hayColumna) {
+/** @typedef {import('./ticket-iva.js').Impuesto & { fila: Fila, tras: number, antes: boolean }} ImpuestoLeido `tras`: cuántas líneas hay encima */
+
+/** Las líneas de la zona de artículos y, aparte, las filas de impuestos que haya entre ellas. `hayIva`: los productos llevan su IVA. */
+function buscaLineas(zona, dec, hayColumna, hayIva) {
   /** @type {(Linea & { vistas: boolean })[]} */
   const lineas = [];
   /** @type {Lectura['sueltos']} */
   const sueltos = [];
+  /** @type {ImpuestoLeido[]} */
+  const impuestos = [];
+  /** «IVA 10%» sin su importe, a la espera de que venga en la fila de debajo. */
+  let pendIva = null;
   /** Un nombre sin precio, a la espera del suyo en la fila de debajo; `tras`: la línea que había encima. */
   let pend = null;
   /** Una cantidad que va en la fila de encima de su artículo. */
@@ -325,7 +435,7 @@ function buscaLineas(zona, dec, hayColumna) {
   const primera = zona.findIndex((f) => f.cifras.length);
   const antes = primera === 0 && letras(zona[0].t.replace(/^\W{0,2}\d{1,3}\s*[xX×]?/, '').replace(/[xX]/g, '')) < 2;
 
-  const pon = (f, l) => lineas.push({ n: '', uds: 1, uni: null, q: null, peso: false, dto: false, calc: false, ambigua: false, vistas: false, duda: f.duda, ...l });
+  const pon = (f, l) => lineas.push({ n: '', uds: 1, uni: null, q: null, peso: false, dto: false, calc: false, ambigua: false, vistas: false, duda: f.duda, rota: false, ...l });
   const ponDetalle = (l, d) => Object.assign(l, { uds: entero(d.uds), uni: d.uni, q: d.uds, peso: !Number.isInteger(d.uds) });
   const ponUnidad = (l, v) => Object.assign(l, { uds: l.cent / v, uni: v, q: l.cent / v });
   /** El nombre en espera se queda sin precio: si la línea de encima no tiene nombre, será el suyo. */
@@ -336,14 +446,23 @@ function buscaLineas(zona, dec, hayColumna) {
     pend = null;
   };
 
-  zona.forEach((f, k) => {
+  zona.forEach((fila, k) => {
+    let f = fila;
     if (/^[\W_xXa]*$/.test(f.t)) return; // rayas y adornos
     const previa = lineas.at(-1);
+    const deIva = (x) => impuestos.push({ ...x, fila: f, tras: lineas.length, antes: true });
+    if (pendIva && f.cifras.length && letras(f.t) < 2 && !tablaDe(f)) f = juntas(pendIva, f);
+    pendIva = null;
 
     if (!f.cifras.length) {
       const u = f.t.match(UNIDADES_SIN_PRECIO);
       if (u && previa && !previa.vistas && Number(u[1]) > 1 && previa.cent % Number(u[1]) === 0) {
         Object.assign(previa, { uds: Number(u[1]), vistas: true });
+        return;
+      }
+      if (esIva(f)) {
+        if (lineas.length) sueltaPend();
+        pendIva = f;
         return;
       }
       if (letras(f.t) < 3 || (/^\W*\(/.test(f.t) && pend)) return;
@@ -369,16 +488,25 @@ function buscaLineas(zona, dec, hayColumna) {
         d = null;
       }
     }
-    if ((IMPUESTO.test(f.b) && lineas.length) || POR_PERSONA.test(f.b)) return;
+    if (POR_PERSONA.test(f.b)) return;
 
     // Una cifra sola que repite el precio por unidad de la línea de encima («16,00 € - TVA 10%»).
     const sola = f.cifras.length === 1 && f.cifras[0].v > 0 ? f.cifras[0].v : 0;
-    if (sola && !pend && !antes && previa?.n && letras(f.t.replace(/\b(?:tva|iva|btw|vat|mwst)\b/gi, '')) === 0) {
+    const delante = !IVA.test(f.b) || /^\W*$/.test(f.t.slice(0, f.cifras[0].i)); // en «10% IVA 0,75», el precio no va delante
+    if (sola && delante && !pend && !antes && previa?.n && letras(f.t.replace(/\b(?:tva|iva|btw|vat|mwst)\b/gi, '')) === 0) {
       const divide = !previa.vistas && previa.cent % sola === 0 && previa.cent / sola <= MAX_UDS && /tva|iva/.test(f.b);
       if (sola * previa.uds === previa.cent || divide) {
         if (!previa.uni) ponUnidad(previa, sola);
         return;
       }
+    }
+
+    // El IVA nunca es una línea (SPEC 3.30). «16,00 € - IVA 10%» debajo de un nombre, sí: es su precio.
+    const iva = esIva(f);
+    if (iva && (lineas.length || !iva.floja) && !(pend && f.cifras.length === 1 && /^\W*$/.test(f.t.slice(0, f.cifras[0].i)))) {
+      if (lineas.length) sueltaPend();
+      deIva(iva);
+      return;
     }
 
     // «2 unitats x 2,35» debajo de su artículo, o «1 pcs 3,90 3,90» debajo de su nombre.
@@ -400,7 +528,8 @@ function buscaLineas(zona, dec, hayColumna) {
 
     const ultima = f.cifras.at(-1);
     const cola = f.t.slice(ultima.f);
-    if (letras(cola) > 5 && !/\/|kg/i.test(cola)) { // texto detrás del precio: no es un artículo
+    const colaIva = conSiglas(llano(cola));
+    if ((IVA.test(colaIva) ? letrasDeMas(colaIva) : letras(cola)) > 5 && !/\/|kg/i.test(cola)) { // texto detrás del precio: no es un artículo
       sueltos.push({ t: f.t, por: 'raro' });
       return;
     }
@@ -427,6 +556,17 @@ function buscaLineas(zona, dec, hayColumna) {
     const s = d ? { t: d.resto, uds: entero(d.uds), vistas: true, ambigua: false } : separaUnidades(f.t.slice(0, f.cifras[0].i).trim(), hayColumna);
     let { uds, vistas, ambigua } = s;
     let t = s.t.replace(/[(\s@:.-]+$/, '').trim();
+    // Solo números, sin un nombre esperándolos: puede ser la tabla del IVA.
+    const tabla = !d && !pend && lineas.length && letras(t) < 2 ? tablaDe(f) : null;
+    if (tabla && (!antes || (tabla.base !== null && tabla.tipo !== null))) {
+      deIva(tabla);
+      return;
+    }
+    // Una cifra sola, ya entre los impuestos: el importe de uno que ha quedado en la fila de debajo.
+    if (impuestos.length && !d && !pend && !antes && f.cifras.length === 1 && letras(t) < 2 && !vistas && ultima.v > 0) {
+      deIva({ n: 'IVA', tipo: null, base: null, cuota: ultima.v, floja: true });
+      return;
+    }
     let uni = d ? d.uni : f.cifras.length > 1 ? f.cifras.at(-2).v : null;
     let q = d ? d.uds : null;
     let cent = ultima.v;
@@ -452,8 +592,9 @@ function buscaLineas(zona, dec, hayColumna) {
       vistas = true;
       espera = null;
     }
+    if (!d && uni !== null && esPrecioSinIva(f.cifras, uds || 1, f.t, hayIva)) uni = null;
     if (!vistas && /\p{L}.*\s[2-9]$/u.test(t)) ambigua = true;
-    pon(f, { n: t, uds: uds || 1, uni, q: q ?? (vistas ? uds : null), peso: q !== null && !Number.isInteger(q), dto, ambigua, vistas, cent });
+    pon(f, { n: t, uds: uds || 1, uni, q: q ?? (vistas ? uds : null), peso: q !== null && !Number.isInteger(q), dto, ambigua, vistas, cent, rota: !!ultima.rota });
   });
   sueltaPend();
 
@@ -462,20 +603,99 @@ function buscaLineas(zona, dec, hayColumna) {
     if (!l.vistas && !l.peso && l.uni > 0 && l.cent > l.uni && l.cent % l.uni === 0 && l.cent / l.uni <= MAX_UDS) l.uds = l.cent / l.uni;
     if (SIN_NOMBRE.test(l.n)) l.n = '';
   }
-  return { lineas: lineas.filter((l) => l.cent !== 0), sueltos }; // a 0,00 no hay nada que repartir
+  return { lineas, sueltos, impuestos };
 }
 
-/** Si la cuenta no sale, la arregla un descuento que perdió el signo u otro total impreso más abajo. */
-function ajustaTotal(lineas, total, pie) {
-  if (total !== null && suma(lineas) !== total) {
-    const dif = total - suma(lineas);
-    const malos = lineas.filter((l) => l.dto && -2 * l.cent === dif);
-    if (malos.length === 1) malos[0].cent *= -1;
+/**
+ * Cierra la cuenta: qué total vale, y si el IVA va dentro de los precios o aparte. Si a un importe, y solo a uno, no se le ha
+ * podido leer el último número («102,9?»), lo pone el que cuadra con los demás; si no cuadra ninguno, no se da por leído.
+ * @param {any[]} lineas
+ * @param {number|null} impreso
+ * @param {{ n: string, cent: number, rota?: boolean }[]} ajustes
+ * @param {ImpuestoLeido[]} impuestos
+ * @param {ReturnType<typeof otrosTotales>} otros
+ * @param {boolean} dicho el ticket pone «IVA incluido»
+ * @param {Set<number>} rotos los importes sin su último número
+ */
+function cierraCuenta(lineas, impreso, ajustes, impuestos, otros, dicho, rotos) {
+  const enteros = Object.fromEntries(Object.entries(otros).map(([k, v]) => [k, Array.isArray(v) ? v.filter((x) => !rotos.has(x)) : v]));
+  let total = impreso;
+  if (rotos.has(impreso)) total = [...enteros.totales, ...enteros.cobros, ...totalesDe(impuestos.filter((x) => !x.fila.cifras.some((c) => c.rota)))].find((v) => v >= impreso && v < impreso + 10) ?? null;
+  const sinTotal = total === null && impreso !== null;
+  const rotas = [...lineas, ...ajustes].filter((x) => x.rota).length + (sinTotal ? 1 : 0);
+  const impresos = [...otros.totales, ...otros.cobros, ...otros.resto].filter((v) => rotos.has(v));
+  const vista = (x) => impresos.some((v) => x >= v && x < v + 10);
+  if (rotas === 1) {
+    const salen = Array.from({ length: 10 }, (_, n) => {
+      const pon = (xs) => xs.map((x) => (x.rota ? { ...x, cent: x.cent + (x.cent < 0 ? -n : n), rota: false } : x));
+      return cuadra(pon(lineas), sinTotal ? impreso + n : total, pon(ajustes), impuestos, { ...enteros, vista }, dicho);
+    }).filter(Boolean);
+    // Mejor el que da el impuesto impreso tal cual, sin céntimos de redondeo.
+    const r = salen.find((x) => !x.cerca) ?? salen[0];
+    if (r) return r;
   }
-  const v = suma(lineas);
-  if (v === total || v <= 0) return total;
-  const impreso = pie.some((f) => (esTotal(f) || PAGO.test(f.b) || IVA.test(f.b)) && !ENTREGADO.test(f.b) && f.cifras.some((c) => c.v === v));
-  return impreso ? v : total;
+  const r = rotas ? null : cuadra(lineas, total, ajustes, impuestos, { ...enteros, vista }, dicho);
+  return r ?? { lineas: lineas.map((l) => (l.rota ? { ...l, calc: true } : l)), total, ajustes, duda: null };
+}
+
+/**
+ * Prueba, por orden, lo leído tal cual; un descuento que perdió el signo; un subtotal o un impuesto que se quedó suelto, sin
+ * nombre; el desglose del IVA colado como líneas porque no se leían sus palabras; y un «Cuota» o «Neto» que era un producto.
+ * Se queda con lo primero que dé un total impreso, al céntimo.
+ * @returns {{ lineas: any[], total: number|null, ajustes: Lectura['ajustes'], duda: number|null }|null}
+ */
+function cuadra(lineas, impreso, ajustes, impuestos, otros, dicho) {
+  // El total puede estar mal leído: también vale otro impreso, o la suma de la tabla de impuestos si no hay ninguno.
+  const impresos = [...new Set([impreso, ...otros.totales, ...otros.cobros, impreso === null ? otros.brutos : null])].filter((v) => v > 0);
+  const pagos = [...new Set([...impresos, ...otros.pagos])];
+  const prueba = (ls, con = impuestos) => {
+    // Sin otra señal de impuestos, «Cuota» o «Neto» solo cuentan si son un tanto por ciento de los productos que exista.
+    const s = suma(ls);
+    const conBase = (x) => con.some((y) => y.base > 0 && pagos.includes(y.base + x.cuota));
+    const vale = con.filter((x) => !x.floja || x.tipo !== null || x.cuota === null || con.some((y) => !y.floja) || (x.cuota > 0 && (tipoQueFalta(s, x.cuota) || conBase(x))));
+    for (const total of impreso === null ? [...impresos, null] : impresos) {
+      const r = decideIva({ suma: s, ajustes, impuestos: vale, total, pagos, sueltas: otros.resto, vista: otros.vista, dicho, cobrado: otros.cobros.includes(total) });
+      if (!r) continue;
+      // Dos totales impresos y el segundo, justo con un IVA encima, aunque no se haya leído cuál: se pregunta.
+      const sinMas = r.duda || otros.cobros.includes(r.total) || r.ajustes.some((a) => a.iva);
+      const mayor = sinMas ? null : (dicho ? null : otros.totales.find((v) => v > r.total && tipoQueFalta(r.total, v - r.total)))
+        ?? [...otros.cobros, ...otros.sueltas].find((v) => v > r.total && tipoQueFalta(r.total, v - r.total))
+        ?? (con.some((x) => x.cuota > 0) ? [...otros.cobros, ...otros.sueltas].find((v) => v > r.total * 1.03 && v < r.total * 1.22) : null);
+      return { lineas: ls, ...r, duda: r.duda ?? (mayor ? mayor - r.total : null) };
+    }
+    return null;
+  };
+  const directa = prueba(lineas);
+  if (directa) return directa;
+  if (impreso !== null) {
+    const dif = impreso - suma(lineas);
+    const malos = lineas.filter((l) => l.dto && -2 * l.cent === dif);
+    const r = malos.length === 1 && prueba(lineas.map((l) => (l === malos[0] ? { ...l, cent: -l.cent } : l)));
+    if (r) return r;
+  }
+  // Una cifra sin nombre que repite el subtotal, el total o un impuesto.
+  const repite = new Set([...pagos, ...impuestos.flatMap((x) => [x.base, x.cuota])]);
+  const nuevas = lineas.filter((l, i) => l.n || l.dto || !(repite.has(l.cent) || (i > 0 && suma(lineas.slice(0, i)) === l.cent)));
+  if (nuevas.length < lineas.length && nuevas.length) {
+    const r = prueba(nuevas);
+    if (r) return r;
+  }
+  for (const total of impresos) {
+    const cola = colaDeIva(lineas, total);
+    const r = cola && prueba(lineas.slice(0, -cola));
+    if (r) return r;
+  }
+  const flojas = impuestos.filter((x) => x.floja && x.tipo === null && x.tras >= 0 && x.fila.cifras.length);
+  if (flojas.length) {
+    const con = [...lineas];
+    for (const x of [...flojas].reverse()) {
+      const { t, cifras, duda } = x.fila;
+      con.splice(x.tras, 0, { n: t.slice(0, cifras[0].i).trim(), uds: 1, cent: cifras.at(-1).v, uni: null, q: null, peso: false, dto: false, calc: false, ambigua: false, vistas: false, duda, rota: false });
+    }
+    const r = prueba(con, impuestos.filter((x) => !flojas.includes(x)));
+    if (r) return r;
+  }
+  return null;
 }
 
 /**
@@ -485,22 +705,55 @@ function ajustaTotal(lineas, total, pie) {
  * @returns {Lectura}
  */
 export function leeTicket(trozos, { dec = 2 } = {}) {
+  const lectura = leeCon(trozos, dec, 0);
+  // Con el papel torcido, los importes caen en la fila de al lado. Si no sale la cuenta, se prueban otras inclinaciones, y
+  // solo vale la que cuadra entera.
+  const sale = lectura.total !== null && suma([...lectura.lineas, ...lectura.ajustes]) === lectura.total;
+  if (!lectura.lineas.length || lectura.dudaIva || lectura.esBase || sale) return lectura;
+  let conDuda = null; // la cuenta sale y solo falta saber si el IVA va dentro: vale, si ninguna otra sale del todo
+  for (const giro of GIROS_DE_MAS) {
+    const otra = leeCon(trozos, dec, giro);
+    if (otra.lineas.some((l) => NO_ES_NOMBRE.test(llano(l.n)))) continue;
+    const { bien, pegas } = verificaTicket(otra);
+    if (bien) return otra;
+    if (pegas.join() === 'iva') conDuda ??= otra;
+  }
+  return conDuda ?? lectura;
+}
+
+/** La cabecera o la fecha con el precio del primer artículo: esa inclinación no es. */
+const NO_ES_NOMBRE = new RegExp(`${CABECERA.source}|\\bconcepto\\b|\\bmesa \\d|\\d\\/\\d\\d\\/\\d|\\d:\\d\\d`);
+/** De menos a más: hasta unos dos grados a cada lado. */
+const GIROS_DE_MAS = [0.01, -0.01, 0.02, -0.02, 0.03, -0.03, 0.04, -0.04];
+
+/** Una lectura con el papel inclinado `giro` más de lo que parece. @returns {Lectura} */
+function leeCon(trozos, dec, giro) {
   /** @type {Fila[]} */
-  const filas = enFilas(endereza(trozos)).map((r) => {
-    const t = limpia(r.map((c) => c.t).join('  '));
-    return { t, b: llano(t), cifras: cifrasDe(t, dec), duda: Math.max(...r.map((c) => c.duda)) };
+  const filas = enFilas(endereza(trozos), giro).map((r) => {
+    const leido = limpia(r.map((c) => c.t).join('  '));
+    const t = dec ? leido.replace(ROTA, '$10').replace(RESTOS, '$1') : leido;
+    const cifras = cifrasDe(t, dec);
+    if (dec) for (const m of leido.matchAll(ROTA)) for (const c of cifras) if (t.slice(c.i, c.f).replace(/[-\s]/g, '') === `${m[1]}0`.replace(/\s/g, '')) c.rota = true;
+    return { t, b: conSiglas(llano(t)), cifras, duda: Math.max(...r.map((c) => c.duda)) };
   });
   const primera = filas.findIndex((f) => f.cifras.length && !PAGO.test(f.b) && !LOCAL.test(f.b));
   const ini = dondeEmpieza(filas, primera);
-  const { fin, total: impreso, ajustes } = buscaTotal(filas, ini, primera);
+  const { fin, total: impreso, donde, ajustes } = buscaTotal(filas, ini, primera);
   const hayColumna = filas.some((f) => COLUMNA_UDS.test(f.b) && !f.cifras.length);
-  const leidas = buscaLineas(filas.slice(ini, fin), dec, hayColumna);
+  const titulos = filas.slice(Math.max(0, ini - 2), ini).filter((f) => CABECERA.test(f.b) && !f.cifras.length).map((f) => f.b).join('  ');
+  const zona = sinColumna(filas.slice(ini, fin), titulos);
+  const leidas = buscaLineas(zona.filas, dec, hayColumna, zona.hay);
   const coladas = leidas.lineas.filter((l) => DICE_TOTAL.test(llano(l.n)));
-  const lineas = leidas.lineas.filter((l) => !coladas.includes(l));
-  const sueltos = leidas.sueltos;
-  const total = ajustaTotal(lineas, impreso ?? coladas.find((l) => !SUBTOTAL.test(llano(l.n)))?.cent ?? null, filas.slice(fin));
+  const impuestos = [...leidas.impuestos, ...impuestosDelPie(filas, fin, donde)];
+  const { lineas, total, ajustes: suman, duda, esBase } = cierraCuenta(
+    leidas.lineas.filter((l) => !coladas.includes(l)), impreso ?? coladas.find((l) => !SUBTOTAL.test(llano(l.n)))?.cent ?? null,
+    ajustes, impuestos, otrosTotales(filas, fin, impuestos), filas.some((f) => IVA.test(f.b) && YA_DENTRO.test(f.b)),
+    rotosDe(filas));
   const m = filas.slice(Math.max(ini, 1)).map((f) => f.b.match(ARTICULOS)).find(Boolean);
-  return { lineas: lineas.map(({ vistas, ...l }) => l), ajustes, total, articulos: m ? Number(m[1] ?? m[2]) : null, sueltos };
+  return {
+    lineas: lineas.filter((l) => l.cent !== 0).map(({ vistas, rota, ...l }) => l), // a 0,00 no hay nada que repartir
+    ajustes: suman.map(({ rota, ...a }) => a), dudaIva: duda, total, articulos: m ? Number(m[1] ?? m[2]) : null, sueltos: leidas.sueltos, ...(esBase ? { esBase } : {}),
+  };
 }
 
 // ---------- ¿Es de fiar? ----------
@@ -508,8 +761,8 @@ export function leeTicket(trozos, { dec = 2 } = {}) {
 /**
  * @typedef {'cuenta'|'pareja'|'sin-nombre'|'cantidad'} PegaLinea
  *   cuenta: cantidad por precio no da el importe · pareja: el precio puede ser de otra fila · cantidad: no está claro cuántas son
- * @typedef {'sin-lineas'|'sin-total'|'no-suma'|'articulos'|'suelto'|PegaLinea} Pega
- *   articulos: el ticket dice otro número de artículos · suelto: hay un importe que no es de ninguna línea
+ * @typedef {'sin-lineas'|'sin-total'|'no-suma'|'articulos'|'suelto'|'iva'|PegaLinea} Pega
+ *   articulos: el ticket dice otro número de artículos · suelto: hay un importe que no es de ninguna línea · iva: no se sabe si el total ya lo lleva
  */
 
 /**
@@ -542,6 +795,7 @@ export function verificaTicket(r) {
   else if (!cuadra) pegas.push('no-suma');
   if (r.articulos > 0 && !contadas && r.articulos !== normales.length && !(cuadra && r.articulos === normales.length + mudas)) pegas.push('articulos');
   if (r.sueltos.some((x) => x.por !== 'sin precio')) pegas.push('suelto');
+  if (r.dudaIva) pegas.push('iva');
   pegas.push(...new Set(lineas.flat()));
   return { bien: !pegas.length, pegas, lineas };
 }
