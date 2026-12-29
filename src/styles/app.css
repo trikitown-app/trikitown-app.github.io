@@ -92,6 +92,9 @@ b { font-weight: 600; }
 .sec.fuerte { margin: 6px 0 -6px; font-size: var(--fs-callout); letter-spacing: var(--ls-callout); color: var(--tx); } /* el título de un bloque que lleva dentro fechas en gris (SPEC 3.45) */
 .t { font-size: var(--fs-body); letter-spacing: var(--ls-body); font-weight: 600; }
 .big { font: 600 var(--fs-big)/1.1 var(--font-display); letter-spacing: var(--ls-big); }
+/* Una cifra grande baja de tamaño lo justo si no cabe en su línea («999.999.999,99 IDR»). --mide lo pone ui/html.js; --resta es lo que hay a los lados. */
+.cabe { --tope: calc((min(100vw, var(--w-app)) - var(--resta, 36px)) / var(--mide, 1)); white-space: nowrap; }
+.big.centro.cabe { font-size: min(var(--fs-big), var(--tope)); }
 .big.saldo { font-size: var(--fs-balance); letter-spacing: var(--ls-balance); margin: 6px 0 8px; }
 .pos { color: var(--pos); }
 .neg { color: var(--neg); }
@@ -360,9 +363,9 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .gasto-barra .si { justify-self: end; text-align: end; font-weight: 700; color: var(--acc); }
 .gasto-barra .si:disabled { opacity: .5; font-size: var(--fs-small); }
 .gasto .importe-caja { display: flex; flex-direction: column; align-items: center; margin-bottom: -8px; }
-.gasto .importe .big { font-size: var(--fs-importe); line-height: 1.1; font-weight: 700; }
-.gasto .importe .big[data-largo="1"] { font-size: var(--fs-importe-medio); }
-.gasto .importe .big[data-largo="2"] { font-size: var(--fs-importe-largo); }
+.gasto .importe .big { font-size: min(var(--fs-importe), var(--tope)); line-height: 1.1; font-weight: 700; }
+.gasto .importe .big[data-largo="1"] { font-size: min(var(--fs-importe-medio), var(--tope)); }
+.gasto .importe .big[data-largo="2"] { font-size: min(var(--fs-importe-largo), var(--tope)); }
 .gasto .importe #f-reparto { font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 #hoja .gasto .concepto { align-items: center; min-height: 54px; border-bottom: 1px solid var(--line); transition: border-color var(--t-press); }
 #hoja .gasto .concepto:focus-within { border-color: var(--acc); }
@@ -386,6 +389,8 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .cara.on .cara-n { color: var(--tx); font-weight: 600; }
 /* Importes a mano: la casilla de cada persona sustituye a lo que le toca, con lo automático en gris */
 #hoja .a-mano .inp { width: 9em; padding: 0 10px; flex: none; height: var(--touch); margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; background: var(--chip); }
+#hoja .a-mano.larga .inp { width: 9.75em; }
+#hoja .a-mano.larga .g { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #hoja .a-mano .inp:not(:focus) { box-shadow: none; }
 #hoja .a-mano .inp::placeholder { font-size: var(--fs-small); letter-spacing: var(--ls-small); } /* «auto · 5.144,04 €» cabe entero */
 #hoja .col > .enlace { align-self: flex-start; padding-left: 0; display: inline-flex; align-items: center; gap: 6px; }
@@ -556,6 +561,9 @@ p.tk-fila:active { transform: none; }
 #hoja #tk-u { padding: 0 6px; text-align: center; }
 .tk-ed-total { grid-template-columns: 1fr 130px; }
 .tk-ed-total .chip { justify-self: start; }
+.tk-ed.larga { grid-template-columns: 48px minmax(0, 1fr) 140px; }
+#hoja .tk-ed.larga .num { padding: 0 8px; }
+.tk-ed-total.larga { grid-template-columns: 1fr 160px; }
 .tk-fuera { color: var(--neg); }
 .tk-rev { display: grid; gap: 8px; padding: 0 var(--tk-x) 12px; color: var(--neg); font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .tk-rev .chip:not(.on) { color: var(--tx); }
@@ -725,7 +733,7 @@ p.tk-fila:active { transform: none; }
 /* Casa, por mes o por semana: una barra por cada, con los gastos fijos abajo. Tocar una enseña su cifra arriba. */
 /* El enlace para bajar un escalón (SPEC 3.8), a la derecha de la cifra y del ancho de su texto: está, pero no llama. */
 .meses .linea-cab { position: relative; }
-.meses .linea-cab b { padding-right: 116px; } /* el sitio del enlace, a la altura de la cifra: la frase de encima usa todo el ancho */
+.meses .linea-cab b { --resta: 180px; font-size: min(var(--fs-title), var(--tope)); padding-right: 116px; } /* el sitio del enlace, a la altura de la cifra: la frase de encima usa todo el ancho */
 .casa-ver { position: absolute; right: -12px; bottom: -8px; display: inline-flex; align-items: center; gap: 2px; font-weight: 500; }
 .casa-ver .ico { width: 14px; height: 14px; }
 .meses-plano { display: flex; gap: 8px; height: calc(var(--graf-alto) + var(--fs-caption) * 1.5); }
@@ -773,6 +781,10 @@ p.tk-fila:active { transform: none; }
 .kpis { display: flex; gap: 8px; }
 .kpi { flex: 1; min-width: 0; padding: 12px; }
 .kpi b { display: block; margin-top: 4px; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); font-weight: 700; white-space: nowrap; }
+/* Si una cifra no cabe en su cajita, las tres en filas: el rótulo a la izquierda y la cifra entera a la derecha. */
+.kpis.largas { flex-direction: column; }
+.kpis.largas .kpi { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.kpis.largas .kpi b { margin-top: 0; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .leyenda { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 8px; }
 .leyenda .mut { display: block; margin-left: 18px; }
@@ -795,7 +807,7 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
   background: radial-gradient(120% 150% at 100% 0%, color-mix(in srgb, var(--acc-fill) 20%, transparent), transparent 62%), var(--card); }
 .resumen-yo:active { transform: scale(.98); }
 .resumen-yo > .g { display: flex; flex-direction: column; gap: 3px; }
-.resumen-yo .big { letter-spacing: var(--ls-saldo-fino); }
+.resumen-yo .big { --resta: 100px; font-size: min(var(--fs-big), var(--tope)); letter-spacing: var(--ls-saldo-fino); }
 .resumen-yo .big small { font-size: var(--fs-centimos); font-weight: 500; letter-spacing: var(--ls-centimos); }
 .resumen-yo > .ico { flex: none; width: 20px; height: 20px; color: var(--mut); }
 .resumen-yo .ok { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--pos); background: color-mix(in srgb, var(--pos) 14%, transparent); }
@@ -805,6 +817,11 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
 .deuda + .deuda { border-top: 1px solid var(--line); }
 .deuda > .fila { width: 100%; min-height: 58px; gap: 12px; text-align: left; }
 .deuda > .fila > .ico { width: 16px; height: 16px; flex: none; color: var(--mut); transition: transform var(--t-row) var(--ease-out); }
+/* Cifras de millones: el importe, en su línea bajo el nombre, para no partirlo. */
+.deuda.apila > .fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: center; row-gap: 1px; padding-block: 8px; }
+.deuda.apila > .fila > :is(.av, .ico) { grid-row: 1 / span 2; }
+.deuda.apila > .fila > b { grid-row: 2; grid-column: 2; }
+.deuda.apila > .fila > .ico { grid-column: 3; }
 .deuda.abierta > .fila > .ico { transform: rotate(180deg); }
 /* Plegado no se ve ni se puede tocar o enfocar. */
 .pliega { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--t-row) var(--ease-out), visibility 0s var(--t-row); }
@@ -871,7 +888,7 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
 .rosco svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--acc) var(--glow), transparent)); }
 .rosco circle { fill: none; stroke-width: 5.2; stroke-linecap: butt; }
 .rosco > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.rosco b { font: 600 var(--fs-h1) var(--font-display); letter-spacing: var(--ls-h1); }
+.rosco b { font: 600 min(var(--fs-h1), calc(118px / var(--mide, 1))) var(--font-display); /* 118 px es lo que deja libre el aro */ white-space: nowrap; letter-spacing: var(--ls-h1); }
 .enter .rosco svg { animation: rosco var(--t-bars) var(--ease-out) both; }
 @keyframes rosco { from { opacity: 0; transform: rotate(-70deg) scale(.92); } }
 
@@ -1055,13 +1072,13 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .scroll.golpe { animation: golpe var(--t-golpe) var(--ease-out); }
 @keyframes golpe { from { transform: scale(var(--golpe)); } }
 .heroe { padding: 4px 0 0; }
-.heroe .big.saldo { font-size: var(--fs-saldo-fino); font-weight: 700; letter-spacing: var(--ls-saldo-fino); line-height: 1.08; margin: 2px 0 4px; }
-.heroe .big.saldo.largo { font-size: var(--fs-saldo-largo); }
+.heroe .big.saldo { font-size: min(var(--fs-saldo-fino), var(--tope)); font-weight: 700; letter-spacing: var(--ls-saldo-fino); line-height: 1.08; margin: 2px 0 4px; }
+.heroe .big.saldo.largo { font-size: min(var(--fs-saldo-largo), var(--tope)); }
 .heroe .saldo small { font-size: var(--fs-centimos); letter-spacing: var(--ls-centimos); font-weight: 700; }
 /* Bajo el saldo, en una línea y sin cápsulas: el total del grupo y la ficha propia (22/12/2026). */
 .linea-yo { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 30px; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
 .linea-yo b { color: var(--tx); font-weight: 600; }
-.linea-yo button { display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); margin-block: -8px; padding: 0; font: inherit; font-weight: 600; letter-spacing: inherit; color: var(--tx); }
+.linea-yo button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); margin-block: -8px; padding: 0; font: inherit; font-weight: 600; letter-spacing: inherit; color: var(--tx); }
 .linea-yo .ico { width: 14px; height: 14px; margin-left: -3px; opacity: .5; }
 /* Saldo arriba al bajar (SPEC 3.2, ui/saldo-arriba.js). La cabecera y la cifra se pegan arriba con `sticky`, que mueve
    el propio scroll del iPhone sin retraso. Para que la cifra pueda pegarse fuera de su bloque, .heroe no hace caja
@@ -1362,6 +1379,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .dd::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; border-right: 1.6px solid var(--mut); border-bottom: 1.6px solid var(--mut); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .dd.dd-imp { padding: 0 14px; }
 .dd.dd-imp::after { content: none; }
+.dd-imp.larga input { width: 128px; } /* «999999999,99» rupias */
 .dd-imp input { width: 84px; height: 100%; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: right; }
 .dd-eur { margin-left: 4px; color: var(--mut); }
 .card.repite .row.aj { gap: 12px; }

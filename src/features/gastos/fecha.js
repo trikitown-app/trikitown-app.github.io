@@ -1,11 +1,11 @@
 // El día de un gasto (SPEC 3.3): el botón junto a la moneda y su rueda. En un viaje, cada día lleva al lado su ciudad (SPEC 3.35).
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { hoy, diaLargo } from '../../lib/fechas.js?v=0.9.53';
-import { diasRueda, ciudadesDeDias } from '../../domain/ciudad.js?v=0.9.53';
-import { clave } from '../../domain/viaje.js?v=0.9.53';
-import { esc, icono, I } from '../../ui/html.js?v=0.9.53';
-import { bandera } from '../../lib/lugares.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { hoy, diaLargo } from '../../lib/fechas.js?v=0.9.54';
+import { diasRueda, ciudadesDeDias } from '../../domain/ciudad.js?v=0.9.54';
+import { clave } from '../../domain/viaje.js?v=0.9.54';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.54';
+import { bandera } from '../../lib/lugares.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 /**
  * En el formulario (ver `Formulario` en hojas.js): `fecha`, el día elegido, o null si no se ha cambiado; `fechaIni`, el que tenía el gasto

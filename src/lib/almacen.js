@@ -1,13 +1,13 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.53';
-import { pagosPendientes } from '../domain/pagos.js?v=0.9.53';
-import { horaTras } from '../domain/hora.js?v=0.9.53';
-import { monedaValida } from '../domain/monedas.js?v=0.9.53';
-import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.53';
-import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.53';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.53';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.54';
+import { pagosPendientes } from '../domain/pagos.js?v=0.9.54';
+import { horaTras } from '../domain/hora.js?v=0.9.54';
+import { monedaValida } from '../domain/monedas.js?v=0.9.54';
+import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.54';
+import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.54';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.54';
 export { propuesta };
 
 /**
@@ -20,20 +20,20 @@ export function comparaEdicion(antes, ahora) {
   const fecha = antes.fecha && ahora.fecha && antes.fecha !== ahora.fecha ? [antes.fecha, ahora.fecha] : null;
   return { ...c, lineas, fecha, hay: c.hay || !!lineas || !!fecha };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.53';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.53';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.53';
-import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.53';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.53';
-import * as N from './nube.js?v=0.9.53';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.53';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.53';
-import { grupoDemo } from './demo.js?v=0.9.53';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.53';
-import { hoy } from './fechas.js?v=0.9.53';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.53';
-import { txt } from './idioma.js?v=0.9.53';
-import { ISOS } from './lugares.js?v=0.9.53';
+import { fusiona, rescata } from '../domain/fusion.js?v=0.9.54';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.54';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.54';
+import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.54';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.54';
+import * as N from './nube.js?v=0.9.54';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.54';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.54';
+import { grupoDemo } from './demo.js?v=0.9.54';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.54';
+import { hoy } from './fechas.js?v=0.9.54';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.54';
+import { txt } from './idioma.js?v=0.9.54';
+import { ISOS } from './lugares.js?v=0.9.54';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -171,9 +171,26 @@ function guarda(importa = true) {
 /** Pone en un grupo local lo que hay en el servidor, conservando quién soy. */
 function ponRemoto(l, r, miembro) {
   const yo = l.yo ?? miembro ?? null;
+  const datos = rescata(r.datos, l);
   for (const k of Object.keys(l)) delete l[k];
   Object.assign(l, r.datos, { yo, v: r.version, yoNube: miembro ?? null });
   subido.set(l.id, JSON.stringify(paraNube(l)));
+  if (datos === r.datos) return;
+  // Un móvil sin actualizar dejó a 0 los importes grandes: se quedan los de aquí y se suben, sin avisar a nadie.
+  Object.assign(l, datos, { sucio: true });
+  callados.set(l.id, l.historial.length);
+}
+
+/**
+ * Lo contrario: este móvil, con una versión antigua, guardó a 0 los importes grandes. Los recupera del servidor aunque no
+ * haya cambiado nada allí; si no, los subiría a 0 con lo próximo que se apunte.
+ */
+function recupera(l, r) {
+  const sano = rescata(l, r.datos);
+  if (sano === l) return;
+  const alDiaYa = !l.sucio && l.v === r.version;
+  Object.assign(l, sano);
+  if (alDiaYa) ponRemoto(l, r, r.miembro);
 }
 
 /** Mezcla un grupo local con cambios sin subir con lo que hay en el servidor. Queda pendiente de subir. */
@@ -198,6 +215,7 @@ async function pasada() {
   // 1. Lo del servidor llega al dispositivo.
   for (const r of remotos) {
     const l = grupo(r.id);
+    if (l) recupera(l, r);
     if (l && l.v !== r.version && mias.get(l.id) === r.version) {
       // Lo que hay es lo que subí yo, y aquí ya se ha deshecho: no hay nada que juntar. Juntarlo traería de vuelta lo deshecho.
       l.v = r.version;

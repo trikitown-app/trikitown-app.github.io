@@ -1,5 +1,5 @@
 // Lo que alguien escribe o pega como importe → la forma de dentro («1234,56»). Sin red ni interfaz.
-import { enIngles } from '../lib/idioma.js?v=0.9.53';
+import { enIngles } from '../lib/idioma.js?v=0.9.54';
 
 /** El signo de los miles en lo que se enseña: «.» en español, «,» en inglés. */
 const MILES = enIngles() ? ',' : '.';
@@ -58,33 +58,34 @@ export function seEntiende(texto, miles = MILES) {
 /** ¿Se ha tecleado una cuenta? En el móvil el teclado no trae esos signos; en un ordenador, sí. */
 export const esCuenta = (texto) => new RegExp(`[${CUENTA}/]`).test(String(texto ?? ''));
 
-/** Lo más que cabe en el importe de un gasto, en céntimos: seis cifras enteras y dos decimales. */
-export const IMPORTE_MAXIMO = 99999999;
+/** Las cifras enteras que caben al escribir un importe. En las monedas sin céntimos son más: `cifrasImporte`, en monedas.js. */
+export const CIFRAS = 6;
 
 /**
- * Lo más que puede valer un importe guardado. Lo tecleado llega a IMPORTE_MAXIMO, pero en la moneda del grupo puede ser mucho más:
- * 700 € son 1.218.000 wones. Hasta aquí nunca se cambia por cero.
+ * Lo más que puede valer un importe guardado. Lo tecleado llega a `importeMaximo` (monedas.js), pero en la moneda del grupo puede
+ * ser mucho más: 700 € son 1.218.000 wones. Hasta aquí nunca se cambia por cero.
  */
 export const IMPORTE_POSIBLE = 10_000_000_000_000;
 
 /** ¿Se están tecleando más cifras de las que caben? No entran, y hay que decirlo: si no, 1200000 se guardaría como 120.000. */
-export const noCabe = (texto) => String(texto ?? '').replace(/\./g, ',').split(',')[0].replace(/\D/g, '').replace(/^0+/, '').length > 6;
+export const noCabe = (texto, cifras = CIFRAS) => String(texto ?? '').replace(/\./g, ',').split(',')[0].replace(/\D/g, '').replace(/^0+/, '').length > cifras;
 
 /**
  * Limpia lo escrito en el importe: coma decimal (el punto vale, en cualquier idioma: el teclado del móvil trae uno u otro
- * según la región), seis cifras enteras y dos decimales como máximo. Lo pegado puede traer miles («1.234,56»): se entiende entero.
+ * según la región), las cifras enteras que admite la moneda y dos decimales como máximo. Lo pegado puede traer miles («1.234,56»): se entiende entero.
  * @param {any} crudo
  * @param {boolean} [pegado] llegó de golpe (pegar, soltar, dictar)
  * @param {'.'|','} [miles] el signo de los miles del idioma (para las pruebas)
- * @returns {string|null} null si lo pegado pasa de IMPORTE_MAXIMO: no se recorta, porque sería otra cifra. '' si no se entiende
+ * @param {number} [cifras] las cifras enteras que caben
+ * @returns {string|null} null si lo pegado no cabe: no se recorta, porque sería otra cifra. '' si no se entiende
  */
-export function limpiaImporte(crudo, pegado = false, miles = MILES) {
+export function limpiaImporte(crudo, pegado = false, miles = MILES, cifras = CIFRAS) {
   if (pegado && !seEntiende(crudo, miles)) return '';
   const t = (pegado ? importeEscrito(crudo, miles) : String(crudo ?? '').replace(/\./g, ',')).replace(/[^\d,]/g, '');
   const coma = t.indexOf(',');
   const todos = (coma < 0 ? t : t.slice(0, coma)).replace(/^0+(?=\d)/, '');
-  if (pegado && todos.length > 6) return null;
-  const enteros = todos.slice(0, 6);
+  if (pegado && todos.length > cifras) return null;
+  const enteros = todos.slice(0, cifras);
   if (coma < 0) return enteros;
   return `${enteros || '0'},${t.slice(coma + 1).replace(/,/g, '').slice(0, 2)}`;
 }

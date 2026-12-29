@@ -1,9 +1,9 @@
 // Pestaña Saldos (SPEC 3.5 y 3.45): lo tuyo, tus pagos, los del resto del grupo con su avance, el saldo de cada persona
 // y cerrar el Triki. Marcar un pago pide confirmación o mantener pulsado.
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.53';
-import { esc, avatar, cls, cuantos, icono, I, partido } from '../../ui/html.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.54';
+import { esc, avatar, cls, cuantos, icono, I, partido, mide, midePartido, conMedida } from '../../ui/html.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);
@@ -41,8 +41,11 @@ export const verTodos = (gid) => void (enteros.has(gid) ? enteros.delete(gid) : 
 /** Cuántos pagos de los demás se ven sin tocar nada. Uno más también cabe: «Ver los 4 pagos» para enseñar uno solo sobra. */
 const VISTOS = 3;
 
+/** Con cifras de millones («6.272.500,00 IDR») el nombre se queda sin sitio: el importe baja a su propia línea, en todos los de la lista. */
+const muyLargos = (pagos) => pagos.some((p) => mide(formato(p.importe)) > 8);
+
 /** Un pago pendiente, mío o de otros: quién paga a quién y cuánto; al tocar la fila salen sus botones. */
-function deuda(g, p) {
+function deuda(g, p, apila) {
   const debo = p.de === g.yo, meDeben = p.a === g.yo;
   const si = p.clave === abierta;
   const frase = debo ? txt('Pagas a {nombre}', { nombre: nombre(g, p.a) }) : meDeben ? txt('{nombre} te paga', { nombre: nombre(g, p.de) }) : txt('{de} paga a {a}', { de: nombre(g, p.de), a: nombre(g, p.a) });
@@ -50,7 +53,7 @@ function deuda(g, p) {
   const marcar = debo || meDeben
     ? `<button class="chico${debo ? ' pri' : ''} mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${debo ? txt('Mantén: ya he pagado') : txt('Mantén: pagado')}</span></button>`
     : `<button class="chico" data-a="pagar" data-v="${p.clave}">${txt('Marcar pagado')}</button>`;
-  return `<div class="deuda${si ? ' abierta' : ''}"><button class="fila" data-a="abre-deuda" data-v="${p.clave}" aria-expanded="${si}">${avatar(A.miembro(g, debo ? p.a : p.de), 36)}<span class="g t dos-lineas">${frase}</span><b>${formato(p.importe)}</b>${icono(I.abajo)}</button>
+  return `<div class="deuda${si ? ' abierta' : ''}${apila ? ' apila' : ''}"><button class="fila" data-a="abre-deuda" data-v="${p.clave}" aria-expanded="${si}">${avatar(A.miembro(g, debo ? p.a : p.de), 36)}<span class="g t dos-lineas">${frase}</span><b>${formato(p.importe)}</b>${icono(I.abajo)}</button>
     <div class="pliega"><div class="chicos">${recordar}${marcar}</div></div></div>`;
 }
 
@@ -59,7 +62,7 @@ function loTuyo(g, mios) {
   const debo = mios[0]?.de === g.yo; // los pagos son los mínimos: o pagas o cobras, nunca las dos cosas
   const total = suma(mios);
   const cifra = mios.length
-    ? `<span class="mut-t peq">${debo ? txt('Te toca pagar') : txt('Te deben')}</span><span class="big ${debo ? 'neg' : 'pos'}" data-count="${total}" data-partido>${partido(formato(total))}</span>`
+    ? `<span class="mut-t peq">${debo ? txt('Te toca pagar') : txt('Te deben')}</span><span class="big cabe ${debo ? 'neg' : 'pos'}" style="${conMedida(midePartido(formato(total)))}" data-count="${total}" data-partido>${partido(formato(total))}</span>`
     : `<span class="t">${txt('Estás en paz')}</span>`;
   return `<button class="card resumen-yo" data-a="explica" data-v="${esc(g.yo)}">${mios.length ? '' : `<span class="ok">${icono(I.hecho)}</span>`}
     <span class="g">${cifra}<span class="mut-t peq">${txt('¿De dónde sale?')}</span></span>${icono(I.sig)}</button>`;
@@ -70,7 +73,7 @@ function restoDelGrupo(g, otros) {
   if (!otros.length) return '';
   const muchos = otros.length > VISTOS + 1, todos = !muchos || enteros.has(g.id);
   const boton = muchos ? `<button class="row ver-todos" data-a="ver-pagos" aria-expanded="${todos}">${todos ? txt('Ver menos') : txt('Ver los {n} pagos', { n: otros.length })}</button>` : '';
-  return `<div class="sec fuerte">${txt('Resto del grupo')}</div><div class="card pagos">${(todos ? otros : otros.slice(0, VISTOS)).map((p) => deuda(g, p)).join('')}${boton}</div>`;
+  return `<div class="sec fuerte">${txt('Resto del grupo')}</div><div class="card pagos">${(todos ? otros : otros.slice(0, VISTOS)).map((p) => deuda(g, p, muyLargos(otros))).join('')}${boton}</div>`;
 }
 
 /** «1 de 5 pagos» en una línea fina. Con alguno hecho se toca y salen, para poder desmarcarlos. */
@@ -91,7 +94,7 @@ export function tabSaldos(g, k) {
   const mayor = Math.max(1, ...k.orden.map((id) => Math.abs(k.saldo[id])));
   const orden = [...k.orden].sort((a, b) => k.saldo[b] - k.saldo[a]);
   return `${loTuyo(g, mios)}
-    ${mios.length ? `<div class="sec fuerte">${txt('Para quedar en paz')}</div><div class="card pagos mios">${mios.map((p) => deuda(g, p)).join('')}</div>` : ''}
+    ${mios.length ? `<div class="sec fuerte">${txt('Para quedar en paz')}</div><div class="card pagos mios">${mios.map((p) => deuda(g, p, muyLargos(mios))).join('')}</div>` : ''}
     ${restoDelGrupo(g, pendientes.filter((p) => !mios.includes(p)))}${avance(g, k.pagos)}
     <div class="sec fuerte">${txt('Saldo de cada uno')}</div>
     <div class="card">${orden.map((id) => `<button class="row" data-a="persona" data-v="${id}">${avatar(A.miembro(g, id), 36)}

@@ -1,10 +1,11 @@
 // Repartir el ticket por líneas (SPEC 3.30): la fila de «Nuevo gasto» que lo abre y su panel.
 // Qué pasa al tocar está en ticket-acciones.js; las cuentas, en domain/ticket-reparto.js.
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.53';
-import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.53';
-import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.53';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.54';
+import { formato, aTeclado, conMiles, vacio } from '../../domain/dinero.js?v=0.9.54';
+import { largoMaximo } from '../../domain/monedas.js?v=0.9.54';
+import { esc, avatar, icono, cuantos, I } from '../../ui/html.js?v=0.9.54';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.54';
 
 /**
  * @typedef {object} TicketAbierto lo que guarda el formulario de gasto en `F.tk` mientras tiene una foto leída
@@ -83,8 +84,11 @@ export function hojaTicket(g, t, moneda, foto) {
     const caras = l.de.slice(0, n > CARAS_JUNTAS ? CARAS_JUNTAS - 1 : n).map((id) => cara(id, 28)).join('');
     const sobran = n > CARAS_JUNTAS ? `<span class="av tk-sobran">+${n - CARAS_JUNTAS + 1}</span>` : '';
     const solo = l.de[0] === g.yo ? txt('Solo tú') : txt('Solo {nombre}', { nombre: nombre(l.de[0]) });
-    return `<span class="tk-caras">${caras}${sobran}</span><span class="corta">${n > 1 ? txt('A {fmt}', { fmt: fmt(Math.round(l.cent / n)) }) : solo}</span>`;
+    return `<span class="tk-caras">${caras}${sobran}</span><span class="corta">${n > 1 ? txt('A {fmt}', { fmt: cadaUno(l.cent / n) }) : solo}</span>`;
   };
+
+  // Con cifras largas («A 87.500,00 IDR») no cabe junto a las caras: sin céntimos ni moneda, que ya va en el precio de al lado.
+  const cadaUno = (c) => (largoMaximo(moneda) > 10 ? `${c < 0 ? '−' : ''}${conMiles(String(Math.round(Math.abs(c) / 100)))}` : fmt(Math.round(c)));
 
   const precio = (l) => {
     const mal = l.pegas.length > 0;
@@ -95,8 +99,9 @@ export function hojaTicket(g, t, moneda, foto) {
 
   // El signo de un descuento no se escribe: el teclado numérico del móvil no tiene el menos.
   const campo = (id, extra, valor, clase = '') => `<input class="inp ${clase}" id="${id}" autocomplete="off" enterkeyhint="done" ${extra} value="${esc(valor)}">`;
-  const importe = (c, etiqueta) => campo('tk-c', `inputmode="decimal" maxlength="12" aria-label="${etiqueta}" placeholder="${vacio('').trim()}"`, c ? conMiles(aTeclado(c)) : '', 'num');
-  const editor = (l) => (t.edita !== l.id ? '' : `<div class="tk-ed">
+  const importe = (c, etiqueta) => campo('tk-c', `inputmode="decimal" maxlength="${Math.max(12, largoMaximo(moneda))}" aria-label="${etiqueta}" placeholder="${vacio('').trim()}"`, c ? conMiles(aTeclado(c)) : '', 'num');
+  const larga = largoMaximo(moneda) > 10 ? ' larga' : ''; // monedas de cifras largas: la casilla del importe, más ancha
+  const editor = (l) => (t.edita !== l.id ? '' : `<div class="tk-ed${larga}">
     ${campo('tk-u', `inputmode="numeric" maxlength="2" aria-label="${txt('Unidades')}"`, l.uds, 'num')}${campo('tk-n', `maxlength="${R.MAX_NOMBRE}" aria-label="${txt('Nombre de la línea')}"`, l.n)}${importe(l.cent, l.cent < 0 ? txt('Descuento') : txt('Importe'))}
     <div class="tk-ac">${chip('tk-vale', txt('Hecho'), '', 'acento on')}${chip('tk-quita', txt('Quitar línea'), l.id, 'tk-fuera')}</div></div>`);
 
@@ -113,7 +118,7 @@ export function hojaTicket(g, t, moneda, foto) {
   const aparte = !fuera.length ? '' : `<div class="tk-cuenta mut-t"><span>${txt('Ya pagado aparte · {lineas}', { lineas: lineas(fuera.length) })}</span><span>${fmt(-R.sumaDe(fuera))}</span></div>
     <div class="tk-cuenta tk-queda"><span>${txt('A repartir')}</span><span>${r.total === null ? '—' : fmt(R.aRepartir(r))}</span></div>`;
   const total = `<div class="tk-total${fuera.length ? ' con-aparte' : ''}"><span>${txt('Total del ticket')}</span><button class="tk-precio${R.cuadra(r) ? '' : ' mal'}" data-a="tk-edita" data-v="total" aria-expanded="${t.edita === 'total'}" aria-label="${txt('Corregir el total')}">${todoBien ? `<i class="tk-tic">${icono(I.hecho)}</i>` : ''}<span>${r.total === null ? txt('Escribir') : fmt(r.total)}</span></button></div>
-    ${t.edita === 'total' ? `<div class="tk-ed tk-ed-total">${chip('tk-vale', txt('Hecho'), '', 'acento on')}${importe(r.total ?? 0, txt('Total del ticket'))}</div>` : ''}${aparte}`;
+    ${t.edita === 'total' ? `<div class="tk-ed tk-ed-total${larga}">${chip('tk-vale', txt('Hecho'), '', 'acento on')}${importe(r.total ?? 0, txt('Total del ticket'))}</div>` : ''}${aparte}`;
 
   // Dos bloques (SPEC 3.30, 18/12/2026, opción D de prototype/ticket-pantalla/): el ticket se desplaza por dentro
   // y la bandeja de abajo no lo tapa nunca. El ticket va a toda la pantalla y la foto, en el botón redondo de arriba.

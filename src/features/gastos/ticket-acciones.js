@@ -1,14 +1,14 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.53';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.53';
-import { aTeclado, aCasilla, aCentimos } from '../../domain/dinero.js?v=0.9.53';
-import { usaCentimos } from '../../domain/monedas.js?v=0.9.53';
-import { leeFoto } from '../../lib/lector.js?v=0.9.53';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.53';
-import { abreVisor } from './visor.js?v=0.9.53';
-import { monedaPanel } from './hojas.js?v=0.9.53';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.54';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.54';
+import { aTeclado, aCasilla, formato } from '../../domain/dinero.js?v=0.9.54';
+import { usaCentimos, importeMaximo } from '../../domain/monedas.js?v=0.9.54';
+import { leeFoto } from '../../lib/lector.js?v=0.9.54';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.54';
+import { abreVisor } from './visor.js?v=0.9.54';
+import { monedaPanel } from './hojas.js?v=0.9.54';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);
@@ -299,7 +299,8 @@ export function ticketPorLineas({ gasto, grupo, hoja, leeGasto, pintaGasto, avis
       if (!R.cuadra(r)) return caja()?.scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); // arriba del ticket está qué falla y cómo arreglarlo
       if (R.enNegativo(r)) return; // lo dice la línea roja sobre el botón
       const { importe, participantes, fijos } = R.alGasto(r);
-      if (aCentimos(aTeclado(importe)) !== importe) return aviso(txt('El importe es demasiado grande'));
+      const maximo = importeMaximo(monedaPanel(F));
+      if (importe > maximo) return aviso(txt('El importe máximo es {importe}', { importe: formato(maximo, monedaPanel(F)) }));
       const varios = !!fijos && participantes.length > 1;
       Object.assign(F, {
         importe: aTeclado(importe), participantes, aMano: varios,

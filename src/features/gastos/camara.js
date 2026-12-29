@@ -1,8 +1,8 @@
 // La cámara del ticket (SPEC 3.3): a pantalla completa, con cuatro esquinas fijas que dicen dónde tiene que quedar.
 // Solo en la app de iPhone, que es la que lee el ticket. La foto es lo que se ve; las esquinas guían, no recortan.
-import { icono, I } from '../../ui/html.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
-import { recorteVisible } from '../../domain/tickets.js?v=0.9.53';
+import { icono, I } from '../../ui/html.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
+import { recorteVisible } from '../../domain/tickets.js?v=0.9.54';
 
 const capa = document.getElementById('camara');
 const PIDE = { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } };

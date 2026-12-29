@@ -2,8 +2,8 @@
 
 const ESPACIO = ' '; // espacio que no parte la línea entre la cifra y el símbolo
 
-import { simbolo, monedaValida } from './monedas.js?v=0.9.53';
-import { enIngles } from '../lib/idioma.js?v=0.9.53';
+import { simbolo, monedaValida } from './monedas.js?v=0.9.54';
+import { enIngles } from '../lib/idioma.js?v=0.9.54';
 
 // En inglés: «€1,234.56» (símbolo delante, coma de miles y punto decimal). Por dentro, lo escrito
 // en el teclado se guarda siempre a la española («1234,56»); solo cambia lo que se enseña y se lee.
@@ -36,9 +36,9 @@ export function conSigno(centimos, moneda = activa) {
   return (centimos > 0 ? '+' : centimos < 0 ? '−' : '') + formato(centimos, moneda);
 }
 
-/** Texto del teclado ("12", "12,5", "12,50") → céntimos. Lo que no sea un importe vale 0. */
+/** Texto del teclado ("12", "12,5", "12,50") → céntimos. Lo que no sea un importe vale 0. Lee cualquiera de los que se guardan; el máximo lo pone cada campo. */
 export function aCentimos(texto) {
-  const m = /^(\d{1,7})(?:,(\d{0,2}))?$/.exec(String(texto ?? '').trim());
+  const m = /^(\d{1,12})(?:,(\d{0,2}))?$/.exec(String(texto ?? '').trim());
   if (!m) return 0;
   return Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
 }

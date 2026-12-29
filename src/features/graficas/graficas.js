@@ -1,14 +1,14 @@
 // Pestaña Gráficas, distinta para cada tipo de Triki. Viaje: el orden del viaje y el gasto por día. Plan: en qué se fue y lo más caro.
 // Casa: el gasto por mes, por semana o por día, con los gastos fijos aparte. En los tres, quién ha pagado y el rosco de categorías.
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { catInfo } from '../../lib/categorias.js?v=0.9.53';
-import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.53';
-import { formato } from '../../domain/dinero.js?v=0.9.53';
-import { serieDias, serieMeses, serieSemanas, semanasDelMes, ultimoDiaDe, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.53';
-import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.53';
-import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.53';
-import { esc, icono, cuantos, I } from '../../ui/html.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { catInfo } from '../../lib/categorias.js?v=0.9.54';
+import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.54';
+import { formato } from '../../domain/dinero.js?v=0.9.54';
+import { serieDias, serieMeses, serieSemanas, semanasDelMes, ultimoDiaDe, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.54';
+import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.54';
+import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.54';
+import { esc, icono, cuantos, cajitas, mide, conMedida, I } from '../../ui/html.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde
@@ -25,7 +25,7 @@ function rosco(g, cats, porCat, total) {
     ido += parte;
     return arco;
   });
-  return `<div class="rosco"><svg viewBox="0 0 42 42" role="img" aria-label="${txt('Reparto del gasto por categorías')}">${arcos.join('')}</svg><div><span class="mut">${txt('Total')}</span><b>${formato(total)}</b></div></div>`;
+  return `<div class="rosco"><svg viewBox="0 0 42 42" role="img" aria-label="${txt('Reparto del gasto por categorías')}">${arcos.join('')}</svg><div style="${conMedida(mide(formato(total)))}"><span class="mut">${txt('Total')}</span><b>${formato(total)}</b></div></div>`;
 }
 
 // ---------- Viaje: el orden (SPEC 3.35, rehecho el 22/12/2026) ----------
@@ -140,11 +140,10 @@ function tarjetaRatos(gastos) {
     ${cuerpoRatos(gastos)}</div>`;
 }
 /** La cifra de lo elegido y, a su derecha, el enlace para bajar un escalón: de mes a semanas, de semana a días y de día a sus gastos. */
-const cabMes = ([nombre, total, fijo, clave]) => `<span class="mut peq">${nombre}${fijo ? ` · ${txt('{importe} en gastos fijos', { importe: formato(fijo) })}` : ''}</span><b>${formato(total)}</b>${total > 0 ? `<button class="enlace casa-ver" data-a="casa-ver" data-v="${clave}">${{ mes: txt('Por semanas'), semana: txt('Por días'), dia: txt('Ver gastos') }[casa.por]}${icono(I.sig)}</button>` : ''}`;
+const cabMes = ([nombre, total, fijo, clave]) => `<span class="mut peq">${nombre}${fijo ? ` · ${txt('{importe} en gastos fijos', { importe: formato(fijo) })}` : ''}</span><b class="cabe" style="${conMedida(mide(formato(total)))}">${formato(total)}</b>${total > 0 ? `<button class="enlace casa-ver" data-a="casa-ver" data-v="${clave}">${{ mes: txt('Por semanas'), semana: txt('Por días'), dia: txt('Ver gastos') }[casa.por]}${icono(I.sig)}</button>` : ''}`;
 
 // ---------- Las tarjetas que se repiten ----------
 
-const tarjetaCifras = (cifras) => `<div class="kpis">${cifras.map(([t, v]) => `<div class="card kpi"><div class="mut">${t}</div><b>${v}</b></div>`).join('')}</div>`;
 
 function tarjetaPagadores(g, k) {
   const mayorPago = Math.max(1, ...k.orden.map((id) => k.pagado[id]));
@@ -183,7 +182,7 @@ function graficasViaje(g, k, porPersona) {
   const enRuta = orden.paises.flatMap((p) => p.paradas).filter((p) => p.desde).flatMap((p) => [p.desde, p.hasta]).sort();
   const fechas = enRuta.length ? enRuta : k.vivos.map((x) => x.fecha).sort();
   const dias = fechas.length ? Math.round((Date.parse(fechas.at(-1)) - Date.parse(fechas[0])) / 864e5) + 1 : 1;
-  return `${tarjetaCifras([[txt('Total'), formato(k.total)], [txt('Por persona'), porPersona(k.total)], [txt('Por día'), formato(Math.round(k.total / dias))]])}
+  return `${cajitas([[txt('Total'), formato(k.total)], [txt('Por persona'), porPersona(k.total)], [txt('Por día'), formato(Math.round(k.total / dias))]])}
     ${tarjetaViaje(orden, k)}
     ${tarjetaPagadores(g, k)}
     ${tarjetaCategorias(g, k, txt('Gastos por categoría'))}
@@ -193,7 +192,7 @@ function graficasViaje(g, k, porPersona) {
 function graficasPlan(g, k, porPersona) {
   const mayores = [...k.vivos].sort(deMayorAMenor).slice(0, 5);
   const dias = new Set(k.vivos.map((x) => x.fecha)).size;
-  return `${tarjetaCifras([[txt('Total'), formato(k.total)], [txt('Por persona'), porPersona(k.total)], [txt('Gastos'), k.vivos.length]])}
+  return `${cajitas([[txt('Total'), formato(k.total)], [txt('Por persona'), porPersona(k.total)], [txt('Gastos'), k.vivos.length]])}
     ${tarjetaCategorias(g, k, txt('En qué se fue'))}
     ${tarjetaPagadores(g, k)}
     ${mayores.length > 1 ? `<div class="card gr-mayores"><div class="t">${txt('Lo más caro')}</div>${mayores.map((x) => filaGasto(g, x, k.total)).join('')}</div>` : ''}
@@ -202,7 +201,7 @@ function graficasPlan(g, k, porPersona) {
 
 function graficasCasa(g, k, porPersona) {
   const serie = serieMeses(k.vivos, hoy()), este = serie.meses.find((m) => m.mes === hoy().slice(0, 7))?.total ?? 0;
-  return `${tarjetaCifras([[txt('Este mes'), formato(este)], [txt('Por persona'), porPersona(este)], [txt('Media al mes'), formato(serie.media)]])}
+  return `${cajitas([[txt('Este mes'), formato(este)], [txt('Por persona'), porPersona(este)], [txt('Media al mes'), formato(serie.media)]])}
     ${tarjetaRatos(k.vivos)}
     ${tarjetaCategorias(g, k, txt('Gastos por categoría'))}
     ${tarjetaPagadores(g, k)}`;

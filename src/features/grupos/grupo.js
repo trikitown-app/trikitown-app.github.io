@@ -1,17 +1,17 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.53';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.53';
-import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.53';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.53';
-import { tabGastos } from '../gastos/lista.js?v=0.9.53';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.53';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.53';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.53';
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.53';
-import { misPaises } from './mapa.js?v=0.9.53';
-import { etiquetas, filasPersonas } from './inicio.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import { rango } from '../../lib/fechas.js?v=0.9.54';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.54';
+import { esc, avatar, icono, I, cls, cuantos, partido, midePartido, conMedida, letraGrupo } from '../../ui/html.js?v=0.9.54';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.54';
+import { tabGastos } from '../gastos/lista.js?v=0.9.54';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.54';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.54';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.54';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.54';
+import { misPaises } from './mapa.js?v=0.9.54';
+import { etiquetas, filasPersonas } from './inicio.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 const PESTANAS = [
   ['gastos', txt('Gastos'), I.gastos, tabGastos],
@@ -30,7 +30,7 @@ export function pintaGrupo(g, k, V) {
   const pendientes = k.vivos.some((x) => x.revision);
   const cabecera = gastos
     ? `<div class="centro heroe"><div class="peq t mut">${mio ? txt('Tu saldo') : txt('Estás en paz')}</div>
-        <div class="big saldo halo ${cls(mio)}${conSigno(mio).length > 13 ? ' largo' : ''}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'})" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
+        <div class="big saldo halo cabe ${cls(mio)}${conSigno(mio).length > 13 ? ' largo' : ''}" data-a="saldo-arriba" style="--c:var(${mio > 0 ? '--pos' : mio < 0 ? '--neg' : '--acc'});${conMedida(midePartido(conSigno(mio)))}" data-count="${Math.abs(mio)}" data-signo="${mio > 0 ? '+' : mio < 0 ? '−' : ''}" data-partido>${partido(conSigno(mio))}</div>
         <div class="mut linea-yo"><span>${txt('Total')} <b>${formato(k.total)}</b></span>
           <button data-a="persona" data-v="${g.yo}">${avatar(A.miembro(g, g.yo), 28)}${txt('Mi ficha')}${icono(I.sig)}</button></div></div>`
     : `<h1 class="titulo">${titulo}</h1>`;

@@ -1,21 +1,21 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.53';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.53';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.53';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.53';
-import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.53';
-import { importeEscrito } from '../../domain/importe.js?v=0.9.53';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.53';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.53';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.53';
-import { filaTicket } from './ticket.js?v=0.9.53';
-import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.53';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.53';
-import { entreDe } from './lista.js?v=0.9.53';
-import { chipFecha, menuFecha } from './fecha.js?v=0.9.53';
-import { filaCiudad } from './ciudad.js?v=0.9.53';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.54';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.54';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.54';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.54';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.54';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.54';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais, largoMaximo } from '../../domain/monedas.js?v=0.9.54';
+import { esc, avatar, icono, I, mide, conMedida } from '../../ui/html.js?v=0.9.54';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.54';
+import { filaTicket } from './ticket.js?v=0.9.54';
+import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.54';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.54';
+import { entreDe } from './lista.js?v=0.9.54';
+import { chipFecha, menuFecha } from './fecha.js?v=0.9.54';
+import { filaCiudad } from './ciudad.js?v=0.9.54';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.54';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -51,7 +51,7 @@ export function fijosDe(F) {
   if (!F.aMano || F.participantes.length < 2) return f;
   for (const id of F.participantes) {
     const t = importeEscrito(F.fijos[id]);
-    if (/^\d{1,7}(,\d{0,2})?$/.test(t)) f[id] = aCentimos(t);
+    if (/^\d{1,12}(,\d{0,2})?$/.test(t)) f[id] = aCentimos(t);
   }
   return f;
 }
@@ -77,12 +77,18 @@ export function textoCuadre(g, F) {
   return { texto: txt('Quedan {F} entre {length} · {x}{F2} cada uno', { F: fmt(F, c.resto), length: c.libres.length, x: exacto ? '' : '≈ ', F2: fmt(F, Math.round(c.resto / c.libres.length)) }), mal: false };
 }
 
+/** La casilla de los importes a mano: con monedas de cifras largas, más ancha (SPEC 3.3). */
+const casillaLarga = (F) => largoMaximo(monedaPanel(F)) > 10;
 /** Lo que toca ahora a cada persona, para el gris de las casillas ("auto · 12,50 €"). */
 export function autoDe(g, F) {
   const importe = totalPanel(F);
   const c = cuadreDe(F);
   const p = partes(importe, F.participantes, g.miembros.map((m) => m.id), c.error ? null : c.fijos);
-  return (id) => (c.error || !importe ? 'auto' : txt('auto · {F}', { F: fmt(F, p[id] ?? 0) }));
+  return (id) => {
+    if (c.error || !importe) return 'auto';
+    const cifra = fmt(F, p[id] ?? 0), entero = txt('auto · {F}', { F: cifra });
+    return mide(entero) > (casillaLarga(F) ? 9.7 : 8.8) ? cifra : entero; // antes de cortar la cifra, se quita «auto»
+  };
 }
 
 /** Línea bajo el importe: cuánto toca a cada uno. */
@@ -165,6 +171,9 @@ export function importeHtml(s, moneda = monedaActiva()) {
   return s ? `${esc(conMiles(s))}<span class="cursor" aria-hidden="true"></span> ${sim}` : `<span class="cursor" aria-hidden="true"></span><span class="vacio">${vacio(sim)}</span>`;
 }
 
+/** Lo que ocupa el importe escrito, para que baje de tamaño si no cabe. */
+export const mideImporte = (s, moneda) => mide(importeHtml(s, moneda).replace(/<[^>]*>/g, ''));
+
 /** El botón de la moneda, bajo el importe: bandera y código (SPEC 3.26). */
 export function chipMoneda(F) {
   const m = monedaPanel(F);
@@ -233,7 +242,7 @@ function filaReparto(g, F, m, parte, auto) {
   const marca = `<span class="chk${dentro ? ' on' : ''}" aria-hidden="true">${dentro ? icono(I.hecho) : ''}</span>`;
   if (F.aMano && dentro && F.participantes.length > 1) {
     return `<div class="row">${avatar(m, 28)}<span class="g t">${nombre}</span>
-      <input class="inp" data-fijo="${m.id}" inputmode="decimal" autocomplete="off" maxlength="10" enterkeyhint="done" aria-label="${txt('Importe de {nombre} en {nombre2}', { nombre, nombre2: esc(nombreMoneda(monedaPanel(F))) })}" placeholder="${auto(m.id)}" value="${esc(F.fijos[m.id] ?? '')}">
+      <input class="inp" data-fijo="${m.id}" inputmode="decimal" autocomplete="off" maxlength="${largoMaximo(monedaPanel(F))}" enterkeyhint="done" aria-label="${txt('Importe de {nombre} en {nombre2}', { nombre, nombre2: esc(nombreMoneda(monedaPanel(F))) })}" placeholder="${auto(m.id)}" value="${esc(F.fijos[m.id] ?? '')}">
       <button class="chk-btn" data-a="fparte" data-v="${m.id}" aria-pressed="true" aria-label="${txt('{nombre} participa', { nombre })}">${marca}</button></div>`;
   }
   return `<button class="row" data-a="fparte" data-v="${m.id}" aria-pressed="${dentro}">${avatar(m, 28)}<span class="g t">${nombre}</span>
@@ -264,14 +273,14 @@ export function hojaGasto(g, F, usadas = []) {
     <div class="gasto-barra"><button data-a="cerrar">${txt('Cancelar')}</button><h1>${F.id ? txt('Editar gasto') : txt('Nuevo gasto')}</h1><button class="si" data-a="guardar">${txt('Guardar')}</button></div>
     ${pendiente ? avisoPendiente(pendiente, F.pendiente.fecha) : ''}
     <div class="importe-caja"><label class="importe">
-      <span class="big" id="f-importe" data-largo="${largoImporte(F.importe)}" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span><span class="mut toca" aria-hidden="true">${txt('Toca para poner el importe')}</span>
+      <span class="big cabe" id="f-importe" data-largo="${largoImporte(F.importe)}" style="${conMedida(mideImporte(F.importe, monedaPanel(F)))}" aria-hidden="true">${importeHtml(F.importe, monedaPanel(F))}</span><span class="mut" id="f-reparto">${repartoTexto(F)}</span><span class="mut toca" aria-hidden="true">${txt('Toca para poner el importe')}</span>
       <input id="f-importe-in" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="${txt('Importe en {nombre}', { nombre: esc(nombreMoneda(monedaPanel(F))) })}" value="${esc(F.importe)}"></label><div class="chips-importe">${chipMoneda(F)}${chipFecha(F)}</div>${menuMoneda(g, F, usadas)}${menuFecha(g, F)}</div>
     ${lineaCambio(F)}${listaMonedas(g, F)}
     <div class="col"><div class="concepto"><input class="inp" id="f-concepto" aria-label="${txt('Concepto')}" placeholder="${txt('¿En qué? Ej.: cena')}" maxlength="80" enterkeyhint="done" value="${esc(F.concepto)}">${botonFoto(F)}</div><div id="f-lineas" aria-live="polite">${filaTicket(F)}</div>${botonCategoria(g, F)}${F.cat ? opcionesCategoria(g, F, chip) : ''}</div>
     ${A.esCasa(g) && !F.id && !F.pendiente ? bloqueRepite(F.rep ?? null) : ''}
     <div class="col"><div class="sec">${txt('Pagado por')}</div><div class="caras">${g.miembros.map((m) => caraPaga(g, F, m)).join('')}</div></div>
     <div class="col"><div class="cab-reparto"><div class="sec">${tituloReparto(g, F)}</div><button class="enlace" data-a="fparte" data-v="todos">${entreTodos(g, F) ? txt('Quitar todos') : txt('Marcar todos')}</button></div>
-      <div class="reparto${F.aMano ? ' a-mano' : ''}">${reparto}</div>${botonAMano(g, F)}</div>
+      <div class="reparto${F.aMano ? ` a-mano${casillaLarga(F) ? ' larga' : ''}` : ''}">${reparto}</div>${botonAMano(g, F)}</div>
     ${F.id && g.miembros.length > 1 ? `<p class="mut peq centro">${txt('Al guardar, el gasto queda en revisión hasta que otra persona lo apruebe en Actividad.')}</p>` : ''}</div>`;
 }
 
@@ -287,7 +296,7 @@ export function hojaDetalle(g, k, x) {
   const p = partesDe(x, k.orden);
   return `<div class="grab"></div>
     <div class="fila"><span class="ic" style="--c:var(${c.c})">${icono(c.d)}</span><div class="g"><h1>${esc(x.concepto)}</h1><div class="mut">${diaLargo(x.fecha)} · ${esc(c.n)}${x.categoria === 'ia' ? ` ${txt('· automática')}` : ` ${txt('· elegida a mano')}`}</div></div></div>
-    <div class="big centro">${formato(x.importe)}</div>
+    <div class="big centro cabe" style="${conMedida(mide(formato(x.importe)))}">${formato(x.importe)}</div>
     ${x.original ? `<p class="mut peq centro">${txt('Pagado en otra moneda: {importe} · cambio {nombre}', { importe: formato(x.original.importe, x.original.moneda), nombre: esc(textoCambio(x.original.cambio)) })}${x.original.fecha ? txt(' (BCE {join})', { join: x.original.fecha.split('-').reverse().join('/') }) : txt(' (escrito a mano)')}</p>` : ''}
     ${x.ticket ? `<button class="ticket-mini" data-a="ver-ticket" data-v="${x.id}" aria-label="${txt('Ver la foto del ticket')}"><span class="mut peq">${txt('Cargando la foto…')}</span></button>` : ''}
     <div class="card"><div class="row entre"><span class="mut peq">${txt('Pagó')}</span><b>${esc(A.quien(g, x.pagador))}</b></div>

@@ -1,10 +1,54 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { gana } from './hora.js?v=0.9.53';
-import { fusionaPropias } from './propias.js?v=0.9.53';
-import { fusionaRepetidos } from './repetir.js?v=0.9.53';
-import { fusionaCamino, fusionaMapas } from './viaje.js?v=0.9.53';
+import { gana } from './hora.js?v=0.9.54';
+import { fusionaPropias } from './propias.js?v=0.9.54';
+import { fusionaRepetidos } from './repetir.js?v=0.9.54';
+import { fusionaCamino, fusionaMapas } from './viaje.js?v=0.9.54';
+
+/** Lo que pasa de aquí, las versiones hasta la 0.9.51 lo leen como 0 (y lo que va en otra moneda, como si no hubiera otra). */
+const TOPE_VIEJO = 100_000_000;
+const grande = (c) => c > TOPE_VIEJO;
+const fecha = (x) => x.modificado ?? x.creado ?? '';
+
+/** El gasto `x` con el importe bueno que tiene `y`, la otra copia del mismo gasto. Si a `x` no le falta nada, el mismo `x`. */
+function conSuImporte(x, y) {
+  const mejor = y.revision?.antes;
+  const pierdeAntes = x.revision?.antes?.importe === 0 && (grande(mejor?.importe) || grande(y.importe));
+  if (fecha(x) === fecha(y)) {
+    // La misma edición en las dos copias: vale entera la que no ha perdido nada.
+    const pierde = (x.importe === 0 && grande(y.importe)) || (!x.original && grande(y.original?.importe)) || (x.revision?.antes?.importe === 0 && grande(mejor?.importe));
+    return pierde ? conSuCiudad(y, x, y) : x;
+  }
+  const cifras = (de) => ({ importe: de.importe, fijos: de.fijos ?? null, original: de.original ?? null });
+  if (x.importe === 0 && grande(y.importe)) x = { ...x, ...cifras(y) };
+  if (pierdeAntes) x = { ...x, revision: { ...x.revision, antes: { ...x.revision.antes, ...cifras(grande(mejor?.importe) ? mejor : y) } } };
+  return x;
+}
+
+/**
+ * Ningún gasto vale 0, pero un móvil sin actualizar lee así los de más de un millón (25.000.000 de rupias) y, si apunta algo,
+ * los sube así para todos (SPEC 3.3). Devuelve `g` con los importes que ha perdido y `bueno`, la otra copia, conserva.
+ * @returns {object} el mismo `g` si no le falta nada
+ */
+export function rescata(g, bueno) {
+  let algo = false;
+  const repara = (lista, otra, f) => {
+    if (!Array.isArray(lista) || !Array.isArray(otra)) return lista;
+    const por = new Map(otra.map((y) => [y.id, y]));
+    return lista.map((x) => {
+      const y = por.get(x.id);
+      const queda = y ? f(x, y) : x;
+      if (queda !== x) algo = true;
+      return queda;
+    });
+  };
+  const gastos = repara(g.gastos, bueno.gastos, conSuImporte);
+  const historial = repara(g.historial, bueno.historial, (x, y) => ((x.antes === null && grande(y.antes)) || (x.despues === null && grande(y.despues)) ? y : x));
+  // Un fijo sin importe se lee como «cambia cada vez»: dejaría de apuntarse solo.
+  const repetidos = repara(g.repetidos, bueno.repetidos, (x, y) => (x.importe === 0 && grande(y.importe) && fecha(x) === fecha(y) ? { ...y, hasta: x.hasta > y.hasta ? x.hasta : y.hasta } : x));
+  return algo ? { ...g, gastos, historial, ...(repetidos ? { repetidos } : {}) } : g;
+}
 
 /** El gasto que se queda, con la ciudad que se puso más tarde de las dos copias. */
 function conSuCiudad(queda, x, otro) {
@@ -33,9 +77,12 @@ function conSuCiudad(queda, x, otro) {
  * - Tipo de Triki: se elige al crear y no cambia; si un lado lo tiene, se queda.
  * - Gastos que se repiten: los de los dos lados; si una regla está en ambos, gana el cambio más reciente.
  * - Camino del viaje y mapa de cada uno (SPEC 3.36): gana el más reciente; el mapa, persona a persona.
+ * - Importes que un móvil sin actualizar ha dejado a 0: los de la otra copia (`rescata`).
  */
 export function fusiona(local, remoto) {
-  const { yo, ...mio } = local;
+  const { yo, ...suyo } = local;
+  const mio = rescata(suyo, remoto);
+  remoto = rescata(remoto, suyo);
   const remotos = new Map(remoto.miembros.map((m) => [m.id, m]));
   const locales = new Map(mio.miembros.map((m) => [m.id, m]));
   const miembros = [...remoto.miembros.map((m) => (m.id === yo && locales.has(m.id) ? locales.get(m.id) : m)), ...mio.miembros.filter((m) => !remotos.has(m.id))];

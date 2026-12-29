@@ -1,12 +1,12 @@
 // Gastos fijos de los grupos «Casa o recurrente»: la fila «Se repite» de Nuevo gasto, la lista fina
 // de fijos arriba en Gastos y el panel para cambiar o dejar de repetir uno. Todo con desplegables.
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { formato } from '../../domain/dinero.js?v=0.9.53';
-import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.53';
-import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.53';
-import { esc } from '../../ui/html.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
-import { simbolo } from '../../domain/monedas.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { formato } from '../../domain/dinero.js?v=0.9.54';
+import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.54';
+import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.54';
+import { esc } from '../../ui/html.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
+import { simbolo, largoMaximo } from '../../domain/monedas.js?v=0.9.54';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
 export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), 'Internet', txt('Comunidad'), 'Netflix'];
@@ -93,7 +93,7 @@ export function hojaFijo(g, R) {
   return `<div class="grab"></div><h1>${esc(R.concepto)}</h1>
     <div class="card resumen" id="fj-frase">${esc(textoRegla(R))}</div>
     <div class="card">${filasCada('fj', R)}
-      ${R.variable ? '' : `<div class="row aj"><span class="g">${txt('Cuánto')}</span><span class="dd dd-imp"><input id="fj-importe" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Importe')}" value="${esc(R.importe)}"><span class="dd-eur" aria-hidden="true">${esc(simbolo(g.moneda))}</span></span></div>`}
+      ${R.variable ? '' : `<div class="row aj"><span class="g">${txt('Cuánto')}</span><span class="dd dd-imp${largoMaximo(g.moneda) > 10 ? ' larga' : ''}"><input id="fj-importe" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Importe')}" value="${esc(R.importe)}"><span class="dd-eur" aria-hidden="true">${esc(simbolo(g.moneda))}</span></span></div>`}
       <div class="row aj"><span class="g">${txt('Lo paga')}</span>${desplegable('fj-paga', txt('Lo paga'), pagan)}</div></div>
     <p class="mut">${R.variable ? `${txt('El día que toque, se pregunta cuánto ha sido.')} ` : ''}${txt('Los cambios cuentan desde el próximo. Lo ya apuntado no cambia.')}</p>
     <button class="btn pri alto" data-a="fijo-guardar">${txt('Guardar')}</button>

@@ -1,5 +1,5 @@
 // Piezas base de la interfaz: texto seguro, iconos, avatares y las palabras del saldo.
-import { enIngles, txt } from '../lib/idioma.js?v=0.9.53';
+import { enIngles, txt } from '../lib/idioma.js?v=0.9.54';
 
 /** Escapa texto escrito por personas antes de meterlo en HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,3 +98,17 @@ export const partido = (texto) => {
   // Cuatro piezas para que la cifra pueda subir a la cabecera (ui/saldo-arriba.js): signo, símbolo, euros y céntimos.
   return `${signo ? `<span class="pre">${esc(signo)}</span>` : ''}${simbolo ? `<small class="mon">${esc(simbolo)}<i></i></small>` : ''}<span>${esc(entero)}</span><small>${esc(decimales + resto)}<i></i></small>`;
 };
+
+/** Lo que ocupa un importe, en veces el tamaño de su letra (la del sistema, en negrita). */
+const ANCHOS = [[/[\d€$£¥+−]/, .65], [/[.,'·]/, .24], [/\s/, .2], [/I/, .27], [/[MW]/, .96], [/[a-z]/, .55]];
+export const mide = (texto) => [...String(texto)].reduce((a, c) => a + (ANCHOS.find(([es]) => es.test(c))?.[1] ?? .7), 0);
+/** Lo mismo con los céntimos y la moneda en pequeño, como los pinta `partido` (--fs-centimos). */
+export const midePartido = (texto) => {
+  const grande = /[+−-]|\d[\d.,]*(?=[.,]\d+)/g, n = (texto.match(grande) ?? []).join('');
+  return mide(n) + (mide(texto) - mide(n)) * .52;
+};
+/** Para la clase `cabe` (app.css): la cifra baja de tamaño solo si no cabe en su línea. Nunca se corta ni se parte. */
+export const conMedida = (n) => `--mide:${n.toFixed(2)}`;
+
+/** Tres cifras en cajitas, una al lado de otra. Si alguna no cabe en la suya («33.423.333,33 IDR»), en filas. `cifras`: [rótulo, valor, clase]. */
+export const cajitas = (cifras) => `<div class="kpis${cifras.some(([, v]) => mide(v) > 6.7) ? ' largas' : ''}">${cifras.map(([t, v, c = '']) => `<div class="card kpi"><div class="mut">${t}</div><b class="${c}">${v}</b></div>`).join('')}</div>`;

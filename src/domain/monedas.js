@@ -1,8 +1,8 @@
 // Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
 // la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
 
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.53';
-import { importeEscrito } from './importe.js?v=0.9.53';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.54';
+import { importeEscrito, CIFRAS } from './importe.js?v=0.9.54';
 
 /** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
 export const MONEDAS = {
@@ -61,6 +61,14 @@ export function monedaDePais(iso) {
 /** Las que no usan céntimos en los precios: en un ticket «1.200» son mil doscientos. */
 const SIN_CENTIMOS = new Set(['JPY', 'KRW', 'IDR', 'HUF', 'ISK']);
 export const usaCentimos = (m) => !SIN_CENTIMOS.has(m);
+
+/** Las cifras enteras que caben en un importe (SPEC 3.3). En las que no usan céntimos, más: 999.999 rupias indonesias son 51 €. */
+const MAS_CIFRAS = { IDR: 9, KRW: 8, HUF: 8, JPY: 8, ISK: 8 };
+export const cifrasImporte = (m) => MAS_CIFRAS[m] ?? CIFRAS;
+/** Lo más que se puede escribir como importe en esa moneda, en céntimos: 999.999,99 €, 999.999.999,99 IDR. */
+export const importeMaximo = (m) => 10 ** (cifrasImporte(m) + 2) - 1;
+/** Lo que ocupa ese importe escrito con sus puntos y sus céntimos («999.999,99» son 10): el largo de las casillas. */
+export const largoMaximo = (m) => cifrasImporte(m) + Math.floor((cifrasImporte(m) - 1) / 3) + 3;
 
 export const simbolo = (m) => MONEDAS[monedaValida(m)][1];
 export const nombreMoneda = (m) => MONEDAS[monedaValida(m)][0];

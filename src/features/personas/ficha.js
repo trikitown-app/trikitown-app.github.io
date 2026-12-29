@@ -1,12 +1,12 @@
 // Ficha de persona: pagado, lo que le toca, su parte en cada gasto (por días, SPEC 3.45) y pagos pendientes.
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { catInfo } from '../../lib/categorias.js?v=0.9.53';
-import { diaCorto, diaLargo } from '../../lib/fechas.js?v=0.9.53';
-import { partesDe } from '../../domain/saldos.js?v=0.9.53';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.53';
-import { esc, avatar, cls, cuantos, icono, I } from '../../ui/html.js?v=0.9.53';
-import { filaGasto } from '../gastos/lista.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { catInfo } from '../../lib/categorias.js?v=0.9.54';
+import { diaCorto, diaLargo } from '../../lib/fechas.js?v=0.9.54';
+import { partesDe } from '../../domain/saldos.js?v=0.9.54';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.54';
+import { esc, avatar, cls, cuantos, cajitas, icono, I } from '../../ui/html.js?v=0.9.54';
+import { filaGasto } from '../gastos/lista.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 /** Un gasto con la parte de esa persona: al tocarlo se abre. */
 function filaParte(g, x, parte) {
@@ -43,7 +43,7 @@ export function pintaPersona(g, k, V) {
     <div class="fila"><button class="round" data-a="atras" aria-label="${txt('Volver al grupo')}">${icono(I.atras)}</button>
       ${yo ? `<button class="elige" data-a="av-ficha" aria-label="${txt('Cambiar tu avatar')}">${avatar(m, 44)}</button>` : avatar(m, 44)}
       <div class="g"><h1>${esc(yo ? txt('{nombre} (tú)', { nombre: m.nombre }) : m.nombre)}</h1><div class="mut">${esc(g.nombre)}${yo ? ` ${txt('· toca el avatar para cambiarlo')}` : ''}</div></div></div>
-    <div class="kpis">${cifras.map(([t, v, c]) => `<div class="card kpi"><div class="mut">${t}</div><b class="${c}">${v}</b></div>`).join('')}</div>
+    ${cajitas(cifras)}
     <button class="enlace explica" data-a="explica" data-v="${esc(id)}">${yo ? txt('¿De dónde sale tu saldo?') : txt('¿De dónde sale su saldo?')}</button>
     <div class="sec fuerte">${yo ? txt('Has pagado') : txt('Ha pagado')} · ${cuantos(pagados.length, 'gasto', 'gastos')}</div>
     <div class="card">${pagados.map((x) => filaGasto(g, x, diaCorto(x.fecha))).join('') || `<div class="row mut">${txt('Todavía sin pagos.')}</div>`}</div>

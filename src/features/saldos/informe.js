@@ -1,18 +1,18 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.53';
-import { catInfo } from '../../lib/categorias.js?v=0.9.53';
-import { rango } from '../../lib/fechas.js?v=0.9.53';
-import { formato } from '../../domain/dinero.js?v=0.9.53';
-import { informe, textoCartera } from '../../domain/informe.js?v=0.9.53';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.53';
-import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.53';
-import { fotosDe } from '../../lib/perfil.js?v=0.9.53';
-import { cifrasParadas } from '../../domain/viaje.js?v=0.9.53';
-import { geometriaViaje } from '../grupos/camino.js?v=0.9.53';
-import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.53';
-import { txt } from '../../lib/idioma.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.54';
+import { catInfo } from '../../lib/categorias.js?v=0.9.54';
+import { rango } from '../../lib/fechas.js?v=0.9.54';
+import { formato } from '../../domain/dinero.js?v=0.9.54';
+import { informe, textoCartera } from '../../domain/informe.js?v=0.9.54';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.54';
+import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.54';
+import { fotosDe } from '../../lib/perfil.js?v=0.9.54';
+import { cifrasParadas } from '../../domain/viaje.js?v=0.9.54';
+import { geometriaViaje } from '../grupos/camino.js?v=0.9.54';
+import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.54';
+import { txt } from '../../lib/idioma.js?v=0.9.54';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
@@ -149,7 +149,10 @@ export async function pintaInforme(lienzo, g, camino = null) {
   const hTotal = 126;
   caja(ctx, P, y, W, hTotal, R, t.v('--card'));
   texto(txt('Nos hemos gastado'), P + P, y + P + fs.small, inter(400, fs.small), mut);
-  texto(formato(inf.total), P + P, y + P + fs.small + 10 + fs.big * 0.78, sora(700, fs.big), tx);
+  // La cifra entera siempre: si no cabe («1.333.423.333,32 IDR»), baja de tamaño.
+  ctx.font = sora(700, fs.big);
+  const cuerpo = Math.min(fs.big, Math.floor((fs.big * (W - 2 * P)) / ctx.measureText(formato(inf.total)).width));
+  texto(formato(inf.total), P + P, y + P + fs.small + 10 + fs.big * 0.78, sora(700, cuerpo), tx);
   texto(txt('{importe} por persona', { importe: formato(inf.porPersona) }), P + P, y + hTotal - P, inter(400, fs.small), mut);
   y += hTotal;
 
