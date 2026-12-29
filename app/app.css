@@ -1,0 +1,24 @@
+/* TrikiTown - enlace único de descarga. Los valores salen de tokens.css y la base, de legal.css. */
+.legal main { min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.legal img { border-radius: var(--r-button); }
+.legal h1.wm { margin: var(--gap) 0 6px; font: 600 var(--fs-title)/1.15 var(--font-logo); letter-spacing: var(--ls-logo); }
+.legal main > p { color: var(--mut); }
+/* Los botones del iPhone o los de Android dentro de otra app: solo uno de los dos grupos a la vista. */
+.legal .grupo { display: contents; }
+:root.android .grupo.iphone, :root:not(.android) .grupo.chrome { display: none; }
+.legal .boton {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 100%; max-width: 320px; height: 52px; margin-top: 12px; border-radius: var(--r-button);
+  background: var(--relleno); color: var(--tx-on-light); font-weight: 600; text-decoration: none;
+}
+.legal .boton:first-of-type { margin-top: var(--gap); }
+.legal .boton.otro { background: var(--chip); color: var(--tx); }
+.legal .ayuda { max-width: 320px; margin-top: var(--gap); }
+
+/* Un solo idioma a la vista: el que pone entra.js en <html lang>. */
+:root[lang="es"] [lang="en"], :root[lang="en"] [lang="es"] { display: none; }
+/* La ayuda, solo dentro de otra app. */
+:root:not(.dentro) .ayuda { display: none; }
+/* Mientras salta no se ve nada; si el salto falla, a los 1,2 s aparecen los botones. */
+.salta main { animation: aparece 1ms 1.2s both; }
+@keyframes aparece { from { visibility: hidden; } to { visibility: visible; } }
