@@ -1,8 +1,8 @@
 // Mensaje para recordar una deuda por WhatsApp (SPEC 3.5). Cálculo puro: sin red ni interfaz.
 // Sube de tono si la deuda sigue ahí: amable la primera vez, pícaro la segunda y épico a partir de la tercera.
 // Cada vez sale una frase distinta, con gracia, y siempre con quién cobra, el importe y el grupo.
-import { formato } from './dinero.js?v=0.9.51';
-import { txt } from '../lib/idioma.js?v=0.9.51';
+import { formato } from './dinero.js?v=0.9.53';
+import { txt } from '../lib/idioma.js?v=0.9.53';
 
 /** Los tres niveles, en orden. Su nombre es lo que se anota en las estadísticas de uso. */
 export const NIVELES = ['n-a', 'n-b', 'n-c'];
@@ -44,6 +44,9 @@ export function nivelDe(h, ahora) {
   if (!h || !(h.veces > 0) || ahora - h.ultimo > OLVIDO) return { nivel: 0, dias: 0 };
   return { nivel: Math.min(h.veces, NIVELES.length - 1), dias: Math.max(0, Math.floor((ahora - h.primero) / DIA)) };
 }
+
+/** El historial que vale para una deuda: si ya se pagó después del último recordatorio, es una deuda nueva y se empieza de cero. */
+export const historialDe = (h, pagada) => (h && pagada > h.ultimo ? null : h ?? null);
 
 /** El historial después de enviar un recordatorio ahora. */
 export function anotaEnvio(h, ahora) {

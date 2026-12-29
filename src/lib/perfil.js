@@ -2,16 +2,16 @@
 // El recorte y qué fotos sobran los decide domain/perfil.js; aquí solo el lienzo y la red.
 // Una sola foto para todos mis grupos: el ajuste `miFoto` guarda { ruta, datos } (la ruta en el almacén `perfiles`
 // y la misma foto como `data:`), y almacen.js la pone en el miembro que soy de cada grupo.
-import * as N from './nube.js?v=0.9.51';
-import * as A from './almacen.js?v=0.9.51';
-import { abre, comprime, aTexto } from './tickets.js?v=0.9.51';
-import { recorteCuadrado, rutaPerfil, esRutaPerfil, esFotoLocal, duenoDe, perfilesSobrantes, fotoEnGrupos, MAX_LOCAL } from '../domain/perfil.js?v=0.9.51';
-import { ponUrlFoto } from '../ui/html.js?v=0.9.51';
+import * as N from './nube.js?v=0.9.53';
+import * as A from './almacen.js?v=0.9.53';
+import { abre, comprime, aTexto } from './tickets.js?v=0.9.53';
+import { recorteCuadrado, rutaPerfil, esRutaPerfil, esFotoLocal, duenoDe, perfilesSobrantes, fotoEnGrupos, MAX_LOCAL } from '../domain/perfil.js?v=0.9.53';
+import { ponUrlFoto } from '../ui/html.js?v=0.9.53';
 
 /** Fotos ya descargadas: ruta → dirección `blob:`. */
 const listas = new Map();
-/** Descargas en curso, y las que fallaron (ruta → hora) para no repetirlas en cada repintado. */
-const pedidas = new Set();
+/** Descargas en curso (ruta → promesa de su dirección), y las que fallaron (ruta → hora) para no repetirlas en cada repintado. */
+const pedidas = new Map();
 const fallidas = new Map();
 const REINTENTO = 5 * 60_000;
 
@@ -30,26 +30,57 @@ function ensena(ruta, url) {
   }
 }
 
+/** Descarga una foto y la enseña donde se la esperaba. Devuelve su dirección, o null si no se puede ver. */
+function pide(foto) {
+  if (!pedidas.has(foto)) {
+    pedidas.set(foto, N.bajaPerfil(foto)
+      .then(
+        (blob) => {
+          const url = URL.createObjectURL(blob);
+          listas.set(foto, url);
+          ensena(foto, url);
+          return url;
+        },
+        () => (fallidas.set(foto, Date.now()), null), // sin conexión, ya no está o no compartimos grupo: sale el emoji o la inicial
+      )
+      .finally(() => pedidas.delete(foto)));
+  }
+  return pedidas.get(foto);
+}
+
 /** La dirección para enseñar una foto de perfil, o null si todavía no está (y entonces se pide). */
 function urlDe(foto) {
   if (esFotoLocal(foto)) return foto;
   if (!esRutaPerfil(foto)) return null;
   if (listas.has(foto)) return listas.get(foto);
-  if (pedidas.has(foto) || !N.activa || !N.usuario() || Date.now() - (fallidas.get(foto) ?? 0) < REINTENTO) return null;
-  pedidas.add(foto);
-  N.bajaPerfil(foto)
-    .then(
-      (blob) => {
-        const url = URL.createObjectURL(blob);
-        listas.set(foto, url);
-        ensena(foto, url);
-      },
-      () => fallidas.set(foto, Date.now()), // sin conexión, ya no está o no compartimos grupo: sale el emoji o la inicial
-    )
-    .finally(() => pedidas.delete(foto));
+  if (N.activa && N.usuario() && Date.now() - (fallidas.get(foto) ?? 0) >= REINTENTO) pide(foto);
   return null;
 }
 ponUrlFoto(urlDe);
+
+const ESPERA_FOTO = 4000; // lo más que una imagen para compartir espera a una foto que aún no se ha bajado
+
+/**
+ * Las fotos de estas personas, ya cargadas para dibujarlas en una imagen (el informe y la tarjeta de recordar).
+ * La mía sale de la copia del móvil, también sin conexión. Quien no tiene foto, o no se puede ver, no está en el mapa.
+ * @param {{ foto?: string|null }[]} miembros
+ * @returns {Promise<Map<string, HTMLImageElement>>} foto → imagen
+ */
+export async function fotosDe(miembros) {
+  const fotos = new Map(), mia = A.ajuste('miFoto');
+  await Promise.all([...new Set(miembros.map((m) => m.foto).filter(Boolean))].map(async (foto) => {
+    const local = mia?.ruta === foto && esFotoLocal(mia.datos) ? mia.datos : null;
+    let url = local ?? urlDe(foto);
+    if (!url && esRutaPerfil(foto) && N.activa && N.usuario()) {
+      url = await Promise.race([pide(foto), new Promise((ok) => setTimeout(ok, ESPERA_FOTO, null))]);
+    }
+    if (!url) return;
+    const img = new Image();
+    img.src = url;
+    await img.decode().then(() => fotos.set(foto, img), () => null); // una foto estropeada no deja sin informe
+  }));
+  return fotos;
+}
 
 /** La foto elegida, recortada en el cuadrado centrado y reducida a JPEG. */
 async function recorta(archivo) {

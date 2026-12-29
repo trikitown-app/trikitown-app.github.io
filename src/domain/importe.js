@@ -1,5 +1,5 @@
 // Lo que alguien escribe o pega como importe → la forma de dentro («1234,56»). Sin red ni interfaz.
-import { enIngles } from '../lib/idioma.js?v=0.9.51';
+import { enIngles } from '../lib/idioma.js?v=0.9.53';
 
 /** El signo de los miles en lo que se enseña: «.» en español, «,» en inglés. */
 const MILES = enIngles() ? ',' : '.';
@@ -60,6 +60,15 @@ export const esCuenta = (texto) => new RegExp(`[${CUENTA}/]`).test(String(texto 
 
 /** Lo más que cabe en el importe de un gasto, en céntimos: seis cifras enteras y dos decimales. */
 export const IMPORTE_MAXIMO = 99999999;
+
+/**
+ * Lo más que puede valer un importe guardado. Lo tecleado llega a IMPORTE_MAXIMO, pero en la moneda del grupo puede ser mucho más:
+ * 700 € son 1.218.000 wones. Hasta aquí nunca se cambia por cero.
+ */
+export const IMPORTE_POSIBLE = 10_000_000_000_000;
+
+/** ¿Se están tecleando más cifras de las que caben? No entran, y hay que decirlo: si no, 1200000 se guardaría como 120.000. */
+export const noCabe = (texto) => String(texto ?? '').replace(/\./g, ',').split(',')[0].replace(/\D/g, '').replace(/^0+/, '').length > 6;
 
 /**
  * Limpia lo escrito en el importe: coma decimal (el punto vale, en cualquier idioma: el teclado del móvil trae uno u otro

@@ -36,6 +36,17 @@ export function ticketValido(x, grupo) {
 /** Ruta nueva para una foto del grupo. */
 export const rutaNueva = (grupo, id) => `${grupo}/${id}.jpg`;
 
+/**
+ * El trozo de la imagen de la cámara que se ve en una pantalla que la llena sin deformarla (como `object-fit: cover`).
+ * @returns {{ x: number, y: number, ancho: number, alto: number }} en píxeles de la imagen
+ */
+export function recorteVisible(ancho, alto, anchoPantalla, altoPantalla) {
+  if (!(anchoPantalla > 0 && altoPantalla > 0)) return { x: 0, y: 0, ancho, alto };
+  const escala = Math.max(anchoPantalla / ancho, altoPantalla / alto);
+  const w = Math.min(ancho, Math.round(anchoPantalla / escala)), h = Math.min(alto, Math.round(altoPantalla / escala));
+  return { x: Math.floor((ancho - w) / 2), y: Math.floor((alto - h) / 2), ancho: w, alto: h };
+}
+
 /** Medidas de la foto reducida: el lado mayor como mucho `lado`, sin agrandar nunca. */
 export function medidaReducida(ancho, alto, lado) {
   const f = Math.min(1, lado / Math.max(ancho, alto, 1));

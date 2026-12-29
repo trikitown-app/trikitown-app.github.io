@@ -1,16 +1,18 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { catInfo } from '../../lib/categorias.js?v=0.9.51';
-import { rango } from '../../lib/fechas.js?v=0.9.51';
-import { formato } from '../../domain/dinero.js?v=0.9.51';
-import { informe, textoCartera } from '../../domain/informe.js?v=0.9.51';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.51';
-import { cifrasParadas } from '../../domain/viaje.js?v=0.9.51';
-import { geometriaViaje } from '../grupos/camino.js?v=0.9.51';
-import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.51';
-import { txt } from '../../lib/idioma.js?v=0.9.51';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { catInfo } from '../../lib/categorias.js?v=0.9.53';
+import { rango } from '../../lib/fechas.js?v=0.9.53';
+import { formato } from '../../domain/dinero.js?v=0.9.53';
+import { informe, textoCartera } from '../../domain/informe.js?v=0.9.53';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.53';
+import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.53';
+import { fotosDe } from '../../lib/perfil.js?v=0.9.53';
+import { cifrasParadas } from '../../domain/viaje.js?v=0.9.53';
+import { geometriaViaje } from '../grupos/camino.js?v=0.9.53';
+import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.53';
+import { txt } from '../../lib/idioma.js?v=0.9.53';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho
@@ -80,21 +82,6 @@ function caja(ctx, x, y, w, h, r, color) {
   ctx.fill();
 }
 
-/** Avatar: círculo del color del miembro con su emoji o su inicial. */
-function avatarEn(ctx, t, m, x, y, d) {
-  ctx.beginPath();
-  ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2);
-  ctx.fillStyle = t.v(`--av-${m.color}`);
-  ctx.fill();
-  ctx.fillStyle = t.v('--tx-on-fill');
-  ctx.font = `700 ${d * 0.45}px ${t.v('--font-sistema')}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(m.avatar || (m.nombre[0] ?? '?').toUpperCase(), x + d / 2, y + d / 2 + 1);
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-}
-
 /**
  * Dibuja el informe en el lienzo y devuelve la imagen PNG para compartir.
  * @param {HTMLCanvasElement} lienzo
@@ -105,7 +92,8 @@ export async function pintaInforme(lienzo, g, camino = null) {
   const inf = informeDe(g);
   if (!inf) return null;
   await document.fonts.load('700 30px Sora'); // solo el logotipo; el resto va en la letra del sistema
-  if (camino?.length) await Promise.all([cargaMundo(), cargaCiudades()]).catch(() => null);
+  const premiados = [inf.banco, inf.cartera, inf.disfruta].filter(Boolean).map((x) => A.miembro(g, x.id));
+  const [fotos] = await Promise.all([fotosDe(premiados), camino?.length ? Promise.all([cargaMundo(), cargaCiudades()]).catch(() => null) : null]);
   const t = tokens();
   const P = t.px('--pad-screen');
   const GAP = t.px('--gap');
@@ -259,7 +247,7 @@ export async function pintaInforme(lienzo, g, camino = null) {
     const h = 76;
     caja(ctx, P, y, W, h, R, t.v('--card'));
     const d = 42;
-    avatarEn(ctx, t, m, P + 16, y + (h - d) / 2, d);
+    avatarEn(ctx, m, fotos.get(m.foto), P + 16 + d / 2, y + h / 2, d, { fondo: t.v(`--av-${m.color}`), tinta: t.v('--tx-on-fill'), letra: SISTEMA });
     const x = P + 16 + d + 14;
     const cabe = ANCHO - P - 16 - x;
     texto(titulo, x, y + 23, inter(600, fs.cap), color);

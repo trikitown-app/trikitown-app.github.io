@@ -1,12 +1,12 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { conSigno } from '../../domain/dinero.js?v=0.9.51';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.51';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.51';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.51';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.51';
-import { botonNovedades } from '../novedades/boton.js?v=0.9.51';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.51';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { conSigno } from '../../domain/dinero.js?v=0.9.53';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.53';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.53';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.53';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.53';
+import { botonNovedades } from '../novedades/boton.js?v=0.9.53';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.53';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
@@ -163,6 +163,17 @@ export const caraTuya = (N, AV) => (AV.avatar || AV.foto || N.yo.trim()
   : `<span class="av av-28" style="--c:var(--av-1)" aria-hidden="true">${icono(I.persona)}</span>`);
 
 /**
+ * Las personas que se van a añadir, cada una con su X, y «Añadir persona», que abre el hueco para escribir.
+ * Lo usan «Nuevo grupo» (SPEC 3.16) y «Editar Triki» (SPEC 3.19).
+ * @param {{ otros: string[], anade?: boolean }} N
+ * @param {number} desde cuántas personas van antes: da su color a cada una
+ */
+export const filasPersonas = (N, desde) => `${N.otros.map((n, i) => `<div class="ng-fila">${avatar({ nombre: n, color: ((i + desde) % 7) + 1 }, 28)}<span class="ng-nombre">${esc(n)}</span><button class="ng-quita" data-a="quitar-persona" data-v="${i}" aria-label="${txt('Quitar a {nombre}', { nombre: esc(n) })}">${icono(I.quitar)}</button></div>`).join('')}
+        ${N.anade
+          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" autocorrect="off" spellcheck="false" aria-label="${txt('Nombre de la persona')}" placeholder="${txt('Nombre')}" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>${txt('Añadir')}</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="${txt('No añadir a nadie más')}">${icono(I.quitar)}</button></div>`
+          : `<button class="ng-fila ng-otra" id="ng-otra" data-a="otra-persona"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><span class="ng-nombre">${txt('Añadir persona')}</span></button>`}`;
+
+/**
  * «Nuevo grupo» en dos pasos (SPEC 3.16). Paso 1, qué es: modo, icono y nombre, destinos y moneda. Paso 2, quién está.
  * Crear es igual en los tres modos, salvo que solo el viaje tiene destinos (SPEC 3.37).
  * @param {{ paso: 1|2, tipo: 'viaje'|'plan'|'casa', nombre: string, yo: string, otros: string[], icono: string|null, iconoAbierto: boolean, iconoCat?: string, destinos: string[], delNombre: boolean, aMano: boolean, donde: boolean, qPais: string, anade?: boolean, falta?: ''|'nombre'|'destinos'|'yo' }} N lo que lleva escrito y elegido
@@ -184,10 +195,7 @@ export function hojaNuevoGrupo(N, AV) {
       <div class="ng-gente">
         <div class="ng-fila"><button class="elige ng-av" id="ng-cara-yo" data-a="av-abrir" aria-label="${txt('Elegir tu avatar')}" aria-expanded="${AV.abierto}">${caraTuya(N, AV)}</button><input id="ng-yo" autocorrect="off" spellcheck="false" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(N.yo)}"><span class="ng-tu">${txt('Tú')}</span></div>
         ${AV.abierto ? `<div class="ng-avatares">${selectorAvatar(AV)}</div>` : ''}
-        ${N.otros.map((n, i) => `<div class="ng-fila">${avatar({ nombre: n, color: ((i + 1) % 7) + 1 }, 28)}<span class="ng-nombre">${esc(n)}</span><button class="ng-quita" data-a="quitar-persona" data-v="${i}" aria-label="${txt('Quitar a {nombre}', { nombre: esc(n) })}">${icono(I.quitar)}</button></div>`).join('')}
-        ${N.anade
-          ? `<div class="ng-fila"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><input id="ng-persona" autocorrect="off" spellcheck="false" aria-label="${txt('Nombre de la persona')}" placeholder="${txt('Nombre')}" maxlength="30" autocomplete="off" enterkeyhint="done"><button class="enlace" id="ng-anade" data-a="anadir-persona" hidden>${txt('Añadir')}</button><button class="ng-quita" id="ng-cierra" data-a="cerrar-persona" aria-label="${txt('No añadir a nadie más')}">${icono(I.quitar)}</button></div>`
-          : `<button class="ng-fila ng-otra" id="ng-otra" data-a="otra-persona"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.mas)}</span><span class="ng-nombre">${txt('Añadir persona')}</span></button>`}
+        ${filasPersonas(N, 1)}
       </div>
       ${N.falta === 'yo' ? error(txt('Pon tu nombre')) : ''}
       <p class="mut peq ng-nota">${txt('O que entren ellos después con el enlace.')}</p></div>

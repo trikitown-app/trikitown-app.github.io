@@ -1,7 +1,7 @@
 // Nueve de las quince animaciones al leer un ticket (SPEC 3.49): la pantalla siguiente sale del propio ticket, sin cortes.
 // Tiempos en segundos desde el toque. La foto entra en 0,36 s, creciendo desde el botón que se ha tocado (lecturas.js).
-import { azar, tope, mezcla, io, sale, luzDe } from './comun.js?v=0.9.51';
-import { COMUN, FRAG, VLLENA, F_CARTA, V_TROZO, F_TROZO, tabla } from './motor.js?v=0.9.51';
+import { azar, tope, mezcla, io, sale, luzDe } from './comun.js?v=0.9.53';
+import { COMUN, FRAG, VLLENA, F_CARTA, V_TROZO, F_TROZO, tabla } from './motor.js?v=0.9.53';
 
 /** Cuándo empieza a moverse el ticket, ya con la foto en su sitio. */
 const T0 = 0.38;

@@ -1,17 +1,17 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.51';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.51';
-import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.51';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.51';
-import { tabGastos } from '../gastos/lista.js?v=0.9.51';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.51';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.51';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.51';
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.51';
-import { misPaises } from './mapa.js?v=0.9.51';
-import { etiquetas } from './inicio.js?v=0.9.51';
-import { txt } from '../../lib/idioma.js?v=0.9.51';
+import { rango } from '../../lib/fechas.js?v=0.9.53';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.53';
+import { esc, avatar, icono, I, cls, cuantos, partido, letraGrupo } from '../../ui/html.js?v=0.9.53';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.53';
+import { tabGastos } from '../gastos/lista.js?v=0.9.53';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.53';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.53';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.53';
+import { misPaises } from './mapa.js?v=0.9.53';
+import { etiquetas, filasPersonas } from './inicio.js?v=0.9.53';
+import { txt } from '../../lib/idioma.js?v=0.9.53';
 
 const PESTANAS = [
   ['gastos', txt('Gastos'), I.gastos, tabGastos],
@@ -68,7 +68,7 @@ export function hojaOpciones(g) {
   const fila = (accion, ic, texto, nota, clase = '') => `<button class="op-fila ${clase}" data-a="${accion}"><span class="op-ic">${icono(ic)}</span><span class="g"><b>${texto}</b><span>${nota}</span></span>${icono(I.sig)}</button>`;
   const atajos = [
     atajo('invitar', I.invitar, txt('Compartir')),
-    mio && !ejemplo ? atajo('editar-grupo', I.editar, txt('Editar')) : '',
+    ejemplo ? '' : mio ? atajo('editar-grupo', I.editar, txt('Editar')) : atajo('editar-grupo', I.gente, txt('Personas')),
     A.conGastos(g) ? atajo('exportar', I.excel, txt('Excel')) : '',
   ].join('');
   // Eliminar o salir, solo con el grupo archivado (SPEC 3.19): quien lo creó lo borra para todos; el resto sale.
@@ -88,20 +88,28 @@ export function hojaOpciones(g) {
 }
 
 /**
- * Panel para cambiar el nombre, el icono y, en un viaje, los destinos del grupo (SPEC 3.19 y 3.37).
- * @param {{ nombre: string, icono: string|null, tipo: 'viaje'|'plan'|'casa', destinos: string[], donde: boolean, qPais: string }} ED lo que lleva escrito y elegido
+ * Panel para cambiar el nombre, el icono y, en un viaje, los destinos del grupo, y para añadir personas a mano (SPEC 3.19 y 3.37).
+ * Quien no lo creó solo ve las personas: el resto del grupo no lo puede cambiar.
+ * @param {{ mio: boolean, estan: string[], otros: string[], anade?: boolean, nombre: string, icono: string|null, tipo: 'viaje'|'plan'|'casa', destinos: string[], donde: boolean, qPais: string }} ED lo que lleva escrito y elegido
  * @param {number} i puesto del grupo en Inicio, para que el recuadro tenga su mismo color
  */
 export function hojaEditarGrupo(ED, i) {
   const viaje = ED.tipo === 'viaje';
-  return `<div class="grab"></div><h1>${viaje ? txt('Nombre, icono y destinos') : txt('Nombre e icono')}</h1>
+  const gente = `<div class="ng-gente"><div class="ng-fila eg-estan"><span class="av av-28 ng-mas" aria-hidden="true">${icono(I.gente)}</span><span>${ED.estan.map(esc).join(', ')}</span></div>
+        ${filasPersonas(ED, ED.estan.length)}</div>
+      ${ED.otros.length || ED.anade ? `<p class="mut peq ng-nota">${ED.tipo === 'casa' ? txt('Entran en los gastos nuevos. Los de antes y los fijos no cambian.') : txt('Entran en los gastos nuevos. Los de antes no cambian.')}</p>` : ''}`;
+  const guardar = `<div class="ng-pie"><button class="btn pri alto" data-a="guardar-grupo">${txt('Guardar')}</button></div>`;
+  if (!ED.mio) return `<div class="grab"></div><h1>${txt('Quién está')}</h1><div class="col">${gente}</div>${guardar}`;
+  return `<div class="grab"></div><h1>${txt('Editar Triki')}</h1>
     <div class="yo">${letraGrupo({ nombre: ED.nombre || '?', icono: ED.icono }, i)}
       <input class="inp" id="eg-nombre" aria-label="${txt('Nombre del grupo')}" placeholder="${txt('Nombre del grupo')}" maxlength="60" autocomplete="off" value="${esc(ED.nombre)}"></div>
+    <div class="col"><div class="sec">${txt('Quién está')}</div>
+      ${gente}</div>
     <div class="col"><div class="sec">${txt('Icono')}</div>${selectorIcono(ED.icono, 'eg-icono', ED.iconoCat)}</div>
     ${viaje ? selectorDestinos(ED, misPaises()) : ''}
     ${selectorMoneda(ED)}
     <p class="mut">${txt('Lo verán así todas las personas del grupo.')}</p>
-    <button class="btn pri alto" data-a="guardar-grupo">${txt('Guardar')}</button>`;
+    ${guardar}`;
 }
 
 /**

@@ -1,10 +1,13 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.51';
-import { monedaValida } from '../domain/monedas.js?v=0.9.51';
-import { saldos, pagosMinimos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.51';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.51';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.53';
+import { pagosPendientes } from '../domain/pagos.js?v=0.9.53';
+import { horaTras } from '../domain/hora.js?v=0.9.53';
+import { monedaValida } from '../domain/monedas.js?v=0.9.53';
+import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.53';
+import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.53';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.53';
 export { propuesta };
 
 /**
@@ -17,20 +20,20 @@ export function comparaEdicion(antes, ahora) {
   const fecha = antes.fecha && ahora.fecha && antes.fecha !== ahora.fecha ? [antes.fecha, ahora.fecha] : null;
   return { ...c, lineas, fecha, hay: c.hay || !!lineas || !!fecha };
 }
-import { fusiona } from '../domain/fusion.js?v=0.9.51';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.51';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.51';
-import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.51';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.51';
-import * as N from './nube.js?v=0.9.51';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.51';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.51';
-import { grupoDemo } from './demo.js?v=0.9.51';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.51';
-import { hoy } from './fechas.js?v=0.9.51';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.51';
-import { txt } from './idioma.js?v=0.9.51';
-import { ISOS } from './lugares.js?v=0.9.51';
+import { fusiona } from '../domain/fusion.js?v=0.9.53';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.53';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.53';
+import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.53';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.53';
+import * as N from './nube.js?v=0.9.53';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.53';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.53';
+import { grupoDemo } from './demo.js?v=0.9.53';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.53';
+import { hoy } from './fechas.js?v=0.9.53';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.53';
+import { txt } from './idioma.js?v=0.9.53';
+import { ISOS } from './lugares.js?v=0.9.53';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -119,6 +122,8 @@ function paraNube(g) {
 
 // Texto de cada grupo tal como está en el servidor, para saber cuáles tienen cambios sin subir.
 const subido = new Map();
+// La última versión de cada grupo que subió este móvil. Si el servidor sigue en ella, nadie ha escrito después.
+const mias = new Map();
 for (const g of E.grupos) if (!g.sucio) subido.set(g.id, JSON.stringify(paraNube(g)));
 // Lo que ya está en este dispositivo se convierte al arrancar (sin red también); lo compartido queda pendiente de subir.
 // Grupos cuya subida pendiente es solo esa conversión: se suben sin avisar a nadie (pedido por Luis, 14/12/2026).
@@ -136,7 +141,13 @@ const callados = new Map(); // grupo → entradas de historial al convertir
   if (algo) guardaLocal();
 }
 let falloNube = false;
+let rechazado = null; // el nombre del grupo que el servidor no deja guardar (por ejemplo, por ser demasiado grande)
 let reloj = null;
+// ¿Está este móvil al día con el servidor? Mientras no, los gastos fijos esperan: puede que alguien ya haya cambiado o parado la regla.
+let alDia = false;
+let desde = Date.now(); // cuándo empezó la espera: con mala conexión no dura más de 10 segundos
+let esperan = false; // algún fijo se ha quedado esperando
+const ESPERA = 10_000;
 /** Nombres de los grupos que han desaparecido porque alguien los eliminó, hasta que la pantalla lo avisa. */
 let idos = [];
 
@@ -187,6 +198,11 @@ async function pasada() {
   // 1. Lo del servidor llega al dispositivo.
   for (const r of remotos) {
     const l = grupo(r.id);
+    if (l && l.v !== r.version && mias.get(l.id) === r.version) {
+      // Lo que hay es lo que subí yo, y aquí ya se ha deshecho: no hay nada que juntar. Juntarlo traería de vuelta lo deshecho.
+      l.v = r.version;
+      l.sucio = JSON.stringify(paraNube(l)) !== subido.get(l.id);
+    }
     if (!l) E.grupos.push({ ...r.datos, yo: r.miembro ?? null, v: r.version, yoNube: r.miembro ?? null });
     else if (!l.sucio) {
       if (l.v !== r.version) llega(l);
@@ -200,7 +216,13 @@ async function pasada() {
 
   // 2. Grupos de este dispositivo que esta sesión no tiene en el servidor.
   const fuera = [];
-  for (const l of E.grupos.filter((g) => enNube(g) && !vistos.has(g.id))) {
+  let fallo = null;
+  rechazado = null;
+  const noSube = (l) => (e) => {
+    fallo ??= e;
+    if (/datos no validos/.test(e?.message)) rechazado ??= l.nombre; // el servidor no lo admite: pesa más de 1 MB, unos 1.400 gastos
+  };
+  const nuevoAqui = async (l) => {
     const estado = l.v == null ? null : await N.estado(l.id);
     if (estado) {
       // Alguien lo ha eliminado para todos, o salí de él en otro dispositivo (SPEC 3.19): aquí también desaparece.
@@ -223,7 +245,8 @@ async function pasada() {
         else ponRemoto(l, r, r.miembro);
       }
     }
-  }
+  };
+  for (const l of E.grupos.filter((g) => enNube(g) && !vistos.has(g.id))) await nuevoAqui(l).catch(noSube(l));
   fuera.forEach(olvida);
 
   // Los pagos marcados con versiones anteriores pasan a deudas saldadas y suben con lo demás.
@@ -234,35 +257,40 @@ async function pasada() {
     if (limpio) callados.set(l.id, l.historial.length); // solo sube la conversión: no hay nada que avisar
   }
 
-  // 3. Lo cambiado aquí sube al servidor.
-  for (const l of E.grupos.filter((g) => enNube(g) && g.v != null)) {
-    if (l.yo && l.yo !== l.yoNube) {
-      await N.soy(l.id, l.yo);
-      l.yoNube = l.yo;
-    }
-    for (let intento = 0; l.sucio && intento < 3; intento++) {
-      const texto = JSON.stringify(paraNube(l));
-      const version = await N.guarda(JSON.parse(texto), l.v);
-      if (version > 0) {
-        l.v = version;
-        subido.set(l.id, texto);
-        const callado = callados.get(l.id) === JSON.parse(texto).historial.length; // si además hay algo nuevo, sí se avisa
-        callados.delete(l.id);
-        if (!callado) N.avisa(l.id); // los demás miembros reciben un aviso en el móvil (SPEC 3.12)
-        l.sucio = JSON.stringify(paraNube(l)) !== texto; // por si se ha tocado mientras subía
-      } else {
-        const r = desdeNube(await N.uno(l.id)); // alguien escribió antes: se mezcla y se reintenta
-        if (!r) break;
-        llega(l);
-        mezcla(l, r);
-      }
-    }
-  }
+  // 3. Lo cambiado aquí sube al servidor. Si uno falla, los demás suben igual.
+  for (const l of E.grupos.filter((g) => enNube(g) && g.v != null)) await subeUno(l).catch(noSube(l));
   await pasaRecuerdos();
-  falloNube = false;
+  falloNube = !!fallo;
+  alDia = true;
   // Si el dispositivo no deja guardar pero todo ha subido, ya no hay nada que perder. Lo contrario ya se avisó al cambiarlo.
   if (escribe() || !E.grupos.some((g) => g.sucio || (enNube(g) && g.v == null))) aSalvo();
   for (const f of oyentes) f();
+}
+
+/** Sube un grupo con cambios; si alguien ha escrito antes, los junta y lo vuelve a intentar. */
+async function subeUno(l) {
+  if (l.yo && l.yo !== l.yoNube) {
+    await N.soy(l.id, l.yo);
+    l.yoNube = l.yo;
+  }
+  for (let intento = 0; l.sucio && intento < 3; intento++) {
+    const texto = JSON.stringify(paraNube(l));
+    const version = await N.guarda(JSON.parse(texto), l.v);
+    if (version > 0) {
+      l.v = version;
+      mias.set(l.id, version);
+      subido.set(l.id, texto);
+      const callado = callados.get(l.id) === JSON.parse(texto).historial.length; // si además hay algo nuevo, sí se avisa
+      callados.delete(l.id);
+      if (!callado) N.avisa(l.id); // los demás miembros reciben un aviso en el móvil (SPEC 3.12)
+      l.sucio = JSON.stringify(paraNube(l)) !== texto; // por si se ha tocado mientras subía
+    } else {
+      const r = desdeNube(await N.uno(l.id)); // alguien escribió antes: se mezcla y se reintenta
+      if (!r) break;
+      llega(l);
+      mezcla(l, r);
+    }
+  }
 }
 
 let enMarcha = null;
@@ -274,12 +302,16 @@ export function sincroniza() {
     otraVez = true;
     return enMarcha;
   }
+  alDia = false;
+  desde = Date.now();
   enMarcha = pasada()
     .catch(() => {
       falloNube = true; // sin conexión o servidor caído: lo pendiente sigue marcado y se reintenta
     })
     .finally(() => {
       enMarcha = null;
+      alDia = true;
+      if (esperan) for (const f of oyentes) f(); // sin conexión se apuntan igual
       if (otraVez) {
         otraVez = false;
         sincroniza();
@@ -306,7 +338,7 @@ export async function conecta(alCambiarSesion) {
 }
 
 /** Estado de la nube para la pantalla de ajustes. */
-export const nube = () => ({ activa: N.activa, usuario: N.usuario(), pendiente: E.grupos.some((g) => enNube(g) && (g.sucio || g.v == null)), fallo: falloNube });
+export const nube = () => ({ activa: N.activa, usuario: N.usuario(), pendiente: E.grupos.some((g) => enNube(g) && (g.sucio || g.v == null)), fallo: falloNube, rechazado });
 
 /** Abre un grupo que este dispositivo no conoce a partir del código de su enlace. Devuelve el grupo o null. */
 export async function traePorCodigo(codigo) {
@@ -316,8 +348,14 @@ export async function traePorCodigo(codigo) {
   const r = desdeNube(await N.entra(codigo, null));
   if (!r) return null;
   const l = grupo(r.id);
-  if (l) ponRemoto(l, r, r.miembro);
-  else {
+  if (l) {
+    if (l.v !== r.version) llega(l);
+    if (l.sucio) {
+      mezcla(l, r); // lo apuntado aquí y aún sin subir no se pierde
+      clearTimeout(reloj);
+      reloj = setTimeout(sincroniza, 500);
+    } else ponRemoto(l, r, r.miembro);
+  } else {
     E.grupos.unshift({ ...r.datos, yo: r.miembro ?? null, v: r.version, yoNube: r.miembro ?? null });
     subido.set(r.id, JSON.stringify(r.datos));
   }
@@ -378,13 +416,14 @@ export const catDe = (gasto) => (gasto.categoria === 'ia' ? automatica(gasto.con
  * demás gastos de su día (SPEC 3.35): son copias, solo para enseñar.
  */
 export function cuentas(g) {
-  const s = saldos(g.miembros.map((m) => m.id), g.gastos);
+  const ids = g.miembros.map((m) => m.id);
+  const s = saldos(ids, g.gastos);
   const sin = g.gastos.filter((x) => !x.eliminado && !esSaldada(x));
   const vivos = esViaje(g) ? conCiudadDelDia(sin) : sin;
   // Deudas saldadas (SPEC 3.5): los pagos ya hechos. No cuentan como gastos.
   const saldadas = g.gastos.filter((x) => !x.eliminado && esSaldada(x)).sort((a, b) => (a.creado < b.creado ? -1 : 1));
   const pagos = [
-    ...pagosMinimos(s.saldo, s.orden).map((p) => ({ ...p, clave: clavePago(p), hecho: false })),
+    ...pagosPendientes(ids, g.gastos, s).map((p) => ({ ...p, clave: clavePago(p), hecho: false })),
     ...saldadas.map((x) => ({ ...pagoDe(x), clave: `ds:${x.id}`, hecho: true, gasto: x.id })),
   ];
   return { ...s, pagos, vivos, saldadas };
@@ -506,10 +545,55 @@ export function restaura(texto) {
     }
     // La foto es de antes de subir: se conserva la versión del servidor que se conoce ahora.
     if (a?.v != null) Object.assign(g, { v: a.v, yoNube: a.yoNube });
+    if (a && enNube(g)) daHoraALoDeshecho(g, a);
     return g;
   });
   guarda();
   return entero;
+}
+
+/**
+ * Deshacer es un cambio más: si volviera con su hora vieja, al juntar copias ganaría la acción deshecha y volvería sola.
+ * Lleva la hora de la acción y un milisegundo: gana a lo deshecho, pero no a lo que otra persona haya hecho después.
+ * Lo que la acción añadió se queda eliminado; lo que la app apuntó sola mientras tanto (un fijo que ha llegado) sigue.
+ * @param {any} g el grupo como estaba en la foto
+ * @param {any} a el grupo como está ahora
+ */
+function daHoraALoDeshecho(g, a) {
+  const hora = (x) => horaTras(x.modificado ?? x.creado, new Date(0));
+  const sinCiudad = ({ lugar, ciudadPor, ciudadHora, ...x }) => JSON.stringify(x);
+  const habia = new Set(g.historial.map((h) => h.id));
+  const solos = a.historial.filter((h) => h.auto && !habia.has(h.id));
+  g.historial.push(...solos);
+  const mios = new Map(g.gastos.map((x) => [x.id, x]));
+  for (const x of a.gastos) {
+    const y = mios.get(x.id);
+    if (y) {
+      // La ciudad que haya llegado sola a otro gasto no es de esta acción: se queda.
+      if (sinCiudad(x) === sinCiudad(y)) {
+        for (const k of ['lugar', 'ciudadPor', 'ciudadHora']) if (x[k]) y[k] = x[k]; else delete y[k];
+      }
+      else {
+        y.modificado = hora(x);
+        if ((x.ciudadHora ?? '') !== (y.ciudadHora ?? '')) y.ciudadHora = horaTras(x.ciudadHora, new Date(0)); // y si era de esta, vuelve
+      }
+    } else g.gastos.push(solos.some((h) => h.gasto === x.id) ? x : { ...x, eliminado: true, revision: null, modificado: hora(x) });
+  }
+  const reglas = new Map((g.repetidos ?? []).map((r) => [r.id, r]));
+  for (const r of a.repetidos ?? []) {
+    const y = reglas.get(r.id);
+    if (!y) (g.repetidos ??= []).push({ ...r, activa: false, modificado: hora(r) });
+    else {
+      if (JSON.stringify({ ...r, hasta: '' }) !== JSON.stringify({ ...y, hasta: '' })) y.modificado = hora(r);
+      if (solos.some((h) => h.gasto === `${r.id}-${r.hasta}`)) y.hasta = r.hasta;
+    }
+  }
+  // El nombre, el icono, el lugar, los destinos y la moneda los decide la última entrada del historial (ver fusion.js):
+  // si el cambio ya había salido, se anota que vuelve a como estaba.
+  const nota = { nombre: g.nombre, icono: g.icono ?? null, lugar: g.lugar ? [g.lugar.ciudad, g.lugar.pais].filter(Boolean).join(', ') : null, destinos: g.destinos?.join(' ') || null, moneda: monedaDe(g) };
+  for (const h of a.historial.filter((x) => x.tipo in nota && !habia.has(x.id) && (enMarcha || subido.get(g.id)?.includes(x.id)))) {
+    g.historial.push(h, { ...h, id: nuevoId(), nota: nota[h.tipo], hora: horaTras(h.hora) });
+  }
 }
 
 // ---------- Escritura ----------
@@ -592,7 +676,7 @@ export function borraTodo() {
 /** El historial solo crece: cada entrada lleva autor y hora. `extra`: datos propios de algunos tipos (el pago). */
 function anota(g, tipo, gasto, antes = null, despues = null, nota = null, extra = {}) {
   const hora = new Date().toISOString();
-  if (gasto) gasto.modificado = hora; // para saber qué cambio es el más reciente al fusionar dos copias
+  if (gasto) gasto.modificado = horaTras(gasto.modificado ?? gasto.creado); // para saber qué cambio es el más reciente al fusionar dos copias
   g.historial.push({ id: nuevoId(), autor: g.yo, tipo, gasto: gasto?.id ?? null, concepto: gasto?.concepto ?? null, antes, despues, nota, hora, ...extra });
 }
 
@@ -609,8 +693,7 @@ function convierte(g) {
 
 /** Al cambiar un gasto los pagos se recalculan: solo siguen marcados los que siguen existiendo tal cual. */
 function recalculaPagos(g) {
-  const s = saldos(g.miembros.map((m) => m.id), g.gastos);
-  const vigentes = new Set(pagosMinimos(s.saldo, s.orden).map(clavePago));
+  const vigentes = new Set(pagosPendientes(g.miembros.map((m) => m.id), g.gastos).map(clavePago));
   g.pagados = g.pagados.filter((c) => vigentes.has(c));
 }
 
@@ -841,6 +924,28 @@ export function unirse(gid, { id, nombre, avatar = null }) {
 }
 
 /**
+ * Añade personas a mano (SPEC 3.19): puede cualquiera del grupo. Entran en los gastos nuevos; los de antes no cambian.
+ * Las que ya están, o vienen repetidas, no entran.
+ * @param {string[]} nombres
+ * @returns {string[]} los nombres añadidos
+ */
+export function anadePersonas(gid, nombres) {
+  const g = grupo(gid);
+  if (!g?.yo || esEjemplo(g)) return [];
+  const nuevas = [];
+  for (const n of nombres) {
+    const limpio = String(n ?? '').trim().slice(0, 30);
+    if (!limpio || g.miembros.some((m) => m.nombre.toLowerCase() === limpio.toLowerCase())) continue;
+    g.miembros.push({ id: nuevoId(), nombre: limpio, color: (g.miembros.length % 7) + 1, avatar: null });
+    nuevas.push(limpio);
+  }
+  if (!nuevas.length) return nuevas;
+  anota(g, 'persona', null, null, null, nuevas.join(', '));
+  guarda();
+  return nuevas;
+}
+
+/**
  * Quien creó el grupo le cambia el nombre, el icono o el lugar (SPEC 3.19 y 3.21). Cada cambio queda en el historial,
  * con el valor nuevo en la nota. Devuelve si ha cambiado algo.
  * @param {{ nombre: string, icono?: string|null, lugar?: {pais: string, ciudad?: string}|null }} datos `icono`: un emoji; vacío vuelve a la inicial.
@@ -970,6 +1075,7 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
   let gasto;
   if (id) {
     gasto = g.gastos.find((x) => x.id === id);
+    if (esSaldada(gasto)) return gasto; // una deuda saldada no se edita (SPEC 3.5)
     const foto = fotoDe(gasto);
     if (!comparaEdicion(foto, { ...foto, ...datos, fecha: fecha ?? foto.fecha }).hay) return gasto; // guardar sin cambiar nada no es una edición
     // Toda edición a mano queda en revisión (SPEC 3.6). Si ya lo estaba, se compara con cómo era antes de la primera.
@@ -994,6 +1100,9 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
     if (!gasto.ticket) delete gasto.ticket;
     if (!gasto.original) delete gasto.original;
     if (!gasto.porLineas) delete gasto.porLineas;
+    // Un fijo apuntado, eliminado y vuelto a apuntar en la misma fecha ocupa el sitio del eliminado.
+    const viejo = g.gastos.findIndex((x) => x.id === gasto.id);
+    if (viejo >= 0) gasto.creado = horaTras(g.gastos.splice(viejo, 1)[0].modificado, new Date(gasto.creado));
     g.gastos.push(gasto);
     anota(g, 'alta', gasto, null, gasto.importe);
   }
@@ -1004,6 +1113,8 @@ export function guardaGasto(gid, datos, id = null, extra = {}) {
 
 /** Deja un gasto con esa ciudad y esa marca, o sin ellas. */
 function ponCiudad(gasto, { lugar = null, ciudadPor = null }) {
+  // Con su propia hora: al juntar copias, poner la ciudad no pisa el importe que otra persona haya corregido.
+  gasto.ciudadHora = horaTras([gasto.ciudadHora, gasto.modificado, gasto.creado].reduce((a, b) => (b > a ? b : a), ''));
   if (lugar?.ciudad) gasto.lugar = { pais: lugar.pais, ciudad: lugar.ciudad };
   else delete gasto.lugar;
   if (ciudadPor) gasto.ciudadPor = ciudadPor;
@@ -1023,7 +1134,6 @@ export function ponCiudadGasto(gid, id, lugar, por) {
   if (!gasto || gasto.eliminado) return false;
   if (por === 'movil' && (gasto.lugar || gasto.ciudadPor)) return false;
   ponCiudad(gasto, { lugar, ciudadPor: por === 'mano' ? 'mano' : lugar ? null : 'fuera' });
-  gasto.modificado = new Date().toISOString();
   guarda();
   return true;
 }
@@ -1063,13 +1173,28 @@ export function cambiaRepetido(gid, rid, cambios) {
   const nuevo = { ...r, ...cambios };
   if (!cadaValido(nuevo.cada, nuevo.unidad, nuevo.dia)) return false;
   // Con otro calendario, se cuenta desde lo último apuntado para no repetir ni saltarse nada.
-  if (nuevo.cada !== r.cada || nuevo.unidad !== r.unidad || nuevo.dia !== r.dia) nuevo.desde = r.hasta;
+  if (nuevo.cada !== r.cada || nuevo.unidad !== r.unidad || nuevo.dia !== r.dia) {
+    nuevo.desde = desdeOtroCalendario(nuevo, r.hasta);
+    // Con otro ritmo no se apuntan de golpe los días que ya han pasado: cuenta desde mañana.
+    const manana = new Date(Date.parse(hoy()) + 86_400_000).toISOString().slice(0, 10);
+    if ((nuevo.cada !== r.cada || nuevo.unidad !== r.unidad) && nuevo.desde < manana) nuevo.desde = manana;
+  }
   nuevo.variable = nuevo.variable || !nuevo.importe;
-  nuevo.modificado = new Date().toISOString();
+  if (nuevo.importe) nuevo.fijos = fijosEnProporcion(nuevo.importe, nuevo.participantes, nuevo.fijos, r.importe);
+  nuevo.modificado = horaTras(r.modificado);
   Object.assign(r, nuevo);
   anota(g, 'repite-cambio', null, null, null, textoRegla(r), { concepto: r.concepto });
   guarda();
   return true;
+}
+
+/** Desde cuándo cuenta un calendario nuevo: el primer día del periodo que toca después del de lo último apuntado. Así no se cobra dos veces el mismo mes. */
+function desdeOtroCalendario(r, dia) {
+  const [a, m, d] = dia.split('-').map(Number);
+  const iso = (...f) => new Date(Date.UTC(...f)).toISOString().slice(0, 10);
+  if (r.unidad === 'm') return iso(a, m - 1 + r.cada, 1);
+  const lunes = d - ((new Date(Date.UTC(a, m - 1, d)).getUTCDay() + 6) % 7);
+  return r.unidad === 's' ? iso(a, m - 1, lunes + 7 * r.cada) : iso(a, m - 1, d + r.cada);
 }
 
 /** Deja de repetir un gasto. Lo ya apuntado se queda. */
@@ -1077,7 +1202,7 @@ export function quitaRepetido(gid, rid) {
   const g = grupo(gid);
   const r = g?.repetidos?.find((x) => x.id === rid);
   if (!r) return;
-  Object.assign(r, { activa: false, modificado: new Date().toISOString() });
+  Object.assign(r, { activa: false, modificado: horaTras(r.modificado) });
   anota(g, 'repite-fin', null, null, null, null, { concepto: r.concepto });
   guarda();
 }
@@ -1092,20 +1217,28 @@ function apuntaDe(g, r, fecha, importe) {
   const id = `${r.id}-${fecha}`;
   if (fecha > r.hasta) r.hasta = fecha;
   if (g.gastos.some((x) => x.id === id)) return null;
-  const gasto = { id, concepto: r.concepto, importe, pagador: r.pagador, participantes: [...r.participantes], fijos: fijosValidos(importe, r.participantes, r.fijos),
+  const gasto = { id, concepto: r.concepto, importe, pagador: r.pagador, participantes: [...r.participantes], fijos: fijosEnProporcion(importe, r.participantes, r.fijos),
     categoria: r.categoria, catIA: categoriaPorReglas(r.concepto), fecha, creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, repite: r.id };
   g.gastos.push(gasto);
   anota(g, 'alta', gasto, null, importe, null, { autor: r.pagador, auto: true });
+  // Con la hora de la regla, o la del día antes si la regla cambió después: lo apuntado solo nunca gana a lo que una persona
+  // haya hecho con ese gasto en otro móvil.
+  const vispera = new Date(Date.parse(fecha) - 86_400_000).toISOString(), regla = r.modificado ?? r.creado ?? vispera;
+  gasto.modificado = regla < vispera ? regla : vispera;
   return gasto;
 }
 
-/** Apunta un fijo de importe variable que ha llegado, con lo escrito en Nuevo gasto, en su fecha. */
+/** ¿Ese fijo ya está apuntado en esa fecha? Otra persona puede haberlo hecho con el panel abierto. */
+export const yaApuntado = (gid, rid, fecha) => !!grupo(gid)?.gastos.some((x) => x.id === `${rid}-${fecha}` && !x.eliminado);
+
+/** Apunta un fijo de importe variable que ha llegado, con lo escrito en Nuevo gasto, en su fecha. Null si ya estaba apuntado. */
 export function apuntaPendiente(gid, rid, fecha, datos) {
   const g = grupo(gid);
   const r = g?.repetidos?.find((x) => x.id === rid);
-  if (!r || g.gastos.some((x) => x.id === `${rid}-${fecha}`)) return guardaGasto(gid, datos);
+  if (!r) return guardaGasto(gid, datos);
+  if (yaApuntado(gid, rid, fecha)) return null;
   if (fecha > r.hasta) r.hasta = fecha;
-  if (datos.importe) Object.assign(r, { importe: datos.importe, modificado: new Date().toISOString() }); // la próxima vez se enseña como aproximado
+  if (datos.importe) r.importe = datos.importe; // la próxima vez se enseña como aproximado. Sin hora nueva: no revive una regla que alguien haya parado
   return guardaGasto(gid, datos, null, { id: `${rid}-${fecha}`, fecha, repite: rid });
 }
 
@@ -1115,8 +1248,14 @@ export function apuntaPendiente(gid, rid, fecha, datos) {
  */
 export function apuntaRepetidos(dia = hoy()) {
   let n = 0;
+  const espera = !alDia && Date.now() - desde < ESPERA;
+  esperan = false;
   for (const g of E.grupos) {
     if (!esCasa(g) || !g.yo) continue;
+    if (espera && enNube(g)) {
+      esperan = true;
+      continue;
+    }
     let antes = n;
     for (const r of repetidos(g)) {
       if (r.variable || !g.miembros.some((m) => m.id === r.pagador)) continue;
@@ -1181,12 +1320,19 @@ export function deshaceEdicion(gid, id) {
   // Si vuelve a otro día, vuelve con la ciudad que tenía. La puesta a mano se queda, y la que llegó mientras tanto también.
   if (antes.fecha && antes.fecha !== gasto.fecha && gasto.ciudadPor !== 'mano') ponCiudad(gasto, { lugar, ciudadPor });
   Object.assign(gasto, structuredClone(antes), { catIA: categoriaPorReglas(antes.concepto), revision: null });
-  if (!antes.porLineas) delete gasto.porLineas; // las líneas puestas en la edición se van con ella
+  for (const k of ['porLineas', 'original', 'ticket']) if (!antes[k]) delete gasto[k]; // lo puesto en la edición se va con ella
   gasto.fijos = fijosValidos(gasto.importe, gasto.participantes, gasto.fijos);
   anota(g, 'edicion', gasto, despues, gasto.importe, null, { vuelta: true });
   recalculaPagos(g);
   guarda();
   return true;
+}
+
+/** ¿Ha cambiado ese gasto desde que se abrió para editar? `visto`: su última hora entonces. Null si sigue igual. */
+export function cambiadoDesde(gid, id, visto) {
+  const x = grupo(gid)?.gastos.find((y) => y.id === id);
+  if (!x || x.eliminado) return 'eliminado';
+  return (x.modificado ?? x.creado) === visto ? null : 'cambiado';
 }
 
 /** Peticiones de revisión de antes del 10/12/2026: acepta el cambio propuesto. No lo puede aceptar quien lo pidió. */
@@ -1244,16 +1390,19 @@ export async function avisaRuleta(gid, miembroId, invita) {
 /**
  * Marca o desmarca un pago como hecho y lo anota en el historial (tipos `pago` y `pago-quitado`).
  * Marcarlo añade una deuda saldada (SPEC 3.5); desmarcarlo la quita (borrado lógico, para que llegue a los demás).
- * Marcarlo avisa a la otra persona del pago (SPEC 3.12). Devuelve cómo queda.
+ * Los demás pagos de la lista no cambian (ver domain/pagos.js). Marcarlo avisa a la otra persona del pago (SPEC 3.12). Devuelve cómo queda.
  */
 export function alternaPago(gid, clave) {
   const g = grupo(gid);
   const p = cuentas(g).pagos.find((x) => x.clave === clave);
   if (!p) return false;
-  const hora = new Date().toISOString();
-  if (p.hecho) Object.assign(g.gastos.find((x) => x.id === p.gasto), { eliminado: true, modificado: hora });
-  else {
+  if (p.hecho) {
+    const x = g.gastos.find((y) => y.id === p.gasto);
+    Object.assign(x, { eliminado: true, modificado: horaTras(x.modificado) });
+  } else {
     const id = idDePago(g.gastos, clavePago(p));
+    // Después de todo lo apuntado y de lo último que le pasó a ese mismo pago, aunque el reloj del móvil vaya atrasado.
+    const hora = horaTras([...g.gastos.map((x) => x.creado), g.gastos.find((x) => x.id === id)?.modificado].reduce((a, b) => (b > a ? b : a), ''));
     g.gastos = [...g.gastos.filter((x) => x.id !== id), nuevaSaldada({ id, de: p.de, a: p.a, importe: p.importe, fecha: hoy(), hora })];
   }
   anota(g, p.hecho ? 'pago-quitado' : 'pago', null, null, p.importe, null, { pago: { de: p.de, a: p.a } });

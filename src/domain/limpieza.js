@@ -4,21 +4,21 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.51';
-import { fotoValida } from './perfil.js?v=0.9.51';
-import { propiasValidas } from './propias.js?v=0.9.51';
-import { lugarLimpio } from './mapa.js?v=0.9.51';
-import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.51';
-import { MONEDAS } from './monedas.js?v=0.9.51';
-import { reglaLimpia } from './repetir.js?v=0.9.51';
-import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.51';
-import { txt } from '../lib/idioma.js?v=0.9.51';
+import { ticketValido } from './tickets.js?v=0.9.53';
+import { fotoValida } from './perfil.js?v=0.9.53';
+import { propiasValidas } from './propias.js?v=0.9.53';
+import { lugarLimpio } from './mapa.js?v=0.9.53';
+import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.53';
+import { MONEDAS } from './monedas.js?v=0.9.53';
+import { reglaLimpia } from './repetir.js?v=0.9.53';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.53';
+import { IMPORTE_POSIBLE } from './importe.js?v=0.9.53';
+import { txt } from '../lib/idioma.js?v=0.9.53';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const PAGADO = /^[A-Za-z0-9_-]{1,64}>[A-Za-z0-9_-]{1,64}:\d{1,12}$/;
-const MAXIMO = 100_000_000; // 1.000.000,00 € en céntimos
 const COLORES = 7;
 
 /** Categorías que entiende la app ('ia' = la elige la app por el concepto). */
@@ -29,7 +29,7 @@ const id = (x) => (typeof x === 'string' && ID.test(x) ? x : null);
 const texto = (x, largo) => (typeof x === 'string' ? x.slice(0, largo) : '');
 const hora = (x) => (typeof x === 'string' && x.length <= 40 && /^[0-9T:.\-+Z]+$/.test(x) ? x : null);
 /** Céntimos: entero entre 0 y el máximo; si no, `fuera`. */
-const centimos = (x, fuera = 0) => (Number.isInteger(x) && x >= 0 && x <= MAXIMO ? x : fuera);
+const centimos = (x, fuera = 0) => (Number.isInteger(x) && x >= 0 && x <= IMPORTE_POSIBLE ? x : fuera);
 
 /** Un gasto apuntado en otra moneda (SPEC 3.26): moneda de la lista, importe en céntimos y cambio positivo. Si no, null. */
 export function originalLimpio(o) {
@@ -151,7 +151,7 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
       if (x.ciudadPor !== undefined && !CIUDAD_POR.includes(x.ciudadPor)) delete limpio.ciudadPor;
       if (x.repite !== undefined) limpio.repite = id(x.repite); // sale de un gasto que se repite (grupos Casa)
       if (x.catIA !== undefined) limpio.catIA = base.includes(x.catIA) && x.catIA !== 'ia' ? x.catIA : 'otros'; // la automática no usa las propias
-      for (const k of ['creado', 'modificado']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
+      for (const k of ['creado', 'modificado', 'ciudadHora']) if (x[k] !== undefined) limpio[k] = hora(x[k]);
       for (const k of ['fijos', 'revision', 'editado', 'eliminado']) if (!(k in x)) delete limpio[k]; // no se añaden campos que no estaban
       // Deuda saldada (SPEC 3.5): solo vale `true` y con una sola persona que cobra; si no, es un gasto normal.
       if ('saldada' in x && !(x.saldada === true && participantes.length === 1)) delete limpio.saldada;

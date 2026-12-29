@@ -135,7 +135,7 @@ b { font-weight: 600; }
 .row.arriba { align-items: flex-start; line-height: 1.35; }
 .row.total { font-weight: 700; }
 button.row, .btn, .chip { transition: transform var(--t-press) var(--ease-out); }
-button.row:active, .btn:active, .chip:active { transform: scale(.97); }
+button.row:active, .btn:active, .chip:active, .rec-foto:active, .cat-foto:active canvas { transform: scale(.97); }
 .card.grupo { padding: 14px 16px; }
 .tarjeta { position: relative; display: flex; flex-direction: column; }
 /* Deslizar la tarjeta (SPEC 3.1): el texto de la acción espera detrás y solo se ve mientras se aparta. */
@@ -295,7 +295,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   background: var(--glass-sheet); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet);
   -webkit-backdrop-filter: blur(var(--blur-sheet)) saturate(var(--sat)); backdrop-filter: blur(var(--blur-sheet)) saturate(var(--sat));
   display: flex; flex-direction: column; gap: 16px; overflow: hidden auto; overscroll-behavior: contain; /* la X de la foto del ticket sobresale: sin esto el panel se movía de lado */
-  padding: 0 var(--pad-screen) calc(20px + env(safe-area-inset-bottom));
+  --hoja-bajo: calc(20px + env(safe-area-inset-bottom)); padding: 0 var(--pad-screen) var(--hoja-bajo);
   transform: translateY(105%); visibility: hidden; outline: 0; z-index: 6;
   transition: transform var(--t-sheet) var(--ease-drawer), visibility 0s linear var(--t-sheet);
 }
@@ -590,6 +590,43 @@ p.tk-fila:active { transform: none; }
 .tk-hecho { position: relative; flex: none; height: 32px; padding: 0 14px; border-radius: var(--r-pill); background: var(--relleno); color: var(--tx-on-light); font-weight: 600; font-size: var(--fs-nota); letter-spacing: var(--ls-nota); transition: transform var(--t-press) var(--ease-out); }
 .tk-hecho::after { content: ""; position: absolute; inset: -6px -2px; } /* zona táctil de 44 px */
 .tk-hecho:active { transform: scale(.97); }
+
+/* La cámara del ticket (SPEC 3.3): la imagen llena la pantalla y cuatro esquinas dicen dónde va el ticket. */
+#camara {
+  position: absolute; inset: 0; z-index: 10; overflow: hidden; touch-action: none; outline: none;
+  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); row-gap: 14px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 calc(env(safe-area-inset-bottom, 0px) + 18px);
+  background: var(--visor-fondo); color: var(--camara-tx); visibility: hidden; opacity: 0;
+  transition: opacity var(--t-enter) var(--ease-out), visibility 0s linear var(--t-enter);
+}
+#camara.ver { visibility: visible; opacity: 1; transition-delay: 0s; }
+#camara video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--t-enter) var(--ease-out); }
+#camara.lista video { opacity: 1; }
+.cam-guia {
+  position: relative; grid-area: 1 / 1; justify-self: center; min-height: var(--touch); max-width: calc(100% - 2 * (var(--pad-screen) + var(--touch) + 8px)); margin: 0; padding: 6px 16px;
+  display: grid; place-items: center; border-radius: var(--r-pill); background: var(--camara-boton); text-align: center; text-wrap: balance; font-size: var(--fs-body); letter-spacing: var(--ls-body); font-weight: 600;
+}
+.cam-marco { position: relative; grid-area: 2 / 1; margin: 0 var(--camara-lado); border-radius: var(--r-card); box-shadow: 0 0 0 100vmax var(--camara-velo); }
+.cam-marco i { position: absolute; width: var(--camara-esquina); height: var(--camara-esquina); border: solid var(--camara-tx); border-width: var(--camara-trazo) 0 0 var(--camara-trazo); border-top-left-radius: var(--r-card); }
+.cam-marco i:nth-child(1) { top: 0; left: 0; }
+.cam-marco i:nth-child(2) { top: 0; right: 0; rotate: 90deg; }
+.cam-marco i:nth-child(3) { bottom: 0; right: 0; rotate: 180deg; }
+.cam-marco i:nth-child(4) { bottom: 0; left: 0; rotate: 270deg; }
+.cam-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: var(--pad-screen); background: var(--camara-boton); color: var(--camara-tx); box-shadow: none; }
+.cam-pie { position: relative; grid-area: 3 / 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--pad-screen); }
+.cam-elige { justify-self: start; min-height: var(--touch); padding: 0 14px; display: flex; align-items: center; border-radius: var(--r-pill); background: var(--camara-boton); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; cursor: pointer; transition: transform var(--t-press) var(--ease-out); }
+.cam-elige:active { transform: scale(.97); }
+.cam-elige:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
+.cam-foto { width: var(--camara-foto); height: var(--camara-foto); border-radius: 50%; border: var(--camara-trazo) solid var(--camara-tx); background: var(--camara-tx) content-box; padding: 4px; opacity: .4; transition: transform var(--t-press) var(--ease-out), opacity var(--t-press) var(--ease-out); }
+#camara.lista .cam-foto { opacity: 1; }
+.cam-foto:active { transform: scale(var(--pulsa-redondo)); }
+.cam-luz { justify-self: end; background: var(--camara-boton); color: var(--camara-tx); box-shadow: none; }
+.cam-luz[aria-pressed="true"] { background: var(--camara-tx); color: var(--tx-on-fill); }
+.cam-luz[hidden] { display: none; }
+/* Sin cámara: solo el aviso, en medio, y «Elegir foto». */
+#camara.sin .cam-marco, #camara.sin .cam-foto { visibility: hidden; }
+#camara.sin .cam-guia { grid-area: 2 / 1; max-width: none; padding: 0 var(--camara-lado); background: none; }
+#camara.sin .cam-elige { background: var(--camara-tx); color: var(--tx-on-fill); }
 
 /* Visor a pantalla completa: la foto entra con un pequeño zoom y se va hacia abajo con el dedo. */
 #visor {
@@ -1293,11 +1330,18 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .ng-otra:active { background: var(--glass-line); }
 .ng-fila .enlace { min-height: var(--touch); padding: 0 4px; }
 .ng-fila .enlace[hidden] { display: none; }
+/* «¿Quién eres?»: un nombre que ya ha entrado (SPEC 7) */
+.row.dentro .av { opacity: .45; }
+.row.dentro .g { color: var(--mut); }
+.eg-estan > span:last-child { flex: 1; min-width: 0; padding: 14px 0; text-align: start; overflow-wrap: anywhere; }
 .ng-avatares { padding: 4px 14px 14px; }
 .ng-nota { margin: 0 4px; text-align: left; }
 /* El botón, siempre a la vista: se queda pegado abajo cuando la tarjeta no cabe entera. */
 .ng-pie { position: sticky; z-index: 1; bottom: calc(-1 * var(--pad-screen)); margin: 0 calc(-1 * var(--pad-screen)) calc(-1 * var(--pad-screen)); padding: 4px var(--pad-screen) var(--pad-screen); background: var(--bg-sheet); }
 .ng-pie .btn { width: 100%; }
+/* En un panel que sube desde abajo («Editar Triki»): el pie tapa también el relleno del panel y no se nota su fondo. */
+#app:not(.hoja-centro) .ng-pie { bottom: calc(-1 * var(--hoja-bajo)); margin-bottom: calc(-1 * var(--hoja-bajo)); padding-bottom: var(--hoja-bajo); }
+#app:not(.hoja-centro) #hoja:has(> .ng-pie) { background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; scroll-padding-bottom: 90px; }
 /* Los tres modos de Triki (SPEC 3.37): el selector segmentado, a todo lo ancho y con dibujo. Debajo, para qué sirve el elegido. */
 .modo { gap: 8px; }
 .seg.modos { --seg: var(--seg-modos); --seg-pad: var(--seg-pad-grande); --r-seg: var(--r-button); }
@@ -1362,14 +1406,33 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .row.mov .g > .mut { white-space: normal; }
 .row.mov > b { white-space: nowrap; }
 
-/* Recordar: carrusel de imágenes (tarjeta del importe y después las del elefante). Se envía la que se ve. */
-.carrusel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--r-card); }
-.carrusel::-webkit-scrollbar { display: none; }
-.carrusel > .lienzo { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.carrusel > .lienzo canvas { aspect-ratio: 1; background: var(--card); box-shadow: none; }
-.puntos { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
-.puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width var(--t-press) var(--ease-out), background var(--t-press); }
-.puntos i.on { width: 16px; background: var(--acc); }
+/* Recordar (SPEC 3.32): el panel con la imagen que se envía y, encima, el catálogo. Cada uno se desplaza por dentro. */
+#hoja:has(> .rec) { padding: 0; overflow: hidden; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rec, .rec-cat { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 var(--pad-screen) var(--hoja-bajo); }
+.rec::-webkit-scrollbar, .rec-cat::-webkit-scrollbar { display: none; }
+#hoja > .rec { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; } /* con #hoja: si no cabe, encoge y se desplaza */
+.rec > * { flex: none; }
+.rec-foto { display: block; width: 100%; padding: 0; border-radius: var(--r-card); }
+.rec-foto, .cat-foto { box-shadow: 0 0 0 1px var(--line); } /* un filo: hay imágenes del mismo color que el panel */
+.rec-foto canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: inherit; background: var(--card); }
+.rec-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: -4px; }
+.rec-dos .btn { gap: 8px; padding: 0 10px; }
+.rec-dos .ico { width: 18px; height: 18px; flex: none; }
+.rec-cat { position: absolute; inset: 0; z-index: 2; visibility: hidden; }
+.rec-cat.abierto { visibility: visible; }
+.rec-cat.puesto { background: var(--bg-sheet); }
+.rec-cat > .grab { position: sticky; top: 0; z-index: 59; }
+.cat-cab { position: sticky; top: 26px; z-index: 60; margin: 12px calc(-1 * var(--pad-screen)) 0; padding: 0 var(--pad-screen) 8px; } /* de borde a borde: al bajar tapa también el filo de las imágenes */
+.cat-cab .ng-atras { left: calc(var(--pad-screen) - 8px); }
+.rec-cat.puesto > :is(.grab, .cat-cab) { background: var(--bg-sheet); } /* al bajar, el título y la flecha siguen a la vista */
+.cat-rej { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.cat-foto { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 1; border-radius: var(--r-foto-cat); background: var(--card); }
+.cat-foto[hidden] { display: none; }
+.cat-foto canvas { display: block; width: 100%; height: 100%; border-radius: inherit; opacity: 0; transition: opacity var(--t-press) var(--ease-out); }
+.cat-foto.lista canvas { opacity: 1; }
+.cat-foto::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--acc-fill); border-radius: calc(var(--r-foto-cat) + 4px); opacity: 0; transition: opacity var(--t-press) var(--ease-out); }
+.rec-cat:not(.anda) .cat-foto.on::after { opacity: 1; }
+.rec-foto, .cat-foto canvas { transition: transform var(--t-press) var(--ease-out), opacity var(--t-press) var(--ease-out); }
 
 /* ---------- Traer un grupo de otra app (Tricount, Splitwise) ---------- */
 .imp-origen { display: grid; gap: 12px; padding: 16px; margin-top: 12px; }

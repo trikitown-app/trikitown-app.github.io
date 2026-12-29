@@ -1,18 +1,18 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.51';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.51';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.51';
-import * as Av from '../../lib/avisos.js?v=0.9.51';
-import * as Ub from '../../lib/ubicacion.js?v=0.9.51';
-import { textoNegado } from '../gastos/ciudad.js?v=0.9.51';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.51';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.51';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.51';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.51';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.51';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.53';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.53';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.53';
+import * as Av from '../../lib/avisos.js?v=0.9.53';
+import * as Ub from '../../lib/ubicacion.js?v=0.9.53';
+import { textoNegado } from '../gastos/ciudad.js?v=0.9.53';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.53';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.53';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.53';
+import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.53';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.53';
 
-export const VERSION = '0.9.51';
+export const VERSION = '0.9.53';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -61,7 +61,7 @@ function estadoCuenta() {
 export function hojaCuenta() {
   const n = A.nube();
   if (!n.activa) return `<div class="grab"></div><h1>${txt('Tu cuenta')}</h1><p class="mut peq">${txt('No hay conexión con el servidor de cuentas.')}</p>`;
-  const estado = n.fallo ? txt('Sin conexión: los cambios se subirán al volver.') : n.pendiente ? txt('Subiendo cambios…') : txt('Todo guardado.');
+  const estado = n.rechazado ? txt('«{grupo}» no se puede subir: tiene demasiados gastos. Lo demás está guardado.', { grupo: esc(n.rechazado) }) : n.fallo ? txt('Sin conexión: los cambios se subirán al volver.') : n.pendiente ? txt('Subiendo cambios…') : txt('Todo guardado.');
   if (!n.usuario || n.usuario.anonimo) {
     return `<div class="grab"></div><h1>${txt('Estás como invitado')}</h1>
       <p class="mut peq">${txt('Tus grupos se guardan, pero solo puedes abrirlos desde este dispositivo. Con una cuenta los tienes en cualquiera y no los pierdes si cambias de móvil.')}</p>

@@ -1,6 +1,7 @@
 // Explicar las cuentas: de dónde sale el saldo de una persona y por qué paga a quien paga.
 // Cálculo puro en céntimos, sobre las mismas reglas que saldos.js, para que lo explicado cuadre siempre con lo que se ve.
-import { saldos, partesDe, pagosMinimos } from './saldos.js?v=0.9.51';
+import { saldos, partesDe } from './saldos.js?v=0.9.53';
+import { pagosPendientes } from './pagos.js?v=0.9.53';
 
 /**
  * El saldo de una persona, gasto a gasto.
@@ -66,9 +67,8 @@ export function deudasDirectas(miembros, gastos) {
  * @param {any[]} gastos
  */
 export function porQue(id, miembros, gastos) {
-  const s = saldos(miembros, gastos);
   const directas = deudasDirectas(miembros, gastos);
-  const juntas = pagosMinimos(s.saldo, s.orden);
+  const juntas = pagosPendientes(miembros, gastos);
   const mias = (lista) => lista.filter((p) => p.de === id || p.a === id);
   return {
     directas: mias(directas),

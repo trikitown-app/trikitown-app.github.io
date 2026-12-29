@@ -1,8 +1,8 @@
 // El motor de las animaciones fluidas (SPEC 3.49): la foto del ticket y la pantalla siguiente son un solo dibujo, hecho con la
 // tarjeta gráfica (WebGL2), de principio a fin. Cada animación dice cómo viaja cada trozo del ticket hasta su sitio en la
 // pantalla nueva (fluidas.js). Aquí va lo común: los programas de base, el lienzo, y buscar la tinta de la foto. Sin librerías.
-import { q, qa, tope } from './comun.js?v=0.9.51';
-import { lienzo, letrasDe } from './calca.js?v=0.9.51';
+import { q, qa, tope } from './comun.js?v=0.9.53';
+import { lienzo, letrasDe } from './calca.js?v=0.9.53';
 
 // ---------- Programas de base ----------
 

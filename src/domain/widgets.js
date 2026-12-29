@@ -1,8 +1,9 @@
 // Resumen para los widgets de iPhone (SPEC 3.23). Cálculo puro en céntimos enteros: sin interfaz, sin red.
 // La web lo pasa a la app (lib/widgets.js), la app lo guarda en un espacio compartido y los widgets lo pintan.
 
-import { saldos, pagosMinimos } from './saldos.js?v=0.9.51';
-import { txt, idioma } from '../lib/idioma.js?v=0.9.51';
+import { saldos } from './saldos.js?v=0.9.53';
+import { pagosPendientes } from './pagos.js?v=0.9.53';
+import { txt, idioma } from '../lib/idioma.js?v=0.9.53';
 
 /**
  * @typedef {{ nombre: string, centimos: number }} Deudor
@@ -13,8 +14,6 @@ import { txt, idioma } from '../lib/idioma.js?v=0.9.51';
 
 /** Como mucho tantos grupos: el resumen tiene que ser pequeño. */
 const MAX_GRUPOS = 30;
-/** Personas que caben en «Te deben». */
-const MAX_DEUDORES = 3;
 
 /** El grupo de ejemplo (el viaje a la India), igual que `esEjemplo` de almacen.js. */
 const esEjemplo = (g) => String(g?.id ?? '').startsWith('demo-');
@@ -31,8 +30,8 @@ function archivadoEn(archivados, id) {
 const iconoDe = (g) => g.icono || (String(g.nombre ?? '').trim()[0] ?? '?').toUpperCase();
 
 /**
- * El resumen de un grupo desde mi punto de vista: mi saldo, quién me debe (pagos mínimos a mi favor,
- * de mayor a menor, hasta 3) y el mayor pago que debo yo.
+ * El resumen de un grupo desde mi punto de vista: mi saldo, quién me debe (pagos pendientes a mi favor,
+ * de mayor a menor; van todas, porque el widget las cuenta y las suma, y pinta las que caben) y el mayor pago que debo yo.
  * @param {any} g grupo como lo guarda almacen.js
  * @param {number} i su posición en la lista, para el color de la inicial (--av-1 … --av-7)
  * @returns {GrupoWidget}
@@ -41,7 +40,7 @@ export function resumenGrupo(g, i = 0) {
   const ids = (g.miembros ?? []).map((m) => m.id);
   const nombre = (id) => (g.miembros ?? []).find((m) => m.id === id)?.nombre ?? txt('Alguien');
   const s = saldos(ids, g.gastos ?? []);
-  const pagos = pagosMinimos(s.saldo, s.orden);
+  const pagos = pagosPendientes(ids, g.gastos ?? [], s);
   const aMiFavor = pagos.filter((p) => p.a === g.yo).sort((a, b) => b.importe - a.importe);
   const mios = pagos.filter((p) => p.de === g.yo).sort((a, b) => b.importe - a.importe);
   return {
@@ -51,7 +50,7 @@ export function resumenGrupo(g, i = 0) {
     color: (i % 7) + 1,
     moneda: typeof g.moneda === 'string' && /^[A-Z]{3}$/.test(g.moneda) ? g.moneda : 'EUR',
     saldo: s.saldo[g.yo] ?? 0,
-    teDeben: aMiFavor.slice(0, MAX_DEUDORES).map((p) => ({ nombre: nombre(p.de), centimos: p.importe })),
+    teDeben: aMiFavor.map((p) => ({ nombre: nombre(p.de), centimos: p.importe })),
     debes: mios.length ? { a: nombre(mios[0].a), centimos: mios[0].importe } : null,
   };
 }

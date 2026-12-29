@@ -1,11 +1,12 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.51';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.51';
-import { enlaceGrupo, enlaceApp, TIENDA } from '../../lib/plataforma.js?v=0.9.51';
-import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.51';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.51';
-import { qrSVG } from '../../domain/qr.js?v=0.9.51';
+import { yaDentro } from '../../domain/personas.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.53';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.53';
+import { enlaceGrupo, enlaceApp, TIENDA } from '../../lib/plataforma.js?v=0.9.53';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.53';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.53';
+import { qrSVG } from '../../domain/qr.js?v=0.9.53';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => enlaceGrupo(g.codigo, enIngles());
@@ -55,6 +56,12 @@ export const pintaFranja = (codigo, mapa) => `<button class="franja-x" data-a="f
   <span class="g">${txt('¿Ya tienes la app?')}</span><a class="btn" href="${esc(enlaceApp(codigo, mapa))}">${txt('Abrir en la app')}</a>
   <a class="btn pri baja" href="${TIENDA}">${txt('Descargar la app')}</a>`;
 
+/** Al tocar en «¿Quién eres?» a alguien que ya ha entrado: no se puede, salvo que sea la misma persona desde otro móvil (SPEC 7). */
+export const hojaYaDentro = (m) => `<div class="grab"></div><h1>${txt('{nombre} ya está dentro', { nombre: esc(m.nombre) })}</h1>
+    <p class="mut peq">${txt('No puedes elegir a alguien que ya ha entrado. Solo si eres tú y vienes de otro móvil o de la web.')}</p>
+    <div class="col"><button class="btn pri alto" data-a="cerrar">${txt('Elegir otro nombre')}</button>
+      <button class="btn alto" data-a="soy-si" data-v="${m.id}">${txt('Soy yo, desde otro sitio')}</button></div>`;
+
 /** Pantalla "¿Quién eres?" al abrir el enlace de un grupo. `g` es null si aún no se ha encontrado; `buscando`, si se está pidiendo al servidor. */
 export function pintaQuien(g, AV, buscando = false) {
   if (!g) {
@@ -66,10 +73,13 @@ export function pintaQuien(g, AV, buscando = false) {
       <p class="mut peq">${txt('Puede que el enlace esté incompleto, que quien creó el grupo lo haya cambiado por uno nuevo o que no haya conexión. Pide que te lo envíen otra vez.')}</p>
       <button class="btn pri alto" data-a="atras">${txt('Ir a mis grupos')}</button>`}</div>`;
   }
+  // Quien ya ha entrado va al final y apagado: su nombre no se puede coger.
+  const dentro = yaDentro(g), libres = g.miembros.filter((m) => !dentro.has(m.id)), ocupados = g.miembros.filter((m) => dentro.has(m.id));
+  const fila = (m, ya) => `<button class="row${ya ? ' dentro' : ''}" data-a="soy" data-v="${m.id}">${avatar(m)}<span class="g t">${esc(m.nombre)}</span><span class="${ya ? 'mut' : 'acc'} t">${ya ? txt('Ya está dentro') : txt('Soy yo')}</span></button>`;
   return `<div class="scroll">
     <div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div>
     <div><h1 class="titulo">${txt('¿Quién eres?')}</h1><p class="mut peq">${txt('Te han invitado a «{nombre}» · {length}', { nombre: esc(g.nombre), length: cuantos(g.miembros.length, 'persona', 'personas') })}</p></div>
-    <div class="card">${g.miembros.map((m) => `<button class="row" data-a="soy" data-v="${m.id}">${avatar(m)}<span class="g t">${esc(m.nombre)}</span><span class="acc t">${txt('Soy yo')}</span></button>`).join('')}</div>
+    <div class="card">${libres.map((m) => fila(m, false)).join('')}${ocupados.map((m) => fila(m, true)).join('')}</div>
     <div class="col"><div class="sec">${txt('¿No estás en la lista?')}</div>
       <div class="yo"><button class="elige" data-a="av-abrir" aria-label="${txt('Elegir tu avatar')}" aria-expanded="${AV.abierto}">${avatar({ nombre: AV.nombre || '?', color: (g.miembros.length % 7) + 1, avatar: AV.avatar, foto: AV.foto }, 44)}</button>
         <input class="inp" id="q-nombre" autocorrect="off" spellcheck="false" aria-label="${txt('Tu nombre')}" placeholder="${txt('Tu nombre')}" maxlength="30" autocomplete="off" value="${esc(AV.nombre)}"><button class="btn fijo" data-a="soy-nuevo">${txt('Añadirme')}</button></div>

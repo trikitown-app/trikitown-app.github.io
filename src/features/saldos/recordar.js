@@ -2,12 +2,13 @@
 // La tarjeta es una imagen cuadrada que se comparte junto al texto: en WhatsApp llega como foto con
 // el importe bien grande, que es lo que una vista previa de enlace no puede enseñar desde GitHub Pages.
 // Lleva siempre los colores oscuros de la marca, aunque la app esté en modo claro: es una pieza de TrikiTown.
-// Detrás de la tarjeta, en un carrusel, las imágenes del elefante con el mismo importe; al acabar vuelve la primera.
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { formato } from '../../domain/dinero.js?v=0.9.51';
-import { esc } from '../../ui/html.js?v=0.9.51';
-import { ESCENAS } from './elefantes.js?v=0.9.51';
-import { txt } from '../../lib/idioma.js?v=0.9.51';
+// Es la que sale puesta. Las demás se eligen en el catálogo (SPEC 3.32): catalogo.js y la carpeta imagenes/.
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { formato } from '../../domain/dinero.js?v=0.9.53';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.53';
+import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.53';
+import { fotosDe } from '../../lib/perfil.js?v=0.9.53';
+import { txt } from '../../lib/idioma.js?v=0.9.53';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080
@@ -23,9 +24,9 @@ const EXPLICA = [
 const MARCA = { bg: '#0B0C0F', card: '#15171C', tx: '#FFFFFF', mut: 'rgba(255,255,255,.62)', acc: '#8C9EFF', neg: '#FF6E6E', ambar: '#F2B279' };
 const COLOR_NIVEL = [MARCA.acc, MARCA.ambar, MARCA.neg];
 
-/** Nombre del fichero: "triki-recordatorio-leo.png". */
+/** Nombre del fichero, sin extensión: "triki-recordatorio-leo". */
 export const archivoRecordatorio = (deudor) =>
-  `triki-recordatorio-${deudor.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'deuda'}.png`;
+  `triki-recordatorio-${deudor.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'deuda'}`;
 
 /**
  * @param {any} g el grupo
@@ -35,17 +36,15 @@ export const archivoRecordatorio = (deudor) =>
  */
 export function hojaRecordar(g, p, nivel, texto) {
   const deudor = A.miembro(g, p.de).nombre;
-  return `<div class="grab"></div><h1>${txt('Recordar a {nombre}', { nombre: esc(deudor) })}</h1>
+  return `<div class="rec"><div class="grab"></div><h1>${txt('Recordar a {nombre}', { nombre: esc(deudor) })}</h1>
     <p class="mut peq">${EXPLICA[nivel]}</p>
-    <div class="carrusel" id="rec-carrusel" aria-label="${txt('Imagen que se envía: desliza para elegir otra')}">
-      <div class="lienzo"><canvas id="tarjeta-deuda" role="img" aria-label="${txt('Tarjeta: {nombre} debe {nombre2}', { nombre: esc(deudor), nombre2: esc(formato(p.importe)) })}"></canvas></div>
-      ${ESCENAS.map((e, i) => `<div class="lienzo"><canvas class="tarjeta-elefante" data-i="${i}" role="img" aria-label="${esc(e.nombre)}: ${esc(formato(p.importe))}"></canvas></div>`).join('')}
-      <div class="lienzo" aria-hidden="true"><canvas id="tarjeta-vuelta"></canvas></div>
-    </div>
-    <div class="puntos" id="rec-puntos" aria-hidden="true">${['', ...ESCENAS].map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+    <button class="rec-foto" data-a="rec-elige" aria-labelledby="rec-elige tarjeta-deuda"><canvas id="tarjeta-deuda" role="img" aria-label="${txt('Tarjeta: {nombre} debe {nombre2}', { nombre: esc(deudor), nombre2: esc(formato(p.importe)) })}"></canvas></button>
+    <div class="rec-dos"><button class="btn" id="rec-elige" data-a="rec-elige">${icono(I.rejilla)}${txt('Elegir imagen')}</button><button class="btn" data-a="rec-otra">${icono(I.mensaje)}${txt('Otra frase')}</button></div>
     <div class="card mensaje" id="rec-texto">${esc(texto).replace(/\n/g, '<br>')}</div>
-    <button class="enlace" data-a="rec-otra">${txt('Otra frase')}</button>
-    <div class="botones"><button class="btn pri" data-a="rec-enviar">${txt('Enviar con la imagen')}</button><button class="btn fijo" data-a="rec-solo">${txt('Solo texto')}</button></div>`;
+    <div class="botones"><button class="btn pri" data-a="rec-enviar">${txt('Enviar con la imagen')}</button><button class="btn fijo" data-a="rec-solo">${txt('Solo texto')}</button></div></div>
+    <div class="rec-cat" role="group" aria-label="${txt('Elige la imagen')}" inert><div class="grab"></div>
+    <div class="ng-cab cat-cab"><button class="ng-atras" data-a="rec-atras" aria-label="${txt('Volver')}">${icono(I.atras)}</button><h1>${txt('Elige la imagen')}</h1></div>
+    <div class="cat-rej"></div></div>`;
 }
 
 /** Cambia el mensaje de la hoja sin volver a dibujar la tarjeta. */
@@ -60,19 +59,6 @@ function caja(ctx, x, y, w, h, r, color) {
   ctx.fill();
 }
 
-/** Avatar: círculo del color del miembro con su emoji o su inicial. */
-function avatarEn(ctx, s, m, cx, cy, d, letra) {
-  ctx.beginPath();
-  ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
-  ctx.fillStyle = s.getPropertyValue(`--av-${m.color}`).trim() || MARCA.acc;
-  ctx.fill();
-  ctx.fillStyle = '#0B0C0F';
-  ctx.font = `700 ${d * 0.45}px ${letra}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(m.avatar || (m.nombre[0] ?? '?').toUpperCase(), cx, cy + 1);
-}
-
 /** Recorta un texto con "…" para que quepa en `ancho`. */
 function cabe(ctx, s, ancho) {
   if (ctx.measureText(s).width <= ancho) return s;
@@ -81,20 +67,20 @@ function cabe(ctx, s, ancho) {
 }
 
 /**
- * Dibuja la tarjeta del importe y devuelve la imagen PNG para compartir.
+ * Dibuja la tarjeta del importe. El fichero lo hace catalogo.js, con la imagen ya a la vista.
  * @param {HTMLCanvasElement} lienzo
  * @param {any} g el grupo
  * @param {{ de: string, a: string, importe: number }} p
  * @param {number} nivel
- * @returns {Promise<Blob|null>}
  */
 export async function pintaTarjeta(lienzo, g, p, nivel) {
-  await document.fonts.load('700 30px Sora');
+  await document.fonts.load('700 30px Sora').catch(() => null); // sin la letra, el logotipo sale con la del sistema
   const s = getComputedStyle(document.documentElement);
   const SISTEMA = s.getPropertyValue('--font-sistema').trim() || 'system-ui, sans-serif';
   const color = COLOR_NIVEL[nivel] ?? MARCA.acc;
   const deudor = A.miembro(g, p.de);
   const cobra = A.miembro(g, p.a);
+  const fotos = await fotosDe([deudor, cobra]);
   const P = 24;
 
   lienzo.width = LADO * ESCALA;
@@ -132,8 +118,9 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
 
   // Quién debe a quién.
   const cy = 118;
-  avatarEn(ctx, s, deudor, LADO / 2 - 46, cy, 52, SISTEMA);
-  avatarEn(ctx, s, cobra, LADO / 2 + 46, cy, 52, SISTEMA);
+  for (const [m, x] of [[deudor, -46], [cobra, 46]]) {
+    avatarEn(ctx, m, fotos.get(m.foto), LADO / 2 + x, cy, 52, { fondo: s.getPropertyValue(`--av-${m.color}`).trim() || MARCA.acc, tinta: MARCA.bg, letra: SISTEMA });
+  }
   ctx.fillStyle = MARCA.mut;
   ctx.font = `600 18px ${SISTEMA}`;
   ctx.textBaseline = 'middle';
@@ -160,6 +147,12 @@ export async function pintaTarjeta(lienzo, g, p, nivel) {
   ctx.fillStyle = MARCA.acc;
   ctx.fillText(txt('Lo tienes en TrikiTown · enlace abajo'), LADO / 2, LADO - P - 15);
   ctx.textAlign = 'left';
+}
 
-  return new Promise((ok) => lienzo.toBlob(ok, 'image/png'));
+/** Las dos personas, con su foto si la tienen y su color, para las imágenes del catálogo. */
+export async function personasDe(g, p) {
+  const deudor = A.miembro(g, p.de), cobra = A.miembro(g, p.a), fotos = await fotosDe([deudor, cobra]);
+  const s = getComputedStyle(document.documentElement);
+  const persona = (m) => ({ nombre: m.nombre, avatar: m.avatar, foto: fotos.get(m.foto) ?? null, color: s.getPropertyValue(`--av-${m.color}`).trim() || MARCA.acc });
+  return { quien: persona(deudor), cobrador: persona(cobra) };
 }

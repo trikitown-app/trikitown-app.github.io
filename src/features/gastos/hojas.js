@@ -1,21 +1,21 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.51';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.51';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.51';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.51';
-import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.51';
-import { importeEscrito } from '../../domain/importe.js?v=0.9.51';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.51';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.51';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.51';
-import { filaTicket } from './ticket.js?v=0.9.51';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.51';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.51';
-import { entreDe } from './lista.js?v=0.9.51';
-import { chipFecha, menuFecha } from './fecha.js?v=0.9.51';
-import { filaCiudad } from './ciudad.js?v=0.9.51';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.51';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.53';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.53';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.53';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.53';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.53';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.53';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais } from '../../domain/monedas.js?v=0.9.53';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.53';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.53';
+import { filaTicket } from './ticket.js?v=0.9.53';
+import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.53';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.53';
+import { entreDe } from './lista.js?v=0.9.53';
+import { chipFecha, menuFecha } from './fecha.js?v=0.9.53';
+import { filaCiudad } from './ciudad.js?v=0.9.53';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.53';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -138,7 +138,7 @@ function opcionesCategoria(g, F, chip) {
  * El botón de la foto del ticket, a la derecha del de categoría (SPEC 3.3). Sin foto, una cámara que abre
  * el selector del móvil (cámara o fototeca); con ella, la miniatura, que se abre en grande, y una X para quitarla.
  * En la app de iPhone, que lee el ticket, la cámara va en morado, algo más ancha y con la chispa de «lo hace la app»
- * (opción «Chispa» de prototype/boton-ticket/, 17/12/2026).
+ * (opción «Chispa» de prototype/boton-ticket/, 17/12/2026), y abre nuestra cámara, con las marcas (camara.js).
  */
 export function botonFoto(F) {
   if (F.ticket || F.subiendo) {
@@ -148,6 +148,9 @@ export function botonFoto(F) {
       ${F.subiendo ? '' : `<button class="foto-x" data-a="fticket-quita" aria-label="${txt('Quitar la foto del ticket')}">${icono(I.quitar)}</button>`}</div>`;
   }
   const lee = hayLector();
+  if (hayCamara()) {
+    return `<button type="button" class="foto-btn foto-pon" id="f-ticket" data-a="fticket-camara" style="--c:var(--acc)" aria-label="${txt('Hacer foto al ticket para repartirlo por líneas')}"><span>${icono(I.camara)}${txt('Ticket')}</span></button>`;
+  }
   return `<label class="foto-btn foto-pon" id="f-ticket" style="--c:var(${lee ? '--acc' : '--mut'})" aria-label="${lee ? txt('Hacer foto al ticket para repartirlo por líneas') : txt('Añadir la foto del ticket')}"><span>${icono(I.camara)}${txt('Ticket')}</span>
     <input type="file" accept="image/*" id="f-ticket-in" class="oculto"></label>`;
 }

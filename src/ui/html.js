@@ -1,5 +1,5 @@
 // Piezas base de la interfaz: texto seguro, iconos, avatares y las palabras del saldo.
-import { enIngles, txt } from '../lib/idioma.js?v=0.9.51';
+import { enIngles, txt } from '../lib/idioma.js?v=0.9.53';
 
 /** Escapa texto escrito por personas antes de meterlo en HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,8 +34,10 @@ export const I = {
   sol: 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41',
   luna: 'M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z',
   opciones: 'M6.5 12a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM13.5 12a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM20.5 12a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z',
+  rejilla: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   archivar: 'M4 5h16v4H4zM6 9v10h12V9M10 13h4',
   camara: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7',
+  rayo: 'M13 3L5 13.5h6L10 21l9-11h-6.5z',
   ticket: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   gente: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7M3 20c.5-5 11.5-5 12 0M16 4.5a3.5 3.5 0 010 6.5M18 14.5c2 .8 3 2.5 3 5.5',
   clip: 'M20.5 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9',

@@ -1,13 +1,13 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.51';
-import * as A from '../../lib/almacen.js?v=0.9.51';
-import { momento, diaMes } from '../../lib/fechas.js?v=0.9.51';
-import { formato } from '../../domain/dinero.js?v=0.9.51';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.51';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.51';
-import { catInfo } from '../../lib/categorias.js?v=0.9.51';
-import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.51';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.51';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.53';
+import * as A from '../../lib/almacen.js?v=0.9.53';
+import { momento, diaMes } from '../../lib/fechas.js?v=0.9.53';
+import { formato } from '../../domain/dinero.js?v=0.9.53';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.53';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.53';
+import { catInfo } from '../../lib/categorias.js?v=0.9.53';
+import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.53';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.53';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
@@ -55,6 +55,7 @@ function textoDe(g, h, yo) {
       return h.veces > 1 ? txtYo(yo, 'tiró {n} veces de la ruleta: {que}', 'tiraste {n} veces de la ruleta: {que}', { n: h.veces, que }) : txtYo(yo, 'tiró de la ruleta: {que}', 'tiraste de la ruleta: {que}', { que });
     }
     case 'miembro': return txtYo(yo, 'se unió al grupo con el enlace', 'te uniste al grupo con el enlace', { c });
+    case 'persona': return txtYo(yo, 'añadió a {nombre}', 'añadiste a {nombre}', { c, nombre: esc(h.nota ?? txt('Alguien')) });
     case 'grupo': return h.despues
       ? txtYo(yo, 'creó el grupo y añadió a {personas}', 'creaste el grupo y añadiste a {personas}', { c, personas: cuantos(h.despues, 'persona', 'personas') })
       : txtYo(yo, 'creó el grupo', 'creaste el grupo', { c });

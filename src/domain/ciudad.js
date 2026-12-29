@@ -1,5 +1,5 @@
 // La ciudad de cada gasto de un viaje (SPEC 3.35): la que ve el móvil al guardar, o la de los demás gastos de ese día. Cálculo puro.
-import { clave } from './viaje.js?v=0.9.51';
+import { clave } from './viaje.js?v=0.9.53';
 
 /**
  * @typedef {{ pais: string, ciudad: string }} Lugar

@@ -3,7 +3,9 @@
 // y qué día: el del mes (1 a 31, o 0 = el último) o el de la semana (1 = lunes … 7 = domingo).
 // Los días se guardan como 'AAAA-MM-DD'. Cada gasto que sale de una regla tiene de id `<regla>-<fecha>`:
 // si dos móviles lo apuntan a la vez, al fusionar queda uno solo.
-import { txt } from '../lib/idioma.js?v=0.9.51';
+import { IMPORTE_POSIBLE } from './importe.js?v=0.9.53';
+import { gana } from './hora.js?v=0.9.53';
+import { txt } from '../lib/idioma.js?v=0.9.53';
 
 /** Lo más que se puede elegir de cada unidad. */
 export const MAXIMOS = { d: 30, s: 4, m: 12 };
@@ -96,7 +98,6 @@ export function cadaValido(cada, unidad, dia) {
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const MAXIMO = 100_000_000;
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const hora = (x) => (typeof x === 'string' && x.length <= 40 && /^[0-9T:.\-+Z]+$/.test(x) ? x : null);
 
@@ -110,9 +111,9 @@ export function reglaLimpia(r, esMiembro, categorias) {
   if (!cadaValido(r.cada, r.unidad, r.dia) || !FECHA.test(r.desde ?? '') || !esMiembro(r.pagador)) return null;
   const participantes = [...new Set(Array.isArray(r.participantes) ? r.participantes.filter(esMiembro) : [])];
   if (!participantes.length) return null;
-  const importe = Number.isInteger(r.importe) && r.importe >= 0 && r.importe <= MAXIMO ? r.importe : 0;
+  const importe = Number.isInteger(r.importe) && r.importe >= 0 && r.importe <= IMPORTE_POSIBLE ? r.importe : 0;
   const fijos = esObjeto(r.fijos)
-    ? Object.fromEntries(Object.entries(r.fijos).filter(([k, v]) => participantes.includes(k) && Number.isInteger(v) && v >= 0 && v <= MAXIMO))
+    ? Object.fromEntries(Object.entries(r.fijos).filter(([k, v]) => participantes.includes(k) && Number.isInteger(v) && v >= 0 && v <= IMPORTE_POSIBLE))
     : null;
   return {
     id: r.id,
@@ -140,8 +141,8 @@ export function fusionaRepetidos(remotas = [], mias = []) {
   for (const r of mias) {
     const otra = todas.get(r.id);
     if (!otra) { todas.set(r.id, r); continue; }
-    const gana = (r.modificado ?? '') >= (otra.modificado ?? '') ? r : otra;
-    todas.set(r.id, { ...gana, hasta: r.hasta > otra.hasta ? r.hasta : otra.hasta });
+    const queda = gana({ ...r, hasta: '' }, { ...otra, hasta: '' }) ? r : otra;
+    todas.set(r.id, { ...queda, hasta: r.hasta > otra.hasta ? r.hasta : otra.hasta });
   }
   return [...todas.values()];
 }

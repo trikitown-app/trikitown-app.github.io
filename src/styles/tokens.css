@@ -55,7 +55,7 @@
   --fs-logo: 19px; --ls-logo: -0.0316em; /* -0,6 px a 19 px, proporcional a otros tamaños */
 
   /* Forma */
-  --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px;
+  --r-card: 20px; --r-button: 24px; --r-field: 14px; --r-sheet: 26px; --r-foto-cat: 10px; /* cada imagen del catálogo de «Recordar» (SPEC 3.32) */
   /* Mapa de un Triki (15/12/2026, SPEC 3.35): tierra apagada y sus países. El de Inicio lleva los suyos, más abajo */
   --tierra: color-mix(in srgb, var(--tx) 9%, var(--bg)); --costa: color-mix(in srgb, var(--tx) 16%, var(--bg));
   --mio: var(--acc-fill);
@@ -141,6 +141,8 @@
   --t-gira: 800ms;                              /* vuelta del círculo de «subiendo foto» */
   --ticket-mini: 140px;                         /* alto de la miniatura del ticket en el detalle del gasto */
   --visor-fondo: rgb(0 0 0 / .94);              /* detrás de la foto del ticket a pantalla completa, igual en los dos temas */
+  --camara-tx: #FFFFFF; --camara-velo: rgb(0 0 0 / .5); --camara-boton: rgb(0 0 0 / .62); /* cámara del ticket: marcas y texto sobre la imagen, lo que queda fuera del marco y el fondo de textos y botones, que se lean sobre papel blanco. Igual en los dos temas */
+  --camara-lado: 28px; --camara-esquina: 34px; --camara-trazo: 4px; --camara-foto: 72px; /* margen del marco, sus esquinas y el botón */
   --visor-entra: .94;                           /* la foto entra desde un poco más pequeña */
   /* Animación de entrada (SPEC 3.13): unos 3 s la primera vez, menos de 1 s después.
      Escritura, caída y choque se mueven con muelles y gravedad (intro.js); estos son los tiempos entre fases. */

@@ -6,12 +6,12 @@
 // y la pantalla se repinta) y después se mueve, con copias sueltas que se quitan solas. Si algo falla, la app sigue igual.
 // Con «reducir movimiento» no se anima nada: solo queda «mantener pulsado», que es una forma de confirmar y no un adorno.
 // Los tiempos están en tokens.css (--mv-*).
-import { esc, cuantos, icono, I, partido } from './html.js?v=0.9.51';
-import { recolocaSaldo } from './saldo-arriba.js?v=0.9.51';
-import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.51';
-import { importeEscrito } from '../domain/importe.js?v=0.9.51';
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.51';
-import { saca } from '../domain/sorteo.js?v=0.9.51';
+import { esc, avatar, cuantos, icono, I, partido } from './html.js?v=0.9.53';
+import { recolocaSaldo } from './saldo-arriba.js?v=0.9.53';
+import { formato, conSigno, aCentimos } from '../domain/dinero.js?v=0.9.53';
+import { importeEscrito } from '../domain/importe.js?v=0.9.53';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.53';
+import { saca } from '../domain/sorteo.js?v=0.9.53';
 
 const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
 const OUT = 'cubic-bezier(.23,1,.32,1)', MUEVE = 'cubic-bezier(.65,0,.35,1)', CAJON = 'cubic-bezier(.32,.72,0,1)', MUELLE = 'cubic-bezier(.34,1.5,.64,1)';
@@ -236,23 +236,6 @@ export async function hazSitio(nombre) {
   late(a, 1.2, 320);
   await espera(420);
 }
-/** «Soy yo» en un nombre que ya se unió: avisa la primera vez y deja entrar la segunda (puede ser su otro móvil). */
-function yaEsta(v) {
-  const g = D.A.porCodigo(D.V.codigo), f = q(`#v-quien [data-a="soy"][data-v="${CSS.escape(v)}"]`);
-  if (!g || !f || f.dataset.avisado || !g.historial.some((h) => h.tipo === 'miembro' && h.autor === v)) return false;
-  f.dataset.avisado = '1';
-  const s = f.lastElementChild;
-  const cambia = async (texto, clase) => {
-    if (reduce.matches) return void ((s.textContent = texto), (s.className = clase));
-    await an(s, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], 140).finished;
-    s.textContent = texto;
-    s.className = clase;
-    await an(s, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 220).finished;
-  };
-  if (!reduce.matches) q('.av', f).animate([0, -14, 11, -7, 4, 0].map((r) => ({ transform: `rotate(${r}deg)` })), { duration: t('no') * 1.6 });
-  cambia(txt('Ya está dentro'), 'mut t').then(() => espera(1100)).then(() => f.isConnected && cambia(txt('Sí, soy yo'), 'acc t'));
-  return true;
-}
 
 // ---------- Nuevo gasto: la IA se lo piensa (G3) ----------
 
@@ -319,9 +302,8 @@ export function llegan(pinta) {
   const s = q('#v-grupo .saldo'), final = s?.innerHTML, es = s && centimos(s.textContent), moneda = D.A.monedaDe(g);
   const rodara = s && era !== null && es !== null && era !== es && enSuSitio(s);
   if (rodara) s.innerHTML = partido(conSigno(era, moneda));
-  const color = `style="--c:var(--av-${quien.color})"`;
   const texto = uno ? txt('{nombre} ha apuntado {concepto}', { nombre: esc(quien.nombre), concepto: esc(uno.concepto) }) : txt('{n} gastos nuevos', { n: nuevos.length });
-  const c = pon(`<div class="mv-capsula" role="status"><span class="av av-32${quien.avatar ? ' em' : ''}" ${color}>${esc(quien.avatar || quien.nombre[0].toUpperCase())}</span><span class="g">${texto}</span></div>`);
+  const c = pon(`<div class="mv-capsula" role="status">${avatar(quien, 32)}<span class="g">${texto}</span></div>`);
   (async () => {
     await an(c, [{ transform: 'translateY(-150%)' }, { transform: 'none' }], t('salto'), { easing: CAJON }).finished;
     await espera(t('lee'));
@@ -852,8 +834,6 @@ export function enciende(dep) {
   }, true);
 
   envuelve('entrar-correo', (_, hace) => { const b = tocado('entrar-correo') ?? q('[data-a="entrar-correo"]'); q('.mv-fallo')?.remove(); hace(); if (b?.isConnected && D.ocupado() && !cuenta) { document.activeElement?.blur(); cuentaEspera(b); } });
-  const soy = X.soy; // sin `envuelve`: el aviso de «Ya está dentro» sale también con movimiento reducido
-  X.soy = (v) => (yaEsta(v) ? undefined : soy(v));
 
   // La lista de Inicio (SPEC 3.45): al filtrar, lo que no toca se va y el resto se recoloca; lo que se archiva entra en su píldora
   envuelve('ini-filtro', (_, hace) => {

@@ -1,6 +1,6 @@
 // ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
 // así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
-import { txt } from './idioma.js?v=0.9.51';
+import { txt } from './idioma.js?v=0.9.53';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
@@ -33,6 +33,9 @@ export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.me
 
 /** ¿Puede este dispositivo leer la foto de un ticket? Solo la app de iPhone, desde la versión que trae el lector. */
 export const hayLector = () => !!globalThis.webkit?.messageHandlers?.lector;
+
+/** ¿Se puede abrir la cámara con las marcas del ticket (SPEC 3.3)? Solo donde se lee: en la web, el selector del móvil. */
+export const hayCamara = () => hayLector() && typeof globalThis.navigator?.mediaDevices?.getUserMedia === 'function';
 
 /**
  * Pide a la app los textos de una foto (ios/TrikiTown/Lector.swift). Se leen en el propio teléfono.

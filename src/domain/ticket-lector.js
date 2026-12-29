@@ -2,7 +2,7 @@
 // y las reglas que dicen si la lectura es de fiar. Puro: sin interfaz ni red. Importes en enteros:
 // céntimos o, con `dec: 0`, la unidad de las monedas que no usan céntimos.
 // Los casos salen de fotos reales; resultados y límites, en prototype/ticket/PRUEBAS.md. El IVA, en ticket-iva.js.
-import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.51';
+import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.53';
 
 /**
  * @typedef {[number, number]} Punto en píxeles, con la y hacia abajo
@@ -20,8 +20,9 @@ import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, 
  * @property {boolean} calc el importe no se ha leído: sale de cantidad por precio
  * @property {boolean} ambigua puede que la cifra del final o del principio sean unidades
  * @property {number} duda 0 a 1: lo cerca que queda el precio de ser de otra fila
- * @typedef {{ lineas: Linea[], ajustes: { n: string, cent: number, iva?: true }[], dudaIva: number|null, total: number|null, articulos: number|null, sueltos: { t: string, por: 'sin precio'|'raro'|'cantidad suelta' }[], esBase?: true }} Lectura
+ * @typedef {{ lineas: Linea[], ajustes: { n: string, cent: number, iva?: true }[], dudaIva: number|null, total: number|null, articulos: number|null, sueltos: { t: string, por: 'sin precio'|'raro'|'cantidad suelta' }[], esBase?: true, deMas?: number }} Lectura
  *   `ajustes`: lo que se suma o se resta a las líneas para dar el total: el servicio, un descuento o el IVA que va aparte.
+ *   `deMas`: lo que el ticket cuenta como artículos y no está en las líneas (a 0,00), menos los suplementos, que no cuenta.
  *   `dudaIva`: un IVA que no se sabe si va ya dentro del total. `esBase`: el total no se lee, y lo que lo parecía es la base del IVA
  */
 
@@ -44,9 +45,12 @@ const DESCUENTO = /descuen|\boffert|\bdto\b|\bdcto\b|desc\b|promo|ahorro|remise|
 /** Un total con propina no es otro total: es una sugerencia. */
 const CON_PROPINA = /propina|\btip\b|pourboire|gratuity|serv/;
 const DESCUENTO_SEGURO = /desc|dto|dcto|remise|reduct|rabatt|sconto|disc/;
-const POR_PERSONA = /par personne|par couvert|por persona|por comensal|per person|(?:cv|couvert|ticket|panier) moyen|total restant/;
+/** El iPhone lee «comensa 1» por «comensal». */
+const POR_PERSONA = /par personne|par couvert|(?:por|x|\/) ?(?:persona|comensa|cubierto|pax)|per person|(?:cv|couvert|ticket|panier) moyen|(?:ticket|precio) medio|total restant/;
 const CABECERA = /descripc|descriz|denomina|prezzo|\bpreco\b|designation|\bimporte\b|p\. ?unit|precio|\bqte\b|\bund\b|\beuros?\b.*tot|libelle|iva incluido|quantite|\bp\.?u\b|produit|articulo/;
 const CABECERA_ENTERA = /(descripci|descrizi|designation|libell|produ[ck]t|article|articulo|concepto).*(total|precio|import|pvp|\bp\.? ?u|prix|montant|unit|preis|prez)/;
+/** Lo que va entre la dirección y los artículos: la fecha, la mesa, quién atiende. Nunca es el nombre de un producto. */
+const DATOS = /\d ?(?:de )?(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\.? ?(?:de )?\d{2}|\d[/-]\d\d[/-]\d|\d:\d\d|\b(?:sala|mesa|comensales|pax|camarer[oa]|atendi\w*|identificador|fecha|hora|cuenta|proforma|no fiscal|simplificada)\b|^\W*(?:ticket|factura|nota|original|copia)\b/;
 const COLUMNA_UDS = /\b(qte|quan|quant|quantite|cant|cantidad|uds?|unid|unidades|menge|qta)\b/;
 const LOCAL = /\b(tel|tlf|telf|telefon\w*|cif|nif|siret|rcs|rue|avda|av|calle|c\/|tva fr|lote)\b|c\.josep/;
 const ARTICULOS = /(\d{1,3}) ?(?:art\b|art\.|articul|article|items?\b|ligne)|(?:n\w*\.? ?(?:total|de)? ?(?:art|ligne|lin|articl)[^\d]{0,22}|articul[^\d]{0,14}|items?[^\d]{0,6}|qty[^\d]{0,4})(\d{1,3})(?![\d.,])/;
@@ -267,9 +271,14 @@ function dondeEmpieza(filas, primera) {
   return cab >= 0 && encima.length < 2 ? cab + 1 : ini;
 }
 
-/** Dónde acaban los artículos, el total impreso y lo que se suma o se resta entre el subtotal y el total. */
-function buscaTotal(filas, ini, primera) {
+/**
+ * Dónde acaban los artículos, el total impreso y lo que se suma o se resta entre el subtotal y el total.
+ * Sin ningún importe por encima, «Subtotal» o «Total» es el título del ticket, no su final (28/12/2026, un ticket de Luis).
+ * @param {number} saltos cuántos finales pasar por alto: el primero era otra cosa
+ */
+function buscaTotal(filas, ini, primera, saltos) {
   let fin = -1;
+  let pasados = 0;
   let total = null;
   let donde = filas.length; // la fila del total
   let sub = null;
@@ -283,11 +292,14 @@ function buscaTotal(filas, ini, primera) {
     const sola = [filas[i + 1], i > fin ? filas[i - 1] : null].find((g) => g?.cifras.length === 1 && letras(g.t) <= 2);
     return sola ? sola.cifras[0].v : null;
   };
+  const debajo = (i) => filas.slice(i + 1).filter((f) => f.cifras.length);
   for (let i = ini; i < filas.length; i++) {
     const f = filas[i];
     if (fin < 0 && i > ini) {
       const pasada = i > primera;
-      if (esSubtotal(f) || esTotal(f) || (pasada && ((PAGO.test(f.b) && f.cifras.length) || cabeceraIva(f) || cuentaArticulos(f)))) fin = i;
+      const titulo = i < primera && (debajo(i).length > 2 || filas.slice(i + 1).some((g) => esSubtotal(g) || esTotal(g)));
+      const acaba = !titulo && (esSubtotal(f) || esTotal(f));
+      if ((acaba || (pasada && ((PAGO.test(f.b) && f.cifras.length) || cabeceraIva(f) || cuentaArticulos(f)))) && (!acaba || pasados++ >= saltos)) fin = i;
     }
     if (fin < 0) continue;
     if (esSubtotal(f) && sub === null) {
@@ -465,6 +477,10 @@ function buscaLineas(zona, dec, hayColumna, hayIva) {
         pendIva = f;
         return;
       }
+      if (!lineas.length && (DATOS.test(f.b) || esSubtotal(f) || DICE_TOTAL.test(f.b))) {
+        pend = null; // es la cabecera, y lo de encima también
+        return;
+      }
       if (letras(f.t) < 3 || (/^\W*\(/.test(f.t) && pend)) return;
       if (antes && previa && !previa.n) previa.n = f.t;
       else {
@@ -536,7 +552,8 @@ function buscaLineas(zona, dec, hayColumna, hayIva) {
 
     if (d && !conNombre) {
       const calculado = Math.round(d.uds * d.uni);
-      if (previa && !previa.uni && previa.cent === calculado && (d.imp === null || d.imp === previa.cent)) {
+      // Con un nombre esperando su importe, es de ese, aunque el de encima cueste lo mismo.
+      if (previa && !previa.uni && previa.cent === calculado && (d.imp === null || (d.imp === previa.cent && (antes || !pend)))) {
         ponDetalle(previa, d);
         return;
       }
@@ -555,7 +572,7 @@ function buscaLineas(zona, dec, hayColumna, hayIva) {
     // Lo normal: nombre, quizá unidades y precio por unidad, e importe.
     const s = d ? { t: d.resto, uds: entero(d.uds), vistas: true, ambigua: false } : separaUnidades(f.t.slice(0, f.cifras[0].i).trim(), hayColumna);
     let { uds, vistas, ambigua } = s;
-    let t = s.t.replace(/[(\s@:.-]+$/, '').trim();
+    let t = s.t.replace(/[(\s@:.+-]+$/, '').trim();
     // Solo números, sin un nombre esperándolos: puede ser la tabla del IVA.
     const tabla = !d && !pend && lineas.length && letras(t) < 2 ? tablaDe(f) : null;
     if (tabla && (!antes || (tabla.base !== null && tabla.tipo !== null))) {
@@ -594,7 +611,7 @@ function buscaLineas(zona, dec, hayColumna, hayIva) {
     }
     if (!d && uni !== null && esPrecioSinIva(f.cifras, uds || 1, f.t, hayIva)) uni = null;
     if (!vistas && /\p{L}.*\s[2-9]$/u.test(t)) ambigua = true;
-    pon(f, { n: t, uds: uds || 1, uni, q: q ?? (vistas ? uds : null), peso: q !== null && !Number.isInteger(q), dto, ambigua, vistas, cent, rota: !!ultima.rota });
+    pon(f, { n: t, uds: uds || 1, uni, q: q ?? (vistas ? uds : null), peso: q !== null && !Number.isInteger(q), dto, ambigua, vistas, cent, rota: !!ultima.rota, ...(/\+\s*$/.test(f.t.slice(0, ultima.i)) ? { extra: true } : {}) });
   });
   sueltaPend();
 
@@ -673,9 +690,9 @@ function cuadra(lineas, impreso, ajustes, impuestos, otros, dicho) {
     const r = malos.length === 1 && prueba(lineas.map((l) => (l === malos[0] ? { ...l, cent: -l.cent } : l)));
     if (r) return r;
   }
-  // Una cifra sin nombre que repite el subtotal, el total o un impuesto.
+  // Una cifra sin nombre que repite el subtotal, el total o un impuesto. Encima del primer producto, no: es el papel torcido.
   const repite = new Set([...pagos, ...impuestos.flatMap((x) => [x.base, x.cuota])]);
-  const nuevas = lineas.filter((l, i) => l.n || l.dto || !(repite.has(l.cent) || (i > 0 && suma(lineas.slice(0, i)) === l.cent)));
+  const nuevas = lineas.filter((l, i) => l.n || l.dto || !i || !(repite.has(l.cent) || suma(lineas.slice(0, i)) === l.cent));
   if (nuevas.length < lineas.length && nuevas.length) {
     const r = prueba(nuevas);
     if (r) return r;
@@ -709,7 +726,14 @@ export function leeTicket(trozos, { dec = 2 } = {}) {
   // Con el papel torcido, los importes caen en la fila de al lado. Si no sale la cuenta, se prueban otras inclinaciones, y
   // solo vale la que cuadra entera.
   const sale = lectura.total !== null && suma([...lectura.lineas, ...lectura.ajustes]) === lectura.total;
-  if (!lectura.lineas.length || lectura.dudaIva || lectura.esBase || sale) return lectura;
+  if (lectura.lineas.length && (lectura.dudaIva || lectura.esBase || sale)) return lectura;
+  // Un «Total» o un «Subtotal» arriba, de título, deja el ticket sin líneas: se busca el final más abajo, y solo vale si cuadra y
+  // salen los productos que faltaban: con uno solo, podría tapar una duda del IVA.
+  for (let saltos = 1; lectura.lineas.length < 2 && saltos <= 3; saltos++) {
+    const otra = leeCon(trozos, dec, 0, saltos);
+    if (verificaTicket(otra).bien && (!lectura.lineas.length || otra.lineas.length > 2)) return otra;
+  }
+  if (!lectura.lineas.length) return lectura;
   let conDuda = null; // la cuenta sale y solo falta saber si el IVA va dentro: vale, si ninguna otra sale del todo
   for (const giro of GIROS_DE_MAS) {
     const otra = leeCon(trozos, dec, giro);
@@ -726,8 +750,8 @@ const NO_ES_NOMBRE = new RegExp(`${CABECERA.source}|\\bconcepto\\b|\\bmesa \\d|\
 /** De menos a más: hasta unos dos grados a cada lado. */
 const GIROS_DE_MAS = [0.01, -0.01, 0.02, -0.02, 0.03, -0.03, 0.04, -0.04];
 
-/** Una lectura con el papel inclinado `giro` más de lo que parece. @returns {Lectura} */
-function leeCon(trozos, dec, giro) {
+/** Una lectura con el papel inclinado `giro` más de lo que parece y pasando por alto los primeros `saltos` finales. @returns {Lectura} */
+function leeCon(trozos, dec, giro, saltos = 0) {
   /** @type {Fila[]} */
   const filas = enFilas(endereza(trozos), giro).map((r) => {
     const leido = limpia(r.map((c) => c.t).join('  '));
@@ -736,9 +760,9 @@ function leeCon(trozos, dec, giro) {
     if (dec) for (const m of leido.matchAll(ROTA)) for (const c of cifras) if (t.slice(c.i, c.f).replace(/[-\s]/g, '') === `${m[1]}0`.replace(/\s/g, '')) c.rota = true;
     return { t, b: conSiglas(llano(t)), cifras, duda: Math.max(...r.map((c) => c.duda)) };
   });
-  const primera = filas.findIndex((f) => f.cifras.length && !PAGO.test(f.b) && !LOCAL.test(f.b));
+  const primera = filas.findIndex((f) => f.cifras.length && !PAGO.test(f.b) && !LOCAL.test(f.b) && !POR_PERSONA.test(f.b));
   const ini = dondeEmpieza(filas, primera);
-  const { fin, total: impreso, donde, ajustes } = buscaTotal(filas, ini, primera);
+  const { fin, total: impreso, donde, ajustes } = buscaTotal(filas, ini, primera, saltos);
   const hayColumna = filas.some((f) => COLUMNA_UDS.test(f.b) && !f.cifras.length);
   const titulos = filas.slice(Math.max(0, ini - 2), ini).filter((f) => CABECERA.test(f.b) && !f.cifras.length).map((f) => f.b).join('  ');
   const zona = sinColumna(filas.slice(ini, fin), titulos);
@@ -750,9 +774,12 @@ function leeCon(trozos, dec, giro) {
     ajustes, impuestos, otrosTotales(filas, fin, impuestos), filas.some((f) => IVA.test(f.b) && YA_DENTRO.test(f.b)),
     rotosDe(filas));
   const m = filas.slice(Math.max(ini, 1)).map((f) => f.b.match(ARTICULOS)).find(Boolean);
+  // «15 artículos» cuenta los vasos de agua a 0,00, que aquí no salen, y no cuenta los suplementos («Con guanciale +2,50»).
+  const uds = (ls) => ls.reduce((a, l) => a + l.uds, 0);
+  const deMas = uds(lineas.filter((l) => l.cent === 0)) - uds(lineas.filter((l) => l.extra && l.cent !== 0));
   return {
-    lineas: lineas.filter((l) => l.cent !== 0).map(({ vistas, rota, ...l }) => l), // a 0,00 no hay nada que repartir
-    ajustes: suman.map(({ rota, ...a }) => a), dudaIva: duda, total, articulos: m ? Number(m[1] ?? m[2]) : null, sueltos: leidas.sueltos, ...(esBase ? { esBase } : {}),
+    lineas: lineas.filter((l) => l.cent !== 0).map(({ vistas, rota, extra, ...l }) => l), // a 0,00 no hay nada que repartir
+    ajustes: suman.map(({ rota, ...a }) => a), dudaIva: duda, total, articulos: m ? Number(m[1] ?? m[2]) : null, sueltos: leidas.sueltos, ...(esBase ? { esBase } : {}), ...(m && deMas ? { deMas } : {}),
   };
 }
 
@@ -776,7 +803,7 @@ export function verificaTicket(r) {
   const s = suma(r.lineas);
   const cuadra = r.total !== null && (s === r.total || s + suma(r.ajustes) === r.total);
   const mudas = r.sueltos.filter((x) => x.por === 'sin precio').length; // acompañamientos sin precio: algunos tickets los cuentan
-  const contadas = r.articulos > 0 && r.articulos === uds;
+  const contadas = r.articulos > 0 && [uds, uds + (r.deMas ?? 0)].includes(r.articulos);
 
   const lineas = r.lineas.map((l) => {
     /** @type {PegaLinea[]} */
@@ -793,7 +820,7 @@ export function verificaTicket(r) {
   if (!r.lineas.length) pegas.push('sin-lineas');
   if (r.total === null) pegas.push('sin-total');
   else if (!cuadra) pegas.push('no-suma');
-  if (r.articulos > 0 && !contadas && r.articulos !== normales.length && !(cuadra && r.articulos === normales.length + mudas)) pegas.push('articulos');
+  if (r.articulos > 0 && !contadas && ![normales.length, normales.length + (r.deMas ?? 0)].includes(r.articulos) && !(cuadra && r.articulos === normales.length + mudas)) pegas.push('articulos');
   if (r.sueltos.some((x) => x.por !== 'sin precio')) pegas.push('suelto');
   if (r.dudaIva) pegas.push('iva');
   pegas.push(...new Set(lineas.flat()));
