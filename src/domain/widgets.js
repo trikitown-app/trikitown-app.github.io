@@ -1,9 +1,9 @@
 // Resumen para los widgets de iPhone (SPEC 3.23). Cálculo puro en céntimos enteros: sin interfaz, sin red.
 // La web lo pasa a la app (lib/widgets.js), la app lo guarda en un espacio compartido y los widgets lo pintan.
 
-import { saldos } from './saldos.js?v=0.9.55';
-import { pagosPendientes } from './pagos.js?v=0.9.55';
-import { txt, idioma } from '../lib/idioma.js?v=0.9.55';
+import { saldos } from './saldos.js?v=0.9.56';
+import { pagosPendientes } from './pagos.js?v=0.9.56';
+import { txt, idioma } from '../lib/idioma.js?v=0.9.56';
 
 /**
  * @typedef {{ nombre: string, centimos: number }} Deudor

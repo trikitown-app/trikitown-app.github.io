@@ -1,6 +1,6 @@
 // Las sobrias (SPEC 3.32): las dos caras, una flecha y el importe.
-import { LADO, C, SORA, SIS, grano, luz, foco, pon, parrafo, logo, retrato } from './pincel.js?v=0.9.55';
-import { txt } from '../../../lib/idioma.js?v=0.9.55';
+import { LADO, C, SORA, SIS, grano, luz, foco, pon, parrafo, logo, retrato } from './pincel.js?v=0.9.56';
+import { txt } from '../../../lib/idioma.js?v=0.9.56';
 
 /** Una cara redonda, con su foto o con su color y su emoji. */
 function cara(ctx, q, x, y, d, borde = 0, color = '#fff') {

@@ -1,14 +1,14 @@
 // «Traer un grupo» de otra app: Tricount (pegando su enlace) o Splitwise (subiendo su CSV).
 // Primero se enseña cómo quedará (gente, gastos, saldos y gastos fijos que parece haber) y se elige quién eres.
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.55';
-import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.55';
-import { textoCorto } from '../../domain/repetir.js?v=0.9.55';
-import { rango } from '../../lib/fechas.js?v=0.9.55';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.55';
-import { selectorModo } from './inicio.js?v=0.9.55';
-import { textoDestinos, editaDestinos } from './lugar.js?v=0.9.55';
-import { misPaises } from './mapa.js?v=0.9.55';
-import { txt } from '../../lib/idioma.js?v=0.9.55';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.56';
+import { resumen, saldosBorrador } from '../../domain/importa.js?v=0.9.56';
+import { textoCorto } from '../../domain/repetir.js?v=0.9.56';
+import { rango } from '../../lib/fechas.js?v=0.9.56';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.56';
+import { selectorModo } from './inicio.js?v=0.9.56';
+import { textoDestinos, editaDestinos } from './lugar.js?v=0.9.56';
+import { misPaises } from './mapa.js?v=0.9.56';
+import { txt } from '../../lib/idioma.js?v=0.9.56';
 
 const NOMBRES = { tricount: 'Tricount', splitwise: 'Splitwise' };
 
@@ -36,8 +36,8 @@ export function hojaImportar(M) {
     </div>
     <div class="card imp-origen">
       <div class="imp-cab"><span class="imp-logo sw" aria-hidden="true">S</span><div><div class="t">Splitwise</div><p class="mut peq">${txt('Con el fichero que exporta')}</p></div></div>
-      ${pasos([txt('Abre el grupo en Splitwise'), txt('Toca <b>Ajustes</b> › <b>Exportar como hoja de cálculo</b>'), txt('Guárdalo en Archivos y elígelo aquí')])}
-      <label class="btn">${icono(I.clip)}${txt('Elegir el fichero')}<input type="file" accept=".csv,text/csv,text/plain" id="imp-csv" class="oculto"></label>
+      ${pasos([txt('Abre el grupo en Splitwise'), txt('Desliza su menú de arriba y toca <b>Exportar</b>. En su web: <b>Ajustes</b> › <b>Exportar como hoja de cálculo</b>'), txt('Guárdalo y elígelo aquí, sin abrirlo antes')])}
+      <label class="btn">${icono(I.clip)}${txt('Elegir el fichero')}<input type="file" accept=".csv,text/csv,text/plain,text/comma-separated-values,application/csv,application/vnd.ms-excel" id="imp-csv" class="oculto"></label>
     </div>
     ${M.error ? `<p class="ng-error" role="alert">${esc(M.error)}</p>` : ''}`;
 }
@@ -84,7 +84,8 @@ function vista(M) {
       <div class="wrap" role="radiogroup" aria-label="${txt('Quién eres')}">${quien}</div>
       ${M.falta ? `<p class="ng-error" role="alert">${txt('Elige quién eres para seguir')}</p>` : ''}
 
-      <div class="sec">${txt('Saldos, como en {app}', { app: NOMBRES[b.origen] ?? txt('la otra app') })}</div>
+      <div class="sec">${b.descuadre ? txt('Saldos') : txt('Saldos, como en {app}', { app: NOMBRES[b.origen] ?? txt('la otra app') })}</div>
+      ${b.descuadre ? `<p class="ng-error" role="alert">${txt('Ojo: los saldos no coinciden con los que dice Splitwise. Expórtalo otra vez y elígelo sin abrirlo antes.')}</p>` : ''}
       <div class="card">${saldos}</div>
 
       ${fijos && M.tipo === 'casa' ? `<div class="sec">${txt('Parecen gastos fijos')}</div>

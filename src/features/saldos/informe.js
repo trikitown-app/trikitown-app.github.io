@@ -1,18 +1,18 @@
 // Cerrar Triki e informe (SPEC 3.14): el panel y la tarjeta dibujada como imagen para compartir por WhatsApp.
 // Cerrar es simbólico: aquí no se cambia ningún dato. Los cálculos viven en domain/informe.js.
 // Colores, tipos y radios salen de tokens.css (se leen en el momento de dibujar).
-import * as A from '../../lib/almacen.js?v=0.9.55';
-import { catInfo } from '../../lib/categorias.js?v=0.9.55';
-import { rango } from '../../lib/fechas.js?v=0.9.55';
-import { formato } from '../../domain/dinero.js?v=0.9.55';
-import { informe, textoCartera } from '../../domain/informe.js?v=0.9.55';
-import { esc, cuantos } from '../../ui/html.js?v=0.9.55';
-import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.55';
-import { fotosDe } from '../../lib/perfil.js?v=0.9.55';
-import { cifrasParadas } from '../../domain/viaje.js?v=0.9.55';
-import { geometriaViaje } from '../grupos/camino.js?v=0.9.55';
-import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.55';
-import { txt } from '../../lib/idioma.js?v=0.9.55';
+import * as A from '../../lib/almacen.js?v=0.9.56';
+import { catInfo } from '../../lib/categorias.js?v=0.9.56';
+import { rango } from '../../lib/fechas.js?v=0.9.56';
+import { formato } from '../../domain/dinero.js?v=0.9.56';
+import { informe, textoCartera } from '../../domain/informe.js?v=0.9.56';
+import { esc, cuantos } from '../../ui/html.js?v=0.9.56';
+import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.56';
+import { fotosDe } from '../../lib/perfil.js?v=0.9.56';
+import { cifrasParadas } from '../../domain/viaje.js?v=0.9.56';
+import { geometriaViaje } from '../grupos/camino.js?v=0.9.56';
+import { cargaMundo, cargaCiudades } from '../../lib/lugares.js?v=0.9.56';
+import { txt } from '../../lib/idioma.js?v=0.9.56';
 
 const ANCHO = 360;   // ancho de diseño, el de un móvil
 const ESCALA = 3;    // la imagen sale a 1080 px de ancho

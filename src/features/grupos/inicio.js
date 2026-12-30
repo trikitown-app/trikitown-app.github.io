@@ -1,12 +1,12 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.55';
-import { conSigno } from '../../domain/dinero.js?v=0.9.55';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.55';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.55';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.55';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.55';
-import { botonNovedades } from '../novedades/boton.js?v=0.9.55';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.55';
+import * as A from '../../lib/almacen.js?v=0.9.56';
+import { conSigno } from '../../domain/dinero.js?v=0.9.56';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.56';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.56';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.56';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.56';
+import { botonNovedades } from '../novedades/boton.js?v=0.9.56';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.56';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */

@@ -1,12 +1,12 @@
 // Ficha de persona: pagado, lo que le toca, su parte en cada gasto (por días, SPEC 3.45) y pagos pendientes.
-import * as A from '../../lib/almacen.js?v=0.9.55';
-import { catInfo } from '../../lib/categorias.js?v=0.9.55';
-import { diaCorto, diaLargo } from '../../lib/fechas.js?v=0.9.55';
-import { partesDe } from '../../domain/saldos.js?v=0.9.55';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.55';
-import { esc, avatar, cls, cuantos, cajitas, icono, I } from '../../ui/html.js?v=0.9.55';
-import { filaGasto } from '../gastos/lista.js?v=0.9.55';
-import { txt } from '../../lib/idioma.js?v=0.9.55';
+import * as A from '../../lib/almacen.js?v=0.9.56';
+import { catInfo } from '../../lib/categorias.js?v=0.9.56';
+import { diaCorto, diaLargo } from '../../lib/fechas.js?v=0.9.56';
+import { partesDe } from '../../domain/saldos.js?v=0.9.56';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.56';
+import { esc, avatar, cls, cuantos, cajitas, icono, I } from '../../ui/html.js?v=0.9.56';
+import { filaGasto } from '../gastos/lista.js?v=0.9.56';
+import { txt } from '../../lib/idioma.js?v=0.9.56';
 
 /** Un gasto con la parte de esa persona: al tocarlo se abre. */
 function filaParte(g, x, parte) {

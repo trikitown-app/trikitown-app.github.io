@@ -1,5 +1,5 @@
 // Piezas que usan todas las animaciones al leer un ticket (SPEC 3.49).
-export { q, qa, espera, an, pon, OUT, MUEVE, MUELLE } from '../movimiento.js?v=0.9.55';
+export { q, qa, espera, an, pon, OUT, MUEVE, MUELLE } from '../movimiento.js?v=0.9.56';
 
 /** Lo que se cae: arranca despacio y coge velocidad. */
 export const CAE = 'cubic-bezier(.55,0,.9,.5)';

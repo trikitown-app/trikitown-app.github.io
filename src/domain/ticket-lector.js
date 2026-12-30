@@ -2,7 +2,7 @@
 // y las reglas que dicen si la lectura es de fiar. Puro: sin interfaz ni red. Importes en enteros:
 // céntimos o, con `dec: 0`, la unidad de las monedas que no usan céntimos.
 // Los casos salen de fotos reales; resultados y límites, en prototype/ticket/PRUEBAS.md. El IVA, en ticket-iva.js.
-import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.55';
+import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.56';
 
 /**
  * @typedef {[number, number]} Punto en píxeles, con la y hacia abajo

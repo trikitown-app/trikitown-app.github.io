@@ -5,8 +5,8 @@
 //                  partes: { [nombre]: céntimos } (suman el importe), categoria, original?: { moneda, importe, cambio } }
 // Un «pago» es una deuda saldada: `pagador` paga y la única persona de `partes` cobra.
 // Los saldos del borrador son los mismos que en la app de origen, céntimo a céntimo.
-import { monedaValida, MONEDAS } from './monedas.js?v=0.9.55';
-import { txt } from '../lib/idioma.js?v=0.9.55';
+import { monedaValida, MONEDAS } from './monedas.js?v=0.9.56';
+import { txt } from '../lib/idioma.js?v=0.9.56';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -26,6 +26,19 @@ export function proporcional(total, pesos) {
   const orden = pesos.map((p, i) => [(total * p) / suma - base[i], i]).sort((a, b) => b[0] - a[0]);
   for (let k = 0; resto > 0; k = (k + 1) % orden.length, resto--) base[orden[k][1]]++;
   return base;
+}
+
+/**
+ * Lo que pone cada uno (`ponen`) repartido entre lo que deben los demás (`deben`), en proporción. Cada reparto cuenta con los
+ * anteriores, para que al final cada deuda quede cubierta al céntimo: por separado, los redondeos podían mover uno.
+ */
+export function cruza(ponen, deben) {
+  let falta = [...deben];
+  return ponen.map((n) => {
+    const r = proporcional(n, falta.reduce((a, c) => a + c, 0) >= n ? falta : deben);
+    falta = falta.map((d, i) => Math.max(0, d - r[i]));
+    return r;
+  });
 }
 
 /** ¿Las partes son un reparto a partes iguales (como lo haría la app, con los céntimos sobrantes a los primeros)? */
@@ -59,15 +72,17 @@ const CAT_TRICOUNT = {
   ENTERTAINMENT: 'visit', ACTIVITIES: 'visit', CULTURE: 'visit', SPORTS: 'visit',
   NIGHTLIFE: 'noche', DRINKS: 'noche', BAR: 'noche', PARTY: 'noche',
 };
-/** Las de Splitwise (columna Category, en inglés). */
+/** Las de Splitwise (columna Category, en inglés o en español). En otro idioma, a «otros»: la app las adivina por el concepto. */
 const CAT_SPLITWISE = [
-  [/hotel|rent|mortgage|household/i, 'aloj'],
-  [/dining|restaurant|food and drink/i, 'rest'],
-  [/groceries|supermarket/i, 'sup'],
-  [/taxi|bus|train|car|gas\/fuel|parking|plane|transportation/i, 'taxi'],
-  [/entertainment|games|movies|music|sports|tickets/i, 'visit'],
-  [/liquor/i, 'noche'],
+  [/hotel|rent|mortgage|household|alquiler|hipoteca/i, 'aloj'],
+  [/dining|restaurant|food and drink|comer fuera|comida y bebida/i, 'rest'],
+  [/groceries|supermarket|supermercado|comestibles/i, 'sup'],
+  [/taxi|bus|train|car|gas\/fuel|parking|plane|transportation|coche|tren|autob|gasolina|aparcamiento|avi[oó]n|transporte/i, 'taxi'],
+  [/entertainment|games|movies|music|sports|tickets|entretenimiento|juegos|pel[ií]culas|m[uú]sica|deportes/i, 'visit'],
+  [/liquor|licor/i, 'noche'],
 ];
+/** La categoría de un pago entre dos, en los idiomas de Splitwise: su fichero sale en el idioma de la cuenta. */
+const PAGO_SPLITWISE = /^(payments?|pagos?|zahlung(en)?|paiements?|pagament[oi]s?|betaling(en)?|betalning(ar)?|p[łl]atno[śs][ćc]|pembayaran|支払い?)$/iu;
 
 // ---------- Tricount ----------
 
@@ -159,11 +174,18 @@ export function deTricount(json) {
 
 // ---------- Splitwise ----------
 
-/** Un CSV a filas de celdas (comas o punto y coma, comillas dobles, saltos de línea dentro de comillas). */
+/** El texto de un fichero, dados sus bytes: UTF-8 y, si no lo es, UTF-16 o el de Windows, que es como lo guarda Excel. */
+export function textoDe(bytes) {
+  const b = new Uint8Array(bytes);
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); }
+}
+
+/** Un CSV a filas de celdas (comas, punto y coma o tabuladores, comillas dobles, saltos de línea dentro de comillas). */
 export function leeCsv(texto) {
   const t = String(texto ?? '').replace(/^\uFEFF/, '');
   const primera = t.split(/\r?\n/, 1)[0];
-  const sep = (primera.match(/;/g)?.length ?? 0) > (primera.match(/,/g)?.length ?? 0) ? ';' : ',';
+  const sep = [',', ';', '\t'].map((s) => [primera.split(s).length, s]).sort((a, b) => b[0] - a[0])[0][1];
   const filas = [];
   let fila = [], celda = '', comillas = false;
   for (let i = 0; i < t.length; i++) {
@@ -183,46 +205,99 @@ export function leeCsv(texto) {
   return filas.filter((f) => f.some((c) => c.trim()));
 }
 
+/** Año, mes y día a «AAAA-MM-DD», o null si ese día no existe. */
+function aFecha(a, m, d) {
+  const f = new Date(Date.UTC(a, m - 1, d));
+  return f.getUTCMonth() === m - 1 && f.getUTCDate() === d ? f.toISOString().slice(0, 10) : null;
+}
+
 /**
- * Lee el CSV que exporta Splitwise de un grupo: Date, Description, Category, Cost, Currency y una columna por persona
- * con lo que gana o pierde en cada fila (lo que pagó menos su parte). La última fila, «Total balance», no se usa.
+ * Una columna de fechas a «AAAA-MM-DD» (null la que no se entienda). Splitwise las da así, pero Excel las cambia al guardar
+ * (31/12/2026, 12/31/26, 31.12.2026). Si no se sabe qué va antes, día o mes, vale el orden en que existen más fechas y, a igualdad,
+ * el que las deja seguidas, porque Splitwise las exporta en orden. Si sigue sin saberse, el día primero.
+ */
+export function leeFechas(celdas) {
+  const trozos = celdas.map((c) => /^(\d{1,4})[-/.](\d{1,2})[-/.](\d{4}|\d{1,2})(?:[ T].*)?$/.exec(String(c ?? '').trim())?.slice(1) ?? null);
+  const lee = (mesAntes) => trozos.map((p) => {
+    if (!p) return null;
+    const [x, y, z] = p.map(Number);
+    if (p[0].length === 4) return aFecha(x, y, z);
+    if (p[0].length > 2 || p[2].length === 1) return null;
+    const ano = p[2].length === 2 ? 2000 + z : z;
+    return mesAntes ? aFecha(ano, x, y) : aFecha(ano, y, x);
+  });
+  const nota = (v) => {
+    const hay = v.filter(Boolean);
+    return hay.length * (celdas.length + 1) + hay.filter((f, i) => i && f >= hay[i - 1]).length;
+  };
+  const dia = lee(false), mes = lee(true);
+  return nota(mes) > nota(dia) ? mes : dia;
+}
+
+/** Céntimos con su signo. NaN si la celda no es un número; vacía, 0. */
+const conSignoDe = (v) => {
+  const t = String(v ?? '').trim().replace(/^[\u2212\u2013]/, '-');
+  const c = aCentimos(t);
+  return t.startsWith('-') ? -c : c;
+};
+
+/**
+ * Dónde está cada columna de Splitwise. En inglés, por su título. En otro idioma los títulos cambian y el orden no: entonces
+ * se mira lo que hay dentro (la moneda en la quinta y, de ahí en adelante, importes que suman cero en cada fila).
+ */
+function columnasSplitwise(cab, datos) {
+  const [fecha, desc, cat, coste, mon] = [/^date$/i, /^description$/i, /^category$/i, /^cost$/i, /^currency$/i].map((re) => cab.findIndex((c) => re.test(c)));
+  if ([fecha, desc, coste, mon].every((i) => i >= 0) && cab.length > mon + 1) return { fecha, desc, cat, coste, mon };
+  const suya = (f) => {
+    const v = f.slice(5, cab.length).map(conSignoDe);
+    return /^[A-Z]{3}$/.test((f[4] ?? '').trim()) && v.length === cab.length - 5 && Math.abs(v.reduce((a, c) => a + c, 0)) <= v.length;
+  };
+  if (cab.length < 7 || !datos.length || datos.filter(suya).length <= datos.length / 2) throw new Error('no-es-splitwise');
+  return { fecha: 0, desc: 1, cat: 2, coste: 3, mon: 4 };
+}
+
+/**
+ * Lee el CSV que exporta Splitwise de un grupo, en cualquier idioma: Date, Description, Category, Cost, Currency y una columna
+ * por persona con lo que gana o pierde en cada fila (lo que pagó menos su parte). La última fila, «Total balance», no es un
+ * gasto: sirve para comprobar que los saldos han quedado como en Splitwise.
  * Con un solo pagador el gasto sale tal cual. Si pagaron varios, sale un gasto por cada uno que puso dinero,
  * repartido entre quienes debían en proporción: los saldos quedan iguales.
  */
 export function deSplitwise(texto, nombre = 'Splitwise') {
-  const filas = leeCsv(texto);
+  // Excel en español deja cada fila que lleve comillas metida en una sola celda.
+  const filas = leeCsv(texto).map((f) => (f.length === 1 ? leeCsv(f[0])[0] ?? f : f));
   const cab = (filas[0] ?? []).map((c) => c.trim());
-  const col = (re) => cab.findIndex((c) => re.test(c));
-  const iFecha = col(/^date$/i), iDesc = col(/^description$/i), iCat = col(/^category$/i), iCoste = col(/^cost$/i), iMon = col(/^currency$/i);
-  if ([iFecha, iDesc, iCoste, iMon].some((i) => i < 0) || cab.length <= iMon + 1) throw new Error('no-es-splitwise');
+  const { fecha: iFecha, desc: iDesc, cat: iCat, coste: iCoste, mon: iMon } = columnasSplitwise(cab, filas.slice(1));
   const columnas = cab.slice(iMon + 1).map((_, k) => iMon + 1 + k);
   const personas = unicos(columnas.map((i) => cab[i]));
   const avisos = [];
   const cuenta = {};
   // Splitwise pone la fecha de hoy también en «Total balance»: lo que la distingue de un gasto es que no lleva coste. Contarla
   // dejaba los saldos al doble (30/12/2026).
-  const filasGasto = filas.slice(1).filter((f) => FECHA.test((f[iFecha] ?? '').trim()) && (f[iCoste] ?? '').trim());
-  for (const f of filasGasto) cuenta[f[iMon]?.trim()] = (cuenta[f[iMon]?.trim()] ?? 0) + 1;
-  const moneda = monedaValida(Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0]);
+  const filasGasto = filas.slice(1).filter((f) => (f[iCoste] ?? '').trim());
+  const deFila = (f) => (f[iMon] ?? '').trim().toUpperCase();
+  for (const m of filasGasto.map(deFila).filter(Boolean)) cuenta[m] = (cuenta[m] ?? 0) + 1;
+  const masUsadas = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([m]) => m);
+  const moneda = masUsadas.find((m) => MONEDAS[m]) ?? 'EUR';
+  if (masUsadas.length && !cuenta[moneda]) throw Object.assign(new Error('moneda'), { moneda: masUsadas[0] });
+  const fechas = leeFechas(filasGasto.map((f) => f[iFecha]));
   const gastos = [];
-  let otraMoneda = 0, vacios = 0;
-  for (const f of filasGasto) {
-    if ((f[iMon] ?? '').trim() !== moneda) { otraMoneda++; continue; }
-    const fecha = f[iFecha].trim();
+  let otraMoneda = 0, vacios = 0, raras = 0;
+  for (const [n, f] of filasGasto.entries()) {
+    if (deFila(f) !== moneda) { otraMoneda++; continue; }
+    const fecha = fechas[n];
     const concepto = nombreLimpio(f[iDesc]) || 'Gasto';
     const cat = (f[iCat] ?? '').trim();
-    const netos = columnas.map((i) => {
-      const v = String(f[i] ?? '').trim();
-      const c = aCentimos(v);
-      return Number.isNaN(c) ? 0 : v.startsWith('-') ? -c : c;
-    });
+    const netos = columnas.map((i) => conSignoDe(f[i]));
+    if (!fecha || [conSignoDe(f[iCoste]), ...netos].some(Number.isNaN)) { raras++; continue; }
     const ponen = netos.map((n, k) => [n, k]).filter(([n]) => n > 0);
     const deben = netos.map((n, k) => [n, k]).filter(([n]) => n < 0);
     if (!ponen.length || !deben.length) { vacios++; continue; }
-    if (/^payment$/i.test(cat)) {
+    const repartos = cruza(ponen.map(([n]) => n), deben.map(([d]) => -d));
+    if (PAGO_SPLITWISE.test(cat)) {
       // Un pago entre dos: quien gana saldo es quien pagó.
-      for (const [n, k] of ponen) {
-        const reparto = proporcional(n, deben.map(([d]) => -d));
+      for (const [v, [, k]] of ponen.entries()) {
+        const reparto = repartos[v];
         deben.forEach(([, j], i) => reparto[i] && gastos.push({ tipo: 'pago', concepto: txt('Deuda saldada'), fecha, importe: reparto[i], pagador: personas[k], partes: { [personas[j]]: reparto[i] }, categoria: 'otros' }));
       }
       continue;
@@ -239,8 +314,8 @@ export function deSplitwise(texto, nombre = 'Splitwise') {
       const importe = Object.values(partes).reduce((a, c) => a + c, 0);
       gastos.push({ tipo: 'gasto', concepto, fecha, importe, pagador: personas[k], partes, categoria });
     } else {
-      for (const [n, k] of ponen) {
-        const reparto = proporcional(n, deben.map(([d]) => -d));
+      for (const [v, [n, k]] of ponen.entries()) {
+        const reparto = repartos[v];
         const partes = Object.fromEntries(deben.map(([, j], i) => [personas[j], reparto[i]]).filter(([, c]) => c > 0));
         gastos.push({ tipo: 'gasto', concepto, fecha, importe: n, pagador: personas[k], partes, categoria });
       }
@@ -248,7 +323,15 @@ export function deSplitwise(texto, nombre = 'Splitwise') {
   }
   if (otraMoneda) avisos.push(otraMoneda === 1 ? txt('1 gasto está en otra moneda y no se trae: Splitwise no dice el cambio.') : txt('{n} gastos están en otra moneda y no se traen: Splitwise no dice el cambio.', { n: otraMoneda }));
   if (vacios) avisos.push(vacios === 1 ? txt('1 fila no cambia ningún saldo y no se trae.') : txt('{n} filas no cambian ningún saldo y no se traen.', { n: vacios }));
-  return ordena({ origen: 'splitwise', nombre: nombreLimpio(nombre) || 'Splitwise', moneda, personas, gastos, avisos });
+  if (raras) avisos.push(raras === 1 ? txt('1 apunte no se pudo leer y no se trae.') : txt('{n} apuntes no se pudieron leer y no se traen.', { n: raras }));
+  const b = ordena({ origen: 'splitwise', nombre: nombreLimpio(nombre) || 'Splitwise', moneda, personas, gastos, avisos });
+  // Los saldos que dice Splitwise en su última fila. Un céntimo de margen por apunte, por sus redondeos.
+  const suyos = [...filas.slice(1)].reverse().find((f) => !(f[iCoste] ?? '').trim() && deFila(f) === moneda);
+  const mios = saldosBorrador(b);
+  if (suyos && gastos.length && columnas.some((i, k) => !(Math.abs(conSignoDe(suyos[i]) - mios[personas[k]]) <= filasGasto.length))) {
+    b.descuadre = true; // lo dice la vista previa, encima de los saldos
+  }
+  return b;
 }
 
 /** El nombre del grupo a partir del fichero de Splitwise («viaje-a-roma_2026-03-01_export.csv» → «Viaje a roma»). */
