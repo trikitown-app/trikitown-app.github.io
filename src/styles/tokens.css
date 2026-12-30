@@ -66,6 +66,8 @@
   /* Bola de nieve contra el cristal (14/12/2026, SPEC 3.2): cara iluminada, borde en sombra y sombra que deja en la pantalla */
   --bola-luz: #F4F8FD; --bola-sombra: #C9D8EC; --bola-suelo: rgb(70 95 140 / .25);
   --t-golpe: 260ms; --golpe: .985;  /* la pantalla cede con el golpe de la bola */
+  /* Lo que tapan la hora y la barra de abajo del móvil. En la app de Android las pone la propia app (android/, MainActivity.kt). */
+  --seguro-arriba: env(safe-area-inset-top, 0px); --seguro-abajo: env(safe-area-inset-bottom, 0px);
   --touch: 44px; --hueco-hoja: 60px; --hueco-gasto: 14px; --pad-screen: 14px; --gap: 18px; --fab: 58px; --fab-derecha: 20px;
   --w-app: 440px;         /* ancho máximo de la app en escritorio; 440 es el iPhone más ancho (Pro Max), para que llegue a los bordes */
   --h-nav: 66px;          /* barra inferior */
@@ -87,7 +89,7 @@
   --fila-aj: 48px; --seg: 28px; --seg-pad: 2px; --r-seg: 14px; --seg-lado: 11px;
   --seg-grande: 44px; --seg-pad-grande: 3px; --seg-icono: 42px; --seg-palabra: 86px; /* «Lista | Mapa» de Inicio (SPEC 3.44) */
   --seg-modos: 50px; /* Viaje | Plan | Casa al crear un Triki (SPEC 3.37): botones de 44 px */
-  --nav-abajo: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); /* como Stormy: la barra se apoya en la zona del indicador de inicio */
+  --nav-abajo: max(10px, calc(var(--seguro-abajo) - 12px)); /* como Stormy: la barra se apoya en la zona del indicador de inicio */
   --inset-nav: 12px;                      /* separación de la barra flotante */
   --back-scale: .955;                     /* la pantalla se retira detrás de un panel */
 

@@ -1,7 +1,7 @@
 // Explicar las cuentas: de dónde sale el saldo de una persona y por qué paga a quien paga.
 // Cálculo puro en céntimos, sobre las mismas reglas que saldos.js, para que lo explicado cuadre siempre con lo que se ve.
-import { saldos, partesDe } from './saldos.js?v=0.9.54';
-import { pagosPendientes } from './pagos.js?v=0.9.54';
+import { saldos, partesDe } from './saldos.js?v=0.9.55';
+import { pagosPendientes } from './pagos.js?v=0.9.55';
 
 /**
  * El saldo de una persona, gasto a gasto.

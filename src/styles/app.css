@@ -27,7 +27,7 @@
    Solo tras la hora: si bajara de ella, borraría la parte de arriba de los títulos al desplazar un poco. */
 .view::after {
   content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none;
-  height: env(safe-area-inset-top);
+  height: var(--seguro-arriba);
   background: linear-gradient(var(--bg) calc(100% - var(--borde-arriba)), transparent);
   transition: opacity var(--t-press) var(--ease-out);
 }
@@ -37,7 +37,7 @@
 
 .scroll {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: calc(16px + env(safe-area-inset-top)) var(--pad-screen) calc(28px + env(safe-area-inset-bottom));
+  padding: calc(16px + var(--seguro-arriba)) var(--pad-screen) calc(28px + var(--seguro-abajo));
   display: flex; flex-direction: column; gap: var(--gap);
 }
 .scroll > *, #hoja > * { flex-shrink: 0; }
@@ -214,7 +214,7 @@ button.row:active, .btn:active, .chip:active, .rec-foto:active, .cat-foto:active
 /* Marcas de Apple y Google en sus botones (app de iPhone). Los colores de la G son los de su marca, no del sistema. */
 .btn .marca { width: 18px; height: 18px; flex: none; fill: currentColor; margin-right: 8px; }
 .g-rojo { fill: #ea4335; } .g-azul { fill: #4285f4; } .g-amarillo { fill: #fbbc05; } .g-verde { fill: #34a853; }
-.bienvenida { padding-top: calc(36px + env(safe-area-inset-top)); }
+.bienvenida { padding-top: calc(36px + var(--seguro-arriba)); }
 .bienvenida .wm.grande { font-size: var(--fs-title); font-weight: var(--fw-intro); align-self: center; }
 .bienvenida .o { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 .bienvenida .o::before, .bienvenida .o::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -294,11 +294,11 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* ---------- Panel inferior ---------- */
 #sombra { position: absolute; inset: 0; background: black; opacity: 0; pointer-events: none; transition: opacity var(--t-sheet) var(--ease-out); z-index: 5; }
 #hoja {
-  position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - env(safe-area-inset-top) - var(--hueco-hoja));
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--seguro-arriba) - var(--hueco-hoja));
   background: var(--glass-sheet); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: var(--shadow-sheet);
   -webkit-backdrop-filter: blur(var(--blur-sheet)) saturate(var(--sat)); backdrop-filter: blur(var(--blur-sheet)) saturate(var(--sat));
   display: flex; flex-direction: column; gap: 16px; overflow: hidden auto; overscroll-behavior: contain; /* la X de la foto del ticket sobresale: sin esto el panel se movía de lado */
-  --hoja-bajo: calc(20px + env(safe-area-inset-bottom)); padding: 0 var(--pad-screen) var(--hoja-bajo);
+  --hoja-bajo: calc(20px + var(--seguro-abajo)); padding: 0 var(--pad-screen) var(--hoja-bajo);
   transform: translateY(105%); visibility: hidden; outline: 0; z-index: 6;
   transition: transform var(--t-sheet) var(--ease-drawer), visibility 0s linear var(--t-sheet);
 }
@@ -309,8 +309,8 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 #app.hoja-centro #sombra { background: rgb(0 0 0 / var(--shade)); -webkit-backdrop-filter: blur(calc(var(--blur) / 2)); backdrop-filter: blur(calc(var(--blur) / 2)); }
 #app.hoja-centro.hoja #sombra { opacity: 1; }
 #app.hoja-centro #hoja {
-  left: var(--pad-screen); right: var(--pad-screen); top: env(safe-area-inset-top); bottom: 0; margin: auto;
-  height: -webkit-fit-content; height: fit-content; max-height: calc(100% - env(safe-area-inset-top) - 2 * var(--pad-screen));
+  left: var(--pad-screen); right: var(--pad-screen); top: var(--seguro-arriba); bottom: 0; margin: auto;
+  height: -webkit-fit-content; height: fit-content; max-height: calc(100% - var(--seguro-arriba) - 2 * var(--pad-screen));
   background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; /* opaca: el botón se queda fijo abajo y no debe notarse su fondo */
   border-radius: var(--r-sheet); box-shadow: var(--shadow-float); padding: 22px var(--pad-screen) var(--pad-screen);
   transform: scale(.96); opacity: 0;
@@ -355,7 +355,7 @@ button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .chk .ico { width: 16px; height: 16px; stroke-width: 3; }
 .chk-btn { width: var(--touch); height: var(--touch); margin-right: -10px; flex: none; display: flex; align-items: center; justify-content: center; }
 /* Panel de gasto (SPEC 3.3, 22/12/2026): casi toda la pantalla, sin cajas, con Cancelar y Guardar siempre a la vista arriba. */
-#hoja:has(> .gasto) { height: calc(100% - env(safe-area-inset-top) - var(--hueco-gasto)); max-height: none; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; scroll-padding-top: 80px; }
+#hoja:has(> .gasto) { height: calc(100% - var(--seguro-arriba) - var(--hueco-gasto)); max-height: none; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; scroll-padding-top: 80px; }
 .gasto { display: flex; flex-direction: column; gap: 18px; }
 .gasto-barra { position: sticky; top: 0; z-index: 4; touch-action: none; /* de aquí se tira del panel aunque esté bajado */ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: var(--touch); background: var(--bg-sheet); }
 .gasto-barra h1 { margin: 0; font-size: var(--fs-body); letter-spacing: var(--ls-body); }
@@ -603,7 +603,7 @@ p.tk-fila:active { transform: none; }
 #camara {
   position: absolute; inset: 0; z-index: 10; overflow: hidden; touch-action: none; outline: none;
   display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); row-gap: 14px;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 calc(env(safe-area-inset-bottom, 0px) + 18px);
+  padding: calc(var(--seguro-arriba) + 12px) 0 calc(var(--seguro-abajo) + 18px);
   background: var(--visor-fondo); color: var(--camara-tx); visibility: hidden; opacity: 0;
   transition: opacity var(--t-enter) var(--ease-out), visibility 0s linear var(--t-enter);
 }
@@ -620,7 +620,7 @@ p.tk-fila:active { transform: none; }
 .cam-marco i:nth-child(2) { top: 0; right: 0; rotate: 90deg; }
 .cam-marco i:nth-child(3) { bottom: 0; right: 0; rotate: 180deg; }
 .cam-marco i:nth-child(4) { bottom: 0; left: 0; rotate: 270deg; }
-.cam-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: var(--pad-screen); background: var(--camara-boton); color: var(--camara-tx); box-shadow: none; }
+.cam-x { position: absolute; top: calc(var(--seguro-arriba) + 12px); right: var(--pad-screen); background: var(--camara-boton); color: var(--camara-tx); box-shadow: none; }
 .cam-pie { position: relative; grid-area: 3 / 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--pad-screen); }
 .cam-elige { justify-self: start; min-height: var(--touch); padding: 0 14px; display: flex; align-items: center; border-radius: var(--r-pill); background: var(--camara-boton); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; cursor: pointer; transition: transform var(--t-press) var(--ease-out); }
 .cam-elige:active { transform: scale(.97); }
@@ -651,7 +651,7 @@ p.tk-fila:active { transform: none; }
 #visor.ver img { scale: 1; }
 #visor img.suave { transition: transform var(--t-swipe) var(--ease-out), translate var(--t-swipe) var(--ease-out), scale var(--t-sheet) var(--ease-drawer); }
 #visor.mueve img { transition: none; }
-.visor-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: var(--pad-screen); background: var(--chip); color: var(--tx); }
+.visor-x { position: absolute; top: calc(var(--seguro-arriba) + 12px); right: var(--pad-screen); background: var(--chip); color: var(--tx); }
 .resumen { background: var(--card); border-radius: var(--r-field); padding: 0 16px; min-height: 48px; font-size: var(--fs-small); letter-spacing: var(--ls-small); }
 
 /* ---------- Aviso inferior ---------- */
@@ -667,11 +667,11 @@ p.tk-fila:active { transform: none; }
 }
 /* Con un panel abierto sube al hueco que queda encima del panel: abajo tapaba sus botones. */
 #app.hoja #aviso {
-  bottom: auto; top: calc(env(safe-area-inset-top, 0px) + (var(--hueco-hoja) - var(--touch)) / 2);
+  bottom: auto; top: calc(var(--seguro-arriba) + (var(--hueco-hoja) - var(--touch)) / 2);
   transform-origin: left top; max-width: calc(100% - 2 * var(--pad-screen));
 }
 /* Con el panel de gasto arriba no queda hueco y taparía Cancelar y Guardar: vuelve abajo. */
-#app.hoja:has(.gasto) #aviso { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform-origin: left bottom; }
+#app.hoja:has(.gasto) #aviso { top: auto; bottom: calc(var(--seguro-abajo) + 16px); transform-origin: left bottom; }
 #app.hoja #aviso:not(.ver) { transform: translateY(-16px) scale(.96); }
 #aviso span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #aviso.largo span { white-space: normal; text-wrap: balance; } /* un texto que hay que leer entero: dos líneas */
@@ -911,7 +911,7 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
 }
 .g-fondo i + i { left: 30%; top: 45%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pos) 10%, transparent), transparent); animation-delay: calc(var(--t-deriva) / -2); }
 @keyframes deriva { to { transform: translate(12%, 8%) scale(1.08); } }
-.g-arriba { position: relative; display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top)) var(--pad-screen) 0; }
+.g-arriba { position: relative; display: flex; justify-content: space-between; align-items: center; padding: calc(10px + var(--seguro-arriba)) var(--pad-screen) 0; }
 .g-arriba .enlace { padding-right: 0; }
 .g-pista { position: relative; flex: 1; min-height: 0; display: flex; transform: translateX(calc(-100% * var(--p, 0))); transition: transform var(--t-guia) var(--ease-drawer); touch-action: pan-y; }
 .g-paso { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 var(--pad-screen); }
@@ -924,7 +924,7 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
 .g-texto p { color: var(--mut); font-size: var(--fs-body); letter-spacing: var(--ls-body); line-height: 1.5; max-width: 32ch; }
 .g-paso.on .g-texto > * { animation: sube var(--t-enter) var(--ease-out) both; }
 .g-paso.on .g-texto > :nth-child(2) { animation-delay: var(--stagger-block); }
-.g-pie { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px var(--pad-screen) calc(12px + env(safe-area-inset-bottom)); }
+.g-pie { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px var(--pad-screen) calc(12px + var(--seguro-abajo)); }
 .g-pie a.btn { text-decoration: none; }
 .g-hueco { height: var(--touch); }
 .g-puntos { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
@@ -1180,7 +1180,7 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .inicio.en-mapa > .inicio-cuerpo { flex: 1 1 auto; min-height: 0; gap: 0; margin: 0 calc(-1 * var(--pad-screen)); position: relative; }
 /* El + de Inicio, en la lista y en el mapa (SPEC 3.1): sin barra inferior, va más abajo que el de un grupo.
    Su menú es el mismo que el de monedas, pero crece hacia arriba desde el botón. */
-.mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
+.mas-inicio { position: absolute; right: var(--fab-derecha); bottom: calc(14px + var(--seguro-abajo)); z-index: 4; }
 .mas-inicio > .fab { position: relative; right: auto; bottom: auto; }
 .menu-mon.menu-mas { top: auto; left: auto; right: 0; bottom: calc(100% + 10px); min-width: 220px; transform-origin: bottom right; animation-name: menu-mas; }
 @keyframes menu-mas { from { opacity: 0; transform: translateY(4px) scale(.96); } }
@@ -1668,7 +1668,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .mv-rueda > span { display: block; }
 .mv-rueda .ico { display: block; width: 100%; height: auto; }
 .hint > .mv-icono { width: 20px; height: 20px; margin: 0 6px; flex: none; }
-.mv-capsula { position: fixed; z-index: 95; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 0; right: 0; width: fit-content; max-width: calc(100% - 28px); margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 10px; border-radius: 26px; background: var(--relleno); color: var(--tx-on-light); font-size: var(--fs-small); font-weight: 600; box-shadow: var(--shadow-float); pointer-events: none; }
+.mv-capsula { position: fixed; z-index: 95; top: calc(var(--seguro-arriba) + 10px); left: 0; right: 0; width: fit-content; max-width: calc(100% - 28px); margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 10px; border-radius: 26px; background: var(--relleno); color: var(--tx-on-light); font-size: var(--fs-small); font-weight: 600; box-shadow: var(--shadow-float); pointer-events: none; }
 .mv-capsula .g { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mv-anillo { width: 20px; height: 20px; margin-right: 6px; vertical-align: -5px; transform: rotate(-90deg); fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 #lista .ic:has(> .mv-nube) { position: relative; overflow: visible; }
@@ -1715,7 +1715,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .mv-tachado { background: linear-gradient(currentColor, currentColor) no-repeat 0 54% / 0 1.5px; } /* en varias líneas, la raya las recorre una tras otra */
 
 /* ---------- La ruleta (24/12/2026): src/features/ruleta ---------- */
-#hoja:has(> .ru) { height: calc(100% - env(safe-area-inset-top) - var(--hueco-gasto)); max-height: none; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
+#hoja:has(> .ru) { height: calc(100% - var(--seguro-arriba) - var(--hueco-gasto)); max-height: none; background: var(--bg-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
 .ru { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .ru .av { flex: none; }
 .ru .gasto-barra { grid-template-columns: 62px 1fr 62px; }
@@ -1849,7 +1849,7 @@ div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
 .ru.duelo .ru-rayos { background: repeating-conic-gradient(rgb(255 110 110 / .26) 0 11deg, transparent 0 22deg); animation-duration: 4s; }
 
 /* Lo que ha salido */
-.ru-res { position: absolute; inset: 0; margin: 0 calc(-1 * var(--pad-screen)) calc(-20px - env(safe-area-inset-bottom)); padding: 0 var(--pad-screen) calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; background: var(--bg-sheet); z-index: 10; } /* llega a los bordes del panel: tapa también la sombra de la ruleta */
+.ru-res { position: absolute; inset: 0; margin: 0 calc(-1 * var(--pad-screen)) calc(-20px - var(--seguro-abajo)); padding: 0 var(--pad-screen) calc(20px + var(--seguro-abajo)); display: flex; flex-direction: column; background: var(--bg-sheet); z-index: 10; } /* llega a los bordes del panel: tapa también la sombra de la ruleta */
 .ru-res .ru-centro { filter: drop-shadow(0 16px 22px rgb(20 24 50 / .3)); }
 .ru-res h2 { margin: 6px 0 0; font: 800 38px/1.05 var(--font-logo); letter-spacing: -.03em; overflow-wrap: anywhere; outline: 0; }
 .ru-res .toca { font-size: 21px; font-weight: 700; }

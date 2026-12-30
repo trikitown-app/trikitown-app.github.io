@@ -35,7 +35,7 @@ html, body { overflow: hidden; overscroll-behavior: none; }
    Con ella la página empieza tras la hora, pero iOS la mide sin esa zona y deja una franja abajo. Si la página pide ese alto que
    falta, la mide entera. En los iconos de ahora la zona de la hora vale 0 y no cambia nada. */
 @supports (-webkit-touch-callout: none) {
-  @media (display-mode: standalone) { html { min-height: calc(100% + env(safe-area-inset-top)); } }
+  @media (display-mode: standalone) { html { min-height: calc(100% + var(--seguro-arriba)); } }
 }
 #app {
   position: fixed;

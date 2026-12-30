@@ -1,8 +1,8 @@
 // Seis de las quince animaciones al leer un ticket (SPEC 3.49): la foto por encima de la pantalla y, al acabar, la lista debajo.
 // Cada una recibe la escena `e` y devuelve qué hacer con la lista ya en pantalla. Solo se mueven transform, opacity y clip-path
 // (y un lienzo en «Chispas»).
-import { q, qa, espera, an, pon, OUT, MUEVE, MUELLE, CAE, azar, tope, mezcla, suave, enPantalla } from './comun.js?v=0.9.54';
-import { esc } from '../html.js?v=0.9.54';
+import { q, qa, espera, an, pon, OUT, MUEVE, MUELLE, CAE, azar, tope, mezcla, suave, enPantalla } from './comun.js?v=0.9.55';
+import { esc } from '../html.js?v=0.9.55';
 
 /**
  * @typedef {object} Escena

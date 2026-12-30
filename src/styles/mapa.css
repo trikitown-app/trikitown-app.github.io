@@ -29,8 +29,8 @@
 .mn-volver, .mn-resumen, .mn-panel, #mp-todo, .mn-forma, .inicio.en-mapa .wm, .inicio.en-mapa ~ .mas-inicio { transition: opacity var(--t-enter) var(--ease-out), transform var(--t-enter) var(--ease-out), visibility 0s linear var(--t-enter); }
 
 /* ---------- Arriba: volver ---------- */
-.mn-alto { position: absolute; z-index: 1; left: var(--pad-screen); right: var(--pad-screen); top: calc(16px + env(safe-area-inset-top)); height: var(--touch); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.de-ejemplo > .mn-alto { top: calc(12px + env(safe-area-inset-top)); }
+.mn-alto { position: absolute; z-index: 1; left: var(--pad-screen); right: var(--pad-screen); top: calc(16px + var(--seguro-arriba)); height: var(--touch); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.de-ejemplo > .mn-alto { top: calc(12px + var(--seguro-arriba)); }
 .mn-alto > * { pointer-events: auto; }
 .mn-alto .round { margin-left: auto; }
 .mn-nombre { margin: 0; font: 600 var(--fs-h1)/var(--touch) var(--font-display); letter-spacing: var(--ls-h1); text-shadow: 0 1px 9px var(--mapa-mar); transition: opacity var(--t-enter) var(--ease-out); }
@@ -49,7 +49,7 @@
 .inicio.en-mapa:has(.de-ejemplo) > .fila { visibility: hidden; }
 
 /* ---------- A la derecha: encuadrar y la forma del mapa ---------- */
-.mn-lado { position: absolute; z-index: 1; right: var(--pad-screen); bottom: calc(14px + env(safe-area-inset-bottom) + 74px); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: transform var(--t-toast) var(--ease-drawer); }
+.mn-lado { position: absolute; z-index: 1; right: var(--pad-screen); bottom: calc(14px + var(--seguro-abajo) + 74px); display: flex; flex-direction: column; align-items: center; gap: 10px; transition: transform var(--t-toast) var(--ease-drawer); }
 .dentro .mn-lado, .con-empieza .mn-lado { transform: translateY(-74px); }
 #mp-todo { opacity: 0; visibility: hidden; transform: scale(.9); }
 #mp-todo.ve { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
@@ -67,10 +67,10 @@
 #mapa:not(.dentro):not(.vacio) .mn-forma { transition-delay: 0s; }
 
 /* ---------- Abajo: el resumen del mundo ---------- */
-.mn-resumen { position: absolute; z-index: 1; left: var(--pad-screen); right: calc(var(--fab-derecha) + var(--fab) + 10px); bottom: calc(14px + env(safe-area-inset-bottom) + var(--sube, 0px)); height: var(--fab); padding: 0 18px; border-radius: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; white-space: nowrap; }
+.mn-resumen { position: absolute; z-index: 1; left: var(--pad-screen); right: calc(var(--fab-derecha) + var(--fab) + 10px); bottom: calc(14px + var(--seguro-abajo) + var(--sube, 0px)); height: var(--fab); padding: 0 18px; border-radius: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; white-space: nowrap; }
 .de-ejemplo > .mn-resumen { right: var(--pad-screen); }
 /* En el ejemplo, quien aún no tiene Trikis empieza el suyo desde aquí. Dentro de un país deja su sitio a la ficha. */
-.mn-empieza { position: absolute; z-index: 1; left: var(--pad-screen); right: var(--pad-screen); bottom: calc(14px + env(safe-area-inset-bottom)); width: auto; transition: opacity var(--t-enter) var(--ease-out), transform var(--t-enter) var(--ease-out), visibility 0s; }
+.mn-empieza { position: absolute; z-index: 1; left: var(--pad-screen); right: var(--pad-screen); bottom: calc(14px + var(--seguro-abajo)); width: auto; transition: opacity var(--t-enter) var(--ease-out), transform var(--t-enter) var(--ease-out), visibility 0s; }
 .dentro .mn-empieza { opacity: 0; visibility: hidden; transform: translateY(14px); transition-delay: 0s, 0s, var(--t-enter); }
 .con-empieza:not(.dentro) { --sube: 58px; }
 .mn-resumen span { display: grid; gap: 1px; min-width: 0; }
@@ -85,7 +85,7 @@
 .inicio.en-mapa:has(.dentro, .de-ejemplo) ~ .mas-inicio { opacity: 0; visibility: hidden; transform: scale(.9); }
 
 /* ---------- Abajo: lo que se está viendo ---------- */
-.mn-panel { position: absolute; z-index: 1; left: var(--pad-screen); right: var(--pad-screen); bottom: calc(14px + env(safe-area-inset-bottom)); border-radius: var(--r-sheet); padding: 10px 14px 8px; opacity: 0; visibility: hidden; transform: translateY(18px) scale(.98); }
+.mn-panel { position: absolute; z-index: 1; left: var(--pad-screen); right: var(--pad-screen); bottom: calc(14px + var(--seguro-abajo)); border-radius: var(--r-sheet); padding: 10px 14px 8px; opacity: 0; visibility: hidden; transform: translateY(18px) scale(.98); }
 .dentro .mn-panel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; transition-duration: var(--t-toast); transition-timing-function: var(--ease-drawer); }
 .mn-cab { display: flex; align-items: center; gap: 10px; }
 .mn-que { flex: 1; min-width: 0; min-height: var(--touch); display: flex; align-items: center; gap: 10px; text-align: left; border-radius: 14px; transition: opacity var(--t-press) var(--ease-out); }
@@ -127,7 +127,7 @@
 .mn-tira:is(.viaje, .pais) em { height: 22px; font-size: 21px; }
 .mn-tira .letra { width: 24px; height: 24px; font-size: var(--fs-nota); border-radius: 8px; box-shadow: 0 0 0 2px var(--c); --c2: var(--c); }
 .mn-tira small { font-variant-numeric: tabular-nums; }
-.mn-vacio { position: absolute; z-index: 1; left: var(--pad-screen); right: calc(var(--fab-derecha) + var(--fab) + 10px); bottom: calc(14px + env(safe-area-inset-bottom)); padding: 14px; border-radius: 26px; }
+.mn-vacio { position: absolute; z-index: 1; left: var(--pad-screen); right: calc(var(--fab-derecha) + var(--fab) + 10px); bottom: calc(14px + var(--seguro-abajo)); padding: 14px; border-radius: 26px; }
 .mn-vacio .mp-nota { margin: 0 4px; color: var(--mapa-tx); }
 .mn-vacio .btn { width: 100%; margin-top: 12px; }
 

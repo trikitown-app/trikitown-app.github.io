@@ -1,9 +1,9 @@
 // Avisos al móvil (Web Push), SPEC 3.12. Pide el permiso, registra el service worker (sw.js)
 // y guarda en la nube dónde enviar los avisos de este dispositivo.
 // La clave de aquí es la pública: la privada, la que firma los avisos, solo está en Supabase.
-import { esApp } from './plataforma.js?v=0.9.54';
-import * as N from './nube.js?v=0.9.54';
-import { txt, idioma } from './idioma.js?v=0.9.54';
+import { esApp } from './plataforma.js?v=0.9.55';
+import * as N from './nube.js?v=0.9.55';
+import { txt, idioma } from './idioma.js?v=0.9.55';
 
 const CLAVE_PUBLICA = 'BBAdVdUAkElzU4J307u5UnRcq9niw0dfY9P8C-en0BFerCFxnmuQKalCpzswbxWW7kIo5Y97t8wx7OyWg2N8ZVo';
 
@@ -24,7 +24,7 @@ export const esDireccionApple = (d) => typeof d === 'string' && /^https:\/\/api\
 
 const hayWeb = typeof navigator !== 'undefined' && 'serviceWorker' in navigator && typeof PushManager !== 'undefined' && typeof Notification !== 'undefined';
 /** ¿Aquí se pueden recibir avisos? En iPhone, en la app o con la web en la pantalla de inicio. */
-export const hay = puente ? true : hayWeb;
+export const hay = esApp ? !!puente : hayWeb; // en la app solo por su puente: la vista web de Android no recibe avisos
 
 // En la app el permiso se pregunta al sistema, que tarda un instante: se espera aquí (con tope) para que el resto lo lea sin esperar.
 let permisoApp = 'default';

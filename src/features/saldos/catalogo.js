@@ -1,7 +1,7 @@
 // El catálogo de imágenes de «Recordar» (SPEC 3.32): la imagen grande del panel, las trece en dos columnas y el paso de
 // una a otras, «Se hace sitio»: la grande encoge hasta su hueco y, al elegir, la tocada crece hasta el sitio de la grande.
 // Las imágenes se dibujan de una en una y sin prisa, con el panel ya quieto, y se copian en pequeño a su hueco.
-import { esc } from '../../ui/html.js?v=0.9.54';
+import { esc } from '../../ui/html.js?v=0.9.55';
 
 const version = new URL(import.meta.url).search;
 let pide = null, fallos = 0;

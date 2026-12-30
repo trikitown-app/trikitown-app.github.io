@@ -1,6 +1,7 @@
-// ¿Se está usando dentro de la app de iPhone? Allí la web se sirve como trikitown://app/ (docs/STACK.md, sección 9),
-// así que los enlaces que salen de la app (invitar, correos, política) apuntan a la web publicada.
-import { txt } from './idioma.js?v=0.9.54';
+// ¿Se está usando dentro de la app? En iPhone la web se sirve como trikitown://app/ (docs/STACK.md, sección 9) y en Android desde una
+// dirección que solo existe dentro (android/, Web.kt), así que los enlaces que salen de la app (invitar, correos, política) apuntan a
+// la web publicada. Lo que se le pide al teléfono va por `webkit.messageHandlers`: es de iPhone, y la app de Android lo ofrece igual.
+import { txt } from './idioma.js?v=0.9.55';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';
@@ -10,8 +11,15 @@ export const TIENDA = 'https://apps.apple.com/app/id6847200943';
 /** @param {string} protocolo el de `location`, para poder probarlo */
 export const esProtocoloApp = (protocolo) => protocolo === 'trikitown:';
 
-/** Cierto dentro de la app de iPhone. */
-export const esApp = typeof location !== 'undefined' && esProtocoloApp(location.protocol);
+/** Desde dónde sirve la web la app de Android: el mismo SITIO de Web.kt. */
+export const SITIO_ANDROID = 'appassets.androidplatform.net';
+/** @param {{ protocol: string, hostname?: string }} l */
+const esDireccionApp = (l) => esProtocoloApp(l.protocol) || l.hostname === SITIO_ANDROID;
+
+/** Cierto dentro de la app de Android. */
+export const esAppAndroid = typeof location !== 'undefined' && location.hostname === SITIO_ANDROID;
+/** Cierto dentro de la app, de iPhone o de Android. */
+export const esApp = typeof location !== 'undefined' && esDireccionApp(location);
 
 /**
  * Pide a la app de iPhone el acceso con Apple o Google (ios/TrikiTown/Acceso.swift). La app abre la hoja de Apple
@@ -31,14 +39,14 @@ export async function pideAccesoNativo(proveedor, puente = globalThis.webkit?.me
   }
 }
 
-/** ¿Puede este dispositivo leer la foto de un ticket? Solo la app de iPhone, desde la versión que trae el lector. */
+/** ¿Puede este dispositivo leer la foto de un ticket? Solo la app, desde la versión que trae el lector. */
 export const hayLector = () => !!globalThis.webkit?.messageHandlers?.lector;
 
 /** ¿Se puede abrir la cámara con las marcas del ticket (SPEC 3.3)? Solo donde se lee: en la web, el selector del móvil. */
 export const hayCamara = () => hayLector() && typeof globalThis.navigator?.mediaDevices?.getUserMedia === 'function';
 
 /**
- * Pide a la app los textos de una foto (ios/TrikiTown/Lector.swift). Se leen en el propio teléfono.
+ * Pide a la app los textos de una foto (ios/TrikiTown/Lector.swift, android/…/Lector.kt). Se leen en el propio teléfono.
  * @param {string} foto JPEG en base64, sin la cabecera `data:`
  * @param {{ postMessage: (m: object) => Promise<any> }} [puente] el de la app, para poder probarlo
  * @returns {Promise<import('../domain/ticket-lector.js').Trozo[]>} vacío si no se puede leer
@@ -92,9 +100,9 @@ export async function leeTricountNativo(clave, puente = globalThis.webkit?.messa
 /**
  * Dirección de la web para enlaces que se comparten o a los que se vuelve: dentro de la app, la publicada;
  * en el navegador, la de la página actual, sin `index.html`.
- * @param {{ protocol: string, origin: string, pathname: string }} [l]
+ * @param {{ protocol: string, hostname?: string, origin: string, pathname: string }} [l]
  */
-export const baseWeb = (l = location) => (esProtocoloApp(l.protocol) ? WEB : `${l.origin}${l.pathname.replace(/index\.html$/, '')}`);
+export const baseWeb = (l = location) => (esDireccionApp(l) ? WEB : `${l.origin}${l.pathname.replace(/index\.html$/, '')}`);
 
 /** Enlace de invitación a un grupo. En inglés pasa por src/en/, que tiene la vista previa de WhatsApp en inglés y lleva al mismo grupo. */
 export const enlaceGrupo = (codigo, ingles = false, base = baseWeb()) => `${base}${ingles ? 'src/en/' : ''}?g=${codigo}`;

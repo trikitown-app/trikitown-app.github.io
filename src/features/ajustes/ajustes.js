@@ -1,18 +1,18 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.54';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.54';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.54';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.54';
-import * as Av from '../../lib/avisos.js?v=0.9.54';
-import * as Ub from '../../lib/ubicacion.js?v=0.9.54';
-import { textoNegado } from '../gastos/ciudad.js?v=0.9.54';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.54';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.54';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.54';
-import { esApp, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.54';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.54';
+import * as A from '../../lib/almacen.js?v=0.9.55';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.55';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.55';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.55';
+import * as Av from '../../lib/avisos.js?v=0.9.55';
+import * as Ub from '../../lib/ubicacion.js?v=0.9.55';
+import { textoNegado } from '../gastos/ciudad.js?v=0.9.55';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.55';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.55';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.55';
+import { esApp, esAppAndroid, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.55';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.55';
 
-export const VERSION = '0.9.54';
+export const VERSION = '0.9.55';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 
@@ -103,6 +103,8 @@ function vistaAviso(f) {
     <div class="noti-c"><div class="noti-cab"><b>${e.grupo}</b><span>${txt('ahora')}</span></div><p>${texto}</p></div></div>`;
 }
 
+const ABRIR_AJUSTES = esAppAndroid ? txt('Abrir los ajustes del móvil') : txt('Abrir Ajustes del iPhone');
+
 /** Avisos al móvil (SPEC 3.12): activar, apagar y formato. */
 function avisos() {
   const nota = (texto, extra = '') => `<div class="card"><p class="mut peq nota-aj">${texto}</p>${extra}</div>`;
@@ -111,7 +113,7 @@ function avisos() {
       ? nota(txt('En iPhone los avisos llegan con la app en la pantalla de inicio.'), enlace(txt('Instalar la app'), 'guia'))
       : nota(esApp ? txt('Actualiza la app para recibir avisos.') : txt('Este navegador no permite avisos.'));
   }
-  if (Av.permiso() === 'denied') return nota(txt('Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.'), Av.hayAjustes() ? enlace(txt('Abrir Ajustes del iPhone'), 'aj-iphone') : '');
+  if (Av.permiso() === 'denied') return nota(txt('Has bloqueado los avisos de TrikiTown. Puedes permitirlos en los ajustes del móvil, en Notificaciones.'), Av.hayAjustes() ? enlace(ABRIR_AJUSTES, 'aj-iphone') : '');
   const on = A.ajuste('avisos') === true && Av.permiso() === 'granted';
   const f = A.ajuste('formatoAvisos') ?? 'completa';
   return `<div class="card">${ajuste(txt('Gastos y pagos'), 'aj-avisos', SI_NO, on ? 'si' : 'no')}
@@ -129,7 +131,7 @@ function viajes() {
   return `<div class="col"><div class="sec">${txt('Viajes')}</div>
       <div class="card">${negado ? '' : ajuste(txt('Apuntar la ciudad'), 'aj-ubicacion', SI_NO, si ? 'si' : 'no')}
         <p class="mut nota-aj">${negado ? textoNegado() : txt('Al guardar un gasto en un viaje, la app mira en qué ciudad estás y la apunta. Nunca el punto exacto.')}</p>
-        ${negado && Ub.puedeAjustes ? enlace(txt('Abrir Ajustes del iPhone'), 'aj-ub-iphone') : ''}</div></div>`;
+        ${negado && Ub.puedeAjustes ? enlace(ABRIR_AJUSTES, 'aj-ub-iphone') : ''}</div></div>`;
 }
 
 /** «App» (SPEC 3.33): solo en la app de iPhone que se actualiza sola. Encendido por defecto. */

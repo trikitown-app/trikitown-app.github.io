@@ -1,13 +1,13 @@
 // La ciudad de un gasto (SPEC 3.35): la pantalla que pide la ubicación, la fila del detalle y el panel para cambiarla.
-import * as A from '../../lib/almacen.js?v=0.9.54';
-import { esc, icono, I } from '../../ui/html.js?v=0.9.54';
-import { bandera } from '../../lib/lugares.js?v=0.9.54';
-import { ciudadesPorFecha } from '../../domain/ciudad.js?v=0.9.54';
-import { clave } from '../../domain/viaje.js?v=0.9.54';
-import { editaLugar } from '../grupos/lugar.js?v=0.9.54';
-import { escena } from '../novedades/escenas.js?v=0.9.54';
-import { esApp } from '../../lib/plataforma.js?v=0.9.54';
-import { txt } from '../../lib/idioma.js?v=0.9.54';
+import * as A from '../../lib/almacen.js?v=0.9.55';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.55';
+import { bandera } from '../../lib/lugares.js?v=0.9.55';
+import { ciudadesPorFecha } from '../../domain/ciudad.js?v=0.9.55';
+import { clave } from '../../domain/viaje.js?v=0.9.55';
+import { editaLugar } from '../grupos/lugar.js?v=0.9.55';
+import { escena } from '../novedades/escenas.js?v=0.9.55';
+import { esApp, esAppAndroid } from '../../lib/plataforma.js?v=0.9.55';
+import { txt } from '../../lib/idioma.js?v=0.9.55';
 
 /**
  * Antes de la ventana del sistema, una sola vez: qué se mira, cuándo y quién lo ve (prototype/localizacion/). Un solo botón, que lleva
@@ -59,6 +59,8 @@ export function hojaCiudad(g, k, x, L) {
 export const botonCiudad = (L) => (L.pais && L.ciudad.trim() ? `<button class="btn pri alto" data-a="ciudad-ok">${txt('Poner {ciudad}', { ciudad: esc(L.ciudad.trim()) })}</button>` : '');
 
 /** Lo que dice Ajustes si el permiso está negado. */
-export const textoNegado = () => (esApp
+export const textoNegado = () => (esAppAndroid
+  ? txt('No has permitido la ubicación. Puedes hacerlo en los ajustes del móvil, en los permisos de TrikiTown.')
+  : esApp
   ? txt('No has permitido la ubicación. Puedes hacerlo en los ajustes del iPhone, en TrikiTown.')
   : txt('No has permitido la ubicación. Puedes hacerlo en los ajustes del navegador, en los permisos de esta página.'));

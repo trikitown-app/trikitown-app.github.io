@@ -5,8 +5,8 @@
 //                  partes: { [nombre]: céntimos } (suman el importe), categoria, original?: { moneda, importe, cambio } }
 // Un «pago» es una deuda saldada: `pagador` paga y la única persona de `partes` cobra.
 // Los saldos del borrador son los mismos que en la app de origen, céntimo a céntimo.
-import { monedaValida, MONEDAS } from './monedas.js?v=0.9.54';
-import { txt } from '../lib/idioma.js?v=0.9.54';
+import { monedaValida, MONEDAS } from './monedas.js?v=0.9.55';
+import { txt } from '../lib/idioma.js?v=0.9.55';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -199,7 +199,9 @@ export function deSplitwise(texto, nombre = 'Splitwise') {
   const personas = unicos(columnas.map((i) => cab[i]));
   const avisos = [];
   const cuenta = {};
-  const filasGasto = filas.slice(1).filter((f) => FECHA.test((f[iFecha] ?? '').trim()));
+  // Splitwise pone la fecha de hoy también en «Total balance»: lo que la distingue de un gasto es que no lleva coste. Contarla
+  // dejaba los saldos al doble (30/12/2026).
+  const filasGasto = filas.slice(1).filter((f) => FECHA.test((f[iFecha] ?? '').trim()) && (f[iCoste] ?? '').trim());
   for (const f of filasGasto) cuenta[f[iMon]?.trim()] = (cuenta[f[iMon]?.trim()] ?? 0) + 1;
   const moneda = monedaValida(Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0]);
   const gastos = [];

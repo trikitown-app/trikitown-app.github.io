@@ -1,8 +1,9 @@
 // La cámara del ticket (SPEC 3.3): a pantalla completa, con cuatro esquinas fijas que dicen dónde tiene que quedar.
-// Solo en la app de iPhone, que es la que lee el ticket. La foto es lo que se ve; las esquinas guían, no recortan.
-import { icono, I } from '../../ui/html.js?v=0.9.54';
-import { txt } from '../../lib/idioma.js?v=0.9.54';
-import { recorteVisible } from '../../domain/tickets.js?v=0.9.54';
+// Solo en la app, que es la que lee el ticket. La foto es lo que se ve; las esquinas guían, no recortan.
+import { icono, I } from '../../ui/html.js?v=0.9.55';
+import { txt } from '../../lib/idioma.js?v=0.9.55';
+import { esAppAndroid } from '../../lib/plataforma.js?v=0.9.55';
+import { recorteVisible } from '../../domain/tickets.js?v=0.9.55';
 
 const capa = document.getElementById('camara');
 const PIDE = { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } };
@@ -57,7 +58,7 @@ function falla(sinPermiso) {
   apaga();
   capa.classList.add('sin');
   capa.querySelector('.cam-guia').textContent = sinPermiso
-    ? txt('TrikiTown no tiene permiso para usar la cámara. Puedes darlo en los Ajustes del iPhone o elegir una foto.')
+    ? esAppAndroid ? txt('TrikiTown no tiene permiso para usar la cámara. Puedes darlo en los ajustes del móvil o elegir una foto.') : txt('TrikiTown no tiene permiso para usar la cámara. Puedes darlo en los Ajustes del iPhone o elegir una foto.')
     : txt('No se ha podido abrir la cámara. Puedes elegir una foto.');
 }
 

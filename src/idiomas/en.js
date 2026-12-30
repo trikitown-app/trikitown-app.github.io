@@ -623,6 +623,7 @@ export default {
   "Hacer la foto": "Take photo",
   "Luz": "Light",
   "Cerrar la cámara": "Close camera",
+  "TrikiTown no tiene permiso para usar la cámara. Puedes darlo en los ajustes del móvil o elegir una foto.": "TrikiTown doesn’t have permission to use the camera. You can allow it in your phone’s settings, or choose a photo.",
   "TrikiTown no tiene permiso para usar la cámara. Puedes darlo en los Ajustes del iPhone o elegir una foto.": "TrikiTown doesn’t have permission to use the camera. You can allow it in iPhone Settings, or choose a photo.",
   "No se ha podido abrir la cámara. Puedes elegir una foto.": "The camera couldn’t be opened. You can choose a photo instead.",
   // features/graficas/graficas.js
@@ -1366,6 +1367,7 @@ export default {
   "No se ha guardado en el móvil. No cierres la app hasta que se suba": "Not saved on this phone. Keep the app open until it uploads",
   "Ya está guardado": "Saved now",
   "Abrir Ajustes del iPhone": "Open iPhone Settings",
+  "Abrir los ajustes del móvil": "Open phone settings",
   "Mapa de ejemplo": "Example map",
   "Cerrar el mapa de ejemplo": "Close the example map",
   "En el ejemplo no hay viajes a {iso}": "The example has no trips to {iso}",
@@ -1657,6 +1659,7 @@ export default {
   "Puedes quitarlo cuando quieras en Ajustes.": "You can turn it off anytime in Settings.",
   "Apuntar la ciudad": "Note the city",
   "Al guardar un gasto en un viaje, la app mira en qué ciudad estás y la apunta. Nunca el punto exacto.": "When you save a trip expense, the app checks which city you’re in and notes it. Never the exact spot.",
+  "No has permitido la ubicación. Puedes hacerlo en los ajustes del móvil, en los permisos de TrikiTown.": "You haven’t allowed location. You can do it in your phone’s settings, under TrikiTown’s permissions.",
   "No has permitido la ubicación. Puedes hacerlo en los ajustes del iPhone, en TrikiTown.": "You haven’t allowed location. You can do it in your iPhone’s settings, under TrikiTown.",
   "No has permitido la ubicación. Puedes hacerlo en los ajustes del navegador, en los permisos de esta página.": "You haven’t allowed location. You can do it in your browser’s settings, under this page’s permissions.",
   "Las cuentas acaban de cambiar. Míralo otra vez.": "The balances just changed. Take another look.",

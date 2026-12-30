@@ -1,10 +1,10 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { gana } from './hora.js?v=0.9.54';
-import { fusionaPropias } from './propias.js?v=0.9.54';
-import { fusionaRepetidos } from './repetir.js?v=0.9.54';
-import { fusionaCamino, fusionaMapas } from './viaje.js?v=0.9.54';
+import { gana } from './hora.js?v=0.9.55';
+import { fusionaPropias } from './propias.js?v=0.9.55';
+import { fusionaRepetidos } from './repetir.js?v=0.9.55';
+import { fusionaCamino, fusionaMapas } from './viaje.js?v=0.9.55';
 
 /** Lo que pasa de aquí, las versiones hasta la 0.9.51 lo leen como 0 (y lo que va en otra moneda, como si no hubiera otra). */
 const TOPE_VIEJO = 100_000_000;

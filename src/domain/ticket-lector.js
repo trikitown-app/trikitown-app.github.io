@@ -2,7 +2,7 @@
 // y las reglas que dicen si la lectura es de fiar. Puro: sin interfaz ni red. Importes en enteros:
 // céntimos o, con `dec: 0`, la unidad de las monedas que no usan céntimos.
 // Los casos salen de fotos reales; resultados y límites, en prototype/ticket/PRUEBAS.md. El IVA, en ticket-iva.js.
-import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.54';
+import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.55';
 
 /**
  * @typedef {[number, number]} Punto en píxeles, con la y hacia abajo
@@ -88,6 +88,23 @@ const suma = (lineas) => lineas.reduce((a, l) => a + l.cent, 0);
 // ---------- De trozos sueltos a filas ----------
 
 const medio = (a) => a.sort((x, y) => x - y)[a.length >> 1] ?? 0;
+
+/** El lector de Android (Google) dibuja la caja de cada texto más baja que el de iPhone (Apple): la mitad de las veces, 1,28 veces o más. */
+const ALTO_GOOGLE = 1.28;
+
+/**
+ * Pone las cajas del lector de Google con el alto de las de Apple, que es con el que se ajustó todo lo de aquí: sin esto, en un
+ * ticket torcido un importe se quedaba fuera de su fila. Medido con los dos lectores sobre los mismos 960 tickets (30/12/2026).
+ * También confunde a veces la O con un cero («T0TAL», «T0STADA»): entre dos letras no hay ceros.
+ * @param {Trozo[]} trozos
+ * @returns {Trozo[]}
+ */
+export function cajasDeGoogle(trozos) {
+  const k = (ALTO_GOOGLE - 1) / 2;
+  const estira = (p, q) => [p[0] + (p[0] - q[0]) * k, p[1] + (p[1] - q[1]) * k];
+  const conO = (t) => t.replace(/(\p{L})0(?=\p{L})/gu, (_, l) => l + (l === l.toUpperCase() ? 'O' : 'o'));
+  return trozos.map(({ t, tl, tr, bl, br }) => ({ t: conO(t), tl: estira(tl, bl), tr: estira(tr, br), bl: estira(bl, tl), br: estira(br, tr) }));
+}
 
 /** Giros de cuarto de vuelta: el texto que va hacia abajo, del revés o hacia arriba pasa a ir hacia la derecha. */
 const GIROS = [null, ([x, y]) => [y, -x], ([x, y]) => [-x, -y], ([x, y]) => [-y, x]];
