@@ -1,13 +1,13 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.56';
-import { pagosPendientes } from '../domain/pagos.js?v=0.9.56';
-import { horaTras } from '../domain/hora.js?v=0.9.56';
-import { monedaValida } from '../domain/monedas.js?v=0.9.56';
-import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.56';
-import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.56';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.56';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.57';
+import { pagosPendientes } from '../domain/pagos.js?v=0.9.57';
+import { horaTras } from '../domain/hora.js?v=0.9.57';
+import { monedaValida } from '../domain/monedas.js?v=0.9.57';
+import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.57';
+import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.57';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.57';
 export { propuesta };
 
 /**
@@ -20,20 +20,20 @@ export function comparaEdicion(antes, ahora) {
   const fecha = antes.fecha && ahora.fecha && antes.fecha !== ahora.fecha ? [antes.fecha, ahora.fecha] : null;
   return { ...c, lineas, fecha, hay: c.hay || !!lineas || !!fecha };
 }
-import { fusiona, rescata } from '../domain/fusion.js?v=0.9.56';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.56';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.56';
-import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.56';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.56';
-import * as N from './nube.js?v=0.9.56';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.56';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.56';
-import { grupoDemo } from './demo.js?v=0.9.56';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.56';
-import { hoy } from './fechas.js?v=0.9.56';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.56';
-import { txt } from './idioma.js?v=0.9.56';
-import { ISOS } from './lugares.js?v=0.9.56';
+import { fusiona, rescata } from '../domain/fusion.js?v=0.9.57';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.57';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.57';
+import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.57';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.57';
+import * as N from './nube.js?v=0.9.57';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.57';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.57';
+import { grupoDemo } from './demo.js?v=0.9.57';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.57';
+import { hoy } from './fechas.js?v=0.9.57';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.57';
+import { txt } from './idioma.js?v=0.9.57';
+import { ISOS } from './lugares.js?v=0.9.57';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -1398,19 +1398,32 @@ export async function avisaRuleta(gid, miembroId, invita) {
   if (!g || !enNube(g) || !g.miembros.some((m) => m.id === miembroId)) return null;
   anota(g, 'ruleta-aviso', null, null, null, null, { miembro: miembroId, invita });
   guarda();
+  return subeYAvisa(gid, N.avisaRuleta);
+}
+
+/** Sube ya lo pendiente de un grupo y pide su aviso con `pide`. Null si no ha podido subir. */
+async function subeYAvisa(gid, pide) {
   N.frenaAviso(gid);
   let vueltas = 0;
   do await sincroniza(); while (grupo(gid)?.sucio && !falloNube && ++vueltas < 3); // si ya había una pasada en marcha, hace falta otra
   const l = grupo(gid);
-  return !l || l.sucio ? null : N.avisaRuleta(gid);
+  return !l || l.sucio ? null : pide(gid);
 }
+
+/**
+ * «Invito yo»: avisa a quien ya no debe nada (la entrada `invitacion` la ha dejado alternaPago). Devuelve a cuántos de sus móviles
+ * ha llegado, o null si no se ha podido saber (sin conexión, un ejemplo o el servidor aún no sabe de invitaciones).
+ */
+export const avisaInvita = async (gid) => (grupo(gid) && enNube(grupo(gid)) ? subeYAvisa(gid, N.avisaInvita) : null);
 
 /**
  * Marca o desmarca un pago como hecho y lo anota en el historial (tipos `pago` y `pago-quitado`).
  * Marcarlo añade una deuda saldada (SPEC 3.5); desmarcarlo la quita (borrado lógico, para que llegue a los demás).
  * Los demás pagos de la lista no cambian (ver domain/pagos.js). Marcarlo avisa a la otra persona del pago (SPEC 3.12). Devuelve cómo queda.
+ * Con `invita` no se ha pagado: quien cobra lo perdona («Invito yo»). Cuenta igual en los saldos y en el historial es `invitacion`,
+ * que un servidor sin actualizar no confunde con un pago.
  */
-export function alternaPago(gid, clave) {
+export function alternaPago(gid, clave, invita = false) {
   const g = grupo(gid);
   const p = cuentas(g).pagos.find((x) => x.clave === clave);
   if (!p) return false;
@@ -1421,9 +1434,9 @@ export function alternaPago(gid, clave) {
     const id = idDePago(g.gastos, clavePago(p));
     // Después de todo lo apuntado y de lo último que le pasó a ese mismo pago, aunque el reloj del móvil vaya atrasado.
     const hora = horaTras([...g.gastos.map((x) => x.creado), g.gastos.find((x) => x.id === id)?.modificado].reduce((a, b) => (b > a ? b : a), ''));
-    g.gastos = [...g.gastos.filter((x) => x.id !== id), nuevaSaldada({ id, de: p.de, a: p.a, importe: p.importe, fecha: hoy(), hora })];
+    g.gastos = [...g.gastos.filter((x) => x.id !== id), nuevaSaldada({ id, de: p.de, a: p.a, importe: p.importe, fecha: hoy(), hora, invita })];
   }
-  anota(g, p.hecho ? 'pago-quitado' : 'pago', null, null, p.importe, null, { pago: { de: p.de, a: p.a } });
+  anota(g, p.hecho ? 'pago-quitado' : invita ? 'invitacion' : 'pago', null, null, p.importe, null, { pago: { de: p.de, a: p.a }, ...(p.hecho && p.invita && { invita: true }) });
   guarda();
   return !p.hecho;
 }

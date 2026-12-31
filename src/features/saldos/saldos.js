@@ -1,9 +1,11 @@
 // Pestaña Saldos (SPEC 3.5 y 3.45): lo tuyo, tus pagos, los del resto del grupo con su avance, el saldo de cada persona
 // y cerrar el Triki. Marcar un pago pide confirmación o mantener pulsado.
-import * as A from '../../lib/almacen.js?v=0.9.56';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.56';
-import { esc, avatar, cls, cuantos, icono, I, partido, mide, midePartido, conMedida } from '../../ui/html.js?v=0.9.56';
-import { txt } from '../../lib/idioma.js?v=0.9.56';
+import * as A from '../../lib/almacen.js?v=0.9.57';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.57';
+import { sePuedeInvitar } from '../../domain/saldadas.js?v=0.9.57';
+import { cambios, guardados } from '../../lib/cambio.js?v=0.9.57';
+import { esc, avatar, cls, cuantos, icono, I, partido, mide, midePartido, conMedida } from '../../ui/html.js?v=0.9.57';
+import { txt } from '../../lib/idioma.js?v=0.9.57';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);
@@ -44,6 +46,18 @@ const VISTOS = 3;
 /** Con cifras de millones («6.272.500,00 IDR») el nombre se queda sin sitio: el importe baja a su propia línea, en todos los de la lista. */
 const muyLargos = (pagos) => pagos.some((p) => mide(formato(p.importe)) > 8);
 
+/** ¿Sale «Invito yo»? Solo a quien cobra y en deudas pequeñas. En otra moneda hace falta el cambio: si no está, se pide una vez. */
+let pedido = false;
+function invitable(g, p) {
+  if (p.a !== g.yo) return false;
+  const moneda = A.monedaDe(g), tabla = guardados()?.tabla ?? null;
+  if (moneda !== 'EUR' && !tabla && !pedido) {
+    pedido = true;
+    cambios();
+  }
+  return sePuedeInvitar(p.importe, moneda, tabla);
+}
+
 /** Un pago pendiente, mío o de otros: quién paga a quién y cuánto; al tocar la fila salen sus botones. */
 function deuda(g, p, apila) {
   const debo = p.de === g.yo, meDeben = p.a === g.yo;
@@ -53,8 +67,11 @@ function deuda(g, p, apila) {
   const marcar = debo || meDeben
     ? `<button class="chico${debo ? ' pri' : ''} mv-mantener" data-a="pagar" data-v="${p.clave}"><span>${debo ? txt('Mantén: ya he pagado') : txt('Mantén: pagado')}</span></button>`
     : `<button class="chico" data-a="pagar" data-v="${p.clave}">${txt('Marcar pagado')}</button>`;
+  const botones = invitable(g, p)
+    ? `<div class="con-invito"><div>${recordar}${marcar}</div><button class="invito" data-a="invito" data-v="${p.clave}" aria-label="${txt('Invitar a {nombre}', { nombre: nombre(g, p.de) })}">${icono(I.regalo)}${txt('Invito yo')}</button></div>`
+    : `${recordar}${marcar}`;
   return `<div class="deuda${si ? ' abierta' : ''}${apila ? ' apila' : ''}"><button class="fila" data-a="abre-deuda" data-v="${p.clave}" aria-expanded="${si}">${avatar(A.miembro(g, debo ? p.a : p.de), 36)}<span class="g t dos-lineas">${frase}</span><b>${formato(p.importe)}</b>${icono(I.abajo)}</button>
-    <div class="pliega"><div class="chicos">${recordar}${marcar}</div></div></div>`;
+    <div class="pliega"><div class="chicos">${botones}</div></div></div>`;
 }
 
 /** Lo tuyo: cuánto te toca pagar, cuánto te deben o que estás en paz. Toda la tarjeta explica de dónde sale (SPEC 3.31). */
@@ -84,7 +101,7 @@ function avance(g, pagos) {
   if (!hechos.length) return `<div class="linea-pagos">${linea}</div>`;
   return `<details class="mas linea-pagos" data-g="${esc(g.id)}"${abiertos.has(g.id) ? ' open' : ''}><summary>${linea}${icono(I.abajo)}</summary>
     <div class="card">${hechos.map((p) => `<div class="row pago hecho"><span class="g"><span class="t dos-lineas">${esc(A.quien(g, p.de))} → ${esc(A.quien(g, p.a))}</span><span class="mut peq">${formato(p.importe)}</span></span>
-      <button class="chip t44 hecho" data-a="pagar" data-v="${p.clave}" aria-pressed="true">${txt('Pagado{hecho}', { hecho: icono(I.hecho) })}</button></div>`).join('')}</div></details>`;
+      <button class="chip t44 hecho" data-a="pagar" data-v="${p.clave}" aria-pressed="true">${p.invita ? txt('Invitado{hecho}', { hecho: icono(I.hecho) }) : txt('Pagado{hecho}', { hecho: icono(I.hecho) })}</button></div>`).join('')}</div></details>`;
 }
 
 /** El orden de la pantalla lo puso Luis (SPEC 3.45). */
@@ -115,4 +132,32 @@ export function hojaPagar(g, p) {
     <div class="card"><div class="row">${avatar(A.miembro(g, p.de), 32)}<span class="g"><span class="t dos-lineas">${esc(A.quien(g, p.de))} → ${esc(A.quien(g, p.a))}</span><span class="mut">${esc(g.nombre)}</span></span><b>${formato(p.importe)}</b></div></div>
     <p class="mut peq">${txt('Márcalo cuando el dinero haya llegado. Queda anotado en Actividad y')} ${avisa}</p>
     <div class="botones"><button class="btn" data-a="cerrar">${txt('Cancelar')}</button><button class="btn pri" data-a="pagar-si" data-v="${p.clave}">${si}</button></div>`;
+}
+
+/** «Invito yo»: antes de perdonar la deuda, a quién y cuánto. */
+export function hojaInvito(g, p) {
+  return `<div class="grab"></div><div class="invita-hoja">${avatar(A.miembro(g, p.de), 64)}<h1>${txt('¿Invitas a {nombre}?', { nombre: nombre(g, p.de) })}</h1><b class="invita-cifra">${formato(p.importe)}</b>
+    <p class="mut">${txt('Dejará de deberte ese dinero.')}</p></div>
+    <button class="btn pri alto" data-a="invito-si" data-v="${p.clave}">${txt('Sí, invito yo')}</button><button class="enlace" data-a="cerrar">${txt('Cancelar')}</button>`;
+}
+
+/** El mensaje para contárselo por WhatsApp cuando el aviso no le llega. Sin escapar. */
+export const textoInvita = (g, p) => txt('{nombre}, a los {importe} de «{grupo}» invito yo. Estamos en paz.', { nombre: A.miembro(g, p.de).nombre, importe: formato(p.importe), grupo: g.nombre });
+
+/**
+ * Después de invitar: el aviso que le ha llegado o, si no le llega, el mensaje para mandárselo.
+ * @param {any} g @param {any} p el pago ya hecho
+ * @param {number|null} n a cuántos de sus móviles ha llegado; null si no se sabe. Solo se dice que lo sabe si ha llegado a alguno
+ */
+export function hojaInvitado(g, p, n) {
+  const quien = nombre(g, p.de);
+  const deshacer = `<button class="enlace" data-a="invito-deshaz" data-v="${p.clave}">${txt('Deshacer')}</button>`;
+  if (n > 0) {
+    return `<div class="grab"></div><div class="invita-fin" role="status"><h1>${txt('{nombre} ya sabe que invitas tú', { nombre: quien })}</h1><p class="mut">${txt('Le ha llegado esta notificación:')}</p>
+      <div class="invita-noti"><span class="inv-tk" aria-hidden="true">T<em>K</em></span><span class="g"><b>${esc(g.nombre)}<small>${txt('ahora')}</small></b>${txt('{nombre} te invita a {importe}. Estáis en paz.', { nombre: nombre(g, p.a), importe: formato(p.importe) })}</span></div></div>
+      <button class="btn pri alto" data-a="cerrar">${txt('Listo')}</button>${deshacer}`;
+  }
+  return `<div class="grab"></div><div class="invita-fin" role="status"><h1>${txt('{nombre} y tú estáis en paz', { nombre: quien })}</h1><p class="mut">${n === 0 ? txt('{nombre} no tiene los avisos activados. Díselo tú:', { nombre: quien }) : txt('El aviso no ha podido salir. Díselo tú:')}</p>
+    <div class="card mensaje">${esc(textoInvita(g, p))}</div></div>
+    <button class="btn pri alto" data-a="invito-wa" data-v="${p.clave}">${icono(I.whatsapp)}${txt('Decirlo por WhatsApp')}</button>${deshacer}`;
 }

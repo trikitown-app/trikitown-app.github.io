@@ -3,8 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.56';
-import { txt } from './idioma.js?v=0.9.56';
+import { esApp, WEB } from './plataforma.js?v=0.9.57';
+import { txt } from './idioma.js?v=0.9.57';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -274,12 +274,14 @@ function envia(grupo) {
   return pide(true).catch(() => pide(false)).catch(() => null);
 }
 
-/** Pide ya el aviso de la ruleta. Devuelve a cuántos móviles ha llegado, o null si no se sabe. */
-export async function avisaRuleta(grupo) {
+/** Pide ya un aviso y devuelve a cuántos móviles ha llegado, o null si no se sabe. `que`: el campo de la respuesta que lo cuenta. */
+async function avisaYa(grupo, que) {
   const r = await envia(grupo);
   const d = r?.ok ? await r.json().catch(() => null) : null;
-  return Number.isInteger(d?.ruleta) ? d.ruleta : null;
+  return Number.isInteger(d?.[que]) ? d[que] : null;
 }
+export const avisaRuleta = (grupo) => avisaYa(grupo, 'ruleta');
+export const avisaInvita = (grupo) => avisaYa(grupo, 'invita');
 
 /** Pide avisar a los demás miembros de un grupo de lo que se acaba de subir. */
 export function avisa(grupo) {

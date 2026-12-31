@@ -1,11 +1,11 @@
 // «¿De dónde sale?»: explica el saldo de una persona en tres pasos, con los mismos números que la pestaña Saldos.
 // 1) La cuenta: pagado − parte (± deudas ya saldadas) = saldo. 2) Gasto a gasto. 3) Por qué paga o cobra a quien le toca.
-import * as A from '../../lib/almacen.js?v=0.9.56';
-import { diaCorto } from '../../lib/fechas.js?v=0.9.56';
-import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.56';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.56';
-import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.56';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.56';
+import * as A from '../../lib/almacen.js?v=0.9.57';
+import { diaCorto } from '../../lib/fechas.js?v=0.9.57';
+import { explicaSaldo, porQue } from '../../domain/explica.js?v=0.9.57';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.57';
+import { esc, avatar, cls, cuantos } from '../../ui/html.js?v=0.9.57';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.57';
 
 /** Cuántas líneas de «gasto a gasto» se ven antes de «Ver todos». */
 const VISIBLES = 6;
@@ -36,14 +36,18 @@ function filaLinea(g, id, l) {
   const yo = id === g.yo;
   const x = l.gasto;
   const detalle = l.saldada
-    ? x.pagador === id
+    ? x.invita
+      ? x.pagador === id
+        ? x.participantes[0] === g.yo ? txt('Le invitaste tú') : txtYo(yo, 'Le invitó {nombre}', 'Te invitó {nombre}', { nombre: quien(g, x.participantes[0]) })
+        : txtYo(yo, 'Invitó a {nombre}', 'Invitaste a {nombre}', { nombre: nombreA(g, x.pagador) })
+      : x.pagador === id
       ? txtYo(yo, 'Pagó a {nombre}', 'Pagaste a {nombre}', { nombre: nombreA(g, x.participantes[0]) })
       : txtYo(yo, 'Le pagó {nombre}', 'Te pagó {nombre}', { nombre: quien(g, x.pagador) })
     : [l.pagado ? txtYo(yo, 'pagó {importe}', 'pagaste {importe}', { importe: formato(l.pagado) }) : '', l.parte ? txtYo(yo, 'su parte {importe}', 'tu parte {importe}', { importe: formato(l.parte) }) : '']
         .filter(Boolean).join(' · ');
   // Una deuda saldada no tiene detalle: no se edita (SPEC 3.5). Se desmarca en Saldos.
   const [abre, cierra] = l.saldada ? ['<div class="row mov">', '</div>'] : [`<button class="row mov" data-a="detalle" data-v="${esc(x.id)}">`, '</button>'];
-  return `${abre}<span class="g"><span class="t">${esc(l.saldada ? txt('Deuda saldada') : x.concepto)}</span>
+  return `${abre}<span class="g"><span class="t">${esc(l.saldada ? (x.invita ? txt('Invitación') : txt('Deuda saldada')) : x.concepto)}</span>
     <span class="mut peq">${diaCorto(x.fecha)} · ${detalle}</span></span><b class="${cls(l.efecto)}">${conSigno(l.efecto)}</b>${cierra}`;
 }
 

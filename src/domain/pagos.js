@@ -1,6 +1,6 @@
 // La lista «Para quedar en paz»: quién paga a quién (SPEC 3.5 y 5). Cálculo puro: sin interfaz ni red.
 // Todo lo que enseña pagos pendientes sale de aquí, para que dos pantallas no digan cosas distintas.
-import { saldos, partesDe, pagosMinimos } from './saldos.js?v=0.9.56';
+import { saldos, partesDe, pagosMinimos } from './saldos.js?v=0.9.57';
 
 const compara = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /** Por la hora en que se apuntaron. A la misma hora, los gastos antes que los pagos, y después por id: igual en todos los móviles. */

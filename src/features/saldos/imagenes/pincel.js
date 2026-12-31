@@ -1,7 +1,7 @@
 // Piezas comunes de las imágenes para recordar (SPEC 3.32): papel, luz, sombra, grano, sellos y texto que cabe,
 // en un lienzo de 1080 × 1080. Los colores son los de la marca, iguales en los dos temas: son piezas para enviar.
 // Sin ctx.filter: el motor del iPhone no lo tiene.
-import { txt, locale } from '../../../lib/idioma.js?v=0.9.56';
+import { txt, locale } from '../../../lib/idioma.js?v=0.9.57';
 
 export const LADO = 1080;
 export const C = { noche: '#0B0C0F', papel: '#F2F1EC', lila: '#8C9EFF', tinta: '#4F62DB', coral: '#FF6E6E', rojo: '#C93535', verde: '#5FD4A8' };

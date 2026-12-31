@@ -1,7 +1,8 @@
 // Deudas saldadas (SPEC 3.5): un pago hecho es un gasto especial que paga quien debía y va entero a quien cobra.
 // Cálculo puro: sin interfaz ni red. El saldo lo aplica saldos() de saldos.js.
-import { saldos, pagosMinimos, clavePago } from './saldos.js?v=0.9.56';
-import { txt } from '../lib/idioma.js?v=0.9.56';
+import { saldos, pagosMinimos, clavePago } from './saldos.js?v=0.9.57';
+import { cambioEntre } from './monedas.js?v=0.9.57';
+import { txt } from '../lib/idioma.js?v=0.9.57';
 
 export const CONCEPTO = txt('Deuda saldada');
 
@@ -10,16 +11,27 @@ export const esSaldada = (x) => x?.saldada === true;
 
 /**
  * El gasto de una deuda saldada.
- * @param {{ id: string, de: string, a: string, importe: number, fecha: string, hora: string }} p
- *   `fecha` 'AAAA-MM-DD' del día en que se pagó; `hora` ISO de cuando se marcó
+ * @param {{ id: string, de: string, a: string, importe: number, fecha: string, hora: string, invita?: boolean }} p
+ *   `fecha` 'AAAA-MM-DD' del día en que se pagó; `hora` ISO de cuando se marcó; `invita`: no se ha pagado, quien cobra lo perdona
  */
-export const nuevaSaldada = ({ id, de, a, importe, fecha, hora }) => ({
+export const nuevaSaldada = ({ id, de, a, importe, fecha, hora, invita = false }) => ({
   id, concepto: CONCEPTO, importe, pagador: de, participantes: [a], fijos: null, categoria: 'otros',
-  fecha, creado: hora, modificado: hora, editado: false, eliminado: false, revision: null, saldada: true,
+  fecha, creado: hora, modificado: hora, editado: false, eliminado: false, revision: null, saldada: true, ...(invita && { invita: true }),
 });
 
+/** «Invito yo»: solo en deudas por debajo de 3 €, en céntimos (decidido por Luis, 31/12/2026). */
+export const TOPE_INVITA = 300;
+/**
+ * ¿Es una deuda tan pequeña que se puede invitar? En otra moneda se compara lo que vale en euros; sin cambios guardados, no.
+ * @param {number} importe céntimos @param {string} moneda la del grupo @param {Record<string, number>|null} [tabla] 1 € = x unidades
+ */
+export const sePuedeInvitar = (importe, moneda, tabla = null) => {
+  const cambio = cambioEntre(moneda, 'EUR', tabla);
+  return cambio > 0 && importe * cambio < TOPE_INVITA;
+};
+
 /** El pago que representa una deuda saldada. */
-export const pagoDe = (x) => ({ de: x.pagador, a: x.participantes[0], importe: x.importe });
+export const pagoDe = (x) => ({ de: x.pagador, a: x.participantes[0], importe: x.importe, ...(x.invita && { invita: true }) });
 
 // Resumen de 32 bits de un texto (FNV-1a), con semilla.
 function resumen(texto, semilla) {

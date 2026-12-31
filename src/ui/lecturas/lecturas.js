@@ -1,11 +1,11 @@
 // Las quince animaciones al leer un ticket (SPEC 3.49): prepara la que toca en cuanto la foto está leída y, al abrir
 // «Repartir por líneas», la enseña. Se carga solo entonces (ui/movimiento.js). Lo pesado (abrir la foto, buscar su tinta y
 // preparar la tarjeta gráfica) va antes del toque: si no, el iPhone se queda parado hasta un segundo y medio.
-import { q, an, espera, mezcla, muelle, luzDe, enPantalla } from './comun.js?v=0.9.56';
-import { lienzo, calca } from './calca.js?v=0.9.56';
-import { motor, analiza, medidas, alturas, colorDe, VLLENA, F_CARTA } from './motor.js?v=0.9.56';
-import { PAPEL, lee } from './papel.js?v=0.9.56';
-import { FLUIDAS, PROGRAMAS } from './fluidas.js?v=0.9.56';
+import { q, an, espera, mezcla, muelle, luzDe, enPantalla } from './comun.js?v=0.9.57';
+import { lienzo, calca } from './calca.js?v=0.9.57';
+import { motor, analiza, medidas, alturas, colorDe, VLLENA, F_CARTA } from './motor.js?v=0.9.57';
+import { PAPEL, lee } from './papel.js?v=0.9.57';
+import { FLUIDAS, PROGRAMAS } from './fluidas.js?v=0.9.57';
 
 /** Las que salen en el sorteo. */
 export const CUALES = [...Object.keys(PAPEL), ...Object.keys(FLUIDAS)];

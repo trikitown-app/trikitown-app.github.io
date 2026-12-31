@@ -1,12 +1,12 @@
 // Pestaña Gastos: título con la ruleta, aviso de revisiones y lista por día.
-import * as A from '../../lib/almacen.js?v=0.9.56';
-import { catInfo } from '../../lib/categorias.js?v=0.9.56';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.56';
-import { partesDe } from '../../domain/saldos.js?v=0.9.56';
-import { formato } from '../../domain/dinero.js?v=0.9.56';
-import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.56';
-import { listaFijos } from './fijos.js?v=0.9.56';
-import { txt } from '../../lib/idioma.js?v=0.9.56';
+import * as A from '../../lib/almacen.js?v=0.9.57';
+import { catInfo } from '../../lib/categorias.js?v=0.9.57';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.57';
+import { partesDe } from '../../domain/saldos.js?v=0.9.57';
+import { formato } from '../../domain/dinero.js?v=0.9.57';
+import { esc, icono, I, cuantos } from '../../ui/html.js?v=0.9.57';
+import { listaFijos } from './fijos.js?v=0.9.57';
+import { txt } from '../../lib/idioma.js?v=0.9.57';
 
 /** "entre 4", o "a medida" si tiene importes a mano (SPEC 3.4). */
 export const entreDe = (x) => (x.fijos ? txt('a medida') : (x.participantes.length === 1 ? txt('entre 1') : txt('entre {x}', { x: x.participantes.length })));
@@ -25,9 +25,15 @@ export function filaGasto(g, x, derecha) {
 
 /** Fila de una deuda saldada (SPEC 3.5): no se edita ni se desliza; al tocarla se va a Saldos, donde se desmarca. */
 export function filaSaldada(g, x) {
-  return `<button class="row" data-a="pestana" data-v="saldos"><span class="ic" style="--c:var(--pos)">${icono(I.hecho)}</span>
-    <span class="g"><span class="t">${txt('Deuda saldada')}</span><span class="mut">${esc(A.quien(g, x.pagador))} → ${esc(A.quien(g, x.participantes[0]))}</span></span>
-    <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${txt('pagado')}</span></span></button>`;
+  const [de, a] = [x.pagador, x.participantes[0]];
+  // «Invito yo»: nadie ha pagado, lo perdona quien cobraba.
+  const que = !x.invita ? `${esc(A.quien(g, de))} → ${esc(A.quien(g, a))}`
+    : a === g.yo ? txt('Invitas a {nombre}', { nombre: esc(A.miembro(g, de).nombre) })
+    : de === g.yo ? txt('{nombre} te invita', { nombre: esc(A.miembro(g, a).nombre) })
+    : txt('{a} invita a {de}', { a: esc(A.miembro(g, a).nombre), de: esc(A.miembro(g, de).nombre) });
+  return `<button class="row" data-a="pestana" data-v="saldos"><span class="ic" style="--c:var(--pos)">${icono(x.invita ? I.regalo : I.hecho)}</span>
+    <span class="g"><span class="t">${x.invita ? txt('Invitación') : txt('Deuda saldada')}</span><span class="mut">${que}</span></span>
+    <span class="r"><span class="t">${formato(x.importe)}</span><span class="mut">${x.invita ? txt('en paz') : txt('pagado')}</span></span></button>`;
 }
 
 function listaGastos(g, k) {

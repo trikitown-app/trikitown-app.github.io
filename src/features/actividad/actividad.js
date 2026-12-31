@@ -1,13 +1,13 @@
 // Pestaña Actividad: ediciones en revisión e historial de cambios (solo crece).
-import { nombrePais } from '../../lib/lugares.js?v=0.9.56';
-import * as A from '../../lib/almacen.js?v=0.9.56';
-import { momento, diaMes } from '../../lib/fechas.js?v=0.9.56';
-import { formato } from '../../domain/dinero.js?v=0.9.56';
-import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.56';
-import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.56';
-import { catInfo } from '../../lib/categorias.js?v=0.9.56';
-import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.56';
-import { txt, txtYo } from '../../lib/idioma.js?v=0.9.56';
+import { nombrePais } from '../../lib/lugares.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.57';
+import { momento, diaMes } from '../../lib/fechas.js?v=0.9.57';
+import { formato } from '../../domain/dinero.js?v=0.9.57';
+import { etiquetaMoneda } from '../../domain/monedas.js?v=0.9.57';
+import { esc, avatar, cuantos } from '../../ui/html.js?v=0.9.57';
+import { catInfo } from '../../lib/categorias.js?v=0.9.57';
+import { agrupaTiradas } from '../../domain/ruleta.js?v=0.9.57';
+import { txt, txtYo } from '../../lib/idioma.js?v=0.9.57';
 
 /** Lo que hizo cada entrada del historial, en una frase. Si la hice yo, en segunda persona. */
 function textoDe(g, h, yo) {
@@ -38,8 +38,13 @@ function textoDe(g, h, yo) {
         cifras,
         sale: h.quitar ? txt('{signo} sale {nombre}', { signo: h.antes !== h.despues ? ',' : ':', nombre: esc(A.quien(g, h.quitar)) }) : '',
       });
+    case 'invitacion': {
+      const nombre = esc(A.miembro(g, h.pago?.de).nombre);
+      return h.pago?.de === g.yo ? txt('te invitó a {importe}', { importe }) : txtYo(yo, 'invitó a {nombre} a {importe}', 'invitaste a {nombre} a {importe}', { nombre, importe });
+    }
     case 'pago':
     case 'pago-quitado': {
+      if (h.invita) return txtYo(yo, 'deshizo una invitación de {importe}', 'deshiciste una invitación de {importe}', { importe });
       const vars = { de: esc(A.quien(g, h.pago?.de)), a: esc(A.quien(g, h.pago?.a)), importe };
       return h.tipo === 'pago' ? txtYo(yo, 'marcó un pago: {de} → {a} · {importe}', 'marcaste un pago: {de} → {a} · {importe}', { c, ...vars }) : txtYo(yo, 'desmarcó un pago: {de} → {a} · {importe}', 'desmarcaste un pago: {de} → {a} · {importe}', { c, ...vars });
     }

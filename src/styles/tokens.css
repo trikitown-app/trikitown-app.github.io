@@ -140,6 +140,7 @@
   --nav-compacta: .86;                          /* la barra inferior encoge al bajar por la pantalla */
   --t-pista: 1100ms;                            /* la fila de ejemplo se desliza sola para enseñar el gesto */
   --t-campana: 900ms;                           /* la campana del panel de avisos suena una vez al abrirse */
+  --t-noti: 500ms; --t-noti-tras: 120ms; --ease-noti: cubic-bezier(.2, .9, .3, 1.15); /* «Invito yo»: la notificación que le ha llegado baja como en el móvil (SPEC 3.52) */
   --t-gira: 800ms;                              /* vuelta del círculo de «subiendo foto» */
   --ticket-mini: 140px;                         /* alto de la miniatura del ticket en el detalle del gasto */
   --visor-fondo: rgb(0 0 0 / .94);              /* detrás de la foto del ticket a pantalla completa, igual en los dos temas */

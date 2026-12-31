@@ -1,5 +1,5 @@
 // Piezas base de la interfaz: texto seguro, iconos, avatares y las palabras del saldo.
-import { enIngles, txt } from '../lib/idioma.js?v=0.9.56';
+import { enIngles, txt } from '../lib/idioma.js?v=0.9.57';
 
 /** Escapa texto escrito por personas antes de meterlo en HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,6 +28,7 @@ export const I = {
   asa: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   editar: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   hecho: 'M5 12.5l4.5 4.5L19 7.5',
+  regalo: 'M4 12h16v8H4zM3 8h18v4H3zM12 8v12M12 8C8 8 7 6.5 7 5.3 7 3 11 3 12 8c1-5 5-5 5-2.7C17 6.5 16 8 12 8',
   pagado: 'M4 12h16M14 6l6 6-6 6',
   incluir: 'M9 14l-4-4 4-4M5 10h9a5 5 0 010 10h-2',
   mensaje: 'M4 5h16v11H10l-5 4v-4H4z',

@@ -833,6 +833,24 @@ div.linea-pagos, .linea-pagos > summary { display: flex; align-items: center; ga
 .chico.pri { background: var(--relleno) padding-box; color: var(--tx-on-light); }
 .chico:active { transform: scale(.96); }
 .chico .ico { width: 15px; height: 15px; color: var(--pos); }
+/* «Invito yo»: pequeño y centrado debajo de los otros dos. Como .chico, se toca en 44. */
+.con-invito { display: grid; justify-items: center; }
+.con-invito > div { display: flex; flex-wrap: wrap; justify-content: center; }
+.invito { min-height: var(--touch); padding: 0 14px; display: inline-flex; align-items: center; gap: 5px; color: var(--acc); font-size: var(--fs-small); letter-spacing: var(--ls-small); font-weight: 600; white-space: nowrap; }
+.invito .ico { width: 15px; height: 15px; }
+[data-a="invito-wa"] { gap: 8px; }
+.invita-hoja { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 8px 0 14px; }
+.invita-hoja h1, .invita-fin h1 { margin: 6px 0 0; }
+.invita-cifra { font-size: var(--fs-importe-medio); line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.invita-hoja p, .invita-fin p { margin: 0; }
+.invita-fin { display: grid; gap: 14px; padding-bottom: 10px; }
+.invita-fin .mensaje { padding: 14px 16px; }
+.invita-noti { display: flex; gap: 12px; align-items: center; padding: 13px 14px; border-radius: var(--r-card); background: var(--chip); line-height: 1.35; font-size: var(--fs-callout); letter-spacing: var(--ls-callout); }
+.invita-noti b { display: flex; justify-content: space-between; }
+.invita-noti small { font-weight: 400; color: var(--mut); font-size: var(--fs-detalle); letter-spacing: var(--ls-detalle); }
+.invita-noti .inv-tk { width: 38px; height: 38px; flex: none; border-radius: 9px; background: var(--tinta); color: var(--papel); font: 700 var(--fs-callout)/38px var(--font-logo); text-align: center; }
+.invita-noti .inv-tk em { display: inline; font-style: normal; color: var(--acc-fill); }
+@media (prefers-reduced-motion: no-preference) { .invita-noti { animation: invita-noti var(--t-noti) var(--t-noti-tras) var(--ease-noti) backwards; } @keyframes invita-noti { from { transform: translateY(-22px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } } }
 
 /* Cerrar Triki e informe (SPEC 3.14): el botón al final de Saldos y la vista previa de la imagen. */
 .btn.cierre { gap: 8px; color: var(--acc); }

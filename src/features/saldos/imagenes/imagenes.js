@@ -1,12 +1,12 @@
 // Las doce imágenes para recordar que se eligen en el catálogo, además de la tarjeta de siempre (SPEC 3.32).
 // Se dibujan en el móvil con el importe, los nombres y las fotos de verdad. Este módulo se carga al abrir «Recordar».
-import { LADO, SORA, foco, pon } from './pincel.js?v=0.9.56';
-import { camino, cifra } from './sobrias.js?v=0.9.56';
-import { paquete, rasca, farola, gira, multa } from './papeles.js?v=0.9.56';
-import { medicina, aeropuerto, cine, museo } from './objetos.js?v=0.9.56';
-import { formato, monedaActiva } from '../../../domain/dinero.js?v=0.9.56';
-import { simbolo } from '../../../domain/monedas.js?v=0.9.56';
-import { txt, txtN, locale, enIngles } from '../../../lib/idioma.js?v=0.9.56';
+import { LADO, SORA, foco, pon } from './pincel.js?v=0.9.57';
+import { camino, cifra } from './sobrias.js?v=0.9.57';
+import { paquete, rasca, farola, gira, multa } from './papeles.js?v=0.9.57';
+import { medicina, aeropuerto, cine, museo } from './objetos.js?v=0.9.57';
+import { formato, monedaActiva } from '../../../domain/dinero.js?v=0.9.57';
+import { simbolo } from '../../../domain/monedas.js?v=0.9.57';
+import { txt, txtN, locale, enIngles } from '../../../lib/idioma.js?v=0.9.57';
 
 const DIA = 86_400_000;
 const ESPERA = 8000; // con mala red, lo más que se espera una foto

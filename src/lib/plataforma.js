@@ -1,7 +1,7 @@
 // ¿Se está usando dentro de la app? En iPhone la web se sirve como trikitown://app/ (docs/STACK.md, sección 9) y en Android desde una
 // dirección que solo existe dentro (android/, Web.kt), así que los enlaces que salen de la app (invitar, correos, política) apuntan a
 // la web publicada. Lo que se le pide al teléfono va por `webkit.messageHandlers`: es de iPhone, y la app de Android lo ofrece igual.
-import { txt } from './idioma.js?v=0.9.56';
+import { txt } from './idioma.js?v=0.9.57';
 
 /** Dirección pública de la web. */
 export const WEB = 'https://trikitown-app.github.io/';

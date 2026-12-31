@@ -4,16 +4,16 @@
 // colores, categorías, fechas, importes) tienen la forma esperada. Lo que no la tiene se corrige o se quita.
 // Los textos libres (nombres, conceptos, mensajes) se escapan al pintarlos; aquí solo se acorta su largo.
 
-import { ticketValido } from './tickets.js?v=0.9.56';
-import { fotoValida } from './perfil.js?v=0.9.56';
-import { propiasValidas } from './propias.js?v=0.9.56';
-import { lugarLimpio } from './mapa.js?v=0.9.56';
-import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.56';
-import { MONEDAS } from './monedas.js?v=0.9.56';
-import { reglaLimpia } from './repetir.js?v=0.9.56';
-import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.56';
-import { IMPORTE_POSIBLE } from './importe.js?v=0.9.56';
-import { txt } from '../lib/idioma.js?v=0.9.56';
+import { ticketValido } from './tickets.js?v=0.9.57';
+import { fotoValida } from './perfil.js?v=0.9.57';
+import { propiasValidas } from './propias.js?v=0.9.57';
+import { lugarLimpio } from './mapa.js?v=0.9.57';
+import { caminoLimpio, mapasLimpios, destinosLimpios } from './viaje.js?v=0.9.57';
+import { MONEDAS } from './monedas.js?v=0.9.57';
+import { reglaLimpia } from './repetir.js?v=0.9.57';
+import { desdeGuardado, paraGuardar } from './ticket-reparto.js?v=0.9.57';
+import { IMPORTE_POSIBLE } from './importe.js?v=0.9.57';
+import { txt } from '../lib/idioma.js?v=0.9.57';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODIGO = /^[A-Za-z0-9_-]{6,40}$/;
@@ -155,6 +155,7 @@ export function limpiaGrupo(g, categorias = CATEGORIAS) {
       for (const k of ['fijos', 'revision', 'editado', 'eliminado']) if (!(k in x)) delete limpio[k]; // no se añaden campos que no estaban
       // Deuda saldada (SPEC 3.5): solo vale `true` y con una sola persona que cobra; si no, es un gasto normal.
       if ('saldada' in x && !(x.saldada === true && participantes.length === 1)) delete limpio.saldada;
+      if ('invita' in x && !(x.invita === true && limpio.saldada)) delete limpio.invita; // «Invito yo»: solo en una deuda saldada
       return limpio;
     })
     .filter((x) => x.participantes.length > 0); // sin nadie entre quien repartir no se puede usar

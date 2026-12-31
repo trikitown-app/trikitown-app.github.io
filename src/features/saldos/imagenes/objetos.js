@@ -1,6 +1,6 @@
 // Las demás (SPEC 3.32): una caja de medicinas, un panel de aeropuerto, un cartel de cine y un cuadro.
-import { LADO, C, SIS, SERIF, may, lienzo, grano, luz, foco, hoja, fuente, pon, parrafo, logo, retrato } from './pincel.js?v=0.9.56';
-import { txt } from '../../../lib/idioma.js?v=0.9.56';
+import { LADO, C, SIS, SERIF, may, lienzo, grano, luz, foco, hoja, fuente, pon, parrafo, logo, retrato } from './pincel.js?v=0.9.57';
+import { txt } from '../../../lib/idioma.js?v=0.9.57';
 
 export const medicina = {
   // Un remedio de una sola toma contra la culpa de deber dinero.

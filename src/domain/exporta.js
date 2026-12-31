@@ -1,9 +1,9 @@
 // Exportar los gastos de un grupo (SPEC 3.27): un CSV que Excel, Numbers y Google abren en español
 // (punto y coma, coma decimal y la marca UTF-8 delante). Cálculo puro; los importes llegan en céntimos.
-import { partesDe } from './saldos.js?v=0.9.56';
-import { esSaldada } from './saldadas.js?v=0.9.56';
-import { textoCambio } from './monedas.js?v=0.9.56';
-import { txt } from '../lib/idioma.js?v=0.9.56';
+import { partesDe } from './saldos.js?v=0.9.57';
+import { esSaldada } from './saldadas.js?v=0.9.57';
+import { textoCambio } from './monedas.js?v=0.9.57';
+import { txt } from '../lib/idioma.js?v=0.9.57';
 
 const BOM = '﻿';
 
@@ -37,7 +37,7 @@ export function csvGastos(g, k, categoria) {
       x.fecha.split('-').reverse().join('/'),
       saldada ? `${nombre(x.pagador)} → ${nombre(x.participantes[0])}` : x.concepto,
       saldada ? '' : categoria(x),
-      saldada ? txt('Deuda saldada') : txt('Gasto'),
+      saldada ? (x.invita ? txt('Invitación') : txt('Deuda saldada')) : txt('Gasto'),
       nombre(x.pagador),
       cifra(x.importe),
       moneda,
