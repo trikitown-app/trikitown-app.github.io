@@ -1,9 +1,9 @@
 // Destinos del viaje (SPEC 3.37): varios países con buscador, al crear un viaje o al cambiarlo.
 // País y ciudad (SPEC 3.21): para añadir una parada al camino.
-import { esc, icono, I } from '../../ui/html.js?v=0.9.57';
-import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.57';
-import { paises, nombrePais, bandera, llano, ciudadesDe, nombresCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.58';
+import { etiquetaMoneda, buscaMonedas, nombreMoneda } from '../../domain/monedas.js?v=0.9.58';
+import { paises, nombrePais, bandera, llano, ciudadesDe, nombresCiudad, hayCiudades } from '../../lib/lugares.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
 
 /** Países que se ofrecen antes de escribir nada, detrás de los que ya tienen Trikis. */
 const FRECUENTES = ['ES', 'PT', 'FR', 'IT', 'GB', 'MA', 'GR', 'DE', 'NL', 'US'];
@@ -98,11 +98,11 @@ export function selectorDestinos(L, mios = []) {
 
 /**
  * Moneda del grupo (SPEC 3.25), bajo los destinos: «Moneda: euro (€)»; al tocarla, la lista con buscador.
- * `L.moneda` la elegida; `L.monAbierta` la lista abierta; `L.qMonG` lo buscado; `L.monFija` el grupo ya tiene gastos.
+ * `L.moneda` la elegida; `L.monAbierta` la lista abierta; `L.qMonG` lo buscado; `L.monFija` el grupo ya tiene gastos, o alguno fijo en marcha.
  */
 export function selectorMoneda(L) {
   const m = L.moneda ?? 'EUR';
-  if (L.monFija) return `<p class="mut peq">${txt('Moneda: {nombre}. La moneda no se cambia con gastos apuntados.', { nombre: esc(etiquetaMoneda(m)) })}</p>`;
+  if (L.monFija) return `<p class="mut peq">${txt('Moneda: {nombre}. La moneda no se cambia con gastos apuntados o fijos.', { nombre: esc(etiquetaMoneda(m)) })}</p>`;
   const boton = `<button class="enlace peq" data-a="moneda-abrir" aria-expanded="${!!L.monAbierta}">${txt('Moneda: {nombre}', { nombre: esc(etiquetaMoneda(m)) })}</button>`;
   if (!L.monAbierta) return boton;
   return `${boton}${editaMoneda(L)}`;

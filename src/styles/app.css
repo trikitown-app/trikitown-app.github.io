@@ -1313,7 +1313,9 @@ textarea.inp { height: auto; padding: 13px 16px; line-height: 1.4; font-family: 
 .rd-dia[aria-selected="true"] .rd-ciudad { color: var(--acc); }
 .cf-ciudad { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: -2px; }
 .cambio-linea { align-self: center; text-align: center; margin-top: -4px; }
-div.cambio-linea { gap: 8px; align-items: center; justify-content: center; }
+div.cambio-linea { gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.cambio-da { flex-basis: 100%; }
+.cambio-da:empty { display: none; }
 .cambio-in { width: 9em; text-align: center; }
 .monedas { gap: 8px; }
 .monedas { gap: 6px; scroll-margin-top: 12px; }

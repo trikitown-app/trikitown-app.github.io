@@ -58,6 +58,8 @@ export default {
   "Ejemplo quitado": "Example removed",
   "Pago desmarcado": "Payment unmarked",
   "Pago marcado": "Payment marked",
+  "Este se guarda con fecha de hoy. Siguiente: {dia}.": "This one is saved with today's date. Next: {dia}.",
+  "Cambiar o dejar de repetir": "Change or stop repeating",
   "Imagen guardada. Adjúntala en WhatsApp": "Image saved. Attach it in WhatsApp",
   "Fichero descargado. Ábrelo con Excel": "File downloaded. Open it with Excel",
   "Imagen guardada": "Image saved",
@@ -787,7 +789,7 @@ export default {
   "País": "Country",
   "Busca un país": "Search for a country",
   "Opcional": "Optional",
-  "Moneda: {nombre}. La moneda no se cambia con gastos apuntados.": "Currency: {nombre}. It can't be changed once there are expenses.",
+  "Moneda: {nombre}. La moneda no se cambia con gastos apuntados o fijos.": "Currency: {nombre}. It can't be changed once there are expenses, repeating ones included.",
   "Moneda: {nombre}": "Currency: {nombre}",
   "Buscar moneda": "Search currency",
   "No está entre las monedas del BCE.": "It's not one of the ECB currencies.",
@@ -1062,6 +1064,7 @@ export default {
   "Márcalo cuando el dinero haya llegado. Queda anotado en Actividad y": "Mark it once the money has arrived. It's logged in Activity and",
   // lib/almacen.js
   "Archiva el grupo antes": "Archive the group first",
+  "Hay cambios sin subir. Conéctate y prueba otra vez": "Some changes haven't synced yet. Get online and try again",
   "Solo quien creó el grupo puede eliminarlo": "Only the person who created the group can delete it",
   // lib/avatares.js
   "Animales": "Animals",
@@ -1260,6 +1263,7 @@ export default {
   "Cambiar el enlace": "Change the link",
   // añadidas en el repaso
   "Ese grupo no tiene gastos que traer": "That group has no expenses to bring over",
+  "{concepto} (ingreso)": "{concepto} (income)",
   "Pega el enlace de Tricount completo (tricount.com/…)": "Paste the full Tricount link (tricount.com/…)",
   "Ese enlace de Tricount no existe o ya no está compartido": "That Tricount link doesn't exist or isn't shared anymore",
   "Sin conexión. Prueba otra vez cuando tengas red": "You're offline. Try again when you have a connection",
@@ -1395,6 +1399,8 @@ export default {
   "Tócalo, cambia lo que quieras y, cuando te apetezca, crea el tuyo.": "Tap it, change whatever you like and, when you're ready, create your own.",
   "El importe máximo es {importe}": "The maximum amount is {importe}",
   "No se entiende el importe": "That isn’t a valid amount",
+  "No se entiende el importe de {nombre}": "{nombre}: that isn’t a valid amount",
+  "No se puede restaurar: el grupo tenía otra moneda": "Can’t restore it: the group used another currency then",
   "Solo la cifra, sin cuentas": "Just the amount, no sums",
   "No se ha guardado en el móvil. No cierres la app hasta que se suba": "Not saved on this phone. Keep the app open until it uploads",
   "Ya está guardado": "Saved now",

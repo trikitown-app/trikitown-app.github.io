@@ -1,11 +1,11 @@
 // Pestaña Saldos (SPEC 3.5 y 3.45): lo tuyo, tus pagos, los del resto del grupo con su avance, el saldo de cada persona
 // y cerrar el Triki. Marcar un pago pide confirmación o mantener pulsado.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.57';
-import { sePuedeInvitar } from '../../domain/saldadas.js?v=0.9.57';
-import { cambios, guardados } from '../../lib/cambio.js?v=0.9.57';
-import { esc, avatar, cls, cuantos, icono, I, partido, mide, midePartido, conMedida } from '../../ui/html.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.58';
+import { sePuedeInvitar } from '../../domain/saldadas.js?v=0.9.58';
+import { cambios, guardados } from '../../lib/cambio.js?v=0.9.58';
+import { esc, avatar, cls, cuantos, icono, I, partido, mide, midePartido, conMedida } from '../../ui/html.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
 
 const nombre = (g, id) => esc(A.miembro(g, id).nombre);
 const suma = (pagos) => pagos.reduce((a, p) => a + p.importe, 0);

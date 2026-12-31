@@ -1,13 +1,13 @@
 // Almacén de datos. Es la única puerta a los datos para las pantallas.
 // Todo se lee y se escribe primero en este dispositivo (localStorage), al instante; después se
 // sincroniza con la base de datos compartida (nube.js) para que el resto del grupo lo vea.
-import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.57';
-import { pagosPendientes } from '../domain/pagos.js?v=0.9.57';
-import { horaTras } from '../domain/hora.js?v=0.9.57';
-import { monedaValida } from '../domain/monedas.js?v=0.9.57';
-import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.57';
-import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.57';
-import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.57';
+import { esSaldada, nuevaSaldada, pagoDe, convierteMarcas, idDePago } from '../domain/saldadas.js?v=0.9.58';
+import { pagosPendientes } from '../domain/pagos.js?v=0.9.58';
+import { horaTras } from '../domain/hora.js?v=0.9.58';
+import { monedaValida } from '../domain/monedas.js?v=0.9.58';
+import { fijosEnProporcion } from '../domain/proporcion.js?v=0.9.58';
+import { saldos, clavePago, propuesta, fijosValidos, comparaEdicion as comparaCampos, CAMPOS_EDICION, partes, partesDe } from '../domain/saldos.js?v=0.9.58';
+import { mismasLineas } from '../domain/ticket-reparto.js?v=0.9.58';
 export { propuesta };
 
 /**
@@ -20,20 +20,20 @@ export function comparaEdicion(antes, ahora) {
   const fecha = antes.fecha && ahora.fecha && antes.fecha !== ahora.fecha ? [antes.fecha, ahora.fecha] : null;
   return { ...c, lineas, fecha, hay: c.hay || !!lineas || !!fecha };
 }
-import { fusiona, rescata } from '../domain/fusion.js?v=0.9.57';
-import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.57';
-import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.57';
-import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.57';
-import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.57';
-import * as N from './nube.js?v=0.9.57';
-import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.57';
-import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.57';
-import { grupoDemo } from './demo.js?v=0.9.57';
-import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.57';
-import { hoy } from './fechas.js?v=0.9.57';
-import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.57';
-import { txt } from './idioma.js?v=0.9.57';
-import { ISOS } from './lugares.js?v=0.9.57';
+import { fusiona, rescata } from '../domain/fusion.js?v=0.9.58';
+import { lugarLimpio, mismoLugar, recuerdoLimpio, recuerdoDelViaje, recuerdoCorto } from '../domain/mapa.js?v=0.9.58';
+import { paradasLimpias, destinosLimpios } from '../domain/viaje.js?v=0.9.58';
+import { conCiudadDelDia } from '../domain/ciudad.js?v=0.9.58';
+import { limpiaGrupo } from '../domain/limpieza.js?v=0.9.58';
+import * as N from './nube.js?v=0.9.58';
+import { categoriaPorReglas, CATS } from './categorias.js?v=0.9.58';
+import { buscaOAnade, propiasValidas } from '../domain/propias.js?v=0.9.58';
+import { grupoDemo } from './demo.js?v=0.9.58';
+import { grupoCasa, grupoPlan } from './ejemplos.js?v=0.9.58';
+import { hoy } from './fechas.js?v=0.9.58';
+import { fechasEntre, cadaValido, textoRegla } from '../domain/repetir.js?v=0.9.58';
+import { txt } from './idioma.js?v=0.9.58';
+import { ISOS } from './lugares.js?v=0.9.58';
 
 const CLAVE = 'trikitown-v1';
 const VACIO = () => ({ version: 1, grupos: [], ajustes: {} });
@@ -116,7 +116,7 @@ function desdeNube(r) {
 
 /** Lo que viaja al servidor: el grupo sin lo que es propio de este dispositivo. */
 function paraNube(g) {
-  const { yo, v, sucio, suelto, yoNube, ...resto } = g;
+  const { yo, v, sucio, suelto, yoNube, enlaceMio, ...resto } = g;
   return resto;
 }
 
@@ -141,6 +141,7 @@ const callados = new Map(); // grupo → entradas de historial al convertir
   if (algo) guardaLocal();
 }
 let falloNube = false;
+let falloRed = false; // el fallo es de conexión, no que el servidor haya rechazado algo
 let rechazado = null; // el nombre del grupo que el servidor no deja guardar (por ejemplo, por ser demasiado grande)
 let reloj = null;
 // ¿Está este móvil al día con el servidor? Mientras no, los gastos fijos esperan: puede que alguien ya haya cambiado o parado la regla.
@@ -195,15 +196,19 @@ function recupera(l, r) {
 
 /** Mezcla un grupo local con cambios sin subir con lo que hay en el servidor. Queda pendiente de subir. */
 function mezcla(l, r) {
-  const { yo, yoNube } = l;
+  const { yo, yoNube, codigo, enlaceMio } = l;
   const junto = fusiona({ ...paraNube(l), yo }, r.datos);
   for (const k of Object.keys(l)) delete l[k];
-  Object.assign(l, junto, { yo, yoNube, v: r.version, sucio: true });
+  // Un enlace nuevo que aún no ha subido se conserva: ya se ha dicho que el anterior no sirve.
+  Object.assign(l, junto, { yo, yoNube, v: r.version, sucio: true }, enlaceMio ? { codigo, enlaceMio } : {});
   recalculaPagos(l);
 }
 
 // Hasta que no se sabe si hay una sesión guardada no se abre otra: se espera a `lista`.
 let lista = Promise.resolve();
+
+/** Un fallo que trae código es una respuesta del servidor (rechaza ese grupo); sin código, no hay conexión. */
+const esRechazo = (e) => !!e?.code;
 
 async function pasada() {
   await lista;
@@ -234,10 +239,11 @@ async function pasada() {
 
   // 2. Grupos de este dispositivo que esta sesión no tiene en el servidor.
   const fuera = [];
-  let fallo = null;
+  let fallo = null, sinRed = false;
   rechazado = null;
   const noSube = (l) => (e) => {
     fallo ??= e;
+    sinRed ||= !esRechazo(e);
     if (/datos no validos/.test(e?.message)) rechazado ??= l.nombre; // el servidor no lo admite: pesa más de 1 MB, unos 1.400 gastos
   };
   const nuevoAqui = async (l) => {
@@ -279,6 +285,7 @@ async function pasada() {
   for (const l of E.grupos.filter((g) => enNube(g) && g.v != null)) await subeUno(l).catch(noSube(l));
   await pasaRecuerdos();
   falloNube = !!fallo;
+  falloRed = sinRed;
   alDia = true;
   // Si el dispositivo no deja guardar pero todo ha subido, ya no hay nada que perder. Lo contrario ya se avisó al cambiarlo.
   if (escribe() || !E.grupos.some((g) => g.sucio || (enNube(g) && g.v == null))) aSalvo();
@@ -297,6 +304,7 @@ async function subeUno(l) {
     if (version > 0) {
       l.v = version;
       mias.set(l.id, version);
+      if (l.codigo === JSON.parse(texto).codigo) delete l.enlaceMio;
       subido.set(l.id, texto);
       const callado = callados.get(l.id) === JSON.parse(texto).historial.length; // si además hay algo nuevo, sí se avisa
       callados.delete(l.id);
@@ -323,7 +331,8 @@ export function sincroniza() {
   alDia = false;
   desde = Date.now();
   enMarcha = pasada()
-    .catch(() => {
+    .catch((e) => {
+      falloRed = !esRechazo(e);
       falloNube = true; // sin conexión o servidor caído: lo pendiente sigue marcado y se reintenta
     })
     .finally(() => {
@@ -387,14 +396,23 @@ export async function borraCuenta() {
   return N.borraCuenta();
 }
 
-/** Cierra la sesión: sube lo pendiente y quita de este dispositivo los grupos compartidos. */
-export async function cierraSesion() {
+/**
+ * Cierra la sesión: sube lo pendiente y quita de este dispositivo los grupos compartidos.
+ * Si queda algo sin subir porque no hay conexión, no la cierra y devuelve `{ error }`: lo apuntado se perdería.
+ * @param {{ igual?: boolean }} [o] `igual`: se cierra de todos modos (al borrar los datos del dispositivo, que ya se confirma)
+ */
+export async function cierraSesion({ igual = false } = {}) {
+  const sinSubir = () => !igual && nube().pendiente && { error: txt('Hay cambios sin subir. Conéctate y prueba otra vez') };
+  if (globalThis.navigator?.onLine === false && sinSubir()) return sinSubir(); // sin esperar a que falle cada intento
   await sincroniza();
+  if (nube().pendiente && !falloRed) await sincroniza(); // si ya había una pasada en marcha, hace falta otra
+  if (falloRed && sinSubir()) return sinSubir();
   await N.sal();
-  E.grupos = E.grupos.filter((g) => !(enNube(g) && g.v != null));
+  E.grupos = E.grupos.filter((g) => !(enNube(g) && g.v != null && !g.sucio)); // lo que el servidor haya rechazado se queda aquí
   E.ajustes.recuerdos = recuerdos().filter((r) => !r.nube); // los de la cuenta vuelven al entrar
   E.ajustes.recuerdosQuitados = [];
   guardaLocal();
+  return {};
 }
 
 const nuevoId = () => crypto.randomUUID();
@@ -840,6 +858,8 @@ export function ponMiFoto(foto) {
 export const monedaDe = (g) => monedaValida(g?.moneda);
 /** ¿Tiene algún gasto sin eliminar? Las deudas saldadas también cuentan: van en su moneda. */
 export const conGastos = (g) => (g?.gastos ?? []).some((x) => !x.eliminado);
+/** ¿Ya no se puede cambiar la moneda? Con gastos, o con fijos en marcha: sus importes también van en ella. */
+export const monedaFija = (g) => conGastos(g) || repetidos(g).length > 0;
 
 export function creaGrupo({ nombre, yo, otros, avatar = null, icono = null, lugar = null, destinos = [], moneda = 'EUR', tipo = 'viaje' }) {
   const miembros = [yo, ...otros].map((n, i) => ({ id: nuevoId(), nombre: n, color: (i % 7) + 1, avatar: i === 0 ? avatar : null }));
@@ -1000,7 +1020,7 @@ export function renombra(gid, { nombre, icono = null, lugar, destinos, moneda })
     anota(g, 'destinos', null, null, null, paises.join(' ') || null);
   }
   // La moneda solo cambia mientras el grupo no tiene gastos (SPEC 3.25): los importes no se convierten.
-  const cambiaMoneda = moneda !== undefined && monedaValida(moneda) !== monedaDe(g) && !conGastos(g);
+  const cambiaMoneda = moneda !== undefined && monedaValida(moneda) !== monedaDe(g) && !monedaFija(g);
   if (cambiaMoneda) {
     g.moneda = monedaValida(moneda);
     anota(g, 'moneda', null, null, null, g.moneda);
@@ -1053,12 +1073,18 @@ export async function eliminaGrupo(gid, { recuerdo = false } = {}) {
 }
 
 /** Salgo de un grupo archivado: desaparece de mis dispositivos y sigue para los demás (SPEC 3.19). */
-export const saleGrupo = (gid, { recuerdo = false } = {}) => fuera(gid, (g) => N.sale(g.id), recuerdo);
+export const saleGrupo = (gid, { recuerdo = false } = {}) => fuera(gid, async (g) => {
+  // Lo último que apunté tiene que llegar a los demás: después de salir ya no podría subirlo.
+  if (g.sucio) await sincroniza();
+  if (g.sucio && falloRed) throw new Error('sin conexión');
+  await N.sale(g.id);
+}, recuerdo);
 
 export function regeneraEnlace(gid) {
   const g = grupo(gid);
   if (!g || g.yo !== g.creador) return false;
   g.codigo = codigoNuevo();
+  if (enNube(g)) g.enlaceMio = true; // hasta que suba: ver mezcla()
   guarda();
   return true;
 }
@@ -1238,7 +1264,8 @@ function apuntaDe(g, r, fecha, importe) {
   const gasto = { id, concepto: r.concepto, importe, pagador: r.pagador, participantes: [...r.participantes], fijos: fijosEnProporcion(importe, r.participantes, r.fijos),
     categoria: r.categoria, catIA: categoriaPorReglas(r.concepto), fecha, creado: new Date().toISOString(), editado: false, eliminado: false, revision: null, repite: r.id };
   g.gastos.push(gasto);
-  anota(g, 'alta', gasto, null, importe, null, { autor: r.pagador, auto: true });
+  // El mismo id de entrada en todos los móviles: si dos lo apuntan antes de sincronizar, en Actividad sale una vez.
+  anota(g, 'alta', gasto, null, importe, null, { id: `auto-${id}`, autor: r.pagador, auto: true });
   // Con la hora de la regla, o la del día antes si la regla cambió después: lo apuntado solo nunca gana a lo que una persona
   // haya hecho con ese gasto en otro móvil.
   const vispera = new Date(Date.parse(fecha) - 86_400_000).toISOString(), regla = r.modificado ?? r.creado ?? vispera;
@@ -1295,13 +1322,19 @@ export function eliminaGasto(gid, id) {
   guarda();
 }
 
+/** ¿Ha cambiado la moneda del grupo desde que se apuntó? Entonces su importe es de la de antes: 30 € volverían como 30 ¥ (SPEC 3.25). */
+export const deOtraMoneda = (g, gasto) => g.historial.some((h) => h.tipo === 'moneda' && h.hora > gasto.creado);
+
+/** Devuelve false, sin tocar nada, si el gasto es de cuando el grupo tenía otra moneda. */
 export function restauraGasto(gid, id) {
   const g = grupo(gid);
   const gasto = g.gastos.find((x) => x.id === id);
+  if (deOtraMoneda(g, gasto)) return false;
   gasto.eliminado = false;
   anota(g, 'restauracion', gasto, null, gasto.importe);
   recalculaPagos(g);
   guarda();
+  return true;
 }
 
 /** Lo que se guarda del gasto para compararlo después y poder volver a él (SPEC 3.6). */
@@ -1320,7 +1353,11 @@ export function apruebaEdicion(gid, id) {
   const gasto = g.gastos.find((x) => x.id === id);
   if (gasto?.revision?.tipo !== 'edicion' || gasto.revision.autor === g.yo) return false;
   gasto.revision = null;
+  // Aprobar no cambia el gasto: conserva su hora, para no pisar una edición posterior que aún no haya llegado aquí (ver fusion.js).
+  const { modificado } = gasto;
   anota(g, 'edicion-aprobada', gasto);
+  gasto.revisado = gasto.modificado;
+  if (modificado) gasto.modificado = modificado;
   guarda();
   return true;
 }

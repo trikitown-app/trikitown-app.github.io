@@ -2,7 +2,7 @@
 // y las reglas que dicen si la lectura es de fiar. Puro: sin interfaz ni red. Importes en enteros:
 // céntimos o, con `dec: 0`, la unidad de las monedas que no usan céntimos.
 // Los casos salen de fotos reales; resultados y límites, en prototype/ticket/PRUEBAS.md. El IVA, en ticket-iva.js.
-import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.57';
+import { conSiglas, conTantos, impuestoDe, tablaDe, sinColumna, esPrecioSinIva, decideIva, colaDeIva, totalesDe, tipoQueFalta, letrasDeMas, YA_DENTRO } from './ticket-iva.js?v=0.9.58';
 
 /**
  * @typedef {[number, number]} Punto en píxeles, con la y hacia abajo
@@ -40,7 +40,7 @@ const PAGO = /tarjeta|tarj\b|efectivo|contado|entregado|cambio|metalico|visa|mas
 const ENTREGADO = /entreg|cambio|rendu|efectivo|cash|tunai/;
 const IVA = /\b(iva|tva|mwst|vat|btw|igic|ust|base imp|cuota|bimp|b\.? ?imp|ht|ttc|tipo|taux)\b|impuesto/;
 const PAGA = /pagar|payer/;
-const AJUSTE = /serv(ice|icio|\b)|redondeo|round|pembulatan|propina|suplemento|cubierto|delivery|gastos de envio/;
+const AJUSTE = /serv(ice|icio|\b)|redondeo|round|pembulatan|propina|\btip\b|gratuity|suplemento|cubierto|delivery|gastos de envio/;
 const DESCUENTO = /descuen|\boffert|\bdto\b|\bdcto\b|desc\b|promo|ahorro|remise|reduction|rabatt|sconto|discount|\bdisc\b|cupon|vale\b|oferta|bonific/;
 /** Un total con propina no es otro total: es una sugerencia. */
 const CON_PROPINA = /propina|\btip\b|pourboire|gratuity|serv/;
@@ -254,6 +254,7 @@ const RESTOS = /(\d[.,]\s?\d{2})[^\x00-\x7F€\s]{1,5}(?=\s|$)/g;
 
 /** El texto de una fila, sin símbolos de moneda y con las confusiones típicas del lector arregladas. */
 const limpia = (t) => conTantos(t)
+  .replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d{2}(?![\d.,])/g, (n) => n.replace(/,/g, '').replace('.', ',')) // «1,234.50», a la inglesa
   .replace(/(\d[.,]\s?\d)(?:₴(?=\s|$)|[€₴](?=[^\x00-\x7F€\s]))/g, '$1ø')
   .replace(/(?<![\p{L}\d.,])[eеoOоО€]([.,]\s?\d{2})(?![\d.,])/gu, '0$1') // «e,90»: el cero con una raya por dentro
   .replace(/(\d)[.,]{2}(?=\d{2}(?!\d))/g, '$1,') // «55..20»

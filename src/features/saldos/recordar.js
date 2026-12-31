@@ -3,12 +3,12 @@
 // el importe bien grande, que es lo que una vista previa de enlace no puede enseñar desde GitHub Pages.
 // Lleva siempre los colores oscuros de la marca, aunque la app esté en modo claro: es una pieza de TrikiTown.
 // Es la que sale puesta. Las demás se eligen en el catálogo (SPEC 3.32): catalogo.js y la carpeta imagenes/.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { formato } from '../../domain/dinero.js?v=0.9.57';
-import { esc, icono, I } from '../../ui/html.js?v=0.9.57';
-import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.57';
-import { fotosDe } from '../../lib/perfil.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { formato } from '../../domain/dinero.js?v=0.9.58';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.58';
+import { avatarEn } from '../../ui/avatar-imagen.js?v=0.9.58';
+import { fotosDe } from '../../lib/perfil.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
 
 const LADO = 360;  // tamaño de diseño
 const ESCALA = 3;  // la imagen sale a 1080 × 1080

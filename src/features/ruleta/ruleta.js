@@ -1,12 +1,12 @@
 // La ruleta (24/12/2026): se entra por la rueda que hay junto a «Gastos». Dos modos: «Pagar» (quien salga adelanta y se reparte)
 // y «Invitar» (lo paga todo quien salga), que va por eliminación: cada tirada libra a alguien y sube la probabilidad de los demás.
 // Tocar la ruleta es jugar; «Probar» enseña quién habría salido y no deja rastro; «Tirar» queda en Actividad. Nadie recibe un aviso si no se pulsa el botón.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { ESTILOS, estiloValido, pesos, porcentajes, sortea, ordenDeSalvados, rondas } from '../../domain/ruleta.js?v=0.9.57';
-import { avatar, esc, icono, I } from '../../ui/html.js?v=0.9.57';
-import { FORMAS } from './formas.js?v=0.9.57';
-import { mini } from './minis.js?v=0.9.57';
-import { txt, txtN, enIngles } from '../../lib/idioma.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { ESTILOS, estiloValido, pesos, porcentajes, sortea, ordenDeSalvados, rondas } from '../../domain/ruleta.js?v=0.9.58';
+import { avatar, esc, icono, I } from '../../ui/html.js?v=0.9.58';
+import { FORMAS } from './formas.js?v=0.9.58';
+import { mini } from './minis.js?v=0.9.58';
+import { txt, txtN, enIngles } from '../../lib/idioma.js?v=0.9.58';
 
 const NOMBRES = { feria: txt('De feria'), cuenta: txt('La cuenta caliente'), botella: txt('La botella'), foco: txt('El foco'), tragaperras: txt('La tragaperras') };
 const FRASES = {

@@ -1,14 +1,14 @@
 // Pestaña Gráficas, distinta para cada tipo de Triki. Viaje: el orden del viaje y el gasto por día. Plan: en qué se fue y lo más caro.
 // Casa: el gasto por mes, por semana o por día, con los gastos fijos aparte. En los tres, quién ha pagado y el rosco de categorías.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { catInfo } from '../../lib/categorias.js?v=0.9.57';
-import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.57';
-import { formato } from '../../domain/dinero.js?v=0.9.57';
-import { serieDias, serieMeses, serieSemanas, semanasDelMes, ultimoDiaDe, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.57';
-import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.57';
-import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.57';
-import { esc, icono, cuantos, cajitas, mide, conMedida, I } from '../../ui/html.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { catInfo } from '../../lib/categorias.js?v=0.9.58';
+import { diaLargo, diaMini, diaCorto, diaMes, mesCorto, mesLargo, rango, hoy, semana } from '../../lib/fechas.js?v=0.9.58';
+import { formato } from '../../domain/dinero.js?v=0.9.58';
+import { serieDias, serieMeses, serieSemanas, semanasDelMes, ultimoDiaDe, mapaDias, domingo, otroMes } from '../../domain/dias.js?v=0.9.58';
+import { ordenDelViaje, guionDelViaje } from '../../domain/viaje.js?v=0.9.58';
+import { bandera, nombrePais } from '../../lib/lugares.js?v=0.9.58';
+import { esc, icono, cuantos, cajitas, mide, conMedida, I } from '../../ui/html.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
 
 const ETIQUETAS = 5;  // cuántas fechas caben bajo la línea cuando hay muchos días
 const ARRIBA = 6;     // % libre sobre el pico, para que no toque el borde

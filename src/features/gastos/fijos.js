@@ -1,12 +1,12 @@
 // Gastos fijos de los grupos «Casa o recurrente»: la fila «Se repite» de Nuevo gasto, la lista fina
 // de fijos arriba en Gastos y el panel para cambiar o dejar de repetir uno. Todo con desplegables.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { formato } from '../../domain/dinero.js?v=0.9.57';
-import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.57';
-import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.57';
-import { esc } from '../../ui/html.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
-import { simbolo, largoMaximo } from '../../domain/monedas.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { formato } from '../../domain/dinero.js?v=0.9.58';
+import { MAXIMOS, UNIDADES, SEMANA, textoRegla, textoCorto, siguiente } from '../../domain/repetir.js?v=0.9.58';
+import { diaLargo, hoy } from '../../lib/fechas.js?v=0.9.58';
+import { esc } from '../../ui/html.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
+import { simbolo, largoMaximo } from '../../domain/monedas.js?v=0.9.58';
 
 /** Gastos típicos de una casa, para empezar cuando aún no hay ninguno fijo. */
 export const SUGERIDOS = [txt('Alquiler'), txt('Luz'), txt('Agua'), 'Internet', txt('Comunidad'), 'Netflix'];
@@ -43,7 +43,10 @@ function filasCada(p, r) {
 /** La frase que resume lo elegido, bajo los desplegables. */
 export function fraseRepite(r) {
   const cuando = r.unidad === 'd' ? txt('{r}, desde hoy', { r: textoRegla(r) }) : textoRegla(r);
-  return `${cuando}. ${r.variable ? txt('Ese día se pregunta cuánto ha sido.') : txt('Se apunta solo.')}`;
+  // Lo que se está escribiendo se apunta hoy aunque el día elegido sea otro: se dice, para que no sorprendan dos seguidos.
+  const proximo = siguiente({ ...r, desde: hoy() }, hoy());
+  const despues = proximo ? ` ${txt('Este se guarda con fecha de hoy. Siguiente: {dia}.', { dia: diaLargo(proximo) })}` : '';
+  return `${cuando}. ${r.variable ? txt('Ese día se pregunta cuánto ha sido.') : txt('Se apunta solo.')}${despues}`;
 }
 
 /**
@@ -60,7 +63,8 @@ export function bloqueRepite(rep) {
 }
 
 /** Arriba en Nuevo gasto, cuando se apunta un fijo de importe variable que ha llegado. */
-export const avisoPendiente = (r, fecha) => `<p class="mut peq">${txt('{nombre} · {fecha}. Escribe cuánto ha sido.', { nombre: esc(r.concepto), fecha: diaLargo(fecha) })}</p>`;
+export const avisoPendiente = (r, fecha) => `<p class="mut peq">${txt('{nombre} · {fecha}. Escribe cuánto ha sido.', { nombre: esc(r.concepto), fecha: diaLargo(fecha) })}</p>
+    <button class="enlace peq" data-a="fijo-cambia" data-v="${r.id}">${txt('Cambiar o dejar de repetir')}</button>`;
 
 /** Las filas finas de los fijos, arriba en Gastos: nombre, cuándo, quién paga e importe. Los variables que han llegado piden su importe. */
 export function listaFijos(g) {

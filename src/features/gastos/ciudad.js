@@ -1,13 +1,13 @@
 // La ciudad de un gasto (SPEC 3.35): la pantalla que pide la ubicación, la fila del detalle y el panel para cambiarla.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { esc, icono, I } from '../../ui/html.js?v=0.9.57';
-import { bandera } from '../../lib/lugares.js?v=0.9.57';
-import { ciudadesPorFecha } from '../../domain/ciudad.js?v=0.9.57';
-import { clave } from '../../domain/viaje.js?v=0.9.57';
-import { editaLugar } from '../grupos/lugar.js?v=0.9.57';
-import { escena } from '../novedades/escenas.js?v=0.9.57';
-import { esApp, esAppAndroid } from '../../lib/plataforma.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { esc, icono, I } from '../../ui/html.js?v=0.9.58';
+import { bandera } from '../../lib/lugares.js?v=0.9.58';
+import { ciudadesPorFecha } from '../../domain/ciudad.js?v=0.9.58';
+import { clave } from '../../domain/viaje.js?v=0.9.58';
+import { editaLugar } from '../grupos/lugar.js?v=0.9.58';
+import { escena } from '../novedades/escenas.js?v=0.9.58';
+import { esApp, esAppAndroid } from '../../lib/plataforma.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
 
 /**
  * Antes de la ventana del sistema, una sola vez: qué se mira, cuándo y quién lo ve (prototype/localizacion/). Un solo botón, que lleva

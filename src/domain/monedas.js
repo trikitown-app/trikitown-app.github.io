@@ -1,8 +1,8 @@
 // Monedas (SPEC 3.25 y 3.26): las 30 que publica el Banco Central Europeo, sus símbolos,
 // la moneda de cada país y la conversión al cambio. Cálculo puro; los importes, en céntimos enteros.
 
-import { txt, enIngles } from '../lib/idioma.js?v=0.9.57';
-import { importeEscrito, CIFRAS } from './importe.js?v=0.9.57';
+import { txt, enIngles } from '../lib/idioma.js?v=0.9.58';
+import { importeEscrito, CIFRAS } from './importe.js?v=0.9.58';
 
 /** Código → [nombre en español, símbolo]. Sin símbolo propio, el código. */
 export const MONEDAS = {
@@ -41,11 +41,11 @@ export const MONEDAS = {
 };
 
 /** País (ISO de dos letras) → moneda, solo para las de la lista. */
-const ZONA_EURO = 'AT BE HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK'.split(' ');
+const ZONA_EURO = 'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK'.split(' ');
 const PAISES = {
   US: 'USD', PR: 'USD', EC: 'USD', SV: 'USD', PA: 'USD', GB: 'GBP', CH: 'CHF', LI: 'CHF', MX: 'MXN', BR: 'BRL',
   JP: 'JPY', CN: 'CNY', CA: 'CAD', AU: 'AUD', NZ: 'NZD', DK: 'DKK', GL: 'DKK', FO: 'DKK', SE: 'SEK', NO: 'NOK',
-  IS: 'ISK', CZ: 'CZK', PL: 'PLN', HU: 'HUF', RO: 'RON', BG: 'BGN', TR: 'TRY', IL: 'ILS', ZA: 'ZAR', IN: 'INR',
+  IS: 'ISK', CZ: 'CZK', PL: 'PLN', HU: 'HUF', RO: 'RON', TR: 'TRY', IL: 'ILS', ZA: 'ZAR', IN: 'INR',
   ID: 'IDR', TH: 'THB', MY: 'MYR', PH: 'PHP', SG: 'SGD', HK: 'HKD', KR: 'KRW',
 };
 
@@ -99,11 +99,21 @@ export function textoCambio(c) {
   return enIngles() ? t : t.replace('.', ',');
 }
 
-/** Lo que escribe la persona como cambio («0,93», «1.234,5») → número, o 0 si no vale. */
-export function leeCambio(texto) {
+/**
+ * Lo que escribe la persona como cambio («0,93», «1.234,5») → número, o 0 si no vale.
+ * «1.085» puede ser 1,085 o mil ochenta y cinco: se toma lo que más se parece a `ref`, el último cambio conocido entre
+ * esas monedas. Sin él, manda el signo de miles del idioma.
+ * @param {any} texto @param {number} [ref]
+ */
+export function leeCambio(texto, ref = 0) {
   const t = importeEscrito(texto).replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(t)) return 0;
-  const n = Number(t);
+  let n = Number(t);
+  if (ref > 0 && /^\s*[1-9]\d{0,2}[.,]\d{3}\s*$/.test(String(texto))) {
+    const decimal = Number(String(texto).trim().replace(',', '.'));
+    const lejos = (x) => Math.abs(Math.log(x / ref));
+    n = lejos(decimal) <= lejos(decimal * 1000) ? decimal : Math.round(decimal * 1000);
+  }
   return n > 0 && n < 1e7 ? n : 0;
 }
 

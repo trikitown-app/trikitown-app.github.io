@@ -3,8 +3,8 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.57';
-import { txt } from './idioma.js?v=0.9.57';
+import { esApp, WEB } from './plataforma.js?v=0.9.58';
+import { txt } from './idioma.js?v=0.9.58';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -47,13 +47,17 @@ export async function inicia(alCambiar) {
   return actual;
 }
 
-/** Si no hay sesión, abre una de invitado (sin correo ni contraseña). */
+let abriendo = null;
+/** Si no hay sesión, abre una de invitado (sin correo ni contraseña). Si se pide dos veces a la vez, se abre una sola. */
 export async function asegura() {
   if (actual) return actual;
-  const { data, error } = await sb.auth.signInAnonymously();
-  if (error) throw error;
-  actual = deSesion(data.session);
-  return actual;
+  abriendo ??= (async () => {
+    const { data, error } = await sb.auth.signInAnonymously();
+    if (error) throw error;
+    actual = deSesion(data.session);
+    return actual;
+  })().finally(() => (abriendo = null));
+  return abriendo;
 }
 
 // ---------- Estadísticas de uso (SPEC 3.17) ----------
@@ -146,8 +150,9 @@ export const soy = (id, miembro) => rpc('soy', { p_id: id, p_miembro: miembro })
 export const elimina = (id) => rpc('elimina_grupo', { p_id: id });
 /** Quita mi acceso a un grupo: sigue para los demás. */
 export const sale = (id) => rpc('sal_grupo', { p_id: id });
-/** Por qué ya no veo un grupo: 'eliminado' (alguien lo borró), 'salido' (salí desde otro dispositivo) o null. */
-export const estado = (id) => rpc('estado_grupo', { p_id: id }).catch(() => null);
+/** Por qué ya no veo un grupo: 'eliminado' (alguien lo borró), 'salido' (salí desde otro dispositivo) o null.
+ *  Si la pregunta falla, lanza: tomarlo por un «no» dejaba en el móvil un grupo ya eliminado, o volvía a entrar en uno del que se salió. */
+export const estado = (id) => rpc('estado_grupo', { p_id: id });
 
 /** Avisa cada vez que cambia alguno de mis grupos en el servidor. */
 export function escucha(alCambiar) {

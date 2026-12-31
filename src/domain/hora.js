@@ -19,7 +19,11 @@ const fecha = (x) => x.modificado ?? x.creado ?? '';
 const enTexto = (x) => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
 
 /**
- * ¿Se queda `x` y no `otro`? Gana el cambio más reciente; a la misma hora, uno fijo: si cada móvil se quedara con el suyo,
+ * ¿Se queda `x` y no `otro`? Gana el cambio más reciente; si es el mismo cambio, la copia que además está aprobada; si no, uno fijo: si cada móvil se quedara con el suyo,
  * nunca se pondrían de acuerdo.
  */
-export const gana = (x, otro) => (fecha(x) === fecha(otro) ? enTexto(x) >= enTexto(otro) : fecha(x) > fecha(otro));
+export const gana = (x, otro) => {
+  if (fecha(x) !== fecha(otro)) return fecha(x) > fecha(otro);
+  const visto = (y) => y.revisado ?? '';
+  return visto(x) === visto(otro) ? enTexto(x) >= enTexto(otro) : visto(x) > visto(otro);
+};

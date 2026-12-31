@@ -1,10 +1,10 @@
 // Fusión de dos copias del mismo grupo, para cuando dos dispositivos han escrito a la vez.
 // Cálculo puro: no sabe nada de red ni de pantallas.
 
-import { gana } from './hora.js?v=0.9.57';
-import { fusionaPropias } from './propias.js?v=0.9.57';
-import { fusionaRepetidos } from './repetir.js?v=0.9.57';
-import { fusionaCamino, fusionaMapas } from './viaje.js?v=0.9.57';
+import { gana } from './hora.js?v=0.9.58';
+import { fusionaPropias } from './propias.js?v=0.9.58';
+import { fusionaRepetidos } from './repetir.js?v=0.9.58';
+import { fusionaCamino, fusionaMapas } from './viaje.js?v=0.9.58';
 
 /** Lo que pasa de aquí, las versiones hasta la 0.9.51 lo leen como 0 (y lo que va en otra moneda, como si no hubiera otra). */
 const TOPE_VIEJO = 100_000_000;
@@ -60,6 +60,14 @@ function conSuCiudad(queda, x, otro) {
   return { ...resto, ...(c.lugar ? { lugar: c.lugar } : {}), ...(c.ciudadPor ? { ciudadPor: c.ciudadPor } : {}), ciudadHora: c.ciudadHora };
 }
 
+/** Un nombre que no esté entre los `usados`: «Marta», «Marta 2»… */
+function sinRepetir(nombre, usados) {
+  const hay = new Set(usados.map((n) => String(n).toLowerCase()));
+  let n = nombre;
+  for (let i = 2; hay.has(String(n).toLowerCase()); i++) n = `${nombre} ${i}`;
+  return n;
+}
+
 /**
  * @param {object} local la copia de este dispositivo (lleva `yo`, quién soy en el grupo)
  * @param {object} remoto la copia que hay guardada en la base de datos
@@ -68,6 +76,7 @@ function conSuCiudad(queda, x, otro) {
  * - Código: el de la base de datos.
  * - Nombre, icono y lugar (SPEC 3.19 y 3.21): gana el último cambio. Si es de este dispositivo y aún no ha subido, los míos; si no, los de la base de datos.
  * - Personas: las de los dos lados; la mía, como la tengo yo (por si cambié el avatar).
+ *   Si dos se han añadido a la vez con el mismo nombre, el que aún no había subido lleva un número: «Marta 2».
  * - Moneda: la de la base de datos si ya tiene gastos; si no, la de los gastos de este dispositivo o la que se haya elegido aquí.
  * - Gastos: los de los dos lados; si un gasto está en ambos, gana el cambio más reciente (a la misma hora, el mismo en todos los móviles).
  *   La ciudad va aparte, con su propia hora: ponerla no pisa un importe corregido en otro móvil.
@@ -86,6 +95,12 @@ export function fusiona(local, remoto) {
   const remotos = new Map(remoto.miembros.map((m) => [m.id, m]));
   const locales = new Map(mio.miembros.map((m) => [m.id, m]));
   const miembros = [...remoto.miembros.map((m) => (m.id === yo && locales.has(m.id) ? locales.get(m.id) : m)), ...mio.miembros.filter((m) => !remotos.has(m.id))];
+
+  for (const [i, m] of miembros.entries()) {
+    if (remotos.has(m.id)) continue;
+    const nombre = sinRepetir(m.nombre, miembros.slice(0, i).map((x) => x.nombre));
+    if (nombre !== m.nombre) miembros[i] = { ...m, nombre };
+  }
 
   const gastos = new Map(remoto.gastos.map((x) => [x.id, x]));
   for (const x of mio.gastos) {

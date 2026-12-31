@@ -1,6 +1,6 @@
 // Los importes a mano de un gasto fijo cuando cambia lo que cuesta. Cálculo puro, en céntimos enteros.
 
-import { fijosValidos } from './saldos.js?v=0.9.57';
+import { fijosValidos } from './saldos.js?v=0.9.58';
 
 /**
  * Los importes a mano para otro importe, guardando la proporción: si de 1.000 € se pagaban 600 y 400, de 1.100 € son 660 y 440.

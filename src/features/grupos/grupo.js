@@ -1,17 +1,17 @@
 // Pantalla de grupo: cabecera con el saldo propio, las cuatro pestañas, botón flotante y barra inferior.
-import { rango } from '../../lib/fechas.js?v=0.9.57';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.57';
-import { esc, avatar, icono, I, cls, cuantos, partido, midePartido, conMedida, letraGrupo } from '../../ui/html.js?v=0.9.57';
-import { selectorIcono } from '../../lib/avatares.js?v=0.9.57';
-import { tabGastos } from '../gastos/lista.js?v=0.9.57';
-import { tabSaldos } from '../saldos/saldos.js?v=0.9.57';
-import { tabGraficas } from '../graficas/graficas.js?v=0.9.57';
-import { tabActividad } from '../actividad/actividad.js?v=0.9.57';
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.57';
-import { misPaises } from './mapa.js?v=0.9.57';
-import { etiquetas, filasPersonas } from './inicio.js?v=0.9.57';
-import { txt } from '../../lib/idioma.js?v=0.9.57';
+import { rango } from '../../lib/fechas.js?v=0.9.58';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.58';
+import { esc, avatar, icono, I, cls, cuantos, partido, midePartido, conMedida, letraGrupo } from '../../ui/html.js?v=0.9.58';
+import { selectorIcono } from '../../lib/avatares.js?v=0.9.58';
+import { tabGastos } from '../gastos/lista.js?v=0.9.58';
+import { tabSaldos } from '../saldos/saldos.js?v=0.9.58';
+import { tabGraficas } from '../graficas/graficas.js?v=0.9.58';
+import { tabActividad } from '../actividad/actividad.js?v=0.9.58';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { selectorDestinos, selectorMoneda } from './lugar.js?v=0.9.58';
+import { misPaises } from './mapa.js?v=0.9.58';
+import { etiquetas, filasPersonas } from './inicio.js?v=0.9.58';
+import { txt } from '../../lib/idioma.js?v=0.9.58';
 
 const PESTANAS = [
   ['gastos', txt('Gastos'), I.gastos, tabGastos],

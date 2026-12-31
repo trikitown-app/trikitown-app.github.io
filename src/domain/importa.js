@@ -5,8 +5,8 @@
 //                  partes: { [nombre]: céntimos } (suman el importe), categoria, original?: { moneda, importe, cambio } }
 // Un «pago» es una deuda saldada: `pagador` paga y la única persona de `partes` cobra.
 // Los saldos del borrador son los mismos que en la app de origen, céntimo a céntimo.
-import { monedaValida, MONEDAS } from './monedas.js?v=0.9.57';
-import { txt } from '../lib/idioma.js?v=0.9.57';
+import { monedaValida, MONEDAS } from './monedas.js?v=0.9.58';
+import { txt } from '../lib/idioma.js?v=0.9.58';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -49,16 +49,34 @@ export function sonIguales(partes) {
 
 const nombreLimpio = (n) => String(n ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
-/** Nombres únicos: si dos personas se llaman igual, la segunda lleva « 2». */
+/** Nombres únicos: si dos personas se llaman igual, la segunda lleva « 2», o el primer número que nadie más use. */
 function unicos(nombres) {
-  const vistos = new Map();
-  return nombres.map((n) => {
-    const base = nombreLimpio(n) || txt('Sin nombre');
-    const k = base.toLowerCase();
-    const veces = (vistos.get(k) ?? 0) + 1;
-    vistos.set(k, veces);
-    return veces > 1 ? `${base} ${veces}` : base;
+  const bases = nombres.map((n) => nombreLimpio(n) || txt('Sin nombre'));
+  const cogidos = new Set(bases.map((b) => b.toLowerCase()));
+  const vistos = new Set();
+  return bases.map((base) => {
+    let n = base;
+    if (vistos.has(base.toLowerCase())) {
+      for (let v = 2; cogidos.has(n.toLowerCase()); v++) n = `${base} ${v}`;
+      cogidos.add(n.toLowerCase());
+    }
+    vistos.add(n.toLowerCase());
+    return n;
   });
+}
+
+/**
+ * La moneda del grupo: la más usada de las que tiene la app. Si no tiene ninguna, no se trae: pasarla a euros
+ * cambiaría todas las cifras. El error lleva el código, para decirlo.
+ * @param {string[]} codigos los de cada apunte
+ */
+function monedaDelGrupo(codigos) {
+  const cuenta = new Map();
+  for (const c of codigos) if (c) cuenta.set(c, (cuenta.get(c) ?? 0) + 1);
+  const orden = [...cuenta].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  const buena = orden.find((c) => MONEDAS[c]);
+  if (!buena && orden.length) throw Object.assign(new Error('moneda'), { moneda: orden[0] });
+  return monedaValida(buena);
 }
 
 // ---------- Categorías ----------
@@ -74,10 +92,10 @@ const CAT_TRICOUNT = {
 };
 /** Las de Splitwise (columna Category, en inglés o en español). En otro idioma, a «otros»: la app las adivina por el concepto. */
 const CAT_SPLITWISE = [
-  [/hotel|rent|mortgage|household|alquiler|hipoteca/i, 'aloj'],
+  [/hotel|\brent\b|mortgage|household|alquiler|hipoteca/i, 'aloj'],
   [/dining|restaurant|food and drink|comer fuera|comida y bebida/i, 'rest'],
   [/groceries|supermarket|supermercado|comestibles/i, 'sup'],
-  [/taxi|bus|train|car|gas\/fuel|parking|plane|transportation|coche|tren|autob|gasolina|aparcamiento|avi[oó]n|transporte/i, 'taxi'],
+  [/taxi|\bbus|train|\bcar\b|gas\/fuel|parking|plane|transportation|\bcoche|\btren\b|autob|gasolina|aparcamiento|avi[oó]n|transporte/i, 'taxi'],
   [/entertainment|games|movies|music|sports|tickets|entretenimiento|juegos|pel[ií]culas|m[uú]sica|deportes/i, 'visit'],
   [/liquor|licor/i, 'noche'],
 ];
@@ -124,9 +142,7 @@ export function deTricount(json) {
   const persona = (m) => porId.get(idDe(m)) ?? porId.get(nombreDe(m)) ?? nombres[socios.findIndex((s) => s.nombre === nombreDe(m))];
 
   const entradas = reg.all_registry_entry.map((e) => e?.RegistryEntry ?? e).filter((x) => x && x.status !== 'DELETED');
-  const cuenta = {};
-  for (const x of entradas) if (x.amount?.currency) cuenta[x.amount.currency] = (cuenta[x.amount.currency] ?? 0) + 1;
-  const moneda = monedaValida(reg.currency ?? Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0]);
+  const moneda = monedaDelGrupo(reg.currency ? [reg.currency] : entradas.map((x) => x.amount?.currency));
 
   const gastos = [];
   let raros = 0;
@@ -148,7 +164,7 @@ export function deTricount(json) {
       const ns = Object.keys(partes);
       proporcional(importe, ns.map((n) => partes[n])).forEach((c, i) => (partes[ns[i]] = c));
     }
-    const concepto = nombreLimpio(x.description) || 'Gasto';
+    const concepto = nombreLimpio(x.description) || txt('Gasto');
     const local = x.amount_local;
     const original = local?.currency && local.currency !== moneda && MONEDAS[local.currency] && aCentimos(local.value) > 0
       ? { moneda: local.currency, importe: aCentimos(local.value), cambio: importe / aCentimos(local.value) }
@@ -161,7 +177,7 @@ export function deTricount(json) {
     } else if (tipo === 'INCOME') {
       // Un ingreso (una devolución, un reembolso del hotel…): quien lo cobra guarda dinero de los demás.
       // Es lo mismo que si cada uno le hubiera adelantado su parte.
-      for (const [a, c] of Object.entries(partes)) if (a !== pagador) gastos.push({ tipo: 'gasto', concepto: `${concepto} (ingreso)`, fecha, importe: c, pagador: a, partes: { [pagador]: c }, categoria });
+      for (const [a, c] of Object.entries(partes)) if (a !== pagador) gastos.push({ tipo: 'gasto', concepto: txt('{concepto} (ingreso)', { concepto }), fecha, importe: c, pagador: a, partes: { [pagador]: c }, categoria });
     } else {
       gastos.push({ tipo: 'gasto', concepto, fecha, importe, pagador, partes, categoria, ...(original ? { original } : {}) });
     }
@@ -271,22 +287,18 @@ export function deSplitwise(texto, nombre = 'Splitwise') {
   const columnas = cab.slice(iMon + 1).map((_, k) => iMon + 1 + k);
   const personas = unicos(columnas.map((i) => cab[i]));
   const avisos = [];
-  const cuenta = {};
   // Splitwise pone la fecha de hoy también en «Total balance»: lo que la distingue de un gasto es que no lleva coste. Contarla
   // dejaba los saldos al doble (30/12/2026).
   const filasGasto = filas.slice(1).filter((f) => (f[iCoste] ?? '').trim());
   const deFila = (f) => (f[iMon] ?? '').trim().toUpperCase();
-  for (const m of filasGasto.map(deFila).filter(Boolean)) cuenta[m] = (cuenta[m] ?? 0) + 1;
-  const masUsadas = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([m]) => m);
-  const moneda = masUsadas.find((m) => MONEDAS[m]) ?? 'EUR';
-  if (masUsadas.length && !cuenta[moneda]) throw Object.assign(new Error('moneda'), { moneda: masUsadas[0] });
+  const moneda = monedaDelGrupo(filasGasto.map(deFila));
   const fechas = leeFechas(filasGasto.map((f) => f[iFecha]));
   const gastos = [];
   let otraMoneda = 0, vacios = 0, raras = 0;
   for (const [n, f] of filasGasto.entries()) {
     if (deFila(f) !== moneda) { otraMoneda++; continue; }
     const fecha = fechas[n];
-    const concepto = nombreLimpio(f[iDesc]) || 'Gasto';
+    const concepto = nombreLimpio(f[iDesc]) || txt('Gasto');
     const cat = (f[iCat] ?? '').trim();
     const netos = columnas.map((i) => conSignoDe(f[i]));
     if (!fecha || [conSignoDe(f[iCoste]), ...netos].some(Number.isNaN)) { raras++; continue; }

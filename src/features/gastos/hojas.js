@@ -1,21 +1,21 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.57';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.57';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.57';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.57';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.57';
-import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.57';
-import { importeEscrito } from '../../domain/importe.js?v=0.9.57';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais, largoMaximo } from '../../domain/monedas.js?v=0.9.57';
-import { esc, avatar, icono, I, mide, conMedida } from '../../ui/html.js?v=0.9.57';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.57';
-import { filaTicket } from './ticket.js?v=0.9.57';
-import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.57';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.57';
-import { entreDe } from './lista.js?v=0.9.57';
-import { chipFecha, menuFecha } from './fecha.js?v=0.9.57';
-import { filaCiudad } from './ciudad.js?v=0.9.57';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.57';
+import * as A from '../../lib/almacen.js?v=0.9.58';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.58';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.58';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.58';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.58';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.58';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.58';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais, largoMaximo } from '../../domain/monedas.js?v=0.9.58';
+import { esc, avatar, icono, I, mide, conMedida } from '../../ui/html.js?v=0.9.58';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.58';
+import { filaTicket } from './ticket.js?v=0.9.58';
+import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.58';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.58';
+import { entreDe } from './lista.js?v=0.9.58';
+import { chipFecha, menuFecha } from './fecha.js?v=0.9.58';
+import { filaCiudad } from './ciudad.js?v=0.9.58';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.58';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario
@@ -44,6 +44,7 @@ export function importeDe(F) {
   return F.moneda ? convierte(c, F.cambio) : c;
 }
 
+const CASILLA = /^\d{1,12}(,\d{0,2})?$/;
 /** Lo escrito a mano, en céntimos. Solo cuenta lo que es una cifra válida de alguien del reparto. */
 export function fijosDe(F) {
   /** @type {Record<string, number>} */
@@ -51,10 +52,14 @@ export function fijosDe(F) {
   if (!F.aMano || F.participantes.length < 2) return f;
   for (const id of F.participantes) {
     const t = importeEscrito(F.fijos[id]);
-    if (/^\d{1,12}(,\d{0,2})?$/.test(t)) f[id] = aCentimos(t);
+    if (CASILLA.test(t)) f[id] = aCentimos(t);
   }
   return f;
 }
+
+/** La primera persona con algo escrito en su casilla que no es un importe («12,345»), o null: no se puede guardar como si no pusiera nada. */
+export const casillaRara = (F) => (!F.aMano || F.participantes.length < 2 ? null
+  : F.participantes.find((id) => String(F.fijos[id] ?? '').trim() && !CASILLA.test(importeEscrito(F.fijos[id]))) ?? null);
 
 /** ¿Hay algún importe escrito a mano? */
 const aMedida = (F) => Object.keys(fijosDe(F)).length > 0;
@@ -197,6 +202,9 @@ export function menuMoneda(g, F, usadas) {
     <button type="button" class="mm-fila mm-todas" role="menuitem" data-a="fmoneda-todas"><span class="mm-marca" aria-hidden="true">${icono(I.buscar)}</span><span class="g">${txt('Todas las monedas…')}</span></button></div>`;
 }
 
+/** Lo que sale con el cambio que se está escribiendo, para ver al momento si es el que se quería. */
+export const daCambio = (F) => (F.cambio > 0 && totalPanel(F) ? `= ${formato(importeDe(F))}` : '');
+
 /** Bajo el importe, con otra moneda: lo que es en la del grupo y el cambio, o el campo para escribirlo. */
 export function lineaCambio(F) {
   if (!F.moneda) return '';
@@ -205,7 +213,7 @@ export function lineaCambio(F) {
   if (F.trayendo) return `<p class="peq mut cambio-linea" id="f-cambio">${txt('Trayendo el cambio del BCE…')}</p>`;
   if (F.editaCambio || !(F.cambio > 0)) {
     return `<div class="cambio-linea fila" id="f-cambio"><span class="peq mut">1 ${de} =</span>
-      <input class="inp cambio-in" id="f-cambio-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Cambio: cuántos {a} vale 1', { a })} ${de}" placeholder="${txt('Escribe el cambio')}" value="${F.cambio > 0 ? esc(textoCambio(F.cambio)) : ''}"><span class="peq mut">${a}</span></div>`;
+      <input class="inp cambio-in" id="f-cambio-in" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${txt('Cambio: cuántos {a} vale 1', { a })} ${de}" placeholder="${txt('Escribe el cambio')}" value="${F.cambio > 0 ? esc(textoCambio(F.cambio)) : ''}"><span class="peq mut">${a}</span><span class="peq mut cambio-da" id="f-cambio-da" aria-live="polite">${daCambio(F)}</span></div>`;
   }
   const fuente = F.fechaCambio === 'mano' ? txt('escrito a mano') : `BCE ${F.fechaCambio ? F.fechaCambio.slice(8, 10) + '/' + F.fechaCambio.slice(5, 7) : ''}`;
   return `<button class="enlace peq cambio-linea" id="f-cambio" data-a="fcambio">= ${formato(importeDe(F))} · 1 ${de} = ${esc(textoCambio(F.cambio))} ${a} · ${fuente}</button>`;
