@@ -1,6 +1,6 @@
 // Las de papel (SPEC 3.32): un paquete, un rasca, un cartel de farola, una entrada y una multa.
-import { LADO, C, SORA, SIS, MONO, may, azar, lienzo, grano, luz, foco, rect, hoja, doblez, fuente, pon, parrafo, logo, sello, barras, cinta } from './pincel.js?v=0.9.58';
-import { txt, enIngles } from '../../../lib/idioma.js?v=0.9.58';
+import { LADO, C, SORA, SIS, MONO, may, azar, lienzo, grano, luz, foco, rect, hoja, doblez, fuente, pon, parrafo, logo, sello, barras, cinta } from './pincel.js?v=0.9.59';
+import { txt, enIngles } from '../../../lib/idioma.js?v=0.9.59';
 
 export const paquete = {
   // El dinero es un paquete que se fue a su casa y no ha vuelto.

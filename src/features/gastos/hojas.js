@@ -1,21 +1,21 @@
 // Paneles de gasto: nuevo y editar, detalle y eliminar.
-import * as A from '../../lib/almacen.js?v=0.9.58';
-import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.58';
-import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.58';
-import { diaLargo } from '../../lib/fechas.js?v=0.9.58';
-import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.58';
-import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.58';
-import { importeEscrito } from '../../domain/importe.js?v=0.9.58';
-import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais, largoMaximo } from '../../domain/monedas.js?v=0.9.58';
-import { esc, avatar, icono, I, mide, conMedida } from '../../ui/html.js?v=0.9.58';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.58';
-import { filaTicket } from './ticket.js?v=0.9.58';
-import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.58';
-import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.58';
-import { entreDe } from './lista.js?v=0.9.58';
-import { chipFecha, menuFecha } from './fecha.js?v=0.9.58';
-import { filaCiudad } from './ciudad.js?v=0.9.58';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.58';
+import * as A from '../../lib/almacen.js?v=0.9.59';
+import { CATS, catInfo, categoriaPorReglas } from '../../lib/categorias.js?v=0.9.59';
+import { MAX_PROPIAS, LARGO_PROPIA, propiasParaElegir } from '../../domain/propias.js?v=0.9.59';
+import { diaLargo } from '../../lib/fechas.js?v=0.9.59';
+import { partes, partesDe, cuadre } from '../../domain/saldos.js?v=0.9.59';
+import { formato, aCentimos, conMiles, monedaActiva, vacio } from '../../domain/dinero.js?v=0.9.59';
+import { importeEscrito } from '../../domain/importe.js?v=0.9.59';
+import { simbolo, convierte, textoCambio, buscaMonedas, nombreMoneda, banderaMoneda, monedaDePais, largoMaximo } from '../../domain/monedas.js?v=0.9.59';
+import { esc, avatar, icono, I, mide, conMedida } from '../../ui/html.js?v=0.9.59';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.59';
+import { filaTicket } from './ticket.js?v=0.9.59';
+import { hayCamara, hayLector } from '../../lib/plataforma.js?v=0.9.59';
+import { bloqueRepite, avisoPendiente } from './fijos.js?v=0.9.59';
+import { entreDe } from './lista.js?v=0.9.59';
+import { chipFecha, menuFecha } from './fecha.js?v=0.9.59';
+import { filaCiudad } from './ciudad.js?v=0.9.59';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.59';
 
 /**
  * @typedef {{ id: string|null, importe: string, concepto: string, pagador: string, participantes: string[], categoria: string, cat: boolean, aMano: boolean, fijos: Record<string, string>, ticket?: string|null, ticketUrl?: string|null, subiendo?: boolean, nueva?: { id: string, n: string, c: number }|null, escribe?: boolean }} Formulario

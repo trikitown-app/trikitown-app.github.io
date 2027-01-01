@@ -27,7 +27,6 @@ const T = {
 const CURVA = { x: 'cubic-bezier(.65,0,.15,1)', y: 'cubic-bezier(.75,0,.25,1)', escala: 'cubic-bezier(.7,0,.2,1)' };
 const SALIDA = css.getPropertyValue('--ease-out').trim();
 
-const PALABRA = [['T', 0], ['r', 0], ['i', 0], ['k', 0], ['i', 0], ['T', 1], ['o', 1], ['w', 1], ['n', 1]];
 const reloj = (t) => new Promise((r) => setTimeout(r, t));
 const acelera = (t) => t * t * t;
 
@@ -106,10 +105,14 @@ function clic() {
 /**
  * Pinta y anima la entrada dentro de `el` y lo quita al terminar.
  * @param {HTMLElement | null} el capa a pantalla completa (#intro)
- * @param {{ completa: boolean }} op completa la primera vez, corta las demás
+ * @param {{ completa: boolean, rotulo?: string }} op completa la primera vez, corta las demás; `rotulo`, la palabra delante
+ *   de «Town» si la cuenta lleva otra: entonces chocan su inicial y la T de «Town» (en «TrikiTown», la T y la k)
  */
-export async function intro(el, { completa }) {
+export async function intro(el, { completa, rotulo = 'Triki' }) {
   if (!el) return;
+  const PALABRA = [...[...rotulo].map((c) => [c, 0]), ...[...'Town'].map((c) => [c, 1])];
+  const iSegunda = rotulo === 'Triki' ? 3 : [...rotulo].length;
+  const SEGUNDA = rotulo === 'Triki' ? 'K' : 'T';
   el.innerHTML = '<div class="i-escena"><span class="i-cuadro"></span></div>';
   el.classList.add('vivo');
   const escena = /** @type {HTMLElement} */ (el.firstElementChild);
@@ -140,12 +143,12 @@ export async function intro(el, { completa }) {
     x += L.w;
     return L;
   });
-  const [t, k] = [letras[0], letras[3]];
+  const [t, k] = [letras[0], letras[iSegunda]];
   const otras = letras.filter((L) => L !== t && L !== k);
   // Posición final del logotipo: la K pisa un poco la T, como en el icono.
   const solape = fs * 0.05;
-  const anchoLogo = ancho('T') + ancho('K') - solape;
-  const fin = { t: W / 2 - anchoLogo / 2, k: W / 2 - anchoLogo / 2 + ancho('T') - solape };
+  const anchoLogo = ancho(t.el.textContent) + ancho(SEGUNDA) - solape;
+  const fin = { t: W / 2 - anchoLogo / 2, k: W / 2 - anchoLogo / 2 + ancho(t.el.textContent) - solape };
   const lado = fs * 2.3;
   const cuadro = { el: /** @type {HTMLElement} */ (escena.firstElementChild), x: W / 2 - lado / 2, y: H / 2 - lado / 2, s: 0.62, o: 0 };
   const estado = { linea: 0, camX: 0, camY: 0 };
@@ -237,7 +240,7 @@ export async function intro(el, { completa }) {
   }
   /** Choque: clic, temblor, la k se hace K, rebotan a su sitio y aparece el cuadrado detrás. */
   async function choque() {
-    k.el.textContent = 'K';
+    k.el.textContent = SEGUNDA;
     k.el.classList.add('a');
     for (const L of [t, k]) L.el.classList.add('logo');
     clic();
@@ -396,7 +399,7 @@ export async function intro(el, { completa }) {
 
   // Con "reducir movimiento": el logotipo quieto y un fundido, sin desplazamientos.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    k.el.textContent = 'K';
+    k.el.textContent = SEGUNDA;
     k.el.classList.add('a');
     for (const L of [t, k]) Object.assign(L, { o: 1 });
     Object.assign(t, { x: fin.t });
@@ -433,7 +436,7 @@ export async function intro(el, { completa }) {
     await M.espera(T.quieto);
   } else {
     // Versión corta: sale el icono (cuadrado con la T y la K) con un pequeño salto.
-    k.el.textContent = 'K';
+    k.el.textContent = SEGUNDA;
     k.el.classList.add('a');
     for (const L of [t, k]) {
       L.el.classList.add('logo');

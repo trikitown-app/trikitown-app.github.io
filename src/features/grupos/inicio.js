@@ -1,12 +1,13 @@
 // Inicio: lista de grupos o mapa, y sus paneles (nuevo grupo, unirme).
-import * as A from '../../lib/almacen.js?v=0.9.58';
-import { conSigno } from '../../domain/dinero.js?v=0.9.58';
-import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.58';
-import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.58';
-import { chipsDestinosMoneda } from './lugar.js?v=0.9.58';
-import { pintaMapa, misPaises } from './mapa.js?v=0.9.58';
-import { botonNovedades } from '../novedades/boton.js?v=0.9.58';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.58';
+import { rotuloValido } from '../../domain/rotulo.js?v=0.9.59';
+import * as A from '../../lib/almacen.js?v=0.9.59';
+import { conSigno } from '../../domain/dinero.js?v=0.9.59';
+import { esc, avatar, cls, cuantos, icono, I, letraGrupo } from '../../ui/html.js?v=0.9.59';
+import { selectorAvatar, selectorIcono } from '../../lib/avatares.js?v=0.9.59';
+import { chipsDestinosMoneda } from './lugar.js?v=0.9.59';
+import { pintaMapa, misPaises } from './mapa.js?v=0.9.59';
+import { botonNovedades } from '../novedades/boton.js?v=0.9.59';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.59';
 
 const DE_EJEMPLO = { viaje: txt('Ejemplo de viaje'), casa: txt('Ejemplo de casa'), plan: txt('Ejemplo de plan') };
 /** Etiqueta pequeña junto al nombre del grupo: "Casa", "Saldado" o, en un ejemplo, solo de qué es (SPEC 3.41). */
@@ -117,12 +118,13 @@ export const tengoTrikis = () => A.grupos().some((g) => g.yo && !A.esEjemplo(g))
 /** @param {'lista'|'mapa'} [vista] */
 export function pintaInicio(vista = 'lista') {
   const mapa = vista === 'mapa';
+  const rotulo = rotuloValido(A.ajuste('rotulo')) ?? txt('Triki'); // alguna cuenta lleva su propia palabra
   // El + (SPEC 3.1), en la lista y en el mapa, con grupos o sin ellos, va fuera de lo que se desplaza: el cuerpo se anima al entrar
   // y al cambiar de vista, y mientras se anima el + se colocaba respecto a él y no respecto a la pantalla (quedaba bajo la última tarjeta).
   // Sin burbuja de saldo (SPEC 3.22): el saldo sale en cada tarjeta y dentro del grupo. En su sitio, «Lista | Mapa».
-  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}">
+  return `<div class="scroll junto inicio${mapa ? ' en-mapa' : ''}${A.ajuste('muneco') ? ' con-muneco' : ''}">
     <h1 class="oculto">${txt('Tus Trikis')}</h1>
-    <div class="fila cabecera"><div class="wm" aria-label="${txt('TrikiTown')}">${txt('Triki')}<span>${txt('Town')}</span></div>${selectorVista(mapa)}<div class="cab-der">${botonNovedades()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
+    <div class="fila cabecera"><div class="wm" aria-label="${rotulo}Town">${rotulo}<span>${txt('Town')}</span></div>${selectorVista(mapa)}<div class="cab-der">${botonNovedades()}<button class="round" data-a="ajustes" aria-label="${txt('Ajustes')}">${icono(I.ajustes)}</button></div></div>
     <div class="inicio-cuerpo" id="inicio-cuerpo">${cuerpoInicio(mapa ? 'mapa' : 'lista')}</div>
   </div>${botonMas()}`;
 }

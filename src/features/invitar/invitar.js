@@ -1,12 +1,12 @@
 // Invitar: enlace del grupo, mensaje para WhatsApp y la pantalla "¿Quién eres?".
-import { yaDentro } from '../../domain/personas.js?v=0.9.58';
-import * as A from '../../lib/almacen.js?v=0.9.58';
-import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.58';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.58';
-import { enlaceGrupo, enlaceApp, TIENDA } from '../../lib/plataforma.js?v=0.9.58';
-import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.58';
-import { txt, enIngles } from '../../lib/idioma.js?v=0.9.58';
-import { qrSVG } from '../../domain/qr.js?v=0.9.58';
+import { yaDentro } from '../../domain/personas.js?v=0.9.59';
+import * as A from '../../lib/almacen.js?v=0.9.59';
+import { esc, avatar, icono, I, cuantos } from '../../ui/html.js?v=0.9.59';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.59';
+import { enlaceGrupo, enlaceApp, TIENDA } from '../../lib/plataforma.js?v=0.9.59';
+import { invitacion, disponibles } from '../../domain/invitacion.js?v=0.9.59';
+import { txt, enIngles } from '../../lib/idioma.js?v=0.9.59';
+import { qrSVG } from '../../domain/qr.js?v=0.9.59';
 
 /** Enlace del grupo. En GitHub Pages no existen rutas /g/<código>, así que el código va como parámetro. */
 export const enlaceDe = (g) => enlaceGrupo(g.codigo, enIngles());

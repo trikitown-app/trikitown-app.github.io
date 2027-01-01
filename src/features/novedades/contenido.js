@@ -1,8 +1,8 @@
 // Lo que cuenta la pantalla «Novedades y dudas» (SPEC 3.48). Para añadir una novedad: ponla la primera, deja como mucho cinco
 // y sube NUMERO, que es lo que enciende el punto del botón. Los botones que se citan entre «» tienen que llamarse igual en la
 // app, en español y en inglés: lo comprueba tests/novedades.test.mjs.
-import { hayLector } from '../../lib/plataforma.js?v=0.9.58';
-import { txt } from '../../lib/idioma.js?v=0.9.58';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.59';
+import { txt } from '../../lib/idioma.js?v=0.9.59';
 
 /** Sube uno con cada tanda de novedades. */
 export const NUMERO = 1;

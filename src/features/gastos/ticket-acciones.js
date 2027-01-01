@@ -1,14 +1,14 @@
 // Repartir el ticket por líneas (SPEC 3.30): leer la foto elegida y qué pasa al tocar en su panel.
-import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.58';
-import * as R from '../../domain/ticket-reparto.js?v=0.9.58';
-import { aTeclado, aCasilla, formato } from '../../domain/dinero.js?v=0.9.58';
-import { usaCentimos, importeMaximo } from '../../domain/monedas.js?v=0.9.58';
-import { leeFoto } from '../../lib/lector.js?v=0.9.58';
-import { hayLector } from '../../lib/plataforma.js?v=0.9.58';
-import { abreVisor } from './visor.js?v=0.9.58';
-import { monedaPanel } from './hojas.js?v=0.9.58';
-import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.58';
-import { txt } from '../../lib/idioma.js?v=0.9.58';
+import { leeTicket, renglones } from '../../domain/ticket-lector.js?v=0.9.59';
+import * as R from '../../domain/ticket-reparto.js?v=0.9.59';
+import { aTeclado, aCasilla, formato } from '../../domain/dinero.js?v=0.9.59';
+import { usaCentimos, importeMaximo } from '../../domain/monedas.js?v=0.9.59';
+import { leeFoto } from '../../lib/lector.js?v=0.9.59';
+import { hayLector } from '../../lib/plataforma.js?v=0.9.59';
+import { abreVisor } from './visor.js?v=0.9.59';
+import { monedaPanel } from './hojas.js?v=0.9.59';
+import { hojaTicket, filaTicket, huella, resumenComun } from './ticket.js?v=0.9.59';
+import { txt } from '../../lib/idioma.js?v=0.9.59';
 
 // Los tiempos y la curva, de tokens.css: el panel del ticket entra como el cambio de pestaña.
 const css = getComputedStyle(document.documentElement);

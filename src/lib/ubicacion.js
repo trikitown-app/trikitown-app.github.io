@@ -1,8 +1,8 @@
 // Dónde está el móvil al guardar un gasto de un viaje (SPEC 3.35). Solo en ese momento y con la app abierta: nunca en segundo plano.
 // Lo que sale de aquí es una posición aproximada que se queda en este dispositivo: solo sirve para buscar la ciudad de la lista que
 // está más cerca (domain/ciudad.js). Ni se guarda ni se manda a ningún sitio.
-import { esApp } from './plataforma.js?v=0.9.58';
-import { posicionValida } from '../domain/ciudad.js?v=0.9.58';
+import { esApp } from './plataforma.js?v=0.9.59';
+import { posicionValida } from '../domain/ciudad.js?v=0.9.59';
 
 /** Lo más que se espera a que el móvil diga dónde está. Si tarda más, el gasto se queda sin ciudad. */
 const ESPERA = 15000;

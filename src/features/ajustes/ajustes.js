@@ -1,18 +1,18 @@
 // Ajustes: perfil, cuenta, apariencia y datos de este dispositivo.
-import * as A from '../../lib/almacen.js?v=0.9.58';
-import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.58';
-import { selectorAvatar } from '../../lib/avatares.js?v=0.9.58';
-import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.58';
-import * as Av from '../../lib/avisos.js?v=0.9.58';
-import * as Ub from '../../lib/ubicacion.js?v=0.9.58';
-import { textoNegado } from '../gastos/ciudad.js?v=0.9.58';
-import { formato, conSigno } from '../../domain/dinero.js?v=0.9.58';
-import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.58';
-import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.58';
-import { esApp, esAppAndroid, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.58';
-import { txt, elegido } from '../../lib/idioma.js?v=0.9.58';
+import * as A from '../../lib/almacen.js?v=0.9.59';
+import { esc, avatar, icono, I } from '../../ui/html.js?v=0.9.59';
+import { selectorAvatar } from '../../lib/avatares.js?v=0.9.59';
+import { instalada, esIOS } from '../instalar/instalar.js?v=0.9.59';
+import * as Av from '../../lib/avisos.js?v=0.9.59';
+import * as Ub from '../../lib/ubicacion.js?v=0.9.59';
+import { textoNegado } from '../gastos/ciudad.js?v=0.9.59';
+import { formato, conSigno } from '../../domain/dinero.js?v=0.9.59';
+import { MONEDAS, buscaMonedas, etiquetaMoneda } from '../../domain/monedas.js?v=0.9.59';
+import { filasMoneda, selectorMonedas } from '../../ui/monedas.js?v=0.9.59';
+import { esApp, esAppAndroid, WEB, hayActualizaciones } from '../../lib/plataforma.js?v=0.9.59';
+import { txt, elegido } from '../../lib/idioma.js?v=0.9.59';
 
-export const VERSION = '0.9.58';
+export const VERSION = '0.9.59';
 /** Cuánto color lleva el halo: valor de --glow en tokens.css para cada opción. */
 export const TEMAS = [['oscuro', txt('Oscuro')], ['claro', txt('Claro')], ['auto', txt('Auto')]];
 

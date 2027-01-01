@@ -1,6 +1,6 @@
 // Calca en un lienzo lo que se ve en la pantalla: texto letra a letra, fondos, líneas e iconos. Así las animaciones del ticket
 // construyen la pantalla siguiente con las piezas de la foto y, al acabar, la de verdad está debajo en el mismo sitio.
-import { nada } from './comun.js?v=0.9.58';
+import { nada } from './comun.js?v=0.9.59';
 
 export const lienzo = (w, h) => {
   const c = document.createElement('canvas');

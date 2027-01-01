@@ -3,8 +3,9 @@
 // La dirección y la clave de aquí son públicas a propósito: lo que protege los datos son
 // las reglas de la base de datos (cada persona solo lee los grupos en los que ha entrado).
 
-import { esApp, WEB } from './plataforma.js?v=0.9.58';
-import { txt } from './idioma.js?v=0.9.58';
+import { esApp, WEB } from './plataforma.js?v=0.9.59';
+import { txt } from './idioma.js?v=0.9.59';
+import { rotuloValido } from '../domain/rotulo.js?v=0.9.59';
 
 const DIRECCION = 'https://eyirpckaxfkzmxlgarvt.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_Id6-T9hYJDaEzQJvt3Pc-w_sFIsIlVB';
@@ -17,14 +18,14 @@ const sb = globalThis.supabase?.createClient
 
 export const activa = !!sb;
 
-/** @typedef {{ id: string, correo: string|null, anonimo: boolean }} Usuario */
+/** @typedef {{ id: string, correo: string|null, anonimo: boolean, rotulo: string|null, muneco: boolean }} Usuario */
 /** @type {Usuario|null} */
 let actual = null;
 /** Comprobante de la sesión, para llamar a la función de avisos sin esperar a la librería. */
 let token = null;
 const deSesion = (s) => {
   token = s?.access_token ?? null;
-  return s?.user ? { id: s.user.id, correo: s.user.email ?? null, anonimo: !!s.user.is_anonymous } : null;
+  return s?.user ? { id: s.user.id, correo: s.user.email ?? null, anonimo: !!s.user.is_anonymous, rotulo: rotuloValido(s.user.app_metadata?.rotulo), muneco: s.user.app_metadata?.muneco === true } : null;
 };
 
 /** Quién tiene la sesión abierta en este dispositivo, o null. */
